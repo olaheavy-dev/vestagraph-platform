@@ -41,3 +41,6 @@ The founder chose, in two prompt windows on 19 Nov 2026: "Use their public serve
 
 ## Amended 19 Nov 2026
 The founder chose, in a prompt window, "Load when opened" (over the agent's "Load with the result (Recommended)"): every pilot map shows a "Show map" control and nothing is requested from OpenFreeMap until the visitor taps it (register line FE-75; MAP-28 to MAP-30). So B28 holds until the visitor chooses, and the Privacy notice says map data is requested only when the visitor chooses "Show map" (PRIV-18). The choice is not remembered; that is the agent's call, open to the founder. The Privacy and benchmark B28 lines above describe what happens once the map is shown.
+
+## Amended 29 Nov 2026
+The founder chose, in a prompt window, "Load with result on desktop" (over the agent's "Keep FE-75 (Recommended)"), with the map beside the facts as the desktop direction (FE-89). On desktop, the map now loads with the result, so the visitor's IP address and the map area go to OpenFreeMap without a tap, and B28 no longer holds there. Phones keep "Show map". The specs, the Privacy notice and the canvas follow in #421.
