@@ -335,11 +335,19 @@ Feature: City Explorer neighbourhood page (facts published for one neighbourhood
     Then each has "Report a problem" (REPORT-04), and a report is counted by the figure's name and the neighbourhood's public code, never an address (REPORT-23)
     And a fact shown at council level on the page is reported as the council's (REPORT-03)
 
-  # FE-75 (founder, 19 Nov 2026): as CITY-113. Added after HOOD-42 so no ID moves.
+  # FE-75 (founder, 19 Nov 2026): as CITY-113. Added after HOOD-42 so no ID moves. Amended 29 Nov 2026: on a small screen only; the desktop layout is HOOD-44.
   @ui
   Scenario: HOOD-43 the neighbourhood map loads only when the user chooses "Show map"
-    Given the user has opened the neighbourhood page for neighbourhood "E01999011" of council "E06999001"
+    Given the user has opened the neighbourhood page for neighbourhood "E01999011" of council "E06999001" on a small screen
     When the page loads
     Then the map shows "Show map" and nothing is requested from OpenFreeMap until the user chooses it (FE-75; MAP-28 to MAP-30)
     And the neighbourhood's facts and the list beside the map are complete without the map
 
+  # FE-89 and FE-75 amended (founder, 29 Nov 2026). Added after HOOD-43 so no ID moves.
+  @ui
+  Scenario: HOOD-44 on the desktop layout the neighbourhood map panel loads with the page
+    Given the user has opened the neighbourhood page for neighbourhood "E01999011" of council "E06999001" on the desktop layout
+    When the page loads
+    Then the map panel beside the facts is requested from OpenFreeMap without a tap (MAP-31), in the look `area-map.feature` MAP-33 sets
+    And choosing an item in the list beside the map highlights it on the map, and hovering over or focusing it on the map highlights its row
+    And the neighbourhood's facts and the list beside the map are complete without the map, and if the tiles cannot be loaded, MAP-27 applies

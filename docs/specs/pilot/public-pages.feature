@@ -288,11 +288,12 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then the same sections and wording show in WCAG 2.2 AA contrast, and each placeholder is still visibly different from finished text
 
   # Decision 0059 (DA-37): the basemap comes from OpenFreeMap's public servers. The section sits after "Links to other sites" (PRIV-02). Added after PRIV-17 so no ID moves.
+  # Amended 29 Nov 2026 (FE-75 amended): the founder approved the new "larger screen … small screen" wording in a prompt window ("Approve the draft (Recommended)"); the rest is unchanged.
   @ui
   Scenario: PRIV-18 "Maps" says each map view sends your IP address and the map area to OpenFreeMap
     Given the user has opened "Privacy notice"
     When the user reads "Maps"
-    Then it says the map's background tiles come from OpenFreeMap, a map service run by a company other than us, and that map data is requested only when you choose "Show map" (FE-75), and then your browser asks OpenFreeMap for the tiles for the area on screen, which is the area around the postcode you checked, so OpenFreeMap receives your IP address and that area, under its own policy (0059)
+    Then it says the map's background tiles come from OpenFreeMap, a map service run by a company other than us, and that on a larger screen, such as a laptop or desktop computer, the map loads with your result; on a phone or other small screen, it loads only when you choose "Show map" (FE-75 as amended). When the map loads, your browser asks OpenFreeMap for the tiles for the area on screen, which is the area around the postcode you checked, so OpenFreeMap receives your IP address and that area, under its own policy (0059)
     And it says OpenFreeMap says it uses no cookies, no keys and no accounts, and its privacy policy (read 19 Nov 2026) says it does not store IP addresses in its access logs, that an error log may include the IP address and the address requested, that if it detects abuse or a security threat it may switch IP logging on for up to 30 days to investigate, and that server logs are deleted after 7 days (after at most 30 days for a security incident) (0059)
     And it says OpenFreeMap's policy says it may use Cloudflare as a CDN, and that Cloudflare may collect certain information under its own privacy policy (0059)
     And our own lawful basis and retention wording read exactly "To be written before launch (SE-02)" (0059: the policy and terms are read again before launch)

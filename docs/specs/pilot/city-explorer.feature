@@ -885,9 +885,10 @@ Feature: City Explorer council page (one page per council: search, what it costs
     And the cost summary's lines, the charts' captions and the printout carry no link (agent's call, open to the founder: the design names only summary lines on the area result)
 
   # FE-75 (founder, 19 Nov 2026): the maps on the council and neighbourhood pages load only on a tap. The rules are `area-map.feature` MAP-28 to MAP-30. Added after CITY-112 so no ID moves.
+  # Amended 29 Nov 2026 (FE-75 amended, FE-89): this applies on a small screen; the desktop layout is CITY-115.
   @ui
   Scenario: CITY-113 a council page's map loads only when the user chooses "Show map"
-    Given the user has opened the council page for council "E06999001"
+    Given the user has opened the council page for council "E06999001" on a small screen
     When the page loads
     Then the map area shows "Show map" and nothing is requested from OpenFreeMap until the user chooses it (FE-75; MAP-28 to MAP-30)
     And the council's facts and the neighbourhood list are complete without the map
@@ -899,3 +900,12 @@ Feature: City Explorer council page (one page per council: search, what it costs
     When the user chooses "Ask about this council"
     Then the chat page opens on its consent card with the council in the panel, and no request carries the council's name or code in its URL path, query string or Referer header (WCHAT-153)
     And the entry still shows when the chat is paused or down (WCHAT-56)
+
+  # FE-89 and FE-75 amended (founder, 29 Nov 2026). Added after CITY-114 so no ID moves. The map look is `area-map.feature` MAP-33 to MAP-35.
+  @ui
+  Scenario: CITY-115 on the desktop layout a council page shows the map panel beside the facts, linked to the neighbourhood list
+    Given the user has opened the council page for council "E06999001" on the desktop layout
+    When the page loads
+    Then the council's facts and the neighbourhood list are on the left and a large map panel with the neighbourhood outlines is on the right, requested from OpenFreeMap without a tap (MAP-31)
+    And choosing a neighbourhood in the list highlights its outline, and hovering over or focusing an outline highlights its row
+    And the council's facts and the neighbourhood list are complete without the map, and if the tiles cannot be loaded, MAP-27 applies
