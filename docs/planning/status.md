@@ -235,7 +235,7 @@ Repository settings changed with the founder's approval: Python added to CodeQL'
 **Correction recorded:** 0049 first said a `uv export` file would be committed; the founder's 9 Nov proof (BE-23) showed dependency review reads `uv.lock` directly, so no export is committed. Re-proved on 12 Nov (PRs #199, #200).
 
 ## Open pull requests
-- This status pull request, and #417 (Dependabot: FastAPI 0.162 to 0.165; a 0.x minor bump counts as major, so it needs its change notes read, breaking changes fixed and a Codex review). None in the private infrastructure repository or agent-workflows.
+- The FastAPI 0.165 update (replaces Dependabot #417: change notes for 0.163.0 to 0.165.0 read, no breaking changes, `make check` passes with the OpenAPI contract unchanged; waits for Codex). None in the private infrastructure repository or agent-workflows.
 
 ## Start of the next session
 000. **Start here (end of session 26 Nov 2026, night).** `vestagraph.com` still serves the placeholder (commit `982feeb`) from the Droplet `apps-lon1` in London. The pilot API is merged (#411, `d41040c`; [design](../superpowers/specs/2026-11-26-pilot-api-design.md), [plan](../superpowers/plans/2026-11-26-pilot-api.md)). In order:
