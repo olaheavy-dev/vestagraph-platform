@@ -20,6 +20,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **end of 
 ## Done on 29 Nov 2026
 
 - The Claude GitHub App is installed on this repository, as on Layover and FastPilot (founder: "so agents react faster to PR events"), recorded as register line WW-26. It acts only when a Claude feature uses it; nothing in Vestagraph's process changed.
+- Four map and layout ideas from a review of a public places app (Round, roundplaces.com) added to doc 05 for a later brainstorm: a route line with a moving walker, the map beside the list on desktop (which needs an FE-75 choice), picture pins with labels drawn with our own icons, and question chips (grey loading placeholders are already FE-64). The founder chose all four in a prompt window. Nothing is designed or built yet.
 
 ## Done on 26 Nov 2026
 - Infrastructure repository: red `main` fixed (#125 there: `grep -q` under `pipefail` made a test flaky); the London launch-blocker records (#126 there); the IP-address check `check-no-real-ips.py`, with 31 addresses in 9 wiki pages replaced by placeholders (#127 there; Codex found a CIDR gap, fixed).
