@@ -5,7 +5,7 @@ import { SearchBox } from "./SearchBox";
 // (LAND-06 and LAND-07: no recorded map image, and no rule for the nearest places).
 export function Hero() {
     return (
-        <section className="px-4 py-10 sm:px-8">
+        <section className="px-4 py-10 md:px-8">
             <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-6">
                 <h1 className="font-display text-3xl font-semibold md:text-5xl">Vestagraph</h1>
                 <p className="max-w-3xl text-lg">

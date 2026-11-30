@@ -191,7 +191,7 @@ Then(
             await expect(card.getByRole("link")).toHaveAttribute("href", "/about-the-data");
             await expect(card).not.toContainText(/can.t tell you/i);
         }
-        // The one source with words on what it covers shows them beside its name.
+        // The Flood risk source shows its words on what it covers beside its name (the first card; five sources have such words).
         await expect(section.getByRole("listitem").first()).toContainText("Flood risk by postcode");
     },
 );

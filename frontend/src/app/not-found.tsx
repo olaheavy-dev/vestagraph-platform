@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
     return (
         <SiteShell>
-            <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-4 px-4 py-8 sm:px-8 [&>*]:max-w-(--max-width-wide)">
+            <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-4 px-4 py-8 md:px-8 [&>*]:max-w-(--max-width-wide)">
                 <h1 className="font-display text-3xl font-semibold tracking-tight">
                     Page not found
                 </h1>

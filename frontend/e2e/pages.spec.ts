@@ -39,3 +39,30 @@ for (const { path } of PAGES) {
         expect(heading?.x).toBeCloseTo(brand?.x ?? -1, 0);
     });
 }
+
+// Phone gutter (tokens.css --space-6, "phone page gutter"): at 390 px the page's content starts 16 px from the left edge
+// and the data-source cards sit in one column. Tailwind's `sm:` starts at 375 px (globals.css), so the wider gutter and
+// the two-column grid start at `md:` (768 px).
+test.describe("at 390 px", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    for (const { path } of PAGES) {
+        test(`${path} keeps the 16 px phone gutter`, async ({ page }) => {
+            await page.goto(path);
+            const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+            expect(heading?.x).toBe(16);
+        });
+    }
+
+    test("the data-source cards are one column", async ({ page }) => {
+        await page.goto("/");
+        const cards = await page
+            .locator("#data-from")
+            .locator("xpath=ancestor::section")
+            .getByRole("listitem")
+            .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
+        expect(cards.length).toBeGreaterThan(1);
+        expect(new Set(cards).size).toBe(1);
+        expect(cards[0]).toBe(16);
+    });
+});

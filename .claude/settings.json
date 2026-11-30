@@ -100,6 +100,8 @@
       "Bash(pnpm --dir frontend install --no-frozen-lockfile*)",
       "Bash(pnpm --dir frontend install --fix-lockfile*)",
       "Bash(pnpm --dir frontend install --force*)",
+      "Bash(pnpm --dir frontend install --frozen-lockfile=*)",
+      "Bash(pnpm --dir frontend install --lockfile-only*)",
       "Bash(pnpm --dir frontend i *)",
       "Bash(pnpm -C *)",
       "Bash(pnpm --filter *)",

@@ -4,7 +4,7 @@ const ITEMS = ["Cost estimate", "Compare", "Tracking questions and answers per h
 
 export function ComingNext() {
     return (
-        <section aria-labelledby="coming-next" className="px-4 py-12 sm:px-8">
+        <section aria-labelledby="coming-next" className="px-4 py-12 md:px-8">
             <div className="mx-auto max-w-(--max-width-page)">
                 <div className="flex flex-col gap-3 rounded-lg border-2 border-(--color-border-complement) bg-(--color-bg-secondary) p-6">
                     <h2 id="coming-next" className="font-display text-2xl font-semibold">

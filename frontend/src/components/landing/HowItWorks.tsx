@@ -15,7 +15,7 @@ const STEPS: readonly { title: string; text: string }[] = [
 
 export function HowItWorks() {
     return (
-        <section aria-labelledby="how-it-works" className="bg-band px-4 py-12 sm:px-8">
+        <section aria-labelledby="how-it-works" className="bg-band px-4 py-12 md:px-8">
             <div className="mx-auto flex max-w-(--max-width-page) flex-col gap-6">
                 <h2 id="how-it-works" className="font-display text-2xl font-semibold">
                     How it works

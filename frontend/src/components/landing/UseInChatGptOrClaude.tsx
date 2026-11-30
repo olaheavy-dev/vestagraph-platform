@@ -3,7 +3,7 @@ import Link from "next/link";
 // The short assistant section (decision 0056; HOWTO-32 to HOWTO-34). The illustration beside the button waits for its asset.
 export function UseInChatGptOrClaude() {
     return (
-        <section aria-labelledby="in-assistant" className="bg-band px-4 py-12 sm:px-8">
+        <section aria-labelledby="in-assistant" className="bg-band px-4 py-12 md:px-8">
             <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-3">
                 <p className="text-sm font-medium tracking-wide text-(--color-accent-complement)">
                     IN YOUR OWN ASSISTANT

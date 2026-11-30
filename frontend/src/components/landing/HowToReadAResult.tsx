@@ -15,7 +15,7 @@ export function HowToReadAResult() {
         { n: 3, value: school.sourceName ?? NOT_KNOWN, href: school.sourceUrl },
     ];
     return (
-        <section aria-labelledby="how-to-read" className="px-4 py-12 sm:px-8">
+        <section aria-labelledby="how-to-read" className="px-4 py-12 md:px-8">
             <div className="mx-auto flex max-w-(--max-width-page) flex-col gap-6">
                 <h2 id="how-to-read" className="font-display text-2xl font-semibold">
                     How to read a result

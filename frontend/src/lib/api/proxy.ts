@@ -118,7 +118,7 @@ export async function forward(
         body: hasBody ? request.body : undefined,
         // A streamed request body needs half-duplex (the Fetch standard; Node's fetch insists).
         duplex: hasBody ? "half" : undefined,
-        // A redirect goes back to the browser as it is, never followed with the user's credentials.
+        // A redirect is never followed with the user's credentials; it goes back to the browser with its Location rewritten to /api/... or dropped.
         redirect: "manual",
         signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
     };

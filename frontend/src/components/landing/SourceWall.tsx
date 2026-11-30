@@ -24,12 +24,12 @@ export const SOURCES: readonly { name: string; covers?: string }[] = [
 
 export function SourceWall() {
     return (
-        <section aria-labelledby="data-from" className="px-4 py-12 sm:px-8">
+        <section aria-labelledby="data-from" className="px-4 py-12 md:px-8">
             <div className="mx-auto flex max-w-(--max-width-page) flex-col gap-6">
                 <h2 id="data-from" className="font-display text-2xl font-semibold">
                     Data from
                 </h2>
-                <ul className="grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+                <ul className="grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-4">
                     {SOURCES.map(({ name, covers }) => (
                         <li
                             key={name}

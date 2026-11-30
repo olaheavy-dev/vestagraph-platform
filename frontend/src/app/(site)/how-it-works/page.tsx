@@ -22,7 +22,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function HowItWorks() {
     return (
-        <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-8 px-4 py-8 sm:px-8 [&>*]:max-w-(--max-width-wide)">
+        <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-8 px-4 py-8 md:px-8 [&>*]:max-w-(--max-width-wide)">
             <Link
                 href="/"
                 className="text-link inline-flex min-h-11 items-center underline underline-offset-4"
