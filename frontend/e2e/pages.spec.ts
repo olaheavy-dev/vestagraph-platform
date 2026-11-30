@@ -8,6 +8,9 @@ import { test } from "./support/fixtures";
 // `shell: false` marks a page outside the shared shell (no skip link).
 const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/", status: 200, shell: true },
+    { path: "/area", status: 200, shell: true },
+    { path: "/about-the-data", status: 200, shell: true },
+    { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },
     { path: "/a-page-that-does-not-exist", status: 404, shell: false },
 ];
 
