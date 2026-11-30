@@ -22,6 +22,9 @@ export const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
     // The container ships the minimal standalone server (`node server.js`).
     output: "standalone",
+    // No image optimiser: it needs sharp (libvips, LGPL), which is not installed (register line BE-47).
+    // Resize images at build time if ever needed.
+    images: { unoptimized: true },
     // No X-Powered-By: it tells a scanner which framework to try.
     poweredByHeader: false,
     // Next.js 16's caching model: pages are static unless they read request data or opt out.
