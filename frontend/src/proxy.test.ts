@@ -46,7 +46,7 @@ describe("the proxy", () => {
         );
     });
 
-    it.each(["/", "/courses/42", "/apiary", "/account"])("runs for the page %s", (url) => {
+    it.each(["/", "/homes/42", "/apiary", "/account"])("runs for the page %s", (url) => {
         expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
     });
 

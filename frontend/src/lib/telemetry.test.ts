@@ -60,8 +60,8 @@ describe("telemetry", () => {
 
     it("names the service web unless OTEL_SERVICE_NAME says otherwise", () => {
         expect(telemetryConfig({}).serviceName).toBe("web");
-        expect(telemetryConfig({ OTEL_SERVICE_NAME: "course-lens-web" }).serviceName).toBe(
-            "course-lens-web",
+        expect(telemetryConfig({ OTEL_SERVICE_NAME: "vestagraph-web" }).serviceName).toBe(
+            "vestagraph-web",
         );
     });
 });
