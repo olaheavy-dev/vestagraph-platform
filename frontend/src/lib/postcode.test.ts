@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { isCompletePostcode, normalisePostcode } from "./postcode";
 
-// The worked cases (register line FE-90) were worked out by hand from the pattern, not from this code.
+// The worked cases (register line FE-90) were worked out by hand from the official pattern, not from this code.
 interface Case {
     id: string;
     input: string;
