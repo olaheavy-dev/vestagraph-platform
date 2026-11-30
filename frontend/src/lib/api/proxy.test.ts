@@ -123,12 +123,42 @@ describe("the API proxy", () => {
         expect(response.headers.get("x-request-id")).toBe("r");
     });
 
-    it("hands a redirect back instead of following it", async () => {
+    it("hands a redirect back instead of following it, with a Location that stays in /api", async () => {
+        answer = (respond) => respond(307, { location: `${baseUrl}/v1/other?x=1` });
+        const response = await call(["v1", "me"]);
+        expect(response.status).toBe(307);
+        expect(response.headers.get("location")).toBe("/api/v1/other?x=1");
+        expect(seen).toHaveLength(1);
+    });
+
+    it("rewrites a relative Location against the backend's own address", async () => {
+        answer = (respond) => respond(303, { location: "/v1/created/7" });
+        const response = await call(["v1", "me"]);
+        expect(response.headers.get("location")).toBe("/api/v1/created/7");
+    });
+
+    it("drops a Location that points anywhere outside the API", async () => {
         answer = (respond) => respond(307, { location: "https://elsewhere.example/" });
         const response = await call(["v1", "me"]);
         expect(response.status).toBe(307);
-        expect(response.headers.get("location")).toBe("https://elsewhere.example/");
-        expect(seen).toHaveLength(1);
+        expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("sets a locked-down Content-Security-Policy on every answer", async () => {
+        const csp = "default-src 'none'; frame-ancestors 'none'; sandbox";
+        expect((await call(["v1", "me"])).headers.get("content-security-policy")).toBe(csp);
+        answer = (respond) =>
+            respond(
+                200,
+                { "content-security-policy": "default-src *", "content-type": "text/html" },
+                "<p>x</p>",
+            );
+        expect((await call(["v1", "me"])).headers.get("content-security-policy")).toBe(csp);
+        const refused = await forward(new Request("http://frontend.test/api/x"), [".."], {
+            baseUrl,
+            credentials: {},
+        });
+        expect(refused.headers.get("content-security-policy")).toBe(csp);
     });
 
     it.each([[[".."]], [["v1", "..", "admin"]], [["v1", "a/b"]], [["v1", "a\\b"]], [[]]])(

@@ -31,9 +31,9 @@ describe("the security headers", () => {
 });
 
 describe("the coding-agent settings", () => {
-    it("keep the docs block in AGENTS.md and leave agent feedback off", async () => {
+    it("write no AGENTS.md block and leave agent feedback off", async () => {
         const { default: nextConfig } = await import("./next.config");
-        expect(nextConfig.agentRules).not.toBe(false);
+        expect(nextConfig.agentRules).toBe(false);
         expect(nextConfig.experimental?.agentFeedback).toBe(false);
     });
 });

@@ -36,7 +36,11 @@ const DROPPED_RESPONSE_HEADERS = [
     "set-cookie",
 ];
 
-// The backend gives up on a request well before this (its statement timeout is 30 s).
+// Proxied answers are data for fetch, never pages: if one is ever opened in a tab, the browser
+// runs nothing from it, loads nothing and refuses to put it in a frame.
+const RESPONSE_CSP = "default-src 'none'; frame-ancestors 'none'; sandbox";
+
+// How long the proxy waits before it answers 504.
 export const TIMEOUT_MS = 60_000;
 
 export type ProxyOptions = {
@@ -54,7 +58,11 @@ export function problem(status: number, title: string, detail: string): Response
         { type: "about:blank", title, status, detail },
         {
             status,
-            headers: { "content-type": "application/problem+json", "cache-control": "no-store" },
+            headers: {
+                "content-type": "application/problem+json",
+                "cache-control": "no-store",
+                "content-security-policy": RESPONSE_CSP,
+            },
         },
     );
 }
@@ -62,6 +70,21 @@ export function problem(status: number, title: string, detail: string): Response
 /** A path segment that could climb out of the API's base path, or address no resource. */
 function unsafe(segment: string): boolean {
     return segment === "" || segment === "." || segment === ".." || /[/\\]/.test(segment);
+}
+
+/**
+ * A backend redirect target, as the browser should follow it: `/api/...` for an address inside the
+ * API, and none at all for anything else (the backend's own address must not reach the browser).
+ */
+function apiLocation(location: string, target: URL, base: string): string | null {
+    let resolved: URL;
+    try {
+        resolved = new URL(location, target);
+    } catch {
+        return null;
+    }
+    if (!resolved.href.startsWith(base)) return null;
+    return `/api/${resolved.href.slice(base.length)}`;
 }
 
 export async function forward(
@@ -112,6 +135,13 @@ export async function forward(
 
     const responseHeaders = new Headers(upstream.headers);
     for (const name of DROPPED_RESPONSE_HEADERS) responseHeaders.delete(name);
+    responseHeaders.set("content-security-policy", RESPONSE_CSP);
+    const location = responseHeaders.get("location");
+    if (location !== null) {
+        const through = apiLocation(location, target, base);
+        if (through === null) responseHeaders.delete("location");
+        else responseHeaders.set("location", through);
+    }
     return new Response(upstream.body, {
         status: upstream.status,
         statusText: upstream.statusText,

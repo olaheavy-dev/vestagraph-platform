@@ -93,7 +93,18 @@
       "Bash(gh api --method POST *)",
       "Bash(gh api --method DELETE *)",
       "Bash(gh repo edit *)",
-      "Bash(gh api *environments*)"
+      "Bash(gh api *environments*)",
+      "Bash(pnpm install *)",
+      "Bash(pnpm i *)",
+      "Bash(pnpm --dir frontend install)",
+      "Bash(pnpm --dir frontend install --no-frozen-lockfile*)",
+      "Bash(pnpm --dir frontend install --fix-lockfile*)",
+      "Bash(pnpm --dir frontend install --force*)",
+      "Bash(pnpm --dir frontend i *)",
+      "Bash(pnpm -C *)",
+      "Bash(pnpm --filter *)",
+      "Bash(npx *)",
+      "Bash(pnpx *)"
     ],
     "deny": [
       "Bash(cat *.env*)",

@@ -1,9 +1,9 @@
 /**
- * The frontend's OpenTelemetry settings (src/instrumentation.ts registers them), matching the
- * backend's: traces go over OTLP HTTP/protobuf to OTEL_EXPORTER_OTLP_ENDPOINT (traces at
- * /v1/traces) with OTEL_EXPORTER_OTLP_HEADERS, and health checks are left out so probes don't
- * drown the real traffic. Calls to the backend carry the W3C traceparent header, so a request's
- * spans in the frontend and in the API form one trace.
+ * The frontend's OpenTelemetry settings (src/instrumentation.ts registers them). Like the API
+ * (decision 0014), exporting is always off, whatever the environment says: `spanProcessors` is
+ * an empty list, so @vercel/otel creates no exporter, even when OTEL_EXPORTER_OTLP_ENDPOINT is
+ * set. Health checks are left out of sampling, in case export is ever turned on by a new
+ * decision. Calls to the backend carry the W3C traceparent header.
  */
 import {
     AlwaysOnSampler,
@@ -40,6 +40,8 @@ export function telemetryConfig(env: Env): Configuration {
     const backend = env.API_BASE_URL?.replace(/\/*$/, "/");
     return {
         serviceName: env.OTEL_SERVICE_NAME || "web",
+        // No span processors (not "auto"): nothing is exported, whatever the environment says.
+        spanProcessors: [],
         // Every trace is kept, as the backend keeps them, and a span whose caller sampled follows its
         // caller; to keep a fraction, use a TraceIdRatioBasedSampler as the root. The health check
         // filter goes outside: a parent-based sampler never asks its root when the caller (a probe

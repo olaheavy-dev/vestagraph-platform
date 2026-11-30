@@ -4,7 +4,8 @@ import type { paths } from "./schema";
 
 /**
  * The typed API client for Client Components. It calls the frontend's own `/api` proxy, which
- * adds the signed-in user's credentials on the server, so the browser never holds them:
+ * forwards to the backend on the server. There is no sign-in in the pilot (decision 0063); if
+ * there ever is, the proxy will add the credentials server-side so the browser never holds them:
  *
  *     const { data, error } = await api.GET("/healthz");
  */

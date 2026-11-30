@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 
 export type Fragment = { kind: "none" } | { kind: "sample" } | { kind: "postcode"; value: string };
 
@@ -34,11 +35,13 @@ export function AreaFragment() {
     );
     const fragment = readFragment(hash);
     if (fragment.kind === "sample") return <p className="font-medium">Sample data</p>;
-    if (fragment.kind === "postcode") {
+    // Only a complete postcode is shown back, in its tidy form: any other text in the fragment (a long
+    // string, markup, someone else's text in a shared link) is never put on the page.
+    if (fragment.kind === "postcode" && isCompletePostcode(fragment.value)) {
         return (
             <p>
                 <span className="font-medium">Postcode</span>{" "}
-                <span className="[overflow-wrap:anywhere]">{fragment.value}</span>
+                <span>{normalisePostcode(fragment.value)}</span>
             </p>
         );
     }

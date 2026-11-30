@@ -64,4 +64,15 @@ describe("telemetry", () => {
             "vestagraph-web",
         );
     });
+
+    it("never sets up an exporter, whatever the environment says", () => {
+        const config = telemetryConfig({
+            OTEL_EXPORTER_OTLP_ENDPOINT: "http://collector:4318",
+            OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "http://collector:4318/v1/traces",
+        });
+        expect(config.spanProcessors).toEqual([]);
+        expect(config.traceExporter).toBeUndefined();
+        expect(config.metricReaders).toBeUndefined();
+        expect(config.logRecordProcessors).toBeUndefined();
+    });
 });

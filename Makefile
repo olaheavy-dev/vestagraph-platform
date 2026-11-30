@@ -17,7 +17,7 @@ help:
 	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
 	@echo "  build = mypy and the web app's types and production build; format-check = ruff format --check and Prettier"
 	@echo "  lint = ruff check, import-linter, pnpm peers check and ESLint; test = pytest with coverage, Vitest and the Playwright e2e tests"
-	@echo "  frontend-generate = the web app's generated types (filled in by a later task); frontend-e2e = Playwright against the production build"
+	@echo "  frontend-generate = the web app's generated types and three data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
 	@echo "  mutate = mutmut mutation testing of the Python cost engine (about a minute; not part of check or CI)"
 
 # Locked mode: fails if uv.lock is out of date.
@@ -79,7 +79,7 @@ test: build
 # The in-scope @ui scenarios of docs/specs (playwright-bdd, frontend/e2e/in-scope.ts) and the plain Playwright tests, with axe, in four
 # projects (light and dark at 390 and 1440 px). `bddgen` writes the test files into frontend/.features-gen first; Playwright's web
 # server then runs `next build` and the standalone server, so this needs no earlier `make build`. No Docker and no screenshot
-# comparison here (ruling R4 of the web app shell plan).
+# comparison here (pixels differ by machine; web app shell plan).
 frontend-e2e:
 	$(FRONTEND) e2e
 
@@ -97,9 +97,9 @@ generate: restore
 	uv run --locked python -m vestagraph_api.openapi_file
 	$(MAKE) frontend-generate
 
-# Stops leftover Next.js test servers started from frontend/ (register line WW-27); touches no other process.
+# Stops the leftover Playwright e2e server (standalone Next.js, started from frontend/; register line WW-27); touches no other process.
 stop-test-servers:
-	uv run python tools/stop_test_servers.py
+	uv run --locked python tools/stop_test_servers.py
 
 # The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of three
 # data files, all from frontend/scripts/generate-types.mjs. It reads packages/vestagraph-api/openapi.json and
