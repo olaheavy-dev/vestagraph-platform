@@ -9,6 +9,7 @@ import { test } from "./support/fixtures";
 const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/", status: 200, shell: true },
     { path: "/how-it-works", status: 200, shell: true },
+    { path: "/privacy", status: 200, shell: true },
     { path: "/area", status: 200, shell: true },
     { path: "/about-the-data", status: 200, shell: true },
     { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },

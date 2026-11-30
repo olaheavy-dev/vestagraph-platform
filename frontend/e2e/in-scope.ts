@@ -39,6 +39,7 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-25",
     "LAND-26",
     ...ids("HOW", 1, 14),
+    ...ids("PRIV", 1, 21),
 ];
 
 /**

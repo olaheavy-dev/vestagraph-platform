@@ -9,4 +9,15 @@ describe("Placeholder", () => {
         expect(el.className).toContain("border-dashed");
         expect(el.className).toContain("text-tertiary");
     });
+
+    it("marks the one draft-wording line, and no other box", () => {
+        render(
+            <>
+                <Placeholder text="Draft line" draft />
+                <Placeholder text="Legal part" />
+            </>,
+        );
+        expect(screen.getByText("Draft line")).toHaveAttribute("data-draft");
+        expect(screen.getByText("Legal part")).not.toHaveAttribute("data-draft");
+    });
 });
