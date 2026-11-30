@@ -73,8 +73,22 @@ test("at 320 px wide and the Larger text size the header does not scroll sideway
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "Display" }).click();
     await page.getByRole("radio", { name: "Larger" }).click();
-    const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+    const { overflow, culprits } = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        const culprits = [...document.querySelectorAll("body *")]
+            .map((el) => ({ el, right: el.getBoundingClientRect().right }))
+            // Past the edge, or holding text wider than its own box (visually hidden 1 px elements excluded).
+            .filter(
+                ({ el, right }) =>
+                    right > width + 0.5 ||
+                    (el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1),
+            )
+            .map(
+                ({ el, right }) =>
+                    `<${el.tagName.toLowerCase()} class="${String(el.getAttribute("class")).slice(0, 60)}"> "${(el.textContent ?? "").trim().slice(0, 30)}" right=${right.toFixed(1)} (viewport ${width})`,
+            );
+        return { overflow: document.documentElement.scrollWidth - width, culprits };
+    });
+    expect(culprits).toEqual([]);
     expect(overflow).toBeLessThanOrEqual(0);
 });

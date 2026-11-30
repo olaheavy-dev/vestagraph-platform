@@ -25,17 +25,17 @@ export function DisplayPanel() {
             </Button>
             <Popover
                 placement="bottom end"
-                className="text-ink max-w-[calc(100vw-2rem)] rounded-lg border border-(--color-border-primary) bg-(--color-bg-secondary) p-4 shadow-(--shadow-md)"
+                className="text-ink w-max max-w-[calc(100vw-1.5rem)] min-w-0 rounded-lg border border-(--color-border-primary) bg-(--color-bg-secondary) p-4 shadow-(--shadow-md)"
             >
                 <Dialog aria-label="Display" className="flex flex-col gap-4 outline-none">
                     <Heading slot="title" className="sr-only">
                         Display
                     </Heading>
-                    <div className="flex flex-col gap-2">
+                    <div className="flex min-w-0 flex-col gap-2">
                         <span className="text-sm font-medium">Theme</span>
                         <ThemeControl value={theme} onChange={setTheme} />
                     </div>
-                    <div className="flex flex-col gap-2">
+                    <div className="flex min-w-0 flex-col gap-2">
                         <span className="text-sm font-medium">Text size</span>
                         <TextSizeControl value={size} onChange={setSize} />
                     </div>

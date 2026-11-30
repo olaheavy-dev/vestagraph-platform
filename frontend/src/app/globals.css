@@ -32,6 +32,8 @@
         font-weight: var(--font-weight-body);
         line-height: var(--line-height-normal);
         font-variant-numeric: var(--font-variant-figures);
+        /* A long word wraps instead of scrolling the page sideways (WCAG 1.4.10 reflow). */
+        overflow-wrap: break-word;
     }
 
     /* The text-size control (a choice lasts for this page view only). Everything is in rem, so it all scales. */

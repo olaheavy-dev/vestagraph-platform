@@ -31,13 +31,13 @@ export function SegmentedControl<T extends string>({
                 const [next] = [...keys];
                 if (next !== undefined) onChange(String(next) as T);
             }}
-            className="inline-flex overflow-hidden rounded-md border border-(--color-border-strong)"
+            className="flex w-full max-w-full min-w-0 flex-wrap gap-1"
         >
             {choices.map(({ value: id, label: text }) => (
                 <ToggleButton
                     key={id}
                     id={id}
-                    className="text-ink data-[hovered]:bg-well data-[selected]:bg-action data-[selected]:text-on-action inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-3 text-sm outline-offset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-border-focus)"
+                    className="text-ink data-[hovered]:bg-well data-[selected]:bg-action data-[selected]:text-on-action inline-flex min-h-11 min-w-11 flex-auto cursor-pointer items-center justify-center rounded-md border border-(--color-border-strong) px-2 text-center text-sm outline-offset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-border-focus)"
                 >
                     {text}
                 </ToggleButton>
