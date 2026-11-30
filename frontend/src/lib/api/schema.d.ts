@@ -137,6 +137,19 @@ export interface components {
           outcome: "meets" | "misses" | "not-known" | "not-known-beyond-search";
           nearestRecordId: string | null;
         }[];
+        /** @description The hero card's places (FE-95 as corrected, FE-97): the nearest record of each Nearby kind, the four closest kinds, and the count of other Nearby records within the ring. */
+        nearbyPlaces: {
+          ringMetres: number;
+          ringDisplay: string;
+          places: {
+            recordId: string;
+            /** @enum {unknown} */
+            kind: "transport" | "shops" | "health" | "parks" | "schools";
+            metres: number | string;
+            display: string;
+          }[];
+          moreNearby: number;
+        };
       };
       /** Records */
       records: ({

@@ -488,7 +488,38 @@
           "outcome": "meets",
           "nearestRecordId": "NB1-4XY-AREA-TRANSPORT-STOP-2"
         }
-      ]
+      ],
+      "nearbyPlaces": {
+        "ringMetres": 800,
+        "ringDisplay": "800 m",
+        "places": [
+          {
+            "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-1",
+            "kind": "transport",
+            "metres": 120,
+            "display": "120 m"
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-3",
+            "kind": "health",
+            "metres": 250,
+            "display": "250 m"
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-1",
+            "kind": "shops",
+            "metres": 400,
+            "display": "400 m"
+          },
+          {
+            "recordId": "NB1-4XY-AREA-SCHOOL-1",
+            "kind": "schools",
+            "metres": 450,
+            "display": "450 m"
+          }
+        ],
+        "moreNearby": 4
+      }
     },
     {
       "postcode": "NB7 1RR",
@@ -877,7 +908,26 @@
           "outcome": "not-known",
           "nearestRecordId": null
         }
-      ]
+      ],
+      "nearbyPlaces": {
+        "ringMetres": 800,
+        "ringDisplay": "800 m",
+        "places": [
+          {
+            "recordId": "NB7-1RR-AREA-TRANSPORT-STOP-1",
+            "kind": "transport",
+            "metres": 2400,
+            "display": "1.5 miles"
+          },
+          {
+            "recordId": "NB7-1RR-AREA-SCHOOL-1",
+            "kind": "schools",
+            "metres": 4600,
+            "display": "2.9 miles"
+          }
+        ],
+        "moreNearby": 0
+      }
     }
   ]
 }

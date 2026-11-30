@@ -498,6 +498,75 @@
                   ]
                 },
                 "type": "array"
+              },
+              "nearbyPlaces": {
+                "properties": {
+                  "ringMetres": {
+                    "type": "integer",
+                    "minimum": 1.0
+                  },
+                  "ringDisplay": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "places": {
+                    "items": {
+                      "properties": {
+                        "recordId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "kind": {
+                          "enum": [
+                            "transport",
+                            "shops",
+                            "health",
+                            "parks",
+                            "schools"
+                          ]
+                        },
+                        "metres": {
+                          "oneOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^-?[0-9]+\\.[0-9]+$"
+                            }
+                          ]
+                        },
+                        "display": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "recordId",
+                        "kind",
+                        "metres",
+                        "display"
+                      ]
+                    },
+                    "type": "array",
+                    "maxItems": 4
+                  },
+                  "moreNearby": {
+                    "type": "integer",
+                    "minimum": 0.0
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "ringMetres",
+                  "ringDisplay",
+                  "places",
+                  "moreNearby"
+                ],
+                "description": "The hero card's places (FE-95 as corrected, FE-97): the nearest record of each Nearby kind, the four closest kinds, and the count of other Nearby records within the ring."
               }
             },
             "additionalProperties": false,
@@ -508,7 +577,8 @@
               "topics",
               "distances",
               "busesPerHour",
-              "priorities"
+              "priorities",
+              "nearbyPlaces"
             ],
             "title": "Result"
           },
