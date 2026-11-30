@@ -163,7 +163,7 @@ After merging, post a one-line summary for the founder: what merged, and any fol
 
 ## Commands
 
-Run from the repository root. Needs [uv](https://docs.astral.sh/uv/) 0.13.7 or later (below 0.14; `pyproject.toml` enforces it; uv installs Python 3.14 itself) and GNU Make; works on macOS and Linux. The web app in `frontend/` also needs Node 26 (`.node-version`) and [pnpm](https://pnpm.io/installation) 12 (the `packageManager` field in `frontend/package.json`); `make restore` installs its packages and Playwright's Chromium. The backend is Python (decision 0049; the .NET stack was removed in port step P8) and the web app is TypeScript (from the founder's `house-template-nextjs`, #86).
+Run from the repository root. Needs [uv](https://docs.astral.sh/uv/) 0.13.7 or later (below 0.14; `pyproject.toml` enforces it; uv installs Python 3.14 itself) and GNU Make; works on macOS and Linux. The web app in `frontend/` also needs Node 26 (`.node-version`) and [pnpm](https://pnpm.io/installation) 12 (the `packageManager` field in `frontend/package.json`); `make restore` installs its packages and Playwright's Chromium. The backend is Python (decision 0049; the .NET stack was removed in port step P8) and the web app is TypeScript (from the founder's `house-template-nextjs`, #86). A sandbox that cannot reach Playwright's download host may set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a local Chromium: `make restore` then skips the download and the end-to-end tests use that browser. CI never sets it.
 
 | Command | What it does |
 |---|---|
