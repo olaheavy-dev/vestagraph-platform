@@ -30,13 +30,47 @@ def is_under(cwd: str, root: Path) -> bool:
     return path == root or root in path.parents
 
 
-def select(processes: list[tuple[int, str, str]], root: Path, own_pid: int) -> list[int]:
-    """PIDs of (pid, name, cwd) entries that are servers working under `root`, never `own_pid`."""
+def select(
+    processes: list[tuple[int, str, str]], root: Path, excluded: frozenset[int]
+) -> list[int]:
+    """PIDs of (pid, name, cwd) entries that are servers working under `root`.
+
+    `excluded` holds this script's PID and every ancestor's, so it never stops its caller.
+    """
     return [
         pid
         for pid, name, cwd in processes
-        if pid != own_pid and is_server_name(name) and is_under(cwd, root)
+        if pid not in excluded and is_server_name(name) and is_under(cwd, root)
     ]
+
+
+def _parent_of(pid: int) -> int:
+    """The parent PID of `pid`, or 0 when it cannot be read."""
+    if Path("/proc/self").exists():
+        try:
+            for line in Path(f"/proc/{pid}/status").read_text(encoding="utf-8").splitlines():
+                if line.startswith("PPid:"):
+                    return int(line.split()[1])
+        except OSError, ValueError, IndexError:
+            return 0
+        return 0
+    out = subprocess.run(  # noqa: S603
+        ["ps", "-o", "ppid=", "-p", str(pid)],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    return int(out) if out.isdigit() else 0
+
+
+def protected_pids() -> frozenset[int]:
+    """This process and its whole parent chain up to PID 1."""
+    chain: set[int] = set()
+    pid = os.getpid()
+    while pid > 0 and pid not in chain:
+        chain.add(pid)
+        pid = _parent_of(pid)
+    return frozenset(chain)
 
 
 def _linux_processes() -> list[tuple[int, str, str]]:
@@ -79,7 +113,7 @@ def _macos_processes() -> list[tuple[int, str, str]]:
 
 def main() -> int:
     processes = _linux_processes() if Path("/proc/self").exists() else _macos_processes()
-    pids = select(processes, FRONTEND, os.getpid())
+    pids = select(processes, FRONTEND, protected_pids())
     for pid in pids:
         try:
             os.kill(pid, signal.SIGTERM)

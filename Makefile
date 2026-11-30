@@ -99,7 +99,7 @@ generate: restore
 
 # Stops leftover Next.js test servers started from frontend/ (register line WW-27); touches no other process.
 stop-test-servers:
-	python3 tools/stop_test_servers.py
+	uv run python tools/stop_test_servers.py
 
 # The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of three
 # data files, all from frontend/scripts/generate-types.mjs. It reads packages/vestagraph-api/openapi.json and
