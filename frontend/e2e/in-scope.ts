@@ -26,7 +26,22 @@ export const IN_SCOPE: readonly string[] = [
  */
 export const IMPLEMENTED: readonly string[] = ["LAND-25"];
 
-/** A Playwright `grep` that matches a test title containing any of the IDs as a whole word. */
+/**
+ * The titles of the two features, as playwright-bdd puts them in a test's full title just before the scenario's
+ * own title (checked against the feature files by in-scope.test.ts).
+ */
+export const FEATURE_TITLES: readonly string[] = [
+    "Landing",
+    "How it works, Privacy and Accessibility (the pilot's three public pages)",
+];
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * A Playwright `grep` that selects a scenario by the ID its title starts with. The ID must come straight after
+ * its feature's title, so a title that only mentions another ID (PRIV-02's mentions PRIV-19) is not selected.
+ */
 export function grepFor(scenarioIds: readonly string[]): RegExp {
-    return new RegExp(`\\b(?:${scenarioIds.join("|")})\\b`);
+    const features = FEATURE_TITLES.map(escape).join("|");
+    return new RegExp(`(?:${features})\\s(?:\u203a\\s)?(?:${scenarioIds.join("|")})\\s`);
 }

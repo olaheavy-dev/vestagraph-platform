@@ -1,14 +1,12 @@
 import { expect } from "@playwright/test";
-import { checkPage } from "../support/a11y";
 import { Given, Then, When } from "../support/fixtures";
 
-// Steps shared by the shell's scenarios. Every "on the ... page" step ends with checkPage, so each page a scenario
-// opens is checked with axe, target sizes, the skip link and sideways scroll in the project's theme and width.
+// Steps shared by the shell's scenarios. Page-wide checks (axe, target sizes, skip link, sideways scroll, CSP) run once per page in
+// pages.spec.ts, not here; a step only makes its own assertions plus the cheap "one h1" check.
 
-Given("the user is on the landing page", async ({ page, theme, width }) => {
+Given("the user is on the landing page", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await checkPage(page, { theme, width });
 });
 
 When("the user reaches the footer", async ({ page }) => {

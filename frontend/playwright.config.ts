@@ -55,6 +55,19 @@ export default defineConfig({
                 width,
             },
         })),
+        // The page checks (pages.spec.ts), once per page in each of the four variants.
+        ...VARIANTS.map(({ theme, width }) => ({
+            name: `pages-${theme}-${width}`,
+            testDir: "./e2e",
+            testMatch: ["pages.spec.ts"],
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: { width, height: 900 },
+                colorScheme: theme,
+                theme,
+                width,
+            },
+        })),
         // Plain Playwright tests (not scenarios): the security headers and CSP, and the theme and text-size controls.
         {
             name: "plain",

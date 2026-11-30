@@ -20,15 +20,32 @@ const CONTROLS =
  * 3. The first Tab from the top focuses the skip link, and Enter moves focus to `#main`.
  * 4. No sideways scroll at 320 px wide, and none at the "Larger" text size (set with data-text-size="larger" on
  *    <html>, as the Display panel does; theme.spec.ts covers choosing it through the panel).
- * The page must already be loaded. The page's width, theme and text size are put back afterwards.
+ * 0. A CSP violation or an uncaught page error while the page loads fails the check.
+ * The page must already be loaded; `shell: false` (the 404 page, which sits outside the shared shell) skips step 3. The page's width, theme and text size are put back afterwards.
  */
 export async function checkPage(
     page: Page,
-    opts: { theme: "light" | "dark"; width: 390 | 1440 },
+    opts: { theme: "light" | "dark"; width: 390 | 1440; shell?: boolean },
 ): Promise<void> {
-    const { theme, width } = opts;
+    const { theme, width, shell = true } = opts;
     const label = `(${theme}, ${width} px)`;
+
+    // 0. Reload with listeners on, so a CSP violation or an uncaught error while the page loads fails the check.
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(`error: ${error.message}`));
+    await page.addInitScript(() => {
+        document.addEventListener("securitypolicyviolation", (event) => {
+            console.error(`CSP ${event.violatedDirective} ${event.blockedURI}`);
+        });
+    });
+    page.on("console", (message) => {
+        if (message.type() === "error" && message.text().startsWith("CSP ")) {
+            problems.push(message.text());
+        }
+    });
+    await page.reload();
     await page.waitForLoadState("networkidle");
+    expect(problems, `CSP violations and page errors ${label}`).toEqual([]);
 
     // 1. axe.
     const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
@@ -56,27 +73,31 @@ export async function checkPage(
     expect(small, `controls under ${MIN_TARGET}x${MIN_TARGET} px ${label}`).toEqual([]);
 
     // 3. Skip link: first Tab from the top, then Enter.
-    await page.evaluate(() => {
-        window.scrollTo(0, 0);
-        (document.activeElement as HTMLElement | null)?.blur();
-    });
-    await page.keyboard.press("Tab");
-    await expect(
-        page.getByRole("link", { name: "Skip to main content" }),
-        `first Tab focuses the skip link ${label}`,
-    ).toBeFocused();
-    const skipBox = await page.getByRole("link", { name: "Skip to main content" }).boundingBox();
-    expect(skipBox?.width, `skip link width when focused ${label}`).toBeGreaterThanOrEqual(
-        MIN_TARGET,
-    );
-    expect(skipBox?.height, `skip link height when focused ${label}`).toBeGreaterThanOrEqual(
-        MIN_TARGET,
-    );
-    await page.keyboard.press("Enter");
-    await expect(
-        page.locator("#main"),
-        `Enter on the skip link focuses #main ${label}`,
-    ).toBeFocused();
+    if (shell) {
+        await page.evaluate(() => {
+            window.scrollTo(0, 0);
+            (document.activeElement as HTMLElement | null)?.blur();
+        });
+        await page.keyboard.press("Tab");
+        await expect(
+            page.getByRole("link", { name: "Skip to main content" }),
+            `first Tab focuses the skip link ${label}`,
+        ).toBeFocused();
+        const skipBox = await page
+            .getByRole("link", { name: "Skip to main content" })
+            .boundingBox();
+        expect(skipBox?.width, `skip link width when focused ${label}`).toBeGreaterThanOrEqual(
+            MIN_TARGET,
+        );
+        expect(skipBox?.height, `skip link height when focused ${label}`).toBeGreaterThanOrEqual(
+            MIN_TARGET,
+        );
+        await page.keyboard.press("Enter");
+        await expect(
+            page.locator("#main"),
+            `Enter on the skip link focuses #main ${label}`,
+        ).toBeFocused();
+    }
 
     // 4. No sideways scroll at 320 px, and at the Larger text size (at this width and at 320 px).
     const sideways = () =>

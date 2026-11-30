@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { grepFor, IMPLEMENTED, IN_SCOPE } from "./in-scope";
+import { FEATURE_TITLES, grepFor, IMPLEMENTED, IN_SCOPE } from "./in-scope";
 
 // The two specification files the harness reads in place (playwright.config.ts).
 const FEATURE_FILES = [
@@ -52,9 +52,38 @@ describe("in-scope @ui scenarios", () => {
         expect(IMPLEMENTED.filter((id) => !IN_SCOPE.includes(id))).toEqual([]);
     });
 
-    it("selects whole IDs only: LAND-1 does not match LAND-13", () => {
-        expect(grepFor(["LAND-13"]).test("LAND-13 the how-to")).toBe(true);
-        expect(grepFor(["LAND-13"]).test("LAND-130 something")).toBe(false);
-        expect(grepFor(["LAND-01"]).test("LAND-013 something")).toBe(false);
+    it("names both features as the files do", () => {
+        for (const title of FEATURE_TITLES) {
+            const found = FEATURE_FILES.some((file) =>
+                readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8")
+                    .split("\n")
+                    .some((line) => line.trim() === `Feature: ${title}`),
+            );
+            expect(found, title).toBe(true);
+        }
+    });
+
+    it("selects a scenario by the ID its title starts with, not by an ID its title mentions", () => {
+        const feature = FEATURE_TITLES[1];
+        const priv02 = readFileSync(
+            fileURLToPath(new URL(FEATURE_FILES[1] ?? "", import.meta.url)),
+            "utf8",
+        )
+            .split("\n")
+            .find((line) => line.trim().startsWith("Scenario: PRIV-02 "))
+            ?.trim()
+            .replace("Scenario: ", "");
+        expect(priv02).toContain("PRIV-19");
+        // The test's full title in the list reporter: project, file, feature, scenario.
+        const full = (title: string, project = "light-390") =>
+            `[${project}] \u203a pilot/public-pages.feature.spec.js:9:7 \u203a ${feature} \u203a ${title}`;
+        expect(grepFor(["PRIV-19"]).test(full(priv02 ?? ""))).toBe(false);
+        expect(grepFor(["PRIV-02"]).test(full(priv02 ?? ""))).toBe(true);
+        // The same without the separators (the title path joined by spaces).
+        expect(grepFor(["PRIV-19"]).test(`${feature} ${priv02}`)).toBe(false);
+        expect(grepFor(["PRIV-02"]).test(`${feature} ${priv02}`)).toBe(true);
+        expect(grepFor(["LAND-13"]).test("Landing LAND-13 the how-to")).toBe(true);
+        expect(grepFor(["LAND-13"]).test("Landing LAND-130 something")).toBe(false);
+        expect(grepFor(["LAND-01"]).test("Landing LAND-013 something")).toBe(false);
     });
 });
