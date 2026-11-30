@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 import { Given, Then, When } from "../support/fixtures";
 
 // The landing page's own scenarios: the search box (LAND-01 to LAND-04). Page-wide checks run once per page in pages.spec.ts.
@@ -8,7 +8,7 @@ const BOX = "Postcode, town or city";
 const DESKTOP_MIN = 768;
 
 // Requests made after the postcode was typed, per page, for the "never in a request" check (Review Focus 1 and 2).
-const requestsAfterTyping = new WeakMap<Page, string[]>();
+const requestsAfterTyping = new WeakMap<Page, Request[]>();
 
 Given("the user is not signed in", async () => {
     // The pilot has no sign-in, so a visitor is never signed in; nothing to set up.
@@ -85,12 +85,12 @@ Then(
 
 // LAND-03
 When("the user checks a complete postcode", async ({ page }) => {
-    const seen: string[] = [];
+    const seen: Request[] = [];
     requestsAfterTyping.set(page, seen);
     const field = page.getByLabel(BOX, { exact: true });
+    // Listen before typing, so a request sent while the text is typed is caught too; the page itself was loaded already.
+    page.on("request", (request) => seen.push(request));
     await field.fill(" nb1  4xy ");
-    // Only what is sent from here on counts: the page itself was loaded before the postcode existed.
-    page.on("request", (request) => seen.push(`${request.url()} ${request.postData() ?? ""}`));
     await field.press("Enter");
     await page.waitForURL(/\/area#postcode=/);
 });
@@ -104,8 +104,10 @@ Then(
         expect(url.search).toBe("");
         await expect(page.getByText("NB1 4XY")).toBeVisible();
         // The fragment never reaches a server: no request after typing holds the postcode, in either case.
+        // The URL, the body and every header (the Referer among them) are checked.
         for (const request of requestsAfterTyping.get(page) ?? []) {
-            expect(request).not.toMatch(/4XY|4xy/);
+            const sent = `${request.url()} ${request.postData() ?? ""} ${JSON.stringify(await request.allHeaders())}`;
+            expect(sent, request.url()).not.toMatch(/4XY|4xy/);
         }
     },
 );

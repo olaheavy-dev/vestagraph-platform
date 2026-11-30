@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vestagraph.invalid/schema/postcode-format-cases.schema.json",
   "title": "Postcode format cases (test-cases/postcode-format.json)",
-  "description": "Independently worked examples for the landing search box's complete-postcode rule (register line FE-90). input is the text typed; complete says whether the rule accepts it once trimmed, upper-cased and white space collapsed; normalised is the text handed to Check an area, present only for a complete postcode.",
+  "description": "Independently worked examples for the landing search box's complete-postcode rule (register line FE-90). input is the text typed; complete says whether the rule accepts it once upper-cased and stripped of white space (and spaced before its last three characters); normalised is the text handed to Check an area, present only for a complete postcode.",
   "type": "object",
   "required": [
     "formatVersion",

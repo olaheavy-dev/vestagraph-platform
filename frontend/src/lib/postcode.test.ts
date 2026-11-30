@@ -34,7 +34,8 @@ describe("the complete-postcode rule", () => {
         },
     );
 
-    it("normalisePostcode leaves text that is not a postcode readable, upper-cased and trimmed", () => {
+    it("normalisePostcode leaves text that is not a postcode upper-cased with its spacing removed", () => {
         expect(normalisePostcode("  sheffield ")).toBe("SHEFFIELD");
+        expect(normalisePostcode("  new  castle ")).toBe("NEWCASTLE");
     });
 });
