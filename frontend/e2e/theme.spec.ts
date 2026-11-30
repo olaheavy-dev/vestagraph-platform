@@ -26,6 +26,7 @@ test.describe("system theme dark", () => {
         await page.waitForLoadState("networkidle");
         expect(await pageColour(page)).toBe(DARK_PAGE);
 
+        await page.getByRole("button", { name: "Display" }).click();
         await page.getByRole("radio", { name: "Light" }).click();
         expect(await pageColour(page)).toBe(LIGHT_PAGE);
         await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -49,15 +50,31 @@ test.describe("system theme light", () => {
         await page.waitForLoadState("networkidle");
         expect(await pageColour(page)).toBe(LIGHT_PAGE);
 
+        await page.getByRole("button", { name: "Display" }).focus();
+        await page.keyboard.press("Enter");
         await page.getByRole("radio", { name: "Dark" }).focus();
         await page.keyboard.press("Space");
         expect(await pageColour(page)).toBe(DARK_PAGE);
 
-        await page.getByRole("radio", { name: "Largest text size" }).focus();
+        await page.getByRole("radio", { name: "Larger" }).focus();
         await page.keyboard.press("Space");
-        await expect(page.locator("html")).toHaveAttribute("data-text-size", "largest");
+        await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
         expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
             "24px",
         );
     });
+});
+
+test("at 320 px wide and the Larger text size the header does not scroll sideways", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Display" }).click();
+    await page.getByRole("radio", { name: "Larger" }).click();
+    const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
 });

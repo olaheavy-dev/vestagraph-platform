@@ -3,7 +3,7 @@
 import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import type { ReactNode } from "react";
 
-export type Choice<T extends string> = { value: T; label: ReactNode; name?: string };
+export type Choice<T extends string> = { value: T; label: ReactNode };
 
 /**
  * One choice from a few, as a group of toggle buttons (React Aria's `ToggleButtonGroup`, one
@@ -33,11 +33,10 @@ export function SegmentedControl<T extends string>({
             }}
             className="inline-flex overflow-hidden rounded-md border border-(--color-border-strong)"
         >
-            {choices.map(({ value: id, label: text, name }) => (
+            {choices.map(({ value: id, label: text }) => (
                 <ToggleButton
                     key={id}
                     id={id}
-                    aria-label={name}
                     className="text-ink data-[hovered]:bg-well data-[selected]:bg-action data-[selected]:text-on-action inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-3 text-sm outline-offset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-border-focus)"
                 >
                     {text}

@@ -39,7 +39,7 @@
         font-size: 125%;
     }
 
-    html[data-text-size="largest"] {
+    html[data-text-size="larger"] {
         font-size: 150%;
     }
 

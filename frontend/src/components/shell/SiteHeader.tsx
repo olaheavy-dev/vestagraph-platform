@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { TextSizeControl } from "./TextSizeControl";
-import { ThemeControl } from "./ThemeControl";
+import { DisplayPanel } from "./DisplayPanel";
 
 export function SiteHeader() {
     return (
@@ -12,10 +11,7 @@ export function SiteHeader() {
                 >
                     vestagraph
                 </Link>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <TextSizeControl />
-                    <ThemeControl />
-                </div>
+                <DisplayPanel />
             </div>
         </header>
     );

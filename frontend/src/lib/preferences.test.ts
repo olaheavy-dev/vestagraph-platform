@@ -2,7 +2,7 @@ import { applyPreferences, DEFAULT_PREFERENCES, readPreferences } from "./prefer
 
 describe("readPreferences", () => {
     it("returns the defaults: theme follows the system, text size is the default", () => {
-        expect(readPreferences()).toEqual({ theme: "system", textSize: "default" });
+        expect(readPreferences()).toEqual({ theme: "device", textSize: "standard" });
     });
 
     it("never reads or writes browser storage or cookies (FE-23, DISP-05, PRIV-06)", () => {
@@ -20,7 +20,7 @@ describe("readPreferences", () => {
     it("returns a copy, so a caller cannot change the defaults", () => {
         const prefs = readPreferences();
         prefs.theme = "dark";
-        expect(DEFAULT_PREFERENCES.theme).toBe("system");
+        expect(DEFAULT_PREFERENCES.theme).toBe("device");
     });
 });
 
@@ -31,9 +31,9 @@ describe("applyPreferences", () => {
     });
 
     it("sets data-theme and data-text-size for a chosen theme and size", () => {
-        applyPreferences(document.documentElement, { theme: "light", textSize: "largest" });
+        applyPreferences(document.documentElement, { theme: "light", textSize: "larger" });
         expect(document.documentElement).toHaveAttribute("data-theme", "light");
-        expect(document.documentElement).toHaveAttribute("data-text-size", "largest");
+        expect(document.documentElement).toHaveAttribute("data-text-size", "larger");
     });
 
     it("removes the attributes for the defaults, so the system preference applies", () => {

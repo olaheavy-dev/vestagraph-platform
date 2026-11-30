@@ -9,9 +9,8 @@ describe("SiteHeader", () => {
         expect(screen.getByRole("banner")).toContainElement(link);
     });
 
-    it("holds the theme and text size controls", () => {
+    it("holds the Display button", () => {
         render(<SiteHeader />);
-        expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
-        expect(screen.getByRole("radiogroup", { name: "Text size" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Display" })).toBeInTheDocument();
     });
 });

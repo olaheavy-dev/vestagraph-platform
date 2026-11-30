@@ -7,13 +7,13 @@
  */
 
 export type Preferences = {
-    theme: "system" | "light" | "dark";
-    textSize: "default" | "large" | "largest";
+    theme: "device" | "light" | "dark";
+    textSize: "standard" | "large" | "larger";
 };
 
 export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
-    theme: "system",
-    textSize: "default",
+    theme: "device",
+    textSize: "standard",
 };
 
 /** The preferences a page view starts with. Nothing is read from the device. */
@@ -21,14 +21,14 @@ export function readPreferences(): Preferences {
     return { ...DEFAULT_PREFERENCES };
 }
 
-/** Sets or clears `data-theme` on the root element ("system" clears it). */
+/** Sets or clears `data-theme` on the root element ("device" clears it). */
 export function applyTheme(root: HTMLElement, theme: Preferences["theme"]): void {
-    setOrRemove(root, "data-theme", theme === "system" ? null : theme);
+    setOrRemove(root, "data-theme", theme === "device" ? null : theme);
 }
 
-/** Sets or clears `data-text-size` on the root element ("default" clears it). */
+/** Sets or clears `data-text-size` on the root element ("standard" clears it). */
 export function applyTextSize(root: HTMLElement, textSize: Preferences["textSize"]): void {
-    setOrRemove(root, "data-text-size", textSize === "default" ? null : textSize);
+    setOrRemove(root, "data-text-size", textSize === "standard" ? null : textSize);
 }
 
 /** Puts both preferences on the root element; the defaults remove the attributes. */
