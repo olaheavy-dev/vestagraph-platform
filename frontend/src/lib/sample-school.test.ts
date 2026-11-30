@@ -24,6 +24,7 @@ describe("sampleSchool", () => {
         expect(school.name).toBe(record?.label);
         expect(school.distance).toBe(distance?.display);
         expect(school.sourceName).toBe(record?.source.label);
+        expect(school.sourceUrl).toBeUndefined(); // the sample record carries no citation URL
         expect(school.inspected).toMatch(/^Inspected [A-Z][a-z]+ \d{4}$/);
     });
 });

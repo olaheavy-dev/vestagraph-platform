@@ -13,6 +13,8 @@ export function verdictWordsIn(text: string): string[] {
 /** The page's visible text, without anything inside a `data-never-statement` element. */
 export async function visibleText(page: Page): Promise<string> {
     return page.evaluate(() => {
+        // A closed <details> hides its text (an FAQ answer): open them all first so that text is checked too.
+        for (const details of document.querySelectorAll("details")) details.open = true;
         const parts: string[] = [];
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {

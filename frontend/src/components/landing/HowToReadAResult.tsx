@@ -1,18 +1,18 @@
-import Link from "next/link";
 import { sampleSchool } from "@/lib/sample-school";
 
 // "How to read a result" (LAND-09, LAND-13, FE-36): the Schools card from the sample data, labelled Sample, with numbered callouts.
-// Every value comes from the generated files through sampleSchool (rule 2); a missing value reads "Not known" (rule 7). The
-// callouts show the values themselves and callout 4's approved sentence: the other callout sentences exist only on the canvas
-// boards, which could not be read, so they are not written. The leader lines and the school's isometric icon wait for the assets.
+// Every value comes from the generated files through sampleSchool (rule 2); a missing value reads "Not known" (rule 7). No label
+// words are written for callouts 1 to 3 (none is approved in the specifications; the canvas boards could not be read), so they show
+// their values, numbered. Callout 3 links the source's own page only when the data carries a citation URL (FE-33); the sample record
+// has none, so the name shows without a link. Callout 4 is the approved sentence. Leader lines and the isometric icon wait for assets.
 const NOT_KNOWN = "Not known";
 
 export function HowToReadAResult() {
     const school = sampleSchool();
-    const rows: readonly { n: number; label: string; value: string; link?: boolean }[] = [
-        { n: 1, label: "Distance", value: school.distance ?? NOT_KNOWN },
-        { n: 2, label: "Inspection", value: school.inspected ?? NOT_KNOWN },
-        { n: 3, label: "Source", value: school.sourceName ?? NOT_KNOWN, link: true },
+    const values: readonly { n: number; value: string; href?: string }[] = [
+        { n: 1, value: school.distance ?? NOT_KNOWN },
+        { n: 2, value: school.inspected ?? NOT_KNOWN },
+        { n: 3, value: school.sourceName ?? NOT_KNOWN, href: school.sourceUrl },
     ];
     return (
         <section aria-labelledby="how-to-read" className="px-4 py-12 sm:px-8">
@@ -34,20 +34,19 @@ export function HowToReadAResult() {
                             </span>
                         </div>
                         <p className="font-medium">{school.name ?? NOT_KNOWN}</p>
-                        <dl className="flex flex-col gap-2">
-                            {rows.map(({ n, label, value }) => (
-                                <div key={n} className="flex flex-wrap gap-x-2">
-                                    <dt className="text-(--color-text-secondary)">
-                                        <span aria-hidden>{n} </span>
-                                        {label}
-                                    </dt>
-                                    <dd>{value}</dd>
-                                </div>
+                        <ul className="flex list-none flex-col gap-2 p-0">
+                            {values.map(({ n, value }) => (
+                                <li key={n}>
+                                    <span aria-hidden className="text-(--color-text-secondary)">
+                                        {n}{" "}
+                                    </span>
+                                    {value}
+                                </li>
                             ))}
-                        </dl>
+                        </ul>
                     </article>
                     <ol className="grid min-w-0 list-none grid-cols-1 gap-3 p-0">
-                        {rows.map(({ n, label, value, link }) => (
+                        {values.map(({ n, value, href }) => (
                             <li key={n} className="flex gap-3">
                                 <span
                                     aria-hidden
@@ -55,23 +54,19 @@ export function HowToReadAResult() {
                                 >
                                     {n}
                                 </span>
-                                <span>
-                                    <span className="font-medium">{label}</span>: {value}
-                                    {link && (
-                                        <>
-                                            {" "}
-                                            <Link
-                                                href="/about-the-data"
-                                                className="text-link inline-flex min-h-11 items-center underline underline-offset-4"
-                                            >
-                                                About the data
-                                            </Link>
-                                        </>
-                                    )}
-                                </span>
+                                {href ? (
+                                    <a
+                                        href={href}
+                                        className="text-link inline-flex min-h-11 items-center underline underline-offset-4"
+                                    >
+                                        {value}
+                                    </a>
+                                ) : (
+                                    <span>{value}</span>
+                                )}
                             </li>
                         ))}
-                        <li className="flex gap-3">
+                        <li data-callout="4" className="flex gap-3">
                             <span
                                 aria-hidden
                                 className="font-medium text-(--color-accent-complement)"

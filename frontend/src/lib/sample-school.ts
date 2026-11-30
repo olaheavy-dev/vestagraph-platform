@@ -1,5 +1,20 @@
-import areaResult from "./generated/area-result.json";
-import postcodeArea from "./generated/postcode-area.json";
+import type { GeneratedAreaResult } from "./fixtures/types/generated-area-result";
+import type { PostcodeArea } from "./fixtures/types/postcode-area";
+import areaResultJson from "./generated/area-result.json";
+import postcodeAreaJson from "./generated/postcode-area.json";
+
+// The generated copies, read through the Task 2 contract types. TypeScript widens a JSON import (a literal 1 becomes number, a
+// tuple becomes an array), so it cannot check the file against the type; the schema validator (`make validate`) does, and this one
+// conversion per file is the only place the types are applied.
+const areaResult = areaResultJson as unknown as GeneratedAreaResult;
+const postcodeArea = postcodeAreaJson as unknown as PostcodeArea;
+
+/** A record's `value` is free-form in the contract; read one named text field without assuming its shape. */
+function textField(value: unknown, key: string): string | undefined {
+    if (typeof value !== "object" || value === null) return undefined;
+    const field = (value as Record<string, unknown>)[key];
+    return typeof field === "string" ? field : undefined;
+}
 
 // The "How to read a result" showcase's Schools card (FE-36, LAND-09, LAND-13). Every value is read from the generated copies of
 // the sample data and the area result (AGENTS.md rule 2): the card types no figure. A value the files do not hold is undefined,
@@ -33,6 +48,8 @@ export interface SampleSchool {
     distance: string | undefined;
     inspected: string | undefined;
     sourceName: string | undefined;
+    /** The record's own citation URL; undefined when the data has none (no link is then shown). */
+    sourceUrl: string | undefined;
 }
 
 export function sampleSchool(): SampleSchool {
@@ -40,7 +57,7 @@ export function sampleSchool(): SampleSchool {
     const inspection = postcodeArea.area.find(
         (item) =>
             item.topic === "school-inspection" &&
-            (item.value as { schoolItemId?: string } | undefined)?.schoolItemId === SCHOOL_ID,
+            textField(item.value, "schoolItemId") === SCHOOL_ID,
     );
     const distance = areaResult.postcodes
         .flatMap((postcode) => postcode.distances)
@@ -48,9 +65,8 @@ export function sampleSchool(): SampleSchool {
     return {
         name: school?.label,
         distance: distance?.display,
-        inspected: formatInspected(
-            (inspection?.value as { inspectionDate?: string } | undefined)?.inspectionDate,
-        ),
+        inspected: formatInspected(textField(inspection?.value, "inspectionDate")),
         sourceName: school?.source.label,
+        sourceUrl: school?.source.citationUrl,
     };
 }

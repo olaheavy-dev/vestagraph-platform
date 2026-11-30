@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { sampleSchool } from "@/lib/sample-school";
 import { HowToReadAResult } from "./HowToReadAResult";
 
 describe("HowToReadAResult", () => {
@@ -16,10 +17,19 @@ describe("HowToReadAResult", () => {
                 "At the bottom of every result: a short note on how this search was worked out. The full method and what each source can't tell you are on About the data.",
             ),
         ).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /about the data/i })).toHaveAttribute(
-            "href",
-            "/about-the-data",
-        );
+        // Callout 4 is the fourth numbered callout and holds no link of its own.
+        const callout = screen.getByText("How we got this").closest("li");
+        expect(callout?.querySelector("a")).toBeNull();
+    });
+
+    it("shows callouts 1 to 3 as values only, with no label words and no typed link", () => {
+        const { container } = render(<HowToReadAResult />);
+        expect(screen.queryByText(/^(distance|inspection|source)$/i)).toBeNull();
+        expect(screen.queryByRole("link")).toBeNull(); // the sample record carries no citation URL
+        const school = sampleSchool();
+        expect(container.textContent).toContain(school.distance ?? "missing");
+        expect(container.textContent).toContain(school.inspected ?? "missing");
+        expect(container.textContent).toContain(school.sourceName ?? "missing");
     });
 
     it("has no How we got this row inside the sample card (LAND-13)", () => {
