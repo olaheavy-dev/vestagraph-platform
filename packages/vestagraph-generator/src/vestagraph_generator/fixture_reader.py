@@ -2,10 +2,10 @@
 
 The files are checked against their schemas by ``make validate``. Anything this reader does not
 understand is an ``InvalidDataError`` rather than a guess; a missing file is an ``OSError``.
-Decimals are read as exact ``Fraction`` values (``parse_float=Fraction``, so no ``float`` is ever
-made); the whole-number check is the guard that refuses them where a whole number belongs
-(AGENTS rule 2). NaN and Infinity are refused, and whole numbers must fit the C# reader's 32 bits
-(64 for pence).
+Decimals are read as exact ``Fraction`` values (so no ``float`` is ever made); the whole-number
+check is the guard that refuses them where a whole number belongs (AGENTS rule 2). NaN, Infinity,
+numbers with an exponent and duplicate keys are refused, as in ``vestagraph_area``'s reader, and
+whole numbers must fit the C# reader's 32 bits (64 for pence).
 """
 
 import json
@@ -98,11 +98,34 @@ def _refuse_constant(text: str) -> object:
     )
 
 
+def _exact_decimal(text: str) -> Fraction:
+    # A number with an exponent is refused: a huge one (1e30000000) takes seconds to read as a
+    # Fraction (#258), and the data files write decimals plainly.
+    if "e" in text or "E" in text:
+        raise InvalidDataError(f"the number {text} has an exponent; write it as a plain decimal.")
+    return Fraction(text)
+
+
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    # A repeated key is refused rather than letting the last value silently win (#207).
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise InvalidDataError(f"the key '{key}' appears twice in one object.")
+        obj[key] = value
+    return obj
+
+
 def _load(fixtures_directory: Path, name: str) -> Any:
     path = fixtures_directory / "data" / f"{name}.json"
     try:
         text = path.read_text(encoding="utf-8")
-        return json.loads(text, parse_float=Fraction, parse_constant=_refuse_constant)
+        return json.loads(
+            text,
+            parse_float=_exact_decimal,
+            parse_constant=_refuse_constant,
+            object_pairs_hook=_unique_keys,
+        )
     except UnicodeDecodeError as exception:
         message = f"{path} is not valid UTF-8 text: {exception}"
         raise InvalidDataError(message) from exception

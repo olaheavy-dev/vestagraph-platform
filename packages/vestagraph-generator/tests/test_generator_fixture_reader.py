@@ -243,3 +243,30 @@ def test_read_fixtures_pence_beyond_32_bits_but_within_64_bits_is_accepted(tmp_p
     )
 
     assert read_fixtures(fixtures).monthly_budget == Pence(2**40)
+
+
+# --- Strict reading (#207, #258): the same refusals as vestagraph_area's json_reader ----------
+
+
+def test_read_fixtures_duplicate_key_raises_invalid_data(tmp_path: Path) -> None:
+    # A hand edit that repeats a key: without the guard the last value silently wins.
+    fixtures = copy_data_to(tmp_path)
+    path = fixtures / "data" / "snapshot.json"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("{", '{"$schema": "x", ', 1), encoding="utf-8")
+
+    with pytest.raises(InvalidDataError, match=r"snapshot\.json.*appears twice"):
+        read_fixtures(fixtures)
+
+
+@pytest.mark.parametrize("number", ["1e2", "1.5E2", "1e30000000"])
+def test_read_fixtures_number_with_an_exponent_raises_invalid_data(
+    tmp_path: Path, number: str
+) -> None:
+    # 1e30000000 took about 24 s to read as an exact Fraction before the guard (#258).
+    fixtures = copy_data_to(tmp_path)
+    path = fixtures / "data" / "homes.json"
+    path.write_text('{"homes": [' + number + "]}", encoding="utf-8")
+
+    with pytest.raises(InvalidDataError, match=r"homes\.json.*exponent"):
+        read_fixtures(fixtures)

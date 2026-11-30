@@ -193,6 +193,8 @@ def test_validate_fixtures_format_is_not_asserted(
 
 
 # --- Numbers: exact decimals, whole-valued decimals are integers -------------------------------
+# One deliberate difference from the C# validator: a number with an exponent (``1e2``) is refused
+# as not valid JSON (#258); see test_validate_fixtures_number_with_an_exponent_is_reported.
 
 
 @pytest.mark.parametrize(
@@ -200,7 +202,6 @@ def test_validate_fixtures_format_is_not_asserted(
     [
         ({"type": "integer"}, "5.0", True),
         ({"type": "integer"}, "5.5", False),
-        ({"type": "integer"}, "1e2", True),
         ({"type": "integer"}, "true", False),
         ({"type": "integer"}, '"5"', False),
         ({"type": "integer", "minimum": 1}, "5.0", True),
@@ -278,6 +279,27 @@ def test_validate_fixtures_text_that_is_not_json_is_reported(tmp_path: Path, tex
 
     assert len(problems) == 1
     assert problems[0].startswith("probe.json: /: Not valid JSON: ")
+
+
+def test_validate_fixtures_duplicate_key_is_reported(tmp_path: Path) -> None:
+    # Deliberately stricter than the C# validator (#207): a repeated key is a hand-edit mistake
+    # that would otherwise pass, because the last value silently wins.
+    problems = _probe(tmp_path, {}, '{"a": 1, "b": {"c": 2, "c": 3}}')
+
+    assert len(problems) == 1
+    assert problems[0].startswith("probe.json: /: Not valid JSON: ")
+    assert "'c' appears twice" in problems[0]
+
+
+@pytest.mark.parametrize("number", ["1e2", "1.5E2", "1e30000000"])
+def test_validate_fixtures_number_with_an_exponent_is_reported(tmp_path: Path, number: str) -> None:
+    # Deliberately stricter than the C# validator (#258): reading 1e30000000 as an exact Fraction
+    # took about 24 s. Fixtures write decimals plainly.
+    problems = _probe(tmp_path, {}, '{"a": ' + number + "}")
+
+    assert len(problems) == 1
+    assert problems[0].startswith("probe.json: /: Not valid JSON: ")
+    assert "exponent" in problems[0]
 
 
 def test_validate_fixtures_a_byte_order_mark_is_ignored(tmp_path: Path) -> None:
