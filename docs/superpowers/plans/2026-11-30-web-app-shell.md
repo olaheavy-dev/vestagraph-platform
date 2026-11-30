@@ -1,5 +1,7 @@
 # The web app shell (#86), first slice: implementation plan
 
+> **Build note, 30 Nov 2026 (added at the handover).** The plan below is kept as written. The build departed from it in these recorded ways: (1) a **Display button and panel** replaces the header-level theme and text-size controls (R11, the spec's DISP-01); (2) **theme and text size are stored nowhere**, so Review Focus 3's "remembered choice" half is dropped (R3; PRIV-06, FE-23, DISP-05); (3) **fonts** are served from the repository with `next/font/local` (R8); (4) **LAND-06, LAND-07 and LAND-11** are deferred with the hero's places and map (R17, R18); (5) the **complete-postcode rule** reuses the schema's pattern after upper-casing and removing spaces (R16, register line FE-90); (6) **sharp is dropped** (images unoptimised) and extra licences were allowed by name (R10, R12, register line BE-47); (7) also: next 16.4.6 instead of 16.4.3 (R5), the local-Chromium option (R6), `make stop-test-servers` (R14, WW-27), and board-only words left out for the founder's copy review (R19, R20, R21).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** a server-rendered Next.js app in `frontend/`, from the founder's template v0.3.0, with the shared shell, the core landing, the three public pages and three draft stubs, all checked by `make check` and CI.
