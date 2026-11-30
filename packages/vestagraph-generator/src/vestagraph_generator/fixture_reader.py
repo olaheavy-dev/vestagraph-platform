@@ -5,7 +5,8 @@ understand is an ``InvalidDataError`` rather than a guess; a missing file is an 
 Decimals are read as exact ``Fraction`` values (so no ``float`` is ever made); the whole-number
 check is the guard that refuses them where a whole number belongs (AGENTS rule 2). NaN, Infinity,
 numbers with an exponent and duplicate keys are refused, as in ``vestagraph_area``'s reader, and
-whole numbers must fit the C# reader's 32 bits (64 for pence).
+whole numbers must fit 32 bits (64 for pence), the limits kept from the original C# reader
+(removed in P8, decision 0049) so ``costs.json`` stayed byte-identical.
 """
 
 import json
@@ -180,7 +181,7 @@ def _as_text(value: Any, key: str) -> str:
 
 def _as_whole_number(value: Any, key: str, bits: int = 32) -> int:
     # bool is a subclass of int and a decimal is read as a Fraction: neither is a whole number.
-    # The range is the signed size the C# reader used (32 bits, 64 for pence).
+    # The signed size the original C# reader used (32 bits, 64 for pence; removed in P8).
     if type(value) is not int:
         raise _invalid(
             f"A data file has a value of the wrong type: '{key}' must be a whole number."

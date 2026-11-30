@@ -8,11 +8,11 @@ OPENAPI       := packages/vestagraph-api/openapi.json packages/vestagraph-api/sr
 
 PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
 
-.PHONY: help restore requirements requirements-check build format-check generated-check validate lint test check generate mutate clean
+.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean
 
 help:
-	@echo "Targets: restore build format-check generated-check validate lint test check generate mutate clean"
-	@echo "  check = restore + build + format-check + generated-check + validate + lint + test (same as CI)"
+	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean"
+	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
 	@echo "  build = mypy (type check); format-check = ruff format --check; lint = ruff check; test = pytest with coverage"
 	@echo "  mutate = mutmut mutation testing of the Python cost engine (about a minute; not part of check or CI)"
 
@@ -62,7 +62,11 @@ lint: restore
 test: build
 	uv run --locked pytest -m "$(SPEC_MARKERS)" --maxfail=5 --cov --cov-branch --cov-report=xml:$(PYTEST_XML) --cov-report=term
 
-check: restore build format-check generated-check validate lint test
+# Fails on leftover merge-conflict markers in tracked or untracked (not ignored) files (#372).
+conflict-check: restore
+	uv run --locked python tools/conflict_markers.py
+
+check: restore conflict-check build format-check generated-check validate lint test
 
 # Runs the Python generator (vestagraph_generator, decision 0049 step P4): it reads packages/fixtures/data and writes
 # packages/fixtures/generated/costs.json, area-result.json, council-result.json and energy-certificate-result.json, then writes the API's resolved contract schemas (package data, contract_schemas.json) and its contract (packages/vestagraph-api/openapi.json). Commit the result. The generator deletes any other *.json in generated/.
