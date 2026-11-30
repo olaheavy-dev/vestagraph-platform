@@ -2,7 +2,10 @@
 
 Every request gets a new request id (a client's X-Request-ID header is never used: it could
 carry personal data), bound to all log lines for that request and echoed in the response header,
-and one access line when it ends. Exception messages are never logged (decision 0014).
+and one access line when it ends. Exception messages are never logged (decision 0014): tracebacks
+keep only types and frame locations, and the traceback text uvicorn logs when start-up or
+shut-down fails is replaced by the exception's type (#410). uvicorn's "Error loading ASGI app"
+lines come before this module runs and name only the module and attribute it was asked to load.
 Logs from the standard library (uvicorn, httpx) go through the same renderer, so production
 output is JSON throughout.
 """
@@ -34,8 +37,9 @@ def _scrub(stacks: Any) -> Any:
         return [_scrub(item) for item in stacks]
     if isinstance(stacks, dict):
         cleaned = {k: _scrub(v) for k, v in stacks.items() if k not in ("exc_value", "exc_notes")}
-        cleaned["exc_value"] = ""
-        cleaned["exc_notes"] = []
+        if "exc_type" in cleaned:  # a stack, not one of its frames
+            cleaned["exc_value"] = ""
+            cleaned["exc_notes"] = []
         if "syntax_error" in cleaned:
             cleaned["syntax_error"] = None
         return cleaned
@@ -98,6 +102,26 @@ class _NotTheDuplicateTraceback(logging.Filter):
         return not record.getMessage().startswith("Exception in ASGI application")
 
 
+class _StartupTracebackDropped(logging.Filter):
+    # When the app's lifespan fails, Starlette sends traceback.format_exc() as the failure message
+    # and uvicorn logs that whole text as the event (#410). The text repeats exception messages
+    # and notes, which can name a path or a connection string. The text is never parsed: the type
+    # comes from the exception being handled, which is still live while uvicorn logs it.
+    def filter(self, record: logging.LogRecord) -> bool:
+        if "Traceback (most recent call last)" in record.getMessage():
+            error = sys.exc_info()[1]
+            kind = f" ({type(error).__qualname__})" if error is not None else ""
+            # Only uvicorn's lifespan logs this; from any other logger the text is dropped too.
+            what = (
+                "Application start-up or shut-down failed"
+                if record.name == "uvicorn.error"
+                else "Traceback text dropped"
+            )
+            record.msg = f"{what}{kind}."
+            record.args = None
+        return True
+
+
 def _route_stdlib_logging(
     shared: list[structlog.types.Processor],
     rendering: list[structlog.types.Processor],
@@ -111,6 +135,7 @@ def _route_stdlib_logging(
         )
     )
     handler.addFilter(_NotTheDuplicateTraceback())
+    handler.addFilter(_StartupTracebackDropped())
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level)

@@ -96,3 +96,31 @@ def test_server_command_websocket_upgrade_logs_no_path_or_address() -> None:
     )
     for forbidden in ("NB14XY", "postcode=", "127.0.0.1"):
         assert forbidden not in output, f"{forbidden!r} found in server output:\n{output}"
+
+
+def test_server_command_startup_failure_logs_no_error_text() -> None:
+    # #410: Starlette sends the whole traceback text as the lifespan failure message and uvicorn
+    # logs it as the event. A start-up error's text can name a path or a connection string; here
+    # the fixtures folder holds a stand-in secret, which FileNotFoundError's message repeats.
+    environment = {
+        **os.environ,
+        "APP_ENV": "production",
+        "LOG_JSON": "true",
+        "ENV_FILE": "",
+        "FIXTURES_DIR": "/nonexistent/user-SECRETPW-host",
+    }
+    result = subprocess.run(  # noqa: S603 - fixed command from our own Dockerfile
+        _local_arguments(_image_command(), _free_port()),
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+
+    output = result.stdout + result.stderr
+    assert result.returncode != 0
+    assert "SECRETPW" not in output, output
+    assert "Traceback" not in output, output
+    events = [json.loads(line)["event"] for line in output.splitlines() if line.startswith("{")]
+    assert "Application start-up or shut-down failed (FileNotFoundError)." in events
