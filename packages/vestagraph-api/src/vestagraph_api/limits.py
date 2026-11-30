@@ -1,9 +1,14 @@
 """A cap on request bodies, enforced before the app reads them, and baseline security headers.
 
-Neither uvicorn nor FastAPI limits body size, so one large POST could be read whole into memory.
-This middleware answers 413 when the declared Content-Length is over MAX_REQUEST_BYTES, and stops
+uvicorn does not limit body size, so one large POST could be read whole into memory. This
+middleware answers 413 when the declared Content-Length is over MAX_REQUEST_BYTES, and stops
 reading (also 413) once a body without one streams past it. Large files should not come through
 the API, so the cap can be small.
+
+FastAPI 0.164 added its own limit (``FastAPI(max_body_size=...)``). It was compared and not used
+(#427, register line BE-45): it checks only when a route reads the body, and otherwise answers in
+plain text, without the problem details, the security headers or a request id, and the access log
+records the wrong status.
 """
 
 from __future__ import annotations

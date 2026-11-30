@@ -155,3 +155,35 @@ def test_settings_env_file_empty_ignores_dotenv_in_working_directory(
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("VESTAGRAPH_COMMIT", raising=False)
     assert Settings().vestagraph_commit == "unknown"
+
+
+# --- The body limit (#427: kept over FastAPI's max_body_size, which answers these in plain text,
+# without the security headers or a request id) ------------------------------------------------
+
+
+async def test_body_over_limit_on_a_route_that_reads_no_body_returns_problem_413(
+    client: httpx.AsyncClient,
+) -> None:
+    response = await client.request("GET", "/healthz", content=b"x" * 20_000)
+
+    assert response.status_code == 413
+    assert response.headers["content-type"].startswith("application/problem+json")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert "x-request-id" in response.headers
+
+
+async def test_body_over_limit_streamed_without_a_length_returns_problem_413() -> None:
+    # The area check is open here, so the route reads the body (closed, it answers 503 unread).
+    async def chunks() -> AsyncIterator[bytes]:
+        for _ in range(17):
+            yield b"x" * 1_000
+
+    app = create_app(Settings(_env_file=None, app_env="test", area_check_open=True))
+    async for client in _client(app):
+        response = await client.post(
+            "/api/area-check", content=chunks(), headers={"content-type": "application/json"}
+        )
+
+    assert response.status_code == 413
+    assert response.headers["content-type"].startswith("application/problem+json")
+    assert "content-length" not in response.request.headers

@@ -2,7 +2,10 @@
 
 Every request gets a new request id (a client's X-Request-ID header is never used: it could
 carry personal data), bound to all log lines for that request and echoed in the response header,
-and one access line when it ends. Exception messages are never logged (decision 0014).
+and one access line when it ends. Exception messages are never logged (decision 0014): tracebacks
+keep only types and frame locations, and the traceback text uvicorn logs when start-up or
+shut-down fails is replaced by the exception's type (#410). uvicorn's "Error loading ASGI app"
+lines come before this module runs and name only the module and attribute it was asked to load.
 Logs from the standard library (uvicorn, httpx) go through the same renderer, so production
 output is JSON throughout.
 """
@@ -10,6 +13,7 @@ output is JSON throughout.
 from __future__ import annotations
 
 import logging
+import re
 import sys
 import time
 import uuid
@@ -34,8 +38,9 @@ def _scrub(stacks: Any) -> Any:
         return [_scrub(item) for item in stacks]
     if isinstance(stacks, dict):
         cleaned = {k: _scrub(v) for k, v in stacks.items() if k not in ("exc_value", "exc_notes")}
-        cleaned["exc_value"] = ""
-        cleaned["exc_notes"] = []
+        if "exc_type" in cleaned:  # a stack, not one of its frames
+            cleaned["exc_value"] = ""
+            cleaned["exc_notes"] = []
         if "syntax_error" in cleaned:
             cleaned["syntax_error"] = None
         return cleaned
@@ -98,6 +103,25 @@ class _NotTheDuplicateTraceback(logging.Filter):
         return not record.getMessage().startswith("Exception in ASGI application")
 
 
+# The last line of a traceback is "Type: message"; only a dotted name before the colon is kept.
+_EXCEPTION_TYPE = re.compile(r"([A-Za-z_][\w.]*)(?::|$)")
+
+
+class _StartupTracebackDropped(logging.Filter):
+    # When the app's lifespan fails, Starlette sends traceback.format_exc() as the failure message
+    # and uvicorn logs that whole text as the event (#410). Its last line repeats the exception's
+    # message, which can name a path or a connection string; keep only the exception's type.
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        if message.startswith("Traceback (most recent call last)"):
+            last = message.rstrip().rsplit("\n", 1)[-1].strip()
+            match = _EXCEPTION_TYPE.match(last)
+            kind = f" ({match.group(1)})" if match and not last.startswith("File ") else ""
+            record.msg = f"Application start-up or shut-down failed{kind}."
+            record.args = None
+        return True
+
+
 def _route_stdlib_logging(
     shared: list[structlog.types.Processor],
     rendering: list[structlog.types.Processor],
@@ -111,6 +135,7 @@ def _route_stdlib_logging(
         )
     )
     handler.addFilter(_NotTheDuplicateTraceback())
+    handler.addFilter(_StartupTracebackDropped())
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level)
