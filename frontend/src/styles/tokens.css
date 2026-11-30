@@ -1,86 +1,414 @@
 /*
- * Design tokens: the one place colours, type and radii are defined. Components use these semantic
- * names only (bg-bg-secondary, text-text-primary, border-border-primary...), never raw hex.
+ * Vestagraph design tokens: phase 4 of the design flow (decision 0031), 11 Nov 2026.
+ * Synced with the design canvas, version 138 (14 Nov 2026): soft gloss surfaces with a lit top edge, cream bands on
+ * long pages and solid ink headlines (FE-29), slate ink dark mode (FE-31), and the warm hearth dot for the postcode
+ * centre in dark. The canvas's "Brand and style" board (sections 7 to 9) is the source; where the canvas and this file
+ * differ, the canvas wins until the app's component gallery (#150) takes over.
  *
- * A neutral starter set: re-skin it per product by changing values, not names. The names match
- * the house's other apps. Every text colour meets WCAG AA (4.5:1) on every background, and
- * interactive borders and focus rings meet 3:1, in light and dark; the template's tests check it.
+ * Philosophy: Scandinavian + Editorial (DESIGN_BRIEF.md). Warmth and restraint in the
+ * workspace, and editorial typography for headlines and key moments.
+ * Founder choices:
+ *   - Bricolage Grotesque (headlines, wordmark) + Geist (UI and figures), chosen 11 Nov 2026 over four other pairings
+ *     (replacing Fraunces). Not Inter.
+ *   - Slate is the complement in both themes; clay is kept for the hearth only; amber means warning only.
+ *   - Soft gloss (FE-29, 14 Nov 2026): a light page with a mint and sky wash, cards that fade from white to warm paper
+ *     with a lit top edge and a tight forest-tinted shadow, and one glow on the one main button per screen.
+ *     Headlines are solid ink (the headline gradient was deleted). Light and material, never new hues.
+ *   - Dark mode is slate ink (FE-31, 14 Nov 2026): cool-ink layers, cards with a lit glass edge, cool-grey text
+ *     and maps, mint only for the main action, links, selection and pins.
+ *   - "Warmer and richer" colour: sage surfaces and tinted sections are allowed (light theme only;
+ *     in dark, tinted panels turn neutral and only drawings sit on the slate illustration tint).
+ *     Amber and red stay reserved for specific findings.
+ *   - Light and dark themes both ship.
+ *   - Figures never animate.
  *
- * Dark mode follows the system; set data-theme="light" or "dark" on <html> to choose one.
+ * Starting palette: doc 03 §6 (forest #153F35, ink #182923, paper #F7F5EF, sage, amber #8F560E,
+ * red #A33636).
+ *
+ * Contrast was checked (WCAG 2.2) on every background in each theme:
+ *   - Text tokens are at least 4.5:1 on the page and the strongest points of its radiance wash, surface, well, sage, clay,
+ *     the illustration tint and the status backgrounds.
+ *   - Meaningful non-text tokens (gap border, strong border, focus, complement border) are at least 3:1.
+ *   - Hairline border tokens are decorative and exempt.
+ *   - The lowest text pairs: light, warning amber on the strongest point of the mint page wash 4.84 (neutral text: tertiary
+ *     there 4.97; slate complement there 5.43; on the cream band, tertiary 5.45); dark, tertiary on the faint mint
+ *     chip fill 5.06 (on body surfaces 5.83, on raised, as FE-31 records) (5.33 on the info status background, 5.83 on raised; the lowest status colour is error on
+ *     info-bg, 6.18).
+ *
+ * Fonts: Bricolage Grotesque, Geist and Geist Mono are under the SIL Open Font License. They are served with the
+ * app from frontend/src/fonts/ (next/font/local sets --font-loaded-display, -body and -mono; see docs/assets/README.md).
+ * Tabular figures: use font-variant-numeric: tabular-nums for every figure, and check that Geist
+ * supports it in the first build.
+ *
+ * Format: CSS custom properties, the most portable option. FE-02 (decision 0048) chose
+ * Tailwind CSS v4, which reads these values through `@theme inline`. Do not hard-code values in components.
  */
 
-@theme {
-    /* Backgrounds */
-    --color-bg-primary: #ffffff; /* page canvas */
-    --color-bg-secondary: #f6f7f9; /* cards, panels */
-    --color-bg-tertiary: #eceff3; /* wells, inputs, table stripes */
-    --color-bg-inverse: #111827;
+:root {
+  color-scheme: light;
 
-    /* Text */
-    --color-text-primary: #111827;
-    --color-text-secondary: #374151;
-    --color-text-tertiary: #555e6c; /* captions, placeholders */
-    --color-text-inverse: #ffffff;
-    --color-text-link: #1d4ed8;
+  /* ── Colour: surfaces ─────────────────────────────────────────── */
+  --color-bg-primary: #FBFAF7;     /* clean near-white: the page, under --page-radiance */
+  --color-bg-secondary: #FFFFFF;   /* surface: cards, sheets, working areas */
+  --color-bg-tertiary: #EFECE3;    /* wells: inputs, table header rows, insets */
+  --color-bg-band: #F4F1EA;        /* cream band: long pages alternate this with the page colour (FE-29) */
+  --color-bg-tint-sage: #E3ECE2;   /* "richer": daily-life sections, supporting surfaces */
+  --color-bg-tint-clay: #F5E8DC;   /* legacy; panels now use sage or the illustration tint (clay is the hearth only) */
+  --color-bg-inverse: #182923;     /* ink: inverse panels, tooltips */
 
-    /* Borders and focus */
-    --color-border-primary: #e2e6eb; /* hairlines, decorative */
-    --color-border-secondary: #7c8594; /* inputs and other interactive edges */
-    --color-focus-ring: #2563eb;
+  /* ── Colour: text ─────────────────────────────────────────────── */
+  --color-text-primary: #182923;   /* ink */
+  --color-text-secondary: #4A5A53; /* captions, metadata */
+  --color-text-tertiary: #56655E;  /* placeholders, source lines (4.97 at worst, on the mint wash) */
+  --color-text-inverse: #FBFAF7;
+  --color-text-link: #153F35;
+  --color-text-clay: #3A6079;      /* alias of --color-accent-complement for now; rename later */
+  --color-accent-complement: #3A6079;     /* slate, both themes: eyebrow labels, step numbers, rings in drawings, the changed-line highlight, "coming next" outlines (5.43 at worst, on the mint wash) */
+  --color-border-complement: #668599;     /* slate outlines: demo strip, "coming next" panels (3.32 on its tint, 3.13 on the mint wash) */
+  --color-bg-tint-illustration: #E6EEF2;  /* pale slate, behind drawings and the demo strip */
+  --color-hearth: #9A4A28;                /* clay: the hearth dot in the mark and drawings only */
 
-    /* Accent and status */
-    --color-accent-primary: #1d4ed8;
-    --color-accent-primary-hover: #1e40af;
-    --color-status-success: #067647;
-    --color-status-warning: #93530a;
-    --color-status-danger: #b42318;
+  /* ── Colour: borders ──────────────────────────────────────────── */
+  --color-border-primary: #E6E2D8;   /* decorative hairline: the card edge (exempt from 3:1) */
+  --color-border-secondary: #E8E4DA; /* decorative divider */
+  --color-border-strong: #857F72;    /* inputs and meaningful boundaries (3.23 at worst, on the mint wash) */
+  --color-border-gap: #737D78;       /* dashed "no record" and "missing" cards (3.45 at worst) */
+  --color-border-focus: #2F7A5F;     /* focus ring (4.19 at worst) */
 
-    /* Type and shape */
-    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    --radius-sm: 0.375rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
+  /* ── Colour: actions ──────────────────────────────────────────── */
+  --color-accent-primary: #153F35;        /* forest: primary actions, brand */
+  --color-accent-primary-hover: #0F3029;
+  --color-accent-primary-active: #0A241E;
+  --color-on-accent-primary: #FFFFFF;     /* 11.70 on forest */
+  --color-accent-secondary: #DCE7DD;      /* sage: secondary buttons, selected chips (always with a forest border: never fill alone) */
+  --color-on-accent-secondary: #153F35;
+
+  /* ── Colour: status (always paired with words and an icon) ─────── */
+  --color-status-success: #2D6A4E;
+  --color-status-success-bg: #E3EFE6;
+  --color-status-warning: #8F560E;        /* attention: partial, old, missing */
+  --color-status-warning-bg: #FBF1E2;
+  --color-status-error: #A33636;          /* a specific supported finding only, never a whole home */
+  --color-status-error-bg: #F8E6E4;
+  --color-status-info: #2F5D7C;
+  --color-status-info-bg: #E4EDF3;
+
+  /* ── Colour: overlays and the map ─────────────────────────────── */
+  --color-surface-overlay: rgba(24, 41, 35, 0.40);
+  --color-map-land: #EEF0E6;
+  --color-map-water: #D5E3E6;
+  --color-map-park: #D7E6D5;
+  --color-map-road: #FFFFFF;
+  --color-map-marker: #4A5A53;    /* neutral: sold-price markers and anything without a category */
+  /* One muted colour per category, each with its crafted icon (FE-08, founder, 11 Nov 2026; replaces "one neutral
+   * colour"). No red, amber or orange, so findings keep those. Every colour is at least 3:1 (non-text, WCAG 1.4.11)
+   * against map land, park and road in its theme; colour is never the only signal (icon, legend, list name).
+   * Fixture subtypes: transport = stops; shops = supermarket, shop; health = pharmacy, hospital, gp-surgery, clinic,
+   * dentist; schools = schools and childcare (own icon); parks = park; police = police-station; worship = place-of-worship. */
+  --color-map-marker-transport: #3A6079;
+  --color-map-marker-shops: #7A4E7A;
+  --color-map-marker-health: #2F7A7A;
+  --color-map-marker-schools: #5C5A9E;
+  --color-map-marker-parks: #5E7A35;
+  --color-map-marker-police: #4C5560;
+  --color-map-marker-worship: #7A6A55;
+  --color-map-home: #153F35;      /* only the home or postcode-centre pin is deep forest (in dark, the postcode centre is the warm hearth dot, FE-31) */
+
+  /* ── Typography ───────────────────────────────────────────────── */
+  --font-family-display: var(--font-loaded-display), "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;  /* optical size set per size (opsz 12–96) */
+  --font-family-body: var(--font-loaded-body), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-mono: var(--font-loaded-mono), "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Type ramp: mobile-first, with a 1.25 ratio in UI sizes and an editorial jump at display */
+  --font-size-xs: 0.75rem;    /* 12: captions, source lines */
+  --font-size-sm: 0.875rem;   /* 14: secondary text, table cells */
+  --font-size-base: 1rem;     /* 16: body */
+  --font-size-md: 1.125rem;   /* 18: lead text, card titles */
+  --font-size-lg: 1.375rem;   /* 22: Title 3, card and section headings */
+  --font-size-xl: 1.75rem;    /* 28: Title 2, screen sections */
+  --font-size-2xl: 2.5rem;    /* 40: Title 1 and hero figures (pence a step smaller and lighter) */
+  --font-size-3xl: 4rem;      /* 64: display */
+  --font-size-4xl: clamp(2.75rem, 5vw + 1rem, 4rem); /* 44–64: landing display */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-body: 400;      /* 380 in dark: light text on dark reads heavier */
+  --font-weight-heading: 600;   /* 570 in dark */
+  --font-weight-wordmark: 700;
+
+  --line-height-tight: 1.15;    /* display and hero figures */
+  --line-height-snug: 1.3;      /* headings */
+  --line-height-normal: 1.5;    /* body */
+  --line-height-relaxed: 1.65;  /* long reading, explainers */
+
+  --letter-spacing-tight: -0.02em;  /* figures and titles */
+  --letter-spacing-display: -0.035em; /* Bricolage Grotesque at 40 and above */
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.06em;    /* small caps labels such as "EACH MONTH" */
+
+  --font-variant-figures: tabular-nums;  /* every figure, so columns align */
+
+  /* ── Spacing: 8 px base (Scandinavian, generous) ───────────────── */
+  --space-0: 0;
+  --space-1: 0.125rem;  /* 2 */
+  --space-2: 0.25rem;   /* 4 */
+  --space-3: 0.375rem;  /* 6 */
+  --space-4: 0.5rem;    /* 8: base */
+  --space-5: 0.75rem;   /* 12 */
+  --space-6: 1rem;      /* 16: phone page gutter */
+  --space-7: 1.5rem;    /* 24: card padding */
+  --space-8: 2rem;      /* 32: section gap */
+  --space-9: 3rem;      /* 48 */
+  --space-10: 4rem;     /* 64: editorial section break */
+  --space-11: 6rem;     /* 96 */
+  --space-12: 8rem;     /* 128: landing rhythm */
+
+  /* ── Layout ───────────────────────────────────────────────────── */
+  --max-width-content: 42rem;   /* ~70ch reading width */
+  --max-width-wide: 72rem;      /* app content */
+  --max-width-page: 90rem;      /* landing and full-bleed sections */
+  --width-nearby-list: 27.5rem; /* 440 px list column next to the map (desktop) */
+  --touch-target-min: 2.75rem;  /* 44 px */
+
+  --border-width-hairline: 1px;
+  --border-width-gap: 1.5px;    /* dashed gap cards */
+  /* Four radii only. Nested corners step down one radius per level (24 → 16 → 10) with 8 px and 6 px padding; with larger padding, use the next radius down or reduce the padding. */
+  --border-radius-sm: 0.375rem; /* 6: chips, tags */
+  --border-radius-md: 0.625rem; /* 10: buttons, inputs */
+  --border-radius-lg: 1rem;     /* 16: cards */
+  --border-radius-xl: 1.5rem;   /* 24: panels, sheets, the hero */
+  --border-radius-full: 9999px;
+
+  /* Three elevation levels, shadows tinted by forest. Never stacked beyond these. */
+  --shadow-sm: 0 1px 2px rgba(21, 63, 53, 0.08);
+  --shadow-md: 0 1px 2px rgba(21, 63, 53, 0.06), 0 10px 28px rgba(21, 63, 53, 0.10);
+  --shadow-lg: 0 2px 4px rgba(21, 63, 53, 0.06), 0 24px 60px rgba(21, 63, 53, 0.16);
+  /* Cards at rest (FE-29): the lit top edge, a faint forest ring and a tight shadow */
+  --surface-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(21, 63, 53, 0.06), 0 1px 2px rgba(21, 63, 53, 0.06), 0 6px 16px rgba(21, 63, 53, 0.07);
+  --field-shadow: inset 0 2px 5px rgba(24, 41, 35, 0.08);  /* inputs sit slightly into the card */
+
+  /* ── Shine: light and material, never new hues (founder, 11 Nov 2026) ── */
+  --page-radiance: radial-gradient(1200px 620px at 82% -12%, rgba(211, 235, 223, 0.9), transparent 60%),
+                   radial-gradient(900px 520px at 6% -4%, rgba(220, 232, 243, 0.85), transparent 62%);  /* mint and sky, on the first band only (FE-29; the canvas boards dropped the peach wash) */
+  --surface-sheen: linear-gradient(180deg, #FFFFFF 0%, #FDFCF9 55%, #F9F7F2 100%);
+  --surface-edge: inset 0 1px 0 #FFFFFF;
+  --surface-edge-border: linear-gradient(var(--color-border-primary), var(--color-border-primary));  /* card border as an image, so dark can use a lit gradient edge */
+  --accent-gradient: linear-gradient(180deg, #25604F 0%, #1A4A3E 50%, #0E2F27 100%);  /* white text 7.33 at the lightest point */
+  --accent-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.2);  /* the main button's lit top and pressed base */
+  --accent-glow: 0 8px 22px rgba(21, 63, 53, 0.28);  /* the one thing to press per screen; never on charts */
+  --glass-bg: rgba(255, 255, 255, 0.72);              /* header and the hero summary card only */
+  --glass-blur: 18px;                                  /* off under prefers-reduced-transparency */
+  /* Headlines are solid ink (FE-29): the earlier --headline-gradient and --headline-fill were deleted. */
+  --shadow-focus: 0 0 0 3px var(--color-bg-primary), 0 0 0 5px var(--color-border-focus);
+
+  /* ── Texture (editorial surfaces only, never behind data) ─────── */
+  --texture-paper-opacity: 0.035;
+
+  /* ── Motion: gentle and settling. No bounce: money never bounces ── */
+  --duration-instant: 50ms;
+  --duration-fast: 150ms;     /* hover, press */
+  --duration-normal: 250ms;   /* sheet, list and map changeover */
+  --duration-slow: 400ms;     /* the What changed highlight fade, map moving to a selection */
+  --duration-slower: 600ms;   /* ceiling: public-page entrances only, delays included */
+  --delay-step: 50ms;         /* stagger between entrances; never on anything that holds figures */
+
+  --easing-default: cubic-bezier(0.2, 0, 0, 1);    /* settle into place */
+  --easing-in: cubic-bezier(0.4, 0, 1, 1);
+  --easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --easing-emphasised: cubic-bezier(0.3, 0, 0, 1); /* sheets and the highlight */
+  /* --easing-bounce is deliberately not defined (the brief says figures never bounce). */
+
+  /* ── Breakpoints (for reference in JS and media queries) ──────── */
+  --breakpoint-sm: 375px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* ── Component tokens ─────────────────────────────────────────── */
+  --card-bg: var(--color-bg-secondary);
+  --card-border: var(--border-width-hairline) solid var(--color-border-primary);
+  --card-shadow: var(--surface-shadow);  /* aliases resolve where declared: put data-theme on <html>, not on an inner element */
+  --card-radius: var(--border-radius-lg);
+  --card-padding: var(--space-7);
+  --card-gap-border: var(--border-width-gap) dashed var(--color-border-gap);
+
+  --hero-figure-size: var(--font-size-2xl);
+  --hero-figure-weight: var(--font-weight-semibold);
+
+  --sheet-radius: var(--border-radius-xl) var(--border-radius-xl) 0 0;
+  --sheet-shadow: var(--shadow-lg);
+
+  --nav-height-mobile: 4.5rem;
+  --demo-timeline-bg: var(--color-bg-tint-illustration);  /* visibly not product chrome */
+  --demo-timeline-border: var(--color-border-complement);
 }
 
+
+/* ── Dark theme: slate ink (FE-31, founder, 14 Nov 2026), not inverted ── */
+/* Page #0D1117, panel and bands #11161D, cards #161B22 with a lit glass edge, raised #21262D; cool-grey text and maps;
+   mint only for the main action, links, selection and pins; slate blue as the one complement; the warm hearth dot
+   marks the postcode centre; amber only for warnings. Contrast (WCAG 2.2) is noted on each colour. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg-primary: #0D1117;  /* page */
+  --color-bg-secondary: #161B22;  /* card */
+  --color-bg-tertiary: #21262D;  /* raised: wells, inputs, table header rows */
+  --color-bg-band: #11161D;  /* panel: bands on long pages */
+  --color-bg-tint-sage: #11161D;  /* neutral in dark: tinted panels compete, so they use the panel colour */
+  --color-bg-tint-clay: #11161D;  /* neutral in dark, as above */
+  --color-bg-tint-illustration: #1A2329;  /* slate tint, behind drawings and the demo strip only */
+  --color-bg-inverse: #E6E8EA;
+  --color-text-primary: #E6E8EA;  /* cool off-white, never pure white: 15.41 on the page */
+  --color-text-secondary: #B1B7BD;  /* 9.35 on the page, 7.52 on raised */
+  --color-text-tertiary: #9AA1A8;  /* 7.24 on the page, 5.83 on raised, 5.06 on the faint mint chip fill */
+  --color-text-inverse: #0D1117;
+  --color-text-link: #9FD3BA;
+  --color-text-clay: #93B8CE;  /* alias of --color-accent-complement for now; rename later */
+  --color-accent-complement: #93B8CE;  /* slate: 9.00 on the page, 7.24 on raised */
+  --color-border-primary: #212831;  /* decorative hairline (exempt from 3:1) */
+  --color-border-secondary: #21262D;  /* decorative divider */
+  --color-border-strong: #6C7785;  /* controls: 3.80 on a card, 3.34 on raised */
+  --color-border-gap: #6C7785;  /* dashed gap cards: 3.80 on a card */
+  --color-border-focus: #9FD3BA;
+  --color-accent-primary: #9FD3BA;  /* mint: the main action, links, selection and pins (10.30 on a card) */
+  --color-accent-primary-hover: #B5E0CB;
+  --color-accent-primary-active: #8CCBAE;
+  --color-on-accent-primary: #10201A;  /* 8.35 at the darkest point of the button gradient */
+  --color-accent-secondary: #20342C;  /* faint mint fill for selected chips (1.31 on a card, so the mint border carries the state) */
+  --color-on-accent-secondary: #CDE6D8;  /* 10.01 on the fill */
+  --color-status-success: #9FD3BA;
+  --color-status-success-bg: #11161D;
+  --color-status-warning: #E6B66C;  /* amber only for warnings: 7.58 on its background */
+  --color-status-warning-bg: #332A1A;  /* not drawn on the canvas; kept from 11 Nov, rechecked on slate ink */
+  --color-status-error: #F0948B;
+  --color-status-error-bg: #3A2220;  /* kept from 11 Nov, rechecked */
+  --color-status-info: #93BEDC;  /* rare; always with a label, so it isn't confused with the slate complement */
+  --color-status-info-bg: #1E2E3A;  /* kept from 11 Nov, rechecked */
+  --color-surface-overlay: rgba(0, 0, 0, 0.55);
+  --color-map-land: #161C24;  /* cool-grey map, from the canvas's drawn sample map */
+  --color-map-water: #28414C;
+  --color-map-park: #161C24;  /* the canvas draws no separate park colour in dark; set it with the street map (FE-03) */
+  --color-map-road: #12161E;
+  --color-map-marker: #B1B7BD;  /* neutral marker: the secondary text colour, as before */
+  --color-map-marker-transport: #93B8CE;
+  --color-map-marker-shops: #CDA6CD;
+  --color-map-marker-health: #8CCAC6;
+  --color-map-marker-schools: #B0AEE6;
+  --color-map-marker-parks: #B7CB80;
+  --color-map-marker-police: #BCC3CC;
+  --color-map-marker-worship: #CBBFAE;  /* every category colour at least 5.09 on water and 8.10 on land */
+  --color-map-home: #E8A07A;  /* the warm hearth dot marks the postcode centre in dark (FE-31; 7.95 on land, 4.99 on water). A home's own pin in dark is not decided yet: settle it with the home workspace */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --surface-shadow: inset 0 1px 0 rgba(220, 235, 250, 0.08);  /* cards rely on the lit glass edge, not a drop shadow */
+  --field-shadow: inset 0 1px 0 rgba(220, 235, 250, 0.04);  /* from the dark boards' input style */
+  --texture-paper-opacity: 0.04;
+  --color-hearth: #E8A07A;  /* warm hearth dot: 8.78 on the page */
+  --color-border-complement: #93B8CE;
+  --font-weight-body: 380;  /* light text on dark reads heavier */
+  --font-weight-heading: 570;
+  --page-radiance: none;  /* a flat slate-ink page; depth comes from the cards */
+  --surface-sheen: linear-gradient(180deg, #19202A 0%, #151B23 100%);  /* card, glass top to base */
+  --surface-edge: inset 0 1px 0 rgba(220, 235, 250, 0.08);
+  --surface-edge-border: linear-gradient(180deg, rgba(220, 235, 250, 0.14), rgba(220, 235, 250, 0.04));  /* the lit glass edge */
+  --accent-gradient: linear-gradient(180deg, #D2F0E1 0%, #A8DAC2 45%, #86C3A7 100%);
+  --accent-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --accent-glow: 0 0 0 1px rgba(159, 211, 186, 0.35), 0 8px 28px rgba(159, 211, 186, 0.22);  /* the one mint glow */
+  --glass-bg: rgba(13, 17, 23, 0.66);
+  --demo-timeline-bg: var(--color-bg-tint-illustration);
+  --demo-timeline-border: var(--color-accent-complement);  /* the demo strip keeps a distinct look in dark: slate tint plus a slate outline (7.59) */
+}
+
+/* The system preference applies unless the user chose light explicitly (the same values as above) */
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-        --color-bg-primary: #0b0f17;
-        --color-bg-secondary: #121826;
-        --color-bg-tertiary: #1a2233;
-        --color-bg-inverse: #f3f4f6;
-        --color-text-primary: #f3f4f6;
-        --color-text-secondary: #c9ced6;
-        --color-text-tertiary: #9aa3b2;
-        --color-text-inverse: #0b0f17;
-        --color-text-link: #8ab4ff;
-        --color-border-primary: #263042;
-        --color-border-secondary: #6b7689;
-        --color-focus-ring: #8ab4ff;
-        --color-accent-primary: #8ab4ff;
-        --color-accent-primary-hover: #a8c7ff;
-        --color-status-success: #47cd89;
-        --color-status-warning: #fdb022;
-        --color-status-danger: #f97066;
-    }
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg-primary: #0D1117;  /* page */
+    --color-bg-secondary: #161B22;  /* card */
+    --color-bg-tertiary: #21262D;  /* raised: wells, inputs, table header rows */
+    --color-bg-band: #11161D;  /* panel: bands on long pages */
+    --color-bg-tint-sage: #11161D;  /* neutral in dark: tinted panels compete, so they use the panel colour */
+    --color-bg-tint-clay: #11161D;  /* neutral in dark, as above */
+    --color-bg-tint-illustration: #1A2329;  /* slate tint, behind drawings and the demo strip only */
+    --color-bg-inverse: #E6E8EA;
+    --color-text-primary: #E6E8EA;  /* cool off-white, never pure white: 15.41 on the page */
+    --color-text-secondary: #B1B7BD;  /* 9.35 on the page, 7.52 on raised */
+    --color-text-tertiary: #9AA1A8;  /* 7.24 on the page, 5.83 on raised, 5.06 on the faint mint chip fill */
+    --color-text-inverse: #0D1117;
+    --color-text-link: #9FD3BA;
+    --color-text-clay: #93B8CE;  /* alias of --color-accent-complement for now; rename later */
+    --color-accent-complement: #93B8CE;  /* slate: 9.00 on the page, 7.24 on raised */
+    --color-border-primary: #212831;  /* decorative hairline (exempt from 3:1) */
+    --color-border-secondary: #21262D;  /* decorative divider */
+    --color-border-strong: #6C7785;  /* controls: 3.80 on a card, 3.34 on raised */
+    --color-border-gap: #6C7785;  /* dashed gap cards: 3.80 on a card */
+    --color-border-focus: #9FD3BA;
+    --color-accent-primary: #9FD3BA;  /* mint: the main action, links, selection and pins (10.30 on a card) */
+    --color-accent-primary-hover: #B5E0CB;
+    --color-accent-primary-active: #8CCBAE;
+    --color-on-accent-primary: #10201A;  /* 8.35 at the darkest point of the button gradient */
+    --color-accent-secondary: #20342C;  /* faint mint fill for selected chips (1.31 on a card, so the mint border carries the state) */
+    --color-on-accent-secondary: #CDE6D8;  /* 10.01 on the fill */
+    --color-status-success: #9FD3BA;
+    --color-status-success-bg: #11161D;
+    --color-status-warning: #E6B66C;  /* amber only for warnings: 7.58 on its background */
+    --color-status-warning-bg: #332A1A;  /* not drawn on the canvas; kept from 11 Nov, rechecked on slate ink */
+    --color-status-error: #F0948B;
+    --color-status-error-bg: #3A2220;  /* kept from 11 Nov, rechecked */
+    --color-status-info: #93BEDC;  /* rare; always with a label, so it isn't confused with the slate complement */
+    --color-status-info-bg: #1E2E3A;  /* kept from 11 Nov, rechecked */
+    --color-surface-overlay: rgba(0, 0, 0, 0.55);
+    --color-map-land: #161C24;  /* cool-grey map, from the canvas's drawn sample map */
+    --color-map-water: #28414C;
+    --color-map-park: #161C24;  /* the canvas draws no separate park colour in dark; set it with the street map (FE-03) */
+    --color-map-road: #12161E;
+    --color-map-marker: #B1B7BD;  /* neutral marker: the secondary text colour, as before */
+    --color-map-marker-transport: #93B8CE;
+    --color-map-marker-shops: #CDA6CD;
+    --color-map-marker-health: #8CCAC6;
+    --color-map-marker-schools: #B0AEE6;
+    --color-map-marker-parks: #B7CB80;
+    --color-map-marker-police: #BCC3CC;
+    --color-map-marker-worship: #CBBFAE;  /* every category colour at least 5.09 on water and 8.10 on land */
+    --color-map-home: #E8A07A;  /* the warm hearth dot marks the postcode centre in dark (FE-31; 7.95 on land, 4.99 on water). A home's own pin in dark is not decided yet: settle it with the home workspace */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.45);
+    --surface-shadow: inset 0 1px 0 rgba(220, 235, 250, 0.08);  /* cards rely on the lit glass edge, not a drop shadow */
+    --field-shadow: inset 0 1px 0 rgba(220, 235, 250, 0.04);  /* from the dark boards' input style */
+    --texture-paper-opacity: 0.04;
+    --color-hearth: #E8A07A;  /* warm hearth dot: 8.78 on the page */
+    --color-border-complement: #93B8CE;
+    --font-weight-body: 380;  /* light text on dark reads heavier */
+    --font-weight-heading: 570;
+    --page-radiance: none;  /* a flat slate-ink page; depth comes from the cards */
+    --surface-sheen: linear-gradient(180deg, #19202A 0%, #151B23 100%);  /* card, glass top to base */
+    --surface-edge: inset 0 1px 0 rgba(220, 235, 250, 0.08);
+    --surface-edge-border: linear-gradient(180deg, rgba(220, 235, 250, 0.14), rgba(220, 235, 250, 0.04));  /* the lit glass edge */
+    --accent-gradient: linear-gradient(180deg, #D2F0E1 0%, #A8DAC2 45%, #86C3A7 100%);
+    --accent-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    --accent-glow: 0 0 0 1px rgba(159, 211, 186, 0.35), 0 8px 28px rgba(159, 211, 186, 0.22);  /* the one mint glow */
+    --glass-bg: rgba(13, 17, 23, 0.66);
+    --demo-timeline-bg: var(--color-bg-tint-illustration);
+    --demo-timeline-border: var(--color-accent-complement);  /* the demo strip keeps a distinct look in dark: slate tint plus a slate outline (7.59) */
+  }
 }
 
-:root[data-theme="dark"] {
-    --color-bg-primary: #0b0f17;
-    --color-bg-secondary: #121826;
-    --color-bg-tertiary: #1a2233;
-    --color-bg-inverse: #f3f4f6;
-    --color-text-primary: #f3f4f6;
-    --color-text-secondary: #c9ced6;
-    --color-text-tertiary: #9aa3b2;
-    --color-text-inverse: #0b0f17;
-    --color-text-link: #8ab4ff;
-    --color-border-primary: #263042;
-    --color-border-secondary: #6b7689;
-    --color-focus-ring: #8ab4ff;
-    --color-accent-primary: #8ab4ff;
-    --color-accent-primary-hover: #a8c7ff;
-    --color-status-success: #47cd89;
-    --color-status-warning: #fdb022;
-    --color-status-danger: #f97066;
+/* Reduced motion: transitions become cuts or quick fades */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 120ms;   /* the What changed highlight becomes a short fade */
+    --duration-slower: 0ms;
+  }
+}
+
+/* Reduced transparency: glass becomes solid (selectors match the dark rules' specificity so they win in every theme) */
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root:not([data-theme="light"]), [data-theme="dark"] { --glass-bg: var(--color-bg-primary); --glass-blur: 0px; }
 }

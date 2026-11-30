@@ -12,13 +12,15 @@ export function ErrorMessage({ error, retry }: { error: unknown; retry: () => vo
             : undefined;
     return (
         <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6">
-            <h1 className="text-3xl font-semibold tracking-tight">Something went wrong</h1>
-            <p className="text-text-secondary">
+            <h1 className="font-display text-3xl font-semibold tracking-tight">
+                Something went wrong
+            </h1>
+            <p className="text-ink-muted">
                 This page couldn&apos;t be shown. Try again; if it keeps happening, tell us what you
                 were doing{digest ? " and quote the reference below" : ""}.
             </p>
             {digest ? (
-                <p className="text-text-secondary">
+                <p className="text-ink-muted">
                     Reference: <code className="font-mono">{digest}</code>
                 </p>
             ) : null}
@@ -26,7 +28,7 @@ export function ErrorMessage({ error, retry }: { error: unknown; retry: () => vo
                 <button
                     type="button"
                     onClick={() => retry()}
-                    className="bg-accent-primary text-text-inverse hover:bg-accent-primary-hover rounded-md px-4 py-2 font-medium"
+                    className="bg-action text-on-action hover:bg-action-hover rounded-md px-4 py-2 font-medium"
                 >
                     Try again
                 </button>

@@ -1,0 +1,63 @@
+import { expect, test } from "@playwright/test";
+
+// Review Focus 3: the first paint follows the system theme with no light flash, and a choice made
+// with the header's controls lasts for this page view only: nothing is stored (FE-23, DISP-05).
+const DARK_PAGE = "rgb(13, 17, 23)";
+const LIGHT_PAGE = "rgb(251, 250, 247)";
+
+const pageColour = (page: import("@playwright/test").Page) =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+test.describe("system theme dark", () => {
+    test.use({ colorScheme: "dark" });
+
+    test("the server-rendered first paint of / is dark, before any script runs", async ({
+        browser,
+    }) => {
+        const context = await browser.newContext({ colorScheme: "dark", javaScriptEnabled: false });
+        const page = await context.newPage();
+        await page.goto("/");
+        expect(await pageColour(page)).toBe(DARK_PAGE);
+        await context.close();
+    });
+
+    test("a Light choice applies for this page view, and nothing is stored", async ({ page }) => {
+        await page.goto("/");
+        await page.waitForLoadState("networkidle");
+        expect(await pageColour(page)).toBe(DARK_PAGE);
+
+        await page.getByRole("radio", { name: "Light" }).click();
+        expect(await pageColour(page)).toBe(LIGHT_PAGE);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+        expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+        expect(await page.context().cookies()).toEqual([]);
+
+        // A reload starts over from the system theme.
+        await page.reload();
+        expect(await pageColour(page)).toBe(DARK_PAGE);
+    });
+});
+
+test.describe("system theme light", () => {
+    test.use({ colorScheme: "light" });
+
+    test("the first paint is light, and Dark and the text size apply by keyboard", async ({
+        page,
+    }) => {
+        await page.goto("/");
+        await page.waitForLoadState("networkidle");
+        expect(await pageColour(page)).toBe(LIGHT_PAGE);
+
+        await page.getByRole("radio", { name: "Dark" }).focus();
+        await page.keyboard.press("Space");
+        expect(await pageColour(page)).toBe(DARK_PAGE);
+
+        await page.getByRole("radio", { name: "Largest text size" }).focus();
+        await page.keyboard.press("Space");
+        await expect(page.locator("html")).toHaveAttribute("data-text-size", "largest");
+        expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
+            "24px",
+        );
+    });
+});

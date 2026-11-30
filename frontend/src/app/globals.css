@@ -1,16 +1,50 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/*
+ * Tailwind reads the tokens through the theme block below: a utility such as `bg-page` becomes
+ * `background-color: var(--color-bg-primary)`, so it follows the light and dark rules in
+ * tokens.css and needs no `dark:` class. A Tailwind name never repeats a token's own name (that
+ * would point the variable at itself, decision 0048). Only the names the pages use are mapped so
+ * far; mapping every token group is left for the component gallery (#150).
+ */
+@theme inline {
+    --color-page: var(--color-bg-primary);
+    --color-well: var(--color-bg-tertiary);
+    --color-band: var(--color-bg-band);
+    --color-ink: var(--color-text-primary);
+    --color-ink-muted: var(--color-text-secondary);
+    --color-link: var(--color-text-link);
+    --color-action: var(--color-accent-primary);
+    --color-action-hover: var(--color-accent-primary-hover);
+    --color-on-action: var(--color-on-accent-primary);
+    --font-display: var(--font-family-display);
+    --font-body: var(--font-family-body);
+    --font-mono: var(--font-family-mono);
+    --font-sans: var(--font-family-body);
+}
+
 @layer base {
     html {
-        color-scheme: light dark;
         background-color: var(--color-bg-primary);
         color: var(--color-text-primary);
-        font-family: var(--font-sans);
+        font-family: var(--font-family-body);
+        font-weight: var(--font-weight-body);
+        line-height: var(--line-height-normal);
+        font-variant-numeric: var(--font-variant-figures);
+    }
+
+    /* The text-size control (a choice lasts for this page view only). Everything is in rem, so it all scales. */
+    html[data-text-size="large"] {
+        font-size: 125%;
+    }
+
+    html[data-text-size="largest"] {
+        font-size: 150%;
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-focus-ring);
+        outline: 2px solid var(--color-border-focus);
         outline-offset: 2px;
     }
 }

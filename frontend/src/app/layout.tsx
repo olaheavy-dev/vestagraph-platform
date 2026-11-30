@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { bricolage, geist, geistMono } from "@/fonts/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-    title: "App",
-    description: "Replace with the product's name and one line about it.",
+    title: "Vestagraph",
 };
 
+// Theme and text size are not stored (FE-23, DISP-05), so there is no inline script: the system
+// theme is applied by tokens.css before first paint, and a choice is set by the header's controls.
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
-        <html lang="en">
-            <body className="bg-bg-primary text-text-primary antialiased">{children}</body>
+        <html lang="en" className={`${bricolage.variable} ${geist.variable} ${geistMono.variable}`}>
+            <body className="bg-page text-ink antialiased">{children}</body>
         </html>
     );
 }

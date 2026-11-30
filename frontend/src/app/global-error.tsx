@@ -8,7 +8,7 @@ import { ErrorMessage } from "./error-message";
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
     return (
         <html lang="en">
-            <body className="bg-bg-primary text-text-primary antialiased">
+            <body className="bg-page text-ink antialiased">
                 <title>Something went wrong</title>
                 <ErrorMessage error={error} retry={retry} />
             </body>

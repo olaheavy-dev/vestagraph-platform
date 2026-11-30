@@ -9,3 +9,5 @@ AGENTS.md
 src/lib/api/schema.d.ts
 src/lib/fixtures/types/
 src/lib/generated/
+# The design tokens are kept as the design sync writes them (wide comment lines).
+src/styles/tokens.css
