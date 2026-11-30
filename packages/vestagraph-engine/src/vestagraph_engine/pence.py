@@ -1,9 +1,10 @@
 """Money in whole pence (decisions 0021, 0034, 0039).
 
 Every result is checked: a value outside the signed 64-bit range raises ``OverflowError``
-rather than growing silently. This keeps the limits of the C# engine (``long``), so both give
-the same answers. Overflow is a programming error (no real amount is near 9 x 10^18 pence),
-so it raises and is not a ``Result`` failure (decisions 0021, 0032).
+rather than growing silently. The limit is kept from the original C# engine (``long``; removed in
+port step P8, decision 0049), so ``costs.json`` stayed byte-identical. Overflow is a programming
+error (no real amount is near 9 x 10^18 pence), so it raises and is not a ``Result`` failure
+(decisions 0021, 0032).
 """
 
 from dataclasses import dataclass

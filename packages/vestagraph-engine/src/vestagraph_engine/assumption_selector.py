@@ -68,7 +68,8 @@ def select_assumptions(facts: HomeFacts, story_step: int) -> Result[SelectedInpu
     example a rate given as money).
 
     Raises ``TypeError`` for facts that are not ``HomeFacts`` or a step that is not an ``int``,
-    and ``ValueError`` for a step above the largest 32-bit ``int`` (the C# step is an ``int``).
+    and ``ValueError`` for a step above the largest 32-bit ``int`` (a limit kept from the
+    original C# engine, removed in P8, decision 0049).
     """
     if not is_a(facts, HomeFacts):
         message = "select_assumptions needs HomeFacts."

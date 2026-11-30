@@ -46,8 +46,8 @@ def build_home_costs(
     calculation, the monthly cost and the upfront cash, passed on unchanged.
 
     Raises ``TypeError`` for facts that are not ``HomeFacts``, steps that are not a list or tuple
-    of ``int``, and ``ValueError`` for a step above the largest 32-bit ``int`` (the C# step is an
-    ``int``).
+    of ``int``, and ``ValueError`` for a step above the largest 32-bit ``int`` (a limit kept from
+    the original C# engine, removed in P8, decision 0049).
     """
     if not is_a(facts, HomeFacts):
         message = "build_home_costs needs HomeFacts."

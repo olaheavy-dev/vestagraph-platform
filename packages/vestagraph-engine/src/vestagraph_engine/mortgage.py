@@ -13,7 +13,7 @@ from vestagraph_engine.whole_power import whole_power
 MAX_TERM_YEARS: Final = 100
 
 _MONTHS_PER_YEAR: Final = 12
-# The C# rate is a 32-bit ``int``, so it can never be larger than this.
+# Kept from the original C# engine (removed in P8, decision 0049), whose rate was a 32-bit ``int``.
 _MAX_RATE_BASIS_POINTS: Final = 2**31 - 1
 # The denominator of the monthly rate: a rate in basis points is 1/10,000 of a year, and a month
 # is 1/12 of that.
@@ -51,9 +51,9 @@ def monthly_repayment(
 
     Expected failures (``mortgage.loan-not-positive``, ``mortgage.rate-not-positive``,
     ``mortgage.term-not-positive``, ``mortgage.term-too-long``) come back as a failed ``Result``.
-    The rate is limited to the largest 32-bit ``int`` (2,147,483,647 basis points), the same limit
-    the C# ``int`` parameter has, so a huge rate cannot make the exact arithmetic run for ages;
-    a larger rate raises ``ValueError``.
+    The rate is limited to the largest 32-bit ``int`` (2,147,483,647 basis points), the limit kept
+    from the original C# engine (removed in P8, decision 0049), so a huge rate cannot make the
+    exact arithmetic run for ages; a larger rate raises ``ValueError``.
 
     Raises ``TypeError`` for arguments of the wrong type and ``OverflowError`` when the rounded
     repayment does not fit in 64 bits.
