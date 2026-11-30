@@ -24,8 +24,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-// A legal part still to be written: a short plain label, then the SE-02 placeholder in its dashed box.
-function Legal({ label, draft = false }: { label: string; draft?: boolean }) {
+// A legal part still to be written (SE-07): a "Placeholder" label (or "Placeholder: <what it covers>" where one scenario sentence
+// lists several parts, one box for the group), then the SE-02 text in its dashed box. The draft line is labelled "Draft".
+function Legal({ covers, draft = false }: { covers?: string; draft?: boolean }) {
+    const label = draft ? "Draft" : covers ? `Placeholder: ${covers}` : "Placeholder";
     return (
         <div className="flex flex-col items-start gap-1">
             <p className="text-sm">{label}</p>
@@ -66,7 +68,7 @@ export default function Privacy() {
             <Section title="Who we are">
                 <p>
                     Vestagraph shows facts about an area in England, each with where it came from
-                    and its date.
+                    and its date. You do not need an account to check an area.
                 </p>
                 <p>The controller is Sunkanmi Olawuwo, a private individual.</p>
                 <p>
@@ -97,8 +99,7 @@ export default function Privacy() {
                     in a share link or a printout.
                 </p>
                 <p>IP addresses are dropped or anonymised before logs are written.</p>
-                <Legal label="Lawful basis" />
-                <Legal label="Retention" />
+                <Legal covers="lawful basis and retention wording" />
             </Section>
 
             <Section title="Remembering things on your device">
@@ -114,8 +115,7 @@ export default function Privacy() {
                     by us. You can clear or turn off a list at any time. An entry is kept at most 12
                     months, and older entries are dropped automatically.
                 </p>
-                <Legal label="Lawful basis" />
-                <Legal label="Consent position (PECR)" />
+                <Legal covers="lawful basis and consent position (PECR)" />
             </Section>
 
             <Section title="Report a problem counts">
@@ -129,8 +129,7 @@ export default function Privacy() {
                     key or IP address are never stored. The counts are kept 90 days. They are used
                     only by us to see what needs checking and are never published.
                 </p>
-                <Legal label="Lawful basis" />
-                <Legal label="Retention" />
+                <Legal covers="lawful basis and retention wording around the 90 days" />
             </Section>
 
             <Section title="The bot check">
@@ -143,8 +142,8 @@ export default function Privacy() {
                     number of messages. It sets no cookies and stores nothing on your device.
                 </p>
                 <p>When you report a problem a bot check also runs.</p>
-                <Legal label="Provider" />
-                <Legal label="Retention" />
+                <Legal covers="provider of the bot check for Report a problem" />
+                <Legal covers="retention wording" />
             </Section>
 
             <Section title="Rate limits">
@@ -158,7 +157,7 @@ export default function Privacy() {
                     app, not for each person.
                 </p>
                 <p>An IP address can be personal data.</p>
-                <Legal label="Lawful basis" />
+                <Legal covers="lawful basis" />
             </Section>
 
             <Section title="Links to other sites">
@@ -170,10 +169,10 @@ export default function Privacy() {
                     The area check’s links send the postcode to the sites they name, including
                     Google Maps and its satellite view (“Google will see this postcode”).
                 </p>
-                <Legal label="Full list of sites" />
+                <Legal covers="full list of sites that receive the postcode" />
                 <p>
-                    The links open with no referrer (rel=“noreferrer”) and never pass through our
-                    logs.
+                    The links open with no referrer (<code>{'rel="noreferrer"'}</code>) and never
+                    pass through our logs.
                 </p>
                 <p>
                     The sources of the facts are in{" "}
@@ -205,8 +204,7 @@ export default function Privacy() {
                     OpenFreeMap’s policy says it may use Cloudflare as a CDN, and that Cloudflare
                     may collect certain information under its own privacy policy.
                 </p>
-                <Legal label="Our lawful basis" />
-                <Legal label="Our retention" />
+                <Legal covers="our own lawful basis and retention wording" />
                 <p>If the map cannot load, the facts still show.</p>
             </Section>
 
@@ -226,9 +224,8 @@ export default function Privacy() {
                     country and language, and never keep what you asked. Any daily total below 10 is
                     shown as “fewer than 10”. The totals have no end date.
                 </p>
-                <Legal label="Draft" draft />
-                <Legal label="Lawful basis" />
-                <Legal label="Retention" />
+                <Legal draft />
+                <Legal covers="lawful basis and retention wording around the totals" />
                 <p>
                     How to connect them is at{" "}
                     <Link href="/use-in-chatgpt-or-claude" className={LINK}>
@@ -252,7 +249,7 @@ export default function Privacy() {
                     Only the certificate’s open building fields are shown, never the address or
                     postcode fields.
                 </p>
-                <Legal label="Lawful basis" />
+                <Legal covers="lawful basis" />
             </Section>
 
             <Section title="The chat">
@@ -300,7 +297,7 @@ export default function Privacy() {
             </Section>
 
             <Section title="Hosting and security">
-                <Placeholder text={PLACEHOLDERS.legalToWrite} />
+                <Legal />
             </Section>
 
             <Section title="Your rights">
@@ -317,7 +314,7 @@ export default function Privacy() {
                         {ICO}
                     </a>
                 </p>
-                <Legal label="Other rights (access, deletion and objection)" />
+                <Legal covers="other rights wording, such as access, deletion and objection" />
             </Section>
 
             <Section title="Contact">

@@ -428,16 +428,31 @@ async function expectSentences(page: Page, name: string, sentences: readonly str
     for (const sentence of sentences) expect(text, sentence).toContain(sentence);
 }
 
+/**
+ * The section's legal placeholder boxes (the draft line apart): one per scenario sentence that lists them (R21), each reading
+ * exactly `text` and carrying the label "Placeholder: <what it covers>" above it (public-pages.feature line 6).
+ */
+async function expectBoxes(page: Page, name: string, text: string, labels: readonly string[]) {
+    const boxes = privSection(page, name).locator("[data-placeholder]:not([data-draft])");
+    await expect(boxes).toHaveText(labels.map(() => text));
+    for (const [index, label] of labels.entries()) {
+        await expect(
+            boxes.nth(index).locator("xpath=preceding-sibling::p[1]"),
+            `${name} box ${index + 1}`,
+        ).toHaveText(label);
+    }
+}
+
 const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
     "Who we are": 0,
-    "What we collect and what we never collect": 2,
-    "Remembering things on your device": 2,
-    "Report a problem counts": 2,
+    "What we collect and what we never collect": 1,
+    "Remembering things on your device": 1,
+    "Report a problem counts": 1,
     "The bot check": 2,
     "Rate limits": 1,
     "Links to other sites": 1,
-    Maps: 2,
-    "Using Vestagraph in ChatGPT or Claude": 2,
+    Maps: 1,
+    "Using Vestagraph in ChatGPT or Claude": 1,
     "Energy certificate numbers": 1,
     "The chat": 0,
     "Hosting and security": 1,
@@ -518,6 +533,7 @@ Then(/^each is shown in a visibly different style from finished text .+$/, async
 Then(/^it says what Vestagraph is in one line \(the same facts as HOW-03\)$/, async ({ page }) => {
     await expectSentences(page, "Who we are", [
         "Vestagraph shows facts about an area in England, each with where it came from and its date.",
+        "You do not need an account to check an area.",
     ]);
 });
 
@@ -603,9 +619,7 @@ Then(
 Then(
     /^the lawful basis and the retention wording each read exactly "([^"]+)"$/,
     async ({ page }, text: string) => {
-        const boxes = privSection(page, COLLECT).locator("[data-placeholder]");
-        await expect(boxes).toHaveText([text, text]);
-        await expectSentences(page, COLLECT, ["Lawful basis", "Retention"]);
+        await expectBoxes(page, COLLECT, text, ["Placeholder: lawful basis and retention wording"]);
     },
 );
 
@@ -636,11 +650,9 @@ Then(
 Then(
     /^the lawful basis and the consent position \(PECR\) read exactly "([^"]+)" .+$/,
     async ({ page }, text: string) => {
-        await expect(privSection(page, DEVICE).locator("[data-placeholder]")).toHaveText([
-            text,
-            text,
+        await expectBoxes(page, DEVICE, text, [
+            "Placeholder: lawful basis and consent position (PECR)",
         ]);
-        await expectSentences(page, DEVICE, ["Lawful basis", "Consent position (PECR)"]);
     },
 );
 
@@ -677,11 +689,9 @@ Then(
 Then(
     /^the lawful basis and the retention wording around the 90 days read exactly "([^"]+)"$/,
     async ({ page }, text: string) => {
-        await expect(privSection(page, REPORT).locator("[data-placeholder]")).toHaveText([
-            text,
-            text,
+        await expectBoxes(page, REPORT, text, [
+            "Placeholder: lawful basis and retention wording around the 90 days",
         ]);
-        await expectSentences(page, REPORT, ["Lawful basis", "Retention"]);
     },
 );
 
@@ -709,19 +719,24 @@ Then(
 Then(
     /^it says that when you report a problem a bot check also runs \(REPORT-13\), and its provider reads exactly "([^"]+)" .+$/,
     async ({ page }, text: string) => {
-        await expectSentences(page, BOT, [
-            "When you report a problem a bot check also runs.",
-            "Provider",
-        ]);
-        await expect(privSection(page, BOT).locator("[data-placeholder]").first()).toHaveText(text);
+        await expectSentences(page, BOT, ["When you report a problem a bot check also runs."]);
+        const first = privSection(page, BOT).locator("[data-placeholder]").first();
+        await expect(first).toHaveText(text);
+        await expect(first.locator("xpath=preceding-sibling::p[1]")).toHaveText(
+            "Placeholder: provider of the bot check for Report a problem",
+        );
     },
 );
 
 Then(
     /^the retention wording, if the check keeps anything beyond used proofs until they expire \(BE-42\), reads exactly "([^"]+)"$/,
     async ({ page }, text: string) => {
-        await expect(privSection(page, BOT).locator("[data-placeholder]").nth(1)).toHaveText(text);
-        await expectSentences(page, BOT, ["Retention"]);
+        const boxes = privSection(page, BOT).locator("[data-placeholder]");
+        await expect(boxes).toHaveCount(2);
+        await expect(boxes.nth(1)).toHaveText(text);
+        await expect(boxes.nth(1).locator("xpath=preceding-sibling::p[1]")).toHaveText(
+            "Placeholder: retention wording",
+        );
     },
 );
 
@@ -750,8 +765,8 @@ Then(
 Then(
     /^it says an IP address can be personal data, and the lawful basis reads exactly "([^"]+)"$/,
     async ({ page }, text: string) => {
-        await expectSentences(page, RATE, ["An IP address can be personal data.", "Lawful basis"]);
-        await expect(privSection(page, RATE).locator("[data-placeholder]")).toHaveText([text]);
+        await expectSentences(page, RATE, ["An IP address can be personal data."]);
+        await expectBoxes(page, RATE, text, ["Placeholder: lawful basis"]);
     },
 );
 
@@ -780,8 +795,9 @@ Then(
 Then(
     /^the full list of sites that receive the postcode is a placeholder reading "([^"]+)" until .+$/,
     async ({ page }, text: string) => {
-        await expect(privSection(page, LINKS).locator("[data-placeholder]")).toHaveText([text]);
-        await expectSentences(page, LINKS, ["Full list of sites"]);
+        await expectBoxes(page, LINKS, text, [
+            "Placeholder: full list of sites that receive the postcode",
+        ]);
     },
 );
 
@@ -789,7 +805,7 @@ Then(
     /^it says the links open with no referrer \(`rel="noreferrer"`\) and never pass through our logs$/,
     async ({ page }) => {
         await expectSentences(page, LINKS, [
-            "The links open with no referrer (rel=“noreferrer”) and never pass through our logs.",
+            'The links open with no referrer (rel="noreferrer") and never pass through our logs.',
         ]);
     },
 );
@@ -833,9 +849,9 @@ Then(
 Then(
     /^the lawful basis and the retention wording around the totals read exactly "([^"]+)" .+$/,
     async ({ page }, text: string) => {
-        const boxes = privSection(page, HOSTS).locator("[data-placeholder]:not([data-draft])");
-        await expect(boxes).toHaveText([text, text]);
-        await expectSentences(page, HOSTS, ["Lawful basis", "Retention"]);
+        await expectBoxes(page, HOSTS, text, [
+            "Placeholder: lawful basis and retention wording around the totals",
+        ]);
     },
 );
 
@@ -870,8 +886,7 @@ Then(
 );
 
 Then(/^the lawful basis reads exactly "([^"]+)"$/, async ({ page }, text: string) => {
-    await expect(privSection(page, ENERGY).locator("[data-placeholder]")).toHaveText([text]);
-    await expectSentences(page, ENERGY, ["Lawful basis"]);
+    await expectBoxes(page, ENERGY, text, ["Placeholder: lawful basis"]);
 });
 
 // PRIV-13, PRIV-20, PRIV-21
@@ -971,6 +986,18 @@ Then(
 Then(
     /^no lawful basis is stated for a processing that no record decides \(rule 1\)$/,
     async ({ page }) => {
+        // The three lawful bases are stated only where a record decides them, in "The chat" (rule 1).
+        const outside = (
+            await page
+                .getByRole("main")
+                .getByRole("region")
+                .evaluateAll((sections) =>
+                    sections
+                        .filter((el) => el.querySelector("h2")?.textContent !== "The chat")
+                        .map((el) => (el as HTMLElement).innerText),
+                )
+        ).join(" ");
+        expect(outside).not.toMatch(/legitimate interests|legal obligation|explicit consent/i);
         const text = await sectionText(page, CHAT);
         expect([
             ...text.matchAll(/legitimate interests|legal obligation|explicit consent/g),
@@ -1048,11 +1075,8 @@ Then(
 Then(
     /^the other rights wording, such as access, deletion and objection, reads exactly "([^"]+)" until it is written$/,
     async ({ page }, text: string) => {
-        await expect(privSection(page, "Your rights").locator("[data-placeholder]")).toHaveText([
-            text,
-        ]);
-        await expectSentences(page, "Your rights", [
-            "Other rights (access, deletion and objection)",
+        await expectBoxes(page, "Your rights", text, [
+            "Placeholder: other rights wording, such as access, deletion and objection",
         ]);
     },
 );
@@ -1191,11 +1215,9 @@ Then(
 Then(
     /^our own lawful basis and retention wording read exactly "([^"]+)" .+$/,
     async ({ page }, text: string) => {
-        await expect(privSection(page, MAPS).locator("[data-placeholder]")).toHaveText([
-            text,
-            text,
+        await expectBoxes(page, MAPS, text, [
+            "Placeholder: our own lawful basis and retention wording",
         ]);
-        await expectSentences(page, MAPS, ["Our lawful basis", "Our retention"]);
     },
 );
 
@@ -1218,10 +1240,9 @@ When(
 Then(
     /^it reads exactly "([^"]+)", shown as a placeholder \(PRIV-03\), and names no host, security service or retention .+$/,
     async ({ page }, text: string) => {
-        const body = privSection(page, "Hosting and security");
-        await expect(body.locator("[data-placeholder]")).toHaveText([text]);
+        await expectBoxes(page, "Hosting and security", text, ["Placeholder"]);
         expect(await sectionText(page, "Hosting and security")).toBe(
-            `Hosting and security ${text}`,
+            `Hosting and security Placeholder ${text}`,
         );
     },
 );
