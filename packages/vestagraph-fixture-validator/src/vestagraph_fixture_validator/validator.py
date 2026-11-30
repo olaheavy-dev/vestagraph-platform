@@ -13,11 +13,15 @@ library behaves differently from JsonSchema.Net (the C# library) is settled here
 * ``format`` is an annotation, never an assertion. The library only checks it when given a
   format checker, and none is given. (JsonSchema.Net's 2020-12 default is the same.)
 * Decimals are read as exact fractions (``Fraction``), so ``minimum``, ``maximum`` and
-  ``multipleOf`` are exact, and a whole-valued decimal such as ``5.0`` or ``1e2`` is an integer.
+  ``multipleOf`` are exact, and a whole-valued decimal such as ``5.0`` is an integer.
 * ``pattern`` is ASCII only (``\\d`` is 0-9), as .NET's ECMAScript mode is; Python's default
   would also accept other scripts' digits.
 * A ``$ref`` is resolved only from the schema files in the schema folder, by their ``$id``.
   Nothing is ever fetched from the network; an unknown reference is reported as a problem.
+
+Two deliberate differences, added after the C# validator was removed (decision 0049): a number
+with an exponent (``1e2``) and a key repeated in one object are refused as not valid JSON (#258,
+#207), as ``vestagraph_area``'s reader already does.
 """
 
 import json
@@ -147,9 +151,38 @@ def _reject_constant(name: str) -> object:
     raise ValueError(message)
 
 
+def _exact_decimal(text: str) -> Fraction:
+    # Stricter than the C# validator (#258): a huge exponent (1e30000000) takes seconds to read as
+    # a Fraction, and the fixtures write decimals plainly.
+    if "e" in text or "E" in text:
+        message = f"the number {text} has an exponent; write it as a plain decimal"
+        raise ValueError(message)
+    return Fraction(text)
+
+
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    # Stricter than the C# validator (#207): a repeated key is refused rather than letting the
+    # last value silently win, so the schema never misses the first one.
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            message = f"the key '{key}' appears twice in one object"
+            raise ValueError(message)
+        obj[key] = value
+    return obj
+
+
 def _parse(text: str) -> Any:
-    """Read JSON text with decimals as exact fractions, rejecting NaN and Infinity."""
-    return json.loads(text, parse_float=Fraction, parse_constant=_reject_constant)
+    """Read JSON text with decimals as exact fractions.
+
+    NaN, Infinity, numbers with an exponent and duplicate keys are refused.
+    """
+    return json.loads(
+        text,
+        parse_float=_exact_decimal,
+        parse_constant=_reject_constant,
+        object_pairs_hook=_unique_keys,
+    )
 
 
 def _read_text(path: Path) -> str:
