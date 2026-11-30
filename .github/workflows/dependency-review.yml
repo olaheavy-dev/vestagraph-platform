@@ -43,7 +43,12 @@ jobs:
           # lru-cache, @csstools/*, argparse). caniuse-lite is CC-BY-4.0 (browser data, build-time only, attribution kept
           # in docs/references/third-party.md), so it is allowed by name, not by licence. type-fest is "(MIT OR CC0-1.0)",
           # both allowed, but the action may mis-evaluate the OR, so it is named as a safeguard.
-          allow-dependencies-licenses: pkg:npm/caniuse-lite, pkg:npm/type-fest, pkg:pypi/grimp, pkg:pypi/protobuf, pkg:pypi/typing-extensions, pkg:pypi/libcst, pkg:pypi/vestagraph-engine, pkg:pypi/vestagraph-generator, pkg:pypi/vestagraph-fixture-validator, pkg:pypi/vestagraph-area, pkg:pypi/vestagraph-api
+          # Recorded exceptions (register line BE-47, founder, 30 Nov 2026): uri-js ("Allow by name (Recommended)"),
+          # BSD-2-Clause AND BSD-2-Clause-Views per GitHub, permissive; dev-only via ESLint's ajv.
+          # @apidevtools/json-schema-ref-parser ("Allow by name, build-only (Recommended)"), JSON AND MIT per GitHub (its
+          # package.json declares MIT; the JSON licence adds "shall be used for Good, not Evil"); build-time only via
+          # json-schema-to-typescript, never shipped. Revisit if it is ever shipped.
+          allow-dependencies-licenses: pkg:npm/uri-js, pkg:npm/%40apidevtools/json-schema-ref-parser, pkg:npm/caniuse-lite, pkg:npm/type-fest, pkg:pypi/grimp, pkg:pypi/protobuf, pkg:pypi/typing-extensions, pkg:pypi/libcst, pkg:pypi/vestagraph-engine, pkg:pypi/vestagraph-generator, pkg:pypi/vestagraph-fixture-validator, pkg:pypi/vestagraph-area, pkg:pypi/vestagraph-api
 
 
       # The action prints packages with no detectable licence but does not fail on them (issue #30). Decision 0027 does
