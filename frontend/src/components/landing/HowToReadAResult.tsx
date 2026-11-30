@@ -34,7 +34,8 @@ export function HowToReadAResult() {
                             </span>
                         </div>
                         <p className="font-medium">{school.name ?? NOT_KNOWN}</p>
-                        <ul className="flex list-none flex-col gap-2 p-0">
+                        {/* The numbered callouts beside the card say the same values; hidden here so a screen reader hears each once. */}
+                        <ul aria-hidden className="flex list-none flex-col gap-2 p-0">
                             {values.map(({ n, value }) => (
                                 <li key={n}>
                                     <span aria-hidden className="text-(--color-text-secondary)">

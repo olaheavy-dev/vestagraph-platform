@@ -7,6 +7,10 @@
  * tokens.css and needs no `dark:` class. A Tailwind name never repeats a token's own name (that
  * would point the variable at itself, decision 0048). Only the names the pages use are mapped so
  * far; mapping every token group is left for the component gallery (#150).
+ *
+ * The breakpoints are the one exception to "no repeated values": Tailwind needs the literal
+ * numbers to build its `sm:` to `2xl:` media queries (a `var()` is not allowed there), so they are
+ * written out and a test (globals.test.ts) checks they equal the ones in tokens.css.
  */
 @theme inline {
     --color-page: var(--color-bg-primary);
@@ -22,6 +26,11 @@
     --font-body: var(--font-family-body);
     --font-mono: var(--font-family-mono);
     --font-sans: var(--font-family-body);
+    --breakpoint-sm: 375px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
 }
 
 @layer base {

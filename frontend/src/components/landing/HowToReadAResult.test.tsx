@@ -37,4 +37,15 @@ describe("HowToReadAResult", () => {
         const card = screen.getByRole("article", { name: /schools/i });
         expect(within(card).queryByText(/how we got this/i)).toBeNull();
     });
+
+    it("lets a screen reader hear each sample value once", () => {
+        render(<HowToReadAResult />);
+        const school = sampleSchool();
+        for (const value of [school.distance, school.inspected, school.sourceName]) {
+            const matches = screen.getAllByText(value ?? "Not known");
+            const heard = matches.filter((el) => el.closest('[aria-hidden="true"]') === null);
+            expect(matches).toHaveLength(2);
+            expect(heard).toHaveLength(1);
+        }
+    });
 });

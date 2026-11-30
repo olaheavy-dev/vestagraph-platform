@@ -8,7 +8,7 @@ Date: 11 Nov 2026 (phase 5 of the design flow)
 - The rest is the **stage 5 build order** for the coding agents. At #71 ("brief to issues") each build task becomes or refines a GitHub issue. Story slices are one ticket per story step (SP-02).
 - Every figure comes from `costs.json` by figure ID, and every input and area item from the fixtures (rule 2). Behaviour is proved by the Gherkin specs in `docs/specs/` (decision 0043).
 
-**Existing code:** none on the frontend. Every component below is new. Tokens: `frontend/src/styles/tokens.css`, which becomes the app's token file in B1.
+**Existing code:** the web app shell now exists in `frontend/` (#86: header, footer, Display panel, landing, How it works, Privacy and Accessibility pages, stubs). The components below that it does not yet have are still new. Tokens: `frontend/src/styles/tokens.css`, the app's token file.
 
 ## High-fidelity design (phase 6 now, on the canvas)
 - [ ] **H1 My move on a phone, buyer story step 1 (light):** the main view, which establishes the **Scandinavian + Editorial** direction for everything after it.

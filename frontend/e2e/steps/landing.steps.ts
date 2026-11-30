@@ -163,7 +163,29 @@ Then(
             has: page.getByRole("heading", { name: "Data from" }),
         });
         const cards = section.getByRole("listitem");
-        expect(await cards.count()).toBeGreaterThanOrEqual(13);
+        // Exactly the 13 sources of the information architecture, in order; the words on what a source covers
+        // (written out here, not read from the page's own list) are on every card that has them.
+        const expected: readonly [string, string?][] = [
+            ["Environment Agency", "Flood risk by postcode"],
+            ["police.uk"],
+            ["HM Land Registry"],
+            ["Department for Education"],
+            ["Ofsted"],
+            ["NaPTAN"],
+            ["OpenStreetMap"],
+            ["Ofcom"],
+            ["Planning Data"],
+            ["MHCLG", "Neighbourhood deprivation rank, English Indices of Deprivation 2025"],
+            ["Department for Transport", "Transport connectivity"],
+            ["Natural England", "Access to green space"],
+            ["Office for National Statistics", "Housing affordability by council"],
+        ];
+        await expect(cards).toHaveCount(13);
+        for (const [index, [name, covers]] of expected.entries()) {
+            const card = cards.nth(index);
+            await expect(card).toContainText(name);
+            if (covers) await expect(card).toContainText(covers);
+        }
         for (const card of await cards.all()) {
             await expect(card.locator("img, svg, picture")).toHaveCount(0);
             await expect(card.getByRole("link")).toHaveAttribute("href", "/about-the-data");

@@ -14,14 +14,16 @@ const CONTROLS =
 /**
  * The checks every page of the shell must pass, in light or dark and at a phone's or desktop's width:
  * 1. axe, WCAG 2.2 A and AA: zero violations.
- * 2. Every visible control is at least 44 x 44 CSS px, measured with boundingBox(). Exempt: a link inside a
- *    paragraph (`p`), which WCAG 2.5.8 exempts as inline text. The skip link is hidden (1 x 1 px) until focused,
- *    so it is measured in step 3, when it has focus.
+ * 2. Every visible control is at least 44 x 44 CSS px, measured with boundingBox(). Exempt: only a link inside
+ *    running text (a `p` or `li` that has other words besides the link's own), which WCAG 2.5.8 exempts as inline
+ *    text. A standalone link (a lone link in a
+ *    paragraph, a list of links, a footer link) is measured. The skip link is hidden (1 x 1 px) until focused, so it
+ *    is measured in step 3, when it has focus.
  * 3. The first Tab from the top focuses the skip link, and Enter moves focus to `#main`.
  * 4. No sideways scroll at 320 px wide, and none at the "Larger" text size (set with data-text-size="larger" on
  *    <html>, as the Display panel does; theme.spec.ts covers choosing it through the panel).
  * 0. A CSP violation or an uncaught page error while the page loads fails the check.
- * The page must already be loaded; `shell: false` (the 404 page, which sits outside the shared shell) skips step 3. The page's width, theme and text size are put back afterwards.
+ * The page must already be loaded; `shell: false` (a page outside the shared shell) skips step 3. The page's width, theme and text size are put back afterwards.
  */
 export async function checkPage(
     page: Page,
@@ -58,10 +60,16 @@ export async function checkPage(
     const small: string[] = [];
     for (const control of await page.locator(CONTROLS).all()) {
         if (!(await control.isVisible())) continue;
-        const inParagraph = await control.evaluate(
-            (element) => element.tagName === "A" && element.closest("p") !== null,
-        );
-        if (inParagraph) continue;
+        const inRunningText = await control.evaluate((element) => {
+            if (element.tagName !== "A") return false;
+            const block = element.closest("p, li");
+            if (block === null) return false;
+            // The block's words other than those of its links: a lone link has none, a sentence has some.
+            const clone = block.cloneNode(true) as Element;
+            clone.querySelectorAll("a").forEach((link) => link.remove());
+            return /[\p{L}\p{N}]/u.test(clone.textContent ?? "");
+        });
+        if (inRunningText) continue;
         const box = await control.boundingBox();
         // A visually hidden control (the skip link, 1 x 1 px until focused) is measured when it has focus, in step 3.
         if (box && box.width <= 1 && box.height <= 1) continue;

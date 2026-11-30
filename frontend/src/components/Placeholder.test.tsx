@@ -19,5 +19,8 @@ describe("Placeholder", () => {
         );
         expect(screen.getByText("Draft line")).toHaveAttribute("data-draft");
         expect(screen.getByText("Legal part")).not.toHaveAttribute("data-draft");
+        // A solid left rule tells the draft line apart from the dashed-only boxes.
+        expect(screen.getByText("Draft line").className).toContain("border-l-4");
+        expect(screen.getByText("Legal part").className).not.toContain("border-l-4");
     });
 });
