@@ -2,10 +2,13 @@
 
 Checks every file git tracks, plus untracked files that are not ignored, for a line that is
 exactly seven ``<``, ``=`` or ``>`` followed by a space or the end of the line. Binary files
-(any NUL byte) are skipped. Run from ``make check``: ``python tools/conflict_markers.py [root]``.
+(any NUL byte) and symbolic links (git stores only the link's target path) are skipped. A
+Markdown heading underlined with exactly seven ``=`` also counts, as in ``git diff --check``:
+use a ``#`` heading instead. Run from ``make check``: ``python tools/conflict_markers.py [root]``.
 Standard library only.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -22,7 +25,7 @@ def _files(root: Path) -> list[str]:
         capture_output=True,
         check=True,
     ).stdout
-    return sorted({name.decode() for name in listing.split(b"\0") if name})
+    return sorted({os.fsdecode(name) for name in listing.split(b"\0") if name})
 
 
 def find_markers(root: Path) -> list[str]:
@@ -30,7 +33,8 @@ def find_markers(root: Path) -> list[str]:
     found: list[str] = []
     for name in _files(root):
         path = root / name
-        if not path.is_file():  # deleted but still in the index, or a submodule
+        # A symbolic link, a file deleted but still in the index, or a submodule.
+        if path.is_symlink() or not path.is_file():
             continue
         content = path.read_bytes()
         if b"\0" in content:

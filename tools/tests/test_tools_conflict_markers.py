@@ -50,6 +50,29 @@ def test_find_markers_ignored_and_binary_files_are_skipped(tmp_path: Path) -> No
     assert find_markers(root) == []
 
 
+def test_find_markers_crlf_marker_line_is_reported(tmp_path: Path) -> None:
+    root = _repository(tmp_path, {"a.txt": b"one\r\n=======\r\ntwo\r\n"})
+
+    assert find_markers(root) == ["a.txt:2: ======="]
+
+
+def test_find_markers_deleted_tracked_file_is_skipped(tmp_path: Path) -> None:
+    root = _repository(tmp_path, {"gone.md": b"fine\n"})
+    subprocess.run(["git", "add", "gone.md"], cwd=root, check=True)  # noqa: S607
+    (root / "gone.md").unlink()
+
+    assert find_markers(root) == []
+
+
+def test_find_markers_symlink_is_skipped(tmp_path: Path) -> None:
+    outside = tmp_path / "outside.txt"
+    outside.write_bytes(b"<<<<<<< HEAD\n")
+    root = _repository(tmp_path / "repo", {"a.md": b"fine\n"})
+    (root / "link.txt").symlink_to(outside)
+
+    assert find_markers(root) == []
+
+
 def test_find_markers_untracked_file_is_checked(tmp_path: Path) -> None:
     root = _repository(tmp_path, {"new.py": b"x = 1\n>>>>>>> main\n"})
 
