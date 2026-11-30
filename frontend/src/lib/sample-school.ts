@@ -1,0 +1,56 @@
+import areaResult from "./generated/area-result.json";
+import postcodeArea from "./generated/postcode-area.json";
+
+// The "How to read a result" showcase's Schools card (FE-36, LAND-09, LAND-13). Every value is read from the generated copies of
+// the sample data and the area result (AGENTS.md rule 2): the card types no figure. A value the files do not hold is undefined,
+// and the card says "Not known", never zero (rule 7).
+const SCHOOL_ID = "NB1-4XY-AREA-SCHOOL-1";
+
+const MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/** "2019-03" as "Inspected March 2019" (the board's form). Anything that is not a year and a month gives undefined. */
+export function formatInspected(date: string | undefined): string | undefined {
+    const match = /^(\d{4})-(\d{2})$/.exec(date ?? "");
+    const month = match ? MONTHS[Number(match[2]) - 1] : undefined;
+    return match && month ? `Inspected ${month} ${match[1]}` : undefined;
+}
+
+export interface SampleSchool {
+    name: string | undefined;
+    distance: string | undefined;
+    inspected: string | undefined;
+    sourceName: string | undefined;
+}
+
+export function sampleSchool(): SampleSchool {
+    const school = postcodeArea.area.find((item) => item.id === SCHOOL_ID);
+    const inspection = postcodeArea.area.find(
+        (item) =>
+            item.topic === "school-inspection" &&
+            (item.value as { schoolItemId?: string } | undefined)?.schoolItemId === SCHOOL_ID,
+    );
+    const distance = areaResult.postcodes
+        .flatMap((postcode) => postcode.distances)
+        .find((d) => d.recordId === SCHOOL_ID);
+    return {
+        name: school?.label,
+        distance: distance?.display,
+        inspected: formatInspected(
+            (inspection?.value as { inspectionDate?: string } | undefined)?.inspectionDate,
+        ),
+        sourceName: school?.source.label,
+    };
+}

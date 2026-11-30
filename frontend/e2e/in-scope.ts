@@ -29,7 +29,15 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-02",
     "LAND-03",
     "LAND-04",
+    "LAND-05",
+    "LAND-08",
+    "LAND-09",
+    "LAND-10",
+    "LAND-13",
+    "LAND-18",
+    "LAND-19",
     "LAND-25",
+    "LAND-26",
 ];
 
 /**

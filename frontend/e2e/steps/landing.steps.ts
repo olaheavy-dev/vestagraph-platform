@@ -1,5 +1,6 @@
 import { expect, type Page, type Request } from "@playwright/test";
 import { Given, Then, When } from "../support/fixtures";
+import { expectNoVerdictWords } from "../support/verdict-words";
 
 // The landing page's own scenarios: the search box (LAND-01 to LAND-04). Page-wide checks run once per page in pages.spec.ts.
 
@@ -124,3 +125,144 @@ Then(
         await expect(page.getByText(label, { exact: true })).toBeVisible();
     },
 );
+
+// LAND-05
+Then(
+    /^the cost estimate, compare, and tracking questions and answers per home appear only in a "([^"]+)" panel labelled "([^"]+)", with no active control$/,
+    async ({ page }, title: string, label: string) => {
+        const panel = page.locator("section", {
+            has: page.getByRole("heading", { name: new RegExp(`^${title}`) }),
+        });
+        await expect(panel).toBeVisible();
+        await expect(panel.getByText(label).first()).toBeVisible();
+        for (const item of [
+            "Cost estimate",
+            "Compare",
+            "Tracking questions and answers per home",
+        ]) {
+            await expect(panel.getByText(item, { exact: true })).toBeVisible();
+        }
+        await expect(panel.locator("a, button, input, select, textarea, [tabindex]")).toHaveCount(
+            0,
+        );
+        // Those words appear nowhere else as a control: no button or link anywhere offers them.
+        await expect(
+            page.getByRole("button", { name: /cost estimate|compare|track/i }),
+        ).toHaveCount(0);
+        await expect(page.getByRole("link", { name: /cost estimate|^compare|track/i })).toHaveCount(
+            0,
+        );
+    },
+);
+
+// LAND-08
+Then(
+    /^each "Data from" card shows a source's name and what it covers, with no logo and no "can't tell you" line, and links to About the data, where the source's limits are$/,
+    async ({ page }) => {
+        const section = page.locator("section", {
+            has: page.getByRole("heading", { name: "Data from" }),
+        });
+        const cards = section.getByRole("listitem");
+        expect(await cards.count()).toBeGreaterThanOrEqual(13);
+        for (const card of await cards.all()) {
+            await expect(card.locator("img, svg, picture")).toHaveCount(0);
+            await expect(card.getByRole("link")).toHaveAttribute("href", "/about-the-data");
+            await expect(card).not.toContainText(/can.t tell you/i);
+        }
+        // The one source with words on what it covers shows them beside its name.
+        await expect(section.getByRole("listitem").first()).toContainText("Flood risk by postcode");
+    },
+);
+
+// LAND-09
+Then(
+    /^the Schools card in "([^"]+)" is labelled "([^"]+)"$/,
+    async ({ page }, section: string, label: string) => {
+        const card = page
+            .locator("section", { has: page.getByRole("heading", { name: section }) })
+            .getByRole("article", { name: /schools/i });
+        await expect(card.getByText(label, { exact: true })).toBeVisible();
+    },
+);
+
+// LAND-10 (the check itself is shared with HOW-10)
+Then(
+    /^no text calls an area or a home "safe", "verified" or "approved" \(AGENTS\.md rule 4\)$/,
+    async ({ page }) => {
+        await expectNoVerdictWords(page);
+    },
+);
+
+// LAND-13
+When(/^the user views "([^"]+)"$/, async ({ page }, name: string) => {
+    await page.goto("/");
+    await page.getByRole("heading", { name }).scrollIntoViewIfNeeded();
+});
+
+Then(
+    /^the sample card carries no "How we got this" row, and callout 4 reads "([^"]+)" with "([^"]+)"$/,
+    async ({ page }, title: string, text: string) => {
+        const section = page.locator("section", {
+            has: page.getByRole("heading", { name: "How to read a result" }),
+        });
+        const card = section.getByRole("article", { name: /schools/i });
+        await expect(card.getByText(/how we got this/i)).toHaveCount(0);
+        const callout = section.getByRole("listitem").filter({ hasText: title });
+        await expect(callout).toContainText(text);
+    },
+);
+
+// LAND-18 and LAND-26
+When(/^the user reads "([^"]+)"(?: \([A-Z]+-\d+\))?$/, async ({ page }, name: string) => {
+    await page.goto("/");
+    await page.getByRole("heading", { name, exact: true }).scrollIntoViewIfNeeded();
+});
+
+Then(
+    /^step 1 is titled "([^"]+)" with "([^"]+)"$/,
+    async ({ page }, title: string, text: string) => {
+        const steps = howItWorks(page).getByRole("listitem");
+        await expect(steps.nth(0)).toContainText(title);
+        await expect(steps.nth(0)).toContainText(text);
+    },
+);
+
+Then(/^step 2, "([^"]+)", reads "([^"]+)"$/, async ({ page }, title: string, text: string) => {
+    const step = howItWorks(page).getByRole("listitem").nth(1);
+    await expect(step).toContainText(title);
+    await expect(step).toContainText(text);
+});
+
+Then(
+    /^it offers a link "([^"]+)" \(proposed wording\) that opens "([^"]+)" \([A-Z]+-\d+\)$/,
+    async ({ page }, name: string, href: string) => {
+        await expect(howItWorks(page).getByRole("link", { name, exact: true })).toHaveAttribute(
+            "href",
+            href,
+        );
+    },
+);
+
+Then("the link carries no postcode or search text", async ({ page }) => {
+    const hrefs = await howItWorks(page)
+        .getByRole("link")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect(href, href).toMatch(/^\/[a-z-]+$/);
+});
+
+// LAND-19
+When(/^the user opens "([^"]+)" in Questions$/, async ({ page }, question: string) => {
+    await page.goto("/");
+    await page.getByText(question, { exact: true }).click();
+});
+
+Then(/^it reads "([^"]+)"$/, async ({ page }, answer: string) => {
+    await expect(page.getByText(answer, { exact: true })).toBeVisible();
+});
+
+function howItWorks(page: Page) {
+    return page.locator("section", {
+        has: page.getByRole("heading", { name: "How it works", exact: true }),
+    });
+}
