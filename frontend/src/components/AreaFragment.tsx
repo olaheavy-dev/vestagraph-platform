@@ -15,7 +15,8 @@ function decode(value: string): string {
 export function readFragment(hash: string): Fragment {
     const text = hash.startsWith("#") ? hash.slice(1) : hash;
     if (text === "sample") return { kind: "sample" };
-    if (text.startsWith("postcode=")) return { kind: "postcode", value: decode(text.slice("postcode=".length)) };
+    if (text.startsWith("postcode="))
+        return { kind: "postcode", value: decode(text.slice("postcode=".length)) };
     return { kind: "none" };
 }
 

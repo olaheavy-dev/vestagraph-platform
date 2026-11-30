@@ -8,6 +8,7 @@
   "permissions": {
     "allow": [
       "Bash(make check)",
+      "Bash(make stop-test-servers)",
       "Bash(make test)",
       "Bash(make build)",
       "Bash(make generate)",

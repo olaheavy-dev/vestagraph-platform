@@ -3,7 +3,7 @@ export function Placeholder({ text }: { text: string }) {
     return (
         <p
             data-placeholder
-            className="inline-block max-w-full rounded-md border border-dashed border-(--color-border-gap) px-3 py-2 text-(--color-text-tertiary) [overflow-wrap:anywhere]"
+            className="inline-block max-w-full rounded-md border border-dashed border-(--color-border-gap) px-3 py-2 [overflow-wrap:anywhere] text-(--color-text-tertiary)"
         >
             {text}
         </p>

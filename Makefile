@@ -10,10 +10,10 @@ PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
 FRONTEND      := pnpm --dir frontend
 FRONTEND_GENERATED := frontend/src/lib/fixtures/types frontend/src/lib/api/schema.d.ts frontend/src/lib/generated
 
-.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e
+.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e stop-test-servers
 
 help:
-	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e"
+	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e stop-test-servers"
 	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
 	@echo "  build = mypy and the web app's types and production build; format-check = ruff format --check and Prettier"
 	@echo "  lint = ruff check, import-linter, pnpm peers check and ESLint; test = pytest with coverage, Vitest and the Playwright e2e tests"
@@ -96,6 +96,10 @@ generate: restore
 	uv run --locked python -m vestagraph_api.schemas
 	uv run --locked python -m vestagraph_api.openapi_file
 	$(MAKE) frontend-generate
+
+# Stops leftover Next.js test servers started from frontend/ (register line WW-27); touches no other process.
+stop-test-servers:
+	python3 tools/stop_test_servers.py
 
 # The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of three
 # data files, all from frontend/scripts/generate-types.mjs. It reads packages/vestagraph-api/openapi.json and

@@ -3,7 +3,10 @@ import { AreaFragment, readFragment } from "./AreaFragment";
 
 describe("readFragment", () => {
     it("reads a postcode value", () => {
-        expect(readFragment("#postcode=SW1A%201AA")).toEqual({ kind: "postcode", value: "SW1A 1AA" });
+        expect(readFragment("#postcode=SW1A%201AA")).toEqual({
+            kind: "postcode",
+            value: "SW1A 1AA",
+        });
     });
     it("reads the sample fragment", () => {
         expect(readFragment("#sample")).toEqual({ kind: "sample" });
