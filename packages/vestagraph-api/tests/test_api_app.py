@@ -184,6 +184,8 @@ async def test_body_over_limit_streamed_without_a_length_returns_problem_413() -
             "/api/area-check", content=chunks(), headers={"content-type": "application/json"}
         )
 
-    assert response.status_code == 413
-    assert response.headers["content-type"].startswith("application/problem+json")
-    assert "content-length" not in response.request.headers
+        assert response.status_code == 413
+        assert response.headers["content-type"].startswith("application/problem+json")
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert "x-request-id" in response.headers
+        assert "content-length" not in response.request.headers

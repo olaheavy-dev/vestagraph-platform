@@ -13,7 +13,6 @@ output is JSON throughout.
 from __future__ import annotations
 
 import logging
-import re
 import sys
 import time
 import uuid
@@ -103,20 +102,15 @@ class _NotTheDuplicateTraceback(logging.Filter):
         return not record.getMessage().startswith("Exception in ASGI application")
 
 
-# The last line of a traceback is "Type: message"; only a dotted name before the colon is kept.
-_EXCEPTION_TYPE = re.compile(r"([A-Za-z_][\w.]*)(?::|$)")
-
-
 class _StartupTracebackDropped(logging.Filter):
     # When the app's lifespan fails, Starlette sends traceback.format_exc() as the failure message
-    # and uvicorn logs that whole text as the event (#410). Its last line repeats the exception's
-    # message, which can name a path or a connection string; keep only the exception's type.
+    # and uvicorn logs that whole text as the event (#410). The text repeats exception messages
+    # and notes, which can name a path or a connection string. The text is never parsed: the type
+    # comes from the exception being handled, which is still live while uvicorn logs it.
     def filter(self, record: logging.LogRecord) -> bool:
-        message = record.getMessage()
-        if message.startswith("Traceback (most recent call last)"):
-            last = message.rstrip().rsplit("\n", 1)[-1].strip()
-            match = _EXCEPTION_TYPE.match(last)
-            kind = f" ({match.group(1)})" if match and not last.startswith("File ") else ""
+        if "Traceback (most recent call last)" in record.getMessage():
+            error = sys.exc_info()[1]
+            kind = f" ({type(error).__qualname__})" if error is not None else ""
             record.msg = f"Application start-up or shut-down failed{kind}."
             record.args = None
         return True
