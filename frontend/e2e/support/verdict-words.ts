@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 
 // The verdict-words check shared by LAND-10 and HOW-10 (AGENTS.md rule 4): the visible text never calls an area or a home
 // "safe", "verified" or "approved", and never gives a score, rating or ranking. The one allowed place is an element marked
@@ -29,9 +29,14 @@ export async function visibleText(page: Page): Promise<string> {
     });
 }
 
-/** Fails when the page's visible text holds a verdict word outside a `data-never-statement` element. */
+/** Fails when the text is blank (a blank page must not pass) or holds a verdict word. */
+export function assertNoVerdictWords(text: string): void {
+    if (text.trim() === "") throw new Error("The visible text is empty, so nothing was checked.");
+    const found = verdictWordsIn(text);
+    if (found.length > 0) throw new Error(`Verdict words in the visible text: ${found.join(", ")}`);
+}
+
+/** Fails when the page's visible text is blank or holds a verdict word outside a `data-never-statement` element. */
 export async function expectNoVerdictWords(page: Page): Promise<void> {
-    expect(verdictWordsIn(await visibleText(page)), "verdict words in the visible text").toEqual(
-        [],
-    );
+    assertNoVerdictWords(await visibleText(page));
 }

@@ -4,10 +4,11 @@ import { test } from "./support/fixtures";
 
 // Every page that exists, checked once per project (light and dark, 390 and 1440 px) with checkPage: axe, target
 // sizes, the skip link, sideways scroll, CSP violations and page errors. A later task that builds a page adds its
-// route here (/how-it-works, /privacy, /accessibility, /about-the-data, /area, /use-in-chatgpt-or-claude).
+// route here (/privacy, /accessibility, /about-the-data, /area, /use-in-chatgpt-or-claude).
 // `shell: false` marks a page outside the shared shell (no skip link).
 const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/", status: 200, shell: true },
+    { path: "/how-it-works", status: 200, shell: true },
     { path: "/area", status: 200, shell: true },
     { path: "/about-the-data", status: 200, shell: true },
     { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },

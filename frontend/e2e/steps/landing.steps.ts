@@ -214,7 +214,8 @@ Then(
 
 // LAND-18 and LAND-26
 When(/^the user reads "([^"]+)"(?: \([A-Z]+-\d+\))?$/, async ({ page }, name: string) => {
-    await page.goto("/");
+    // The How it works scenarios (HOW-03 and others) read a section of the page they already opened.
+    if (new URL(page.url()).pathname !== "/how-it-works") await page.goto("/");
     await page.getByRole("heading", { name, exact: true }).scrollIntoViewIfNeeded();
 });
 
