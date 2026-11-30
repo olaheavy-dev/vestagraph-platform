@@ -311,7 +311,7 @@ export default function Privacy() {
                 <p>
                     You have the right to complain to the ICO.{" "}
                     <a href={ICO} className={LINK}>
-                        {ICO}
+                        the ICO&apos;s complaint page
                     </a>
                 </p>
                 <Legal covers="other rights wording, such as access, deletion and objection" />

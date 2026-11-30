@@ -1,4 +1,4 @@
-// "Coming next, with a free account" (LAND-05, decision 0046): described, never offered, so the panel holds no link, button or
+// "Coming next, with an account" (LAND-05, decision 0046): described, never offered, so the panel holds no link, button or
 // field. The items are LAND-05's words.
 const ITEMS = ["Cost estimate", "Compare", "Tracking questions and answers per home"];
 
@@ -8,7 +8,7 @@ export function ComingNext() {
             <div className="mx-auto max-w-(--max-width-page)">
                 <div className="flex flex-col gap-3 rounded-lg border-2 border-(--color-border-complement) bg-(--color-bg-secondary) p-6">
                     <h2 id="coming-next" className="font-display text-2xl font-semibold">
-                        Coming next, with a free account
+                        Coming next, with an account
                     </h2>
                     <p className="font-medium text-(--color-accent-complement)">
                         not available yet

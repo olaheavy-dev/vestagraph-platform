@@ -1065,11 +1065,11 @@ Then(
 );
 
 Then(
-    /^it says you have the right to complain to the ICO and links (https:\S+)$/,
-    async ({ page }, url: string) => {
+    /^it says you have the right to complain to the ICO and links "([^"]+)" to (https:\S+) \(founder copy review.*\)$/,
+    async ({ page }, label: string, url: string) => {
         await expectSentences(page, "Your rights", ["You have the right to complain to the ICO."]);
         await expect(
-            privSection(page, "Your rights").getByRole("link", { name: url, exact: true }),
+            privSection(page, "Your rights").getByRole("link", { name: label, exact: true }),
         ).toHaveAttribute("href", url);
     },
 );
