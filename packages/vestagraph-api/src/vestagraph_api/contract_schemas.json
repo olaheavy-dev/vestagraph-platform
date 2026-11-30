@@ -7,7 +7,8 @@
       "topics",
       "distances",
       "busesPerHour",
-      "priorities"
+      "priorities",
+      "nearbyPlaces"
     ],
     "properties": {
       "postcode": {
@@ -223,6 +224,75 @@
           },
           "additionalProperties": false
         }
+      },
+      "nearbyPlaces": {
+        "description": "The hero card's places (FE-95 as corrected, FE-97): the nearest record of each Nearby kind, the four closest kinds, and the count of other Nearby records within the ring.",
+        "type": "object",
+        "required": [
+          "ringMetres",
+          "ringDisplay",
+          "places",
+          "moreNearby"
+        ],
+        "properties": {
+          "ringMetres": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ringDisplay": {
+            "type": "string",
+            "minLength": 1
+          },
+          "places": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "recordId",
+                "kind",
+                "metres",
+                "display"
+              ],
+              "properties": {
+                "recordId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "transport",
+                    "shops",
+                    "health",
+                    "parks",
+                    "schools"
+                  ]
+                },
+                "metres": {
+                  "oneOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+\\.[0-9]+$"
+                    }
+                  ]
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "moreNearby": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
       }
     },
     "additionalProperties": false

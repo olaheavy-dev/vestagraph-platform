@@ -21,14 +21,23 @@
     "count": { "type": "integer", "minimum": 0 },
     "postcode": {
       "type": "object",
-      "required": ["postcode", "glance", "topics", "distances", "busesPerHour", "priorities"],
+      "required": [
+        "postcode",
+        "glance",
+        "topics",
+        "distances",
+        "busesPerHour",
+        "priorities",
+        "nearbyPlaces"
+      ],
       "properties": {
         "postcode": { "type": "string", "minLength": 1 },
         "glance": { "$ref": "#/$defs/glance" },
         "topics": { "type": "array", "items": { "$ref": "#/$defs/topic" } },
         "distances": { "type": "array", "items": { "$ref": "#/$defs/distance" } },
         "busesPerHour": { "type": "array", "items": { "$ref": "#/$defs/busesPerHour" } },
-        "priorities": { "type": "array", "items": { "$ref": "#/$defs/priority" } }
+        "priorities": { "type": "array", "items": { "$ref": "#/$defs/priority" } },
+        "nearbyPlaces": { "$ref": "#/$defs/nearbyPlaces" }
       },
       "additionalProperties": false
     },
@@ -96,6 +105,32 @@
         "destination": { "type": "string", "minLength": 1 },
         "hour": { "enum": [8, 12] },
         "count": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "nearbyPlaces": {
+      "description": "The hero card's places (FE-95 as corrected, FE-97): the nearest record of each Nearby kind, the four closest kinds, and the count of other Nearby records within the ring.",
+      "type": "object",
+      "required": ["ringMetres", "ringDisplay", "places", "moreNearby"],
+      "properties": {
+        "ringMetres": { "type": "integer", "minimum": 1 },
+        "ringDisplay": { "type": "string", "minLength": 1 },
+        "places": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["recordId", "kind", "metres", "display"],
+            "properties": {
+              "recordId": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["transport", "shops", "health", "parks", "schools"] },
+              "metres": { "$ref": "#/$defs/wholeOrDecimal" },
+              "display": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "moreNearby": { "$ref": "#/$defs/count" }
       },
       "additionalProperties": false
     },

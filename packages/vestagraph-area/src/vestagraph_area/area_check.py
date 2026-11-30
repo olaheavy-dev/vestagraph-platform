@@ -13,6 +13,7 @@ from typing import Any, Literal
 from vestagraph_area.buses import buses_in_hour
 from vestagraph_area.distance import display_distance
 from vestagraph_area.glance import at_a_glance
+from vestagraph_area.hero_places import HERO_RING_METRES, nearby_places
 from vestagraph_area.priorities import priority_result
 from vestagraph_area.records import (
     AreaRecord,
@@ -84,6 +85,24 @@ def _buses(records: list[AreaRecord]) -> list[dict[str, Any]]:
     return found
 
 
+def _nearby_places(records: list[AreaRecord]) -> dict[str, Any]:
+    found = nearby_places(records)
+    return {
+        "ringMetres": HERO_RING_METRES,
+        "ringDisplay": display_distance(HERO_RING_METRES),
+        "places": [
+            {
+                "recordId": p.record_id,
+                "kind": p.kind,
+                "metres": json_number(p.metres),
+                "display": display_distance(p.metres),
+            }
+            for p in found.places
+        ],
+        "moreNearby": found.more_nearby,
+    }
+
+
 def postcode_result(
     registry: Registry, area: PostcodeArea, priorities: Sequence[Priority], postcode: str
 ) -> dict[str, Any]:
@@ -121,6 +140,7 @@ def postcode_result(
         "distances": _distances(records),
         "busesPerHour": _buses(records),
         "priorities": postcode_priorities,
+        "nearbyPlaces": _nearby_places(records),
     }
 
 

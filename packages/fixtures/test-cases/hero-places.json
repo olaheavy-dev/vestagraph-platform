@@ -1,0 +1,1015 @@
+{
+  "$schema": "../schema/area-test-case.schema.json",
+  "formatVersion": 1,
+  "cases": [
+    {
+      "id": "one-record-per-kind-all-inside",
+      "description": "One record in each of the five kinds, all inside 800 m: the four nearest kinds are shown; the fifth kind's record is the '+1'.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "s1",
+            "topic": "amenity",
+            "subtype": "supermarket",
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "h1",
+            "topic": "amenity",
+            "subtype": "pharmacy",
+            "status": "recorded",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "p1",
+            "topic": "amenity",
+            "subtype": "park",
+            "status": "recorded",
+            "distanceMetres": "400"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "500"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Kinds: t1 transport-stop is transport, s1 supermarket is shops, h1 pharmacy is health, p1 park is parks, c1 school is schools"
+        },
+        {
+          "n": 2,
+          "description": "Nearest record per kind: transport 100, shops 200, health 300, parks 400, schools 500"
+        },
+        {
+          "n": 3,
+          "description": "The 4 kinds with the nearest records: transport 100, shops 200, health 300, parks 400 (schools 500 is fifth)"
+        },
+        {
+          "n": 4,
+          "description": "Other Nearby records within 800 m not shown: c1 at 500",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "100"
+          },
+          {
+            "recordId": "s1",
+            "kind": "shops",
+            "metres": "200"
+          },
+          {
+            "recordId": "h1",
+            "kind": "health",
+            "metres": "300"
+          },
+          {
+            "recordId": "p1",
+            "kind": "parks",
+            "metres": "400"
+          }
+        ],
+        "moreNearby": 1
+      }
+    },
+    {
+      "id": "two-transport-records-one-row",
+      "description": "Two transport records are both nearer than the other kinds: only the nearer one is a row; the other counts in N.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "t2",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "150"
+          },
+          {
+            "id": "s1",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "h1",
+            "topic": "amenity",
+            "subtype": "dentist",
+            "status": "recorded",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "p1",
+            "topic": "amenity",
+            "subtype": "park",
+            "status": "recorded",
+            "distanceMetres": "400"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "500"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Nearest per kind: transport 100 (t1; t2 at 150 is not nearest), shops 200, health 300, parks 400, schools 500"
+        },
+        {
+          "n": 2,
+          "description": "4 nearest kinds: transport 100, shops 200, health 300, parks 400"
+        },
+        {
+          "n": 3,
+          "description": "Not shown and within 800 m: t2 at 150 and c1 at 500",
+          "value": 2
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "100"
+          },
+          {
+            "recordId": "s1",
+            "kind": "shops",
+            "metres": "200"
+          },
+          {
+            "recordId": "h1",
+            "kind": "health",
+            "metres": "300"
+          },
+          {
+            "recordId": "p1",
+            "kind": "parks",
+            "metres": "400"
+          }
+        ],
+        "moreNearby": 2
+      }
+    },
+    {
+      "id": "equal-metres-in-one-kind-lower-id-first",
+      "description": "Two shops at the same distance: the lower record id is the kind's nearest; the other counts in N.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "shop-b",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "shop-a",
+            "topic": "amenity",
+            "subtype": "supermarket",
+            "status": "recorded",
+            "distanceMetres": "200"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Both shops are 200 m, so the tie is broken by record id in plain text order: 'shop-a' comes before 'shop-b'"
+        },
+        {
+          "n": 2,
+          "description": "Only one row per kind: shop-a"
+        },
+        {
+          "n": 3,
+          "description": "shop-b at 200 m is not shown and is within 800 m",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "shop-a",
+            "kind": "shops",
+            "metres": "200"
+          }
+        ],
+        "moreNearby": 1
+      }
+    },
+    {
+      "id": "equal-metres-across-kinds-kind-order",
+      "description": "Three kinds tie at 300 m for the last two rows: kind order (transport, shops, health, parks, schools) decides; rows are listed nearest first, equal metres in kind order.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "s1",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "p1",
+            "topic": "amenity",
+            "subtype": "park",
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "h1",
+            "topic": "amenity",
+            "subtype": "hospital",
+            "status": "recorded",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "300"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Nearest per kind: shops 100, parks 200, transport 300, health 300, schools 300"
+        },
+        {
+          "n": 2,
+          "description": "Rows 1 and 2 are shops 100 and parks 200; rows 3 and 4 go to two of three kinds at 300"
+        },
+        {
+          "n": 3,
+          "description": "Kind order puts transport before health before schools, so transport and health are shown and schools is not"
+        },
+        {
+          "n": 4,
+          "description": "c1 (schools) at 300 is not shown and is within 800 m",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "s1",
+            "kind": "shops",
+            "metres": "100"
+          },
+          {
+            "recordId": "p1",
+            "kind": "parks",
+            "metres": "200"
+          },
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "300"
+          },
+          {
+            "recordId": "h1",
+            "kind": "health",
+            "metres": "300"
+          }
+        ],
+        "moreNearby": 1
+      }
+    },
+    {
+      "id": "record-exactly-at-the-ring-counts",
+      "description": "A record at exactly 800 m is not shown (fifth kind) and counts in N: the ring includes its limit.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "s1",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "h1",
+            "topic": "amenity",
+            "subtype": "clinic",
+            "status": "recorded",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "p1",
+            "topic": "amenity",
+            "subtype": "park",
+            "status": "recorded",
+            "distanceMetres": "400"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "800"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Nearest per kind: 100, 200, 300, 400, 800; the 4 nearest kinds are transport, shops, health, parks"
+        },
+        {
+          "n": 2,
+          "description": "c1 is 800 m; 800 is not more than 800, so it is inside the ring (FE-40: within includes the limit)"
+        },
+        {
+          "n": 3,
+          "description": "Count of c1",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "100"
+          },
+          {
+            "recordId": "s1",
+            "kind": "shops",
+            "metres": "200"
+          },
+          {
+            "recordId": "h1",
+            "kind": "health",
+            "metres": "300"
+          },
+          {
+            "recordId": "p1",
+            "kind": "parks",
+            "metres": "400"
+          }
+        ],
+        "moreNearby": 1
+      }
+    },
+    {
+      "id": "record-just-over-the-ring-is-not-counted",
+      "description": "A record at 800.1 m is not counted.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "s1",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "h1",
+            "topic": "amenity",
+            "subtype": "clinic",
+            "status": "recorded",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "p1",
+            "topic": "amenity",
+            "subtype": "park",
+            "status": "recorded",
+            "distanceMetres": "400"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "800.1"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Same records as the previous case, but c1 is 800.1 m"
+        },
+        {
+          "n": 2,
+          "description": "800.1 is more than 800, so c1 is outside the ring"
+        },
+        {
+          "n": 3,
+          "description": "Count of records inside the ring and not shown",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "100"
+          },
+          {
+            "recordId": "s1",
+            "kind": "shops",
+            "metres": "200"
+          },
+          {
+            "recordId": "h1",
+            "kind": "health",
+            "metres": "300"
+          },
+          {
+            "recordId": "p1",
+            "kind": "parks",
+            "metres": "400"
+          }
+        ],
+        "moreNearby": 0
+      }
+    },
+    {
+      "id": "shown-place-at-the-ring-is-shown",
+      "description": "The only record is at exactly 800 m: it is shown as a row, and N is 0 because nothing else is left.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "800"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "One Nearby record, so one kind and one row (never padded)"
+        },
+        {
+          "n": 2,
+          "description": "Other Nearby records: none",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "800"
+          }
+        ],
+        "moreNearby": 0
+      }
+    },
+    {
+      "id": "gap-and-distanceless-records-never-count",
+      "description": "no-record-in-source, source-failed and not-covered records, and a recorded record with no distance, are never chosen or counted.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "s1",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "no-record-in-source",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "h1",
+            "topic": "amenity",
+            "subtype": "pharmacy",
+            "status": "source-failed",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "p1",
+            "topic": "amenity",
+            "subtype": "park",
+            "status": "recorded"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "not-covered",
+            "distanceMetres": "100"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Only a recorded or stale record that has a distance can count"
+        },
+        {
+          "n": 2,
+          "description": "s1 (no-record-in-source), h1 (source-failed) and c1 (not-covered) are gaps, even if a distance were present; p1 is recorded but has no distance"
+        },
+        {
+          "n": 3,
+          "description": "That leaves t1 at 100 m"
+        },
+        {
+          "n": 4,
+          "description": "Others within 800 m: none",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "100"
+          }
+        ],
+        "moreNearby": 0
+      }
+    },
+    {
+      "id": "stale-record-with-a-distance-counts",
+      "description": "A stale record with a distance is chosen and counted like a recorded one.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "stale",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "c2",
+            "topic": "school",
+            "subtype": null,
+            "status": "stale",
+            "distanceMetres": "500"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Both schools are stale and have a distance, so both are eligible"
+        },
+        {
+          "n": 2,
+          "description": "Nearest school is c1 at 300; the card has one row"
+        },
+        {
+          "n": 3,
+          "description": "c2 at 500 is within 800 m and not shown",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "c1",
+            "kind": "schools",
+            "metres": "300"
+          }
+        ],
+        "moreNearby": 1
+      }
+    },
+    {
+      "id": "police-worship-childcare-never-chosen-or-counted",
+      "description": "Police stations, places of worship and childcare are not Nearby kinds: they are never chosen or counted, even when nearest.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "x1",
+            "topic": "amenity",
+            "subtype": "police-station",
+            "status": "recorded",
+            "distanceMetres": "50"
+          },
+          {
+            "id": "x2",
+            "topic": "amenity",
+            "subtype": "place-of-worship",
+            "status": "recorded",
+            "distanceMetres": "60"
+          },
+          {
+            "id": "x3",
+            "topic": "amenity",
+            "subtype": "childcare",
+            "status": "recorded",
+            "distanceMetres": "70"
+          },
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "x4",
+            "topic": "sold-price",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "80"
+          },
+          {
+            "id": "x5",
+            "topic": "planning",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "90"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "x1, x2, x3 are amenity subtypes outside the five kinds; x4 sold-price and x5 planning are other record topics"
+        },
+        {
+          "n": 2,
+          "description": "Only t1 is a Nearby record"
+        },
+        {
+          "n": 3,
+          "description": "Others within 800 m: none",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "100"
+          }
+        ],
+        "moreNearby": 0
+      }
+    },
+    {
+      "id": "only-two-kinds-two-rows",
+      "description": "Only two kinds have records: two rows, never padded to four.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "t2",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "300"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Kinds present: transport (nearest t1 100) and schools (c1 300)"
+        },
+        {
+          "n": 2,
+          "description": "Two rows"
+        },
+        {
+          "n": 3,
+          "description": "t2 at 200 is not shown and is within 800 m",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "100"
+          },
+          {
+            "recordId": "c1",
+            "kind": "schools",
+            "metres": "300"
+          }
+        ],
+        "moreNearby": 1
+      }
+    },
+    {
+      "id": "nothing-eligible-no-places",
+      "description": "No eligible record: no rows and N is 0 (the page says 'not known' and shows no '+N' line, rule 7).",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "x1",
+            "topic": "crime",
+            "subtype": null,
+            "status": "recorded"
+          },
+          {
+            "id": "x2",
+            "topic": "amenity",
+            "subtype": "supermarket",
+            "status": "no-record-in-source"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Neither record is a Nearby record with a distance"
+        },
+        {
+          "n": 2,
+          "description": "Rows: none; others: none",
+          "value": 0
+        }
+      ],
+      "expected": {
+        "places": [],
+        "moreNearby": 0
+      }
+    },
+    {
+      "id": "shown-place-outside-the-ring-is-not-subtracted",
+      "description": "A shown row that is outside the ring is not counted in N and nothing is subtracted for it.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "records": [
+          {
+            "id": "s1",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "recorded",
+            "distanceMetres": "100"
+          },
+          {
+            "id": "s2",
+            "topic": "amenity",
+            "subtype": "shop",
+            "status": "recorded",
+            "distanceMetres": "400"
+          },
+          {
+            "id": "h1",
+            "topic": "amenity",
+            "subtype": "pharmacy",
+            "status": "recorded",
+            "distanceMetres": "200"
+          },
+          {
+            "id": "p1",
+            "topic": "amenity",
+            "subtype": "park",
+            "status": "recorded",
+            "distanceMetres": "300"
+          },
+          {
+            "id": "t1",
+            "topic": "transport-stop",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "900"
+          },
+          {
+            "id": "c1",
+            "topic": "school",
+            "subtype": null,
+            "status": "recorded",
+            "distanceMetres": "950"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Nearest per kind: shops 100 (s1), health 200, parks 300, transport 900, schools 950"
+        },
+        {
+          "n": 2,
+          "description": "4 nearest kinds: shops 100, health 200, parks 300, transport 900 (outside the ring, still shown)"
+        },
+        {
+          "n": 3,
+          "description": "Not shown: s2 at 400 (inside) and c1 at 950 (outside)"
+        },
+        {
+          "n": 4,
+          "description": "Inside the ring and not shown: s2 only. t1 at 900 is shown, so nothing is taken off",
+          "value": 1
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "s1",
+            "kind": "shops",
+            "metres": "100"
+          },
+          {
+            "recordId": "h1",
+            "kind": "health",
+            "metres": "200"
+          },
+          {
+            "recordId": "p1",
+            "kind": "parks",
+            "metres": "300"
+          },
+          {
+            "recordId": "t1",
+            "kind": "transport",
+            "metres": "900"
+          }
+        ],
+        "moreNearby": 1
+      }
+    },
+    {
+      "id": "nb1-4xy-sample",
+      "description": "NB1 4XY, worked by hand from data/postcode-area.json.",
+      "rule": {
+        "source": "FE-95 as corrected 30 Nov 2026 (founder: 'Nearest one of each kind (Recommended)'): per Nearby kind (transport, shops, health, parks, schools) take the nearest record; show the 4 kinds with the nearest records, ties by kind order; '+N more nearby' = other Nearby records within 800 m (FE-97, founder: '800 m, about a 10-minute walk (Recommended)'), the limit included (FE-40: within includes the limit)",
+        "url": "docs/decisions/README.md"
+      },
+      "inputs": {
+        "dataPostcode": "NB1 4XY"
+      },
+      "steps": [
+        {
+          "n": 1,
+          "description": "Nearby records with a distance (recorded): stops 120 (STOP-1), 900 (STOP-2), 350 (STOP-3); schools 450 (SCHOOL-1), 1,100 (SCHOOL-2); supermarket 400 (AMENITY-1); park 550 (AMENITY-2); pharmacy 250 (AMENITY-3); GP surgeries 700 (AMENITY-4) and 650 (AMENITY-10)"
+        },
+        {
+          "n": 2,
+          "description": "Left out: police station 1,100, three places of worship, childcare (no record), sold prices, planning"
+        },
+        {
+          "n": 3,
+          "description": "Nearest per kind: transport 120, health 250, shops 400, schools 450, parks 550"
+        },
+        {
+          "n": 4,
+          "description": "4 nearest kinds: transport 120, health 250, shops 400, schools 450 (the park at 550 drops out)"
+        },
+        {
+          "n": 5,
+          "description": "Not shown and within 800 m: stop 350, park 550, GP surgery 650, GP surgery 700; stop 900 and school 1,100 are outside"
+        },
+        {
+          "n": 6,
+          "description": "Count: 350, 550, 650, 700",
+          "value": 4
+        }
+      ],
+      "expected": {
+        "places": [
+          {
+            "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-1",
+            "kind": "transport",
+            "metres": "120"
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-3",
+            "kind": "health",
+            "metres": "250"
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-1",
+            "kind": "shops",
+            "metres": "400"
+          },
+          {
+            "recordId": "NB1-4XY-AREA-SCHOOL-1",
+            "kind": "schools",
+            "metres": "450"
+          }
+        ],
+        "moreNearby": 4
+      }
+    }
+  ]
+}
