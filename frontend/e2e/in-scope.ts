@@ -24,7 +24,13 @@ export const IN_SCOPE: readonly string[] = [
  * The in-scope scenarios whose step definitions exist so far. Only these run, so the suite stays green while
  * the slice is built: each task that adds steps adds its IDs here (a subset of IN_SCOPE, checked by the test).
  */
-export const IMPLEMENTED: readonly string[] = ["LAND-25"];
+export const IMPLEMENTED: readonly string[] = [
+    "LAND-01",
+    "LAND-02",
+    "LAND-03",
+    "LAND-04",
+    "LAND-25",
+];
 
 /**
  * The titles of the two features, as playwright-bdd puts them in a test's full title just before the scenario's

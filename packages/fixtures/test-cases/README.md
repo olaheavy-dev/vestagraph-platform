@@ -5,6 +5,7 @@ These are the **expected values** the cost engine must reproduce. They were work
 Files:
 - `rounding-boundaries.json`: rounding boundary cases (decision 0034).
 - `distance-display.json` (display distances, FE-27): `inputs.metres` is a decimal string; `expected.display` is the text (`under 10 m`, `1,450 m` or `1.3 miles`).
+- `postcode-format.json` (the landing box's complete-postcode rule, FE-90; checked against `schema/postcode-format-cases.schema.json`): `input` is the text typed, `complete` whether the rule accepts it, `normalised` the text handed to Check an area (only for a complete postcode). Read by the web app's `frontend/src/lib/postcode.test.ts`.
 - `area-glance.json` (and later `area-*.json`): area-result cases, see "Area cases" below.
 - `buses-per-hour.json` (buses per hour per route, DA-18): `inputs` is `{ "dataRecordId": "...", "hour": 8 }` (departures read from that `bus-departures` record in `data/postcode-area.json`) or `{ "departures": [...], "hour": 8 }`; `expected.count` is a whole number.
 - `priority-results.json` (priority results, FE-40): `inputs` is `{ "dataPostcode": "NB1 4XY", "priorityId": "SAMPLE-PRIORITY-GP" }` (the priority from `data/sample-priorities.json`, the records of its topic from `data/postcode-area.json`) or inline `{ "priority": {...}, "records": [...] }`; `expected` is `{ "outcome": "meets"|"misses"|"not-known"|"not-known-beyond-search", "nearestRecordId": id or null }`.

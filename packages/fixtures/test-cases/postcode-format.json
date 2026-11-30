@@ -1,0 +1,481 @@
+{
+  "$schema": "../schema/postcode-format-cases.schema.json",
+  "formatVersion": 1,
+  "cases": [
+    {
+      "id": "complete-nb1-4xy",
+      "description": "The sample postcode, already in shape.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "No trimming or case change needed."
+        },
+        {
+          "n": 2,
+          "description": "Outward NB1 = 2 letters (NB), 1 digit (1), optional character absent; one space; inward 4XY = 1 digit, 2 letters. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-lower-case-extra-spaces",
+      "description": "Lower case with spaces round it and two between the parts.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": " nb1  4xy ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Trim: 'nb1  4xy'. Upper-case: 'NB1  4XY'. Collapse the run of two spaces to one: 'NB1 4XY'."
+        },
+        {
+          "n": 2,
+          "description": "'NB1 4XY' matches the pattern as in the first case."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-no-space",
+      "description": "Typed with no space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB14XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "No white space and 6 characters, so insert one space before the last three: 'NB1 4XY'."
+        },
+        {
+          "n": 2,
+          "description": "Matches the pattern."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-tab-between-parts",
+      "description": "A tab between the parts counts as white space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "nb1\t4xy",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'NB1\\t4XY'. The tab is white space, so it becomes one space: 'NB1 4XY'."
+        },
+        {
+          "n": 2,
+          "description": "Matches the pattern."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-shape-a9",
+      "description": "Outward shape A9: 1 letter, 1 digit.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "M1 1AE",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Outward M1 = 1 letter, 1 digit, optional absent. Inward 1AE = digit, 2 letters. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "M1 1AE"
+    },
+    {
+      "id": "complete-shape-a99",
+      "description": "Outward shape A99: 1 letter, 2 digits.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "M60 1NW",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Outward M60 = 1 letter, digit 6, optional character 0 (a digit is allowed). Inward 1NW. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "M60 1NW"
+    },
+    {
+      "id": "complete-shape-aa9",
+      "description": "Outward shape AA9: 2 letters, 1 digit.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "CR2 6XH",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Outward CR2 = 2 letters, 1 digit, optional absent. Inward 6XH. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "CR2 6XH"
+    },
+    {
+      "id": "complete-shape-aa99",
+      "description": "Outward shape AA99: 2 letters, 2 digits.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "DN55 1PT",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Outward DN55 = 2 letters, digit 5, optional character 5. Inward 1PT. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "DN55 1PT"
+    },
+    {
+      "id": "complete-shape-a9a",
+      "description": "Outward shape A9A: 1 letter, 1 digit, 1 letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "W1A 1HQ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Outward W1A = 1 letter, digit 1, optional character A (a letter is allowed). Inward 1HQ. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "W1A 1HQ"
+    },
+    {
+      "id": "complete-shape-aa9a",
+      "description": "Outward shape AA9A: 2 letters, 1 digit, 1 letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "EC1A 1BB",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Outward EC1A = 2 letters, digit 1, optional character A. Inward 1BB. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "EC1A 1BB"
+    },
+    {
+      "id": "complete-no-space-long-outward",
+      "description": "Seven characters typed with no space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "sw1a2aa",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'SW1A2AA'; 7 characters, no white space, so insert a space before the last three: 'SW1A 2AA'."
+        },
+        {
+          "n": 2,
+          "description": "Outward SW1A = 2 letters, digit, letter. Inward 2AA. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "SW1A 2AA"
+    },
+    {
+      "id": "incomplete-outward-only",
+      "description": "Only the outward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1",
+      "steps": [
+        {
+          "n": 1,
+          "description": "'NB1' has no space and 3 characters, so no space is added."
+        },
+        {
+          "n": 2,
+          "description": "The pattern needs a space and an inward part, so it does not match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-inward-digit-only",
+      "description": "The inward part is missing its letters.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 4",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Inward '4' has 1 character; the pattern needs a digit and 2 letters. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-inward-one-letter",
+      "description": "The inward part has only one letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 4X",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Inward '4X' has 1 letter; the pattern needs 2. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-extra-letter",
+      "description": "An extra character after the inward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 4XYZ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Inward '4XYZ' has 3 letters; the pattern allows exactly 2. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-extra-word",
+      "description": "Another word after a complete postcode.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 4XY near",
+      "steps": [
+        {
+          "n": 1,
+          "description": "After collapsing white space the text has two spaces, so the one-space pattern cannot match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-trailing-full-stop",
+      "description": "A full stop after the postcode.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 4XY.",
+      "steps": [
+        {
+          "n": 1,
+          "description": "The final character '.' is not a letter, so the inward part does not match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-town-name",
+      "description": "A town name.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "Sheffield",
+      "steps": [
+        {
+          "n": 1,
+          "description": "9 characters, no space and more than 7 characters, so nothing is added."
+        },
+        {
+          "n": 2,
+          "description": "No digit after the first letters and no space: no match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-empty",
+      "description": "Nothing typed.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Empty text cannot match a pattern that needs at least 6 characters."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-spaces-only",
+      "description": "Only spaces.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "   ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Trimming leaves empty text, which cannot match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-digit-first",
+      "description": "A digit where the first letter belongs.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "1B1 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "The outward part must start with 1 or 2 letters; '1' is a digit. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-letter-for-digit",
+      "description": "A letter where the outward digit belongs.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NBA 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "The pattern takes 1 or 2 letters and then a digit. With 2 letters (NB) the next character 'A' is not a digit; with 1 letter (N) the next character 'B' is not a digit. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-digit-in-inward-letters",
+      "description": "A digit where an inward letter belongs.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 4X1",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Inward '4X1' needs 2 letters after the digit; the last is '1'. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-letter-first-inward",
+      "description": "A letter where the inward digit belongs.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1 AXY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Inward 'AXY' must start with a digit; 'A' is a letter. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-too-many-outward-digits",
+      "description": "Three digits in the outward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB123 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Outward 'NB123' = 2 letters, digit 1, optional character 2, then '3' is left over before the space. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-hyphen",
+      "description": "A hyphen instead of a space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "NB1-4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "7 characters but not all letters and digits, so no space is added."
+        },
+        {
+          "n": 2,
+          "description": "The hyphen is not a space, so no match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-spaces-inside-outward",
+      "description": "A space inside the outward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026): the postcode shape already in packages/fixtures/schema/postcode-area.schema.json $defs.postcode.pattern, ^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$, applied after trimming, upper-casing and collapsing white space (and adding the one space before the last three characters when none was typed); official source to be cited",
+        "url": "docs/decisions/README.md (FE-90)"
+      },
+      "input": "N B1 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Collapsing white space leaves two spaces ('N B1 4XY'); the pattern allows one. No match."
+        }
+      ],
+      "complete": false
+    }
+  ]
+}
