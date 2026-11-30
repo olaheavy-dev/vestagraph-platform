@@ -44,3 +44,6 @@ yarn-error.log*
 next-env.d.ts
 
 # Owned by house-template-nextjs (from create-next-app 16.4.3).
+
+# playwright-bdd generated tests (make frontend-e2e)
+/.features-gen/

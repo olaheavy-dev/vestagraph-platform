@@ -76,8 +76,10 @@ test: build
 	$(FRONTEND) test
 	$(MAKE) frontend-e2e
 
-# Playwright and axe against the production build (frontend/e2e). Needs `make build` first (it makes frontend/.next). No Docker and
-# no screenshot comparison here (ruling R4 of the web app shell plan).
+# The in-scope @ui scenarios of docs/specs (playwright-bdd, frontend/e2e/in-scope.ts) and the plain Playwright tests, with axe, in four
+# projects (light and dark at 390 and 1440 px). `bddgen` writes the test files into frontend/.features-gen first; Playwright's web
+# server then runs `next build` and the standalone server, so this needs no earlier `make build`. No Docker and no screenshot
+# comparison here (ruling R4 of the web app shell plan).
 frontend-e2e:
 	$(FRONTEND) e2e
 
@@ -150,5 +152,5 @@ mutate: restore
 	uv run --locked python tools/mutation_score.py $(ENGINE_DIR)/mutants/mutmut-cicd-stats.json --break-score $(MUTATION_BREAK)
 
 clean:
-	rm -rf frontend/.next frontend/test-results frontend/playwright-report $(ARTIFACTS) .coverage .mypy_cache .ruff_cache .pytest_cache .hypothesis mutants $(ENGINE_DIR)/mutants
+	rm -rf frontend/.next frontend/test-results frontend/playwright-report frontend/.features-gen $(ARTIFACTS) .coverage .mypy_cache .ruff_cache .pytest_cache .hypothesis mutants $(ENGINE_DIR)/mutants
 	find packages -type d -name __pycache__ -prune -exec rm -rf {} +
