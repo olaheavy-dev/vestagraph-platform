@@ -111,7 +111,13 @@ class _StartupTracebackDropped(logging.Filter):
         if "Traceback (most recent call last)" in record.getMessage():
             error = sys.exc_info()[1]
             kind = f" ({type(error).__qualname__})" if error is not None else ""
-            record.msg = f"Application start-up or shut-down failed{kind}."
+            # Only uvicorn's lifespan logs this; from any other logger the text is dropped too.
+            what = (
+                "Application start-up or shut-down failed"
+                if record.name == "uvicorn.error"
+                else "Traceback text dropped"
+            )
+            record.msg = f"{what}{kind}."
             record.args = None
         return True
 

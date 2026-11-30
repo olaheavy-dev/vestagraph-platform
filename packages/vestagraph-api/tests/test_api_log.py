@@ -64,6 +64,21 @@ def test_startup_traceback_filter_traceback_text_without_an_exception_gives_no_t
     assert record.getMessage() == "Application start-up or shut-down failed."
 
 
+def test_startup_traceback_filter_traceback_from_another_logger_gets_a_neutral_event() -> None:
+    record = logging.LogRecord(
+        "httpx",
+        logging.WARNING,
+        __file__,
+        1,
+        "Traceback (most recent call last):\nSECRETPW",
+        None,
+        None,
+    )
+
+    assert _StartupTracebackDropped().filter(record)
+    assert record.getMessage() == "Traceback text dropped."
+
+
 def test_startup_traceback_filter_other_messages_are_unchanged() -> None:
     record = _record("Application startup failed. Exiting.")
 
