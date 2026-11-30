@@ -10,6 +10,8 @@ function pick(start: string): string {
 
 export const PLACEHOLDERS = {
     legalToWrite: pick("To be written before launch"),
+    contactToAdd: pick("Contact details to be added"),
+    testingToComplete: pick("To be completed after testing"),
     draftWording: pick("Draft wording"),
     pageNotBuilt: pick("Page not built yet"),
     townSearchNotBuilt: pick("Searching by town or place"),

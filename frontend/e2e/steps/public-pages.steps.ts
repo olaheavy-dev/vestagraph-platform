@@ -250,8 +250,10 @@ Then(
 );
 
 // HOW-10
+// Shared by HOW-10 and A11Y-04 (the section count is HOW-02's and the heading-order step's).
 When("the user reads the whole page", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("main")).not.toBeEmpty();
 });
 
 Then(
@@ -1252,3 +1254,165 @@ When(/^the user reads "([^"]+)" and "([^"]+)"$/, async ({ page }, a: string, b: 
     await expect(privSection(page, a)).toBeVisible();
     await expect(privSection(page, b)).toBeVisible();
 });
+
+// ---- Accessibility statement (A11Y-01 to A11Y-09) ----
+
+const ACCESSIBILITY = "/accessibility";
+const mainText = async (page: Page): Promise<string> =>
+    (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+
+Given('the user has opened "Accessibility"', async ({ page }) => {
+    await page.goto(ACCESSIBILITY);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+// A11Y-01
+When('the user opens "Accessibility" from the footer', async ({ page }) => {
+    await page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: "Accessibility", exact: true })
+        .click();
+});
+
+Then(
+    /^it says the aim is to meet WCAG 2\.2 level AA and links the standard \(\[([^\]]+)\]\(([^)]+)\)\)$/,
+    async ({ page }, name: string, href: string) => {
+        expect(await mainText(page)).toContain("aim is to meet WCAG 2.2 level AA");
+        await expect(
+            page.getByRole("main").getByRole("link", { name, exact: true }),
+        ).toHaveAttribute("href", href);
+    },
+);
+
+Then(/^it says "aim" or "target", not that the aim is met$/, async ({ page }) => {
+    const text = await mainText(page);
+    expect(text).toMatch(/\b(aim|target)\b/);
+    expect(text).not.toMatch(/\b(is met|are met|has been met|we meet|meets)\b/i);
+});
+
+// A11Y-02
+When("the user reads the status", async ({ page }) => {
+    await expect(page.getByRole("main")).toContainText("has not been tested yet");
+});
+
+Then(
+    /^it says Vestagraph has not been tested yet, in the words "([^"]+)"$/,
+    async ({ page }, words: string) => {
+        expect(await mainText(page)).toContain(`Vestagraph ${words}`);
+    },
+);
+
+// A11Y-03 and A11Y-05: the box reads exactly the text, labelled "Placeholder", and sits in its own section.
+When("the user looks for the test results and known issues", async ({ page }) => {
+    await expect(page.locator("[data-placeholder]").first()).toBeVisible();
+});
+
+Then(/^they read exactly "([^"]+)"$/, async ({ page }, text: string) => {
+    await expectBoxes(page, "Test results and known issues", text, ["Placeholder"]);
+});
+
+Then(
+    /^the placeholder is shown plainly as a placeholder, not as finished text, and names no tool, date, score, result or issue \(rule 1\)$/,
+    async ({ page }) => {
+        const section = privSection(page, "Test results and known issues");
+        expect(await section.innerText()).toMatch(
+            /^Test results and known issues\s+Placeholder\s+\S/,
+        );
+        const box = section.locator("[data-placeholder]");
+        await expect(box).toHaveCount(1);
+        expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+        expect(await box.innerText()).not.toMatch(/\d/);
+    },
+);
+
+// A11Y-04
+Then(
+    /^it never says the site "conforms", "complies", "is compliant", "is accessible to everyone" or "meets" WCAG, and states no conformance level as achieved$/,
+    async ({ page }) => {
+        const text = await mainText(page);
+        expect(text).not.toMatch(
+            /\b(conforms?|complies|complies with|is compliant|compliant|is accessible to everyone|meets|achieved|achieves)\b/i,
+        );
+        // The only conformance level named is the aim (A11Y-01), and every mention of it sits in the sentence that says "aim".
+        for (const sentence of text.split(/(?<=\.)\s/).filter((s) => /level AA/.test(s)))
+            expect(sentence).toMatch(/\baim\b/);
+    },
+);
+
+// A11Y-05
+When("the user looks for how to report an accessibility problem", async ({ page }) => {
+    await expect(page.locator("[data-placeholder]").last()).toBeVisible();
+});
+
+Then(
+    /^it reads exactly "([^"]+)", with no email address, form or phone number .+$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, "Report an accessibility problem", text, ["Placeholder"]);
+        const section = privSection(page, "Report an accessibility problem");
+        await expect(section.locator("a, form, input, textarea, button")).toHaveCount(0);
+        expect(await section.innerText()).not.toMatch(/@|\d{4}/);
+    },
+);
+
+// A11Y-06
+When("the user reads the page", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+Then(
+    /^it names no regulator, no complaints procedure and no legal duty \(no record decides one; rule 1\)$/,
+    async ({ page }) => {
+        expect(await mainText(page)).not.toMatch(
+            /\b(regulator|regulators|complain|complaint|complaints|enforcement|ombudsman|equality|law|laws|legal|legally|duty|duties|act|regulations?)\b/i,
+        );
+        // The standard's own link is the page's only link out; no other link leaves the site.
+        const hrefs = await page
+            .getByRole("main")
+            .getByRole("link")
+            .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+        expect(hrefs.filter((href) => href !== "/")).toEqual(["https://www.w3.org/TR/WCAG22/"]);
+    },
+);
+
+// A11Y-07 (the When and "the landing page opens" are shared with HOW-12)
+Then(/^"([^"]+)" is in the footer of every page \(HOWTO-31\)$/, async ({ page }, name: string) => {
+    for (const path of ["/", ACCESSIBILITY, HOW, PRIVACY]) {
+        await page.goto(path);
+        await expect(
+            page.getByRole("contentinfo").getByRole("link", { name, exact: true }),
+        ).toHaveAttribute("href", ACCESSIBILITY);
+    }
+});
+
+// A11Y-08 (the keyboard When and its Then are shared with HOW-13 and PRIV-16)
+Given(
+    /^the user has opened "Accessibility" on a phone \(390 px wide\) and on desktop$/,
+    async ({ page }) => {
+        await page.goto(ACCESSIBILITY);
+        expect([390, 1440]).toContain(page.viewportSize()?.width ?? 0);
+    },
+);
+
+// A11Y-09 (the dark theme Given is shared with HOW-14)
+When('the user opens "Accessibility"', async ({ page }) => {
+    await page.goto(ACCESSIBILITY);
+});
+
+Then(
+    /^the same wording shows in WCAG 2\.2 AA contrast, and the placeholder is still visibly different from finished text$/,
+    async ({ page }) => {
+        const dark = await mainText(page);
+        expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+            "rgb(13, 17, 23)",
+        );
+        const boxes = page.locator("[data-placeholder]");
+        expect(await boxes.count()).toBeGreaterThan(0);
+        for (const box of await boxes.all()) {
+            expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+        }
+        await page.emulateMedia({ colorScheme: "light" });
+        await page.reload();
+        expect(await mainText(page)).toBe(dark);
+        // Contrast in both themes is checked by axe in pages.spec.ts (checkPage).
+    },
+);
