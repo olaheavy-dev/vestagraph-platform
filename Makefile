@@ -8,6 +8,7 @@ OPENAPI       := packages/vestagraph-api/openapi.json packages/vestagraph-api/sr
 
 PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
 FRONTEND      := pnpm --dir frontend
+FRONTEND_GENERATED := frontend/src/lib/fixtures/types frontend/src/lib/api/schema.d.ts frontend/src/lib/generated
 
 .PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e
 
@@ -88,14 +89,17 @@ check: restore conflict-check build format-check generated-check validate lint t
 
 # Runs the Python generator (vestagraph_generator, decision 0049 step P4): it reads packages/fixtures/data and writes
 # packages/fixtures/generated/costs.json, area-result.json, council-result.json and energy-certificate-result.json, then writes the API's resolved contract schemas (package data, contract_schemas.json) and its contract (packages/vestagraph-api/openapi.json). Commit the result. The generator deletes any other *.json in generated/.
-generate: restore frontend-generate
+generate: restore
 	uv run --locked python -m vestagraph_generator
 	uv run --locked python -m vestagraph_api.schemas
 	uv run --locked python -m vestagraph_api.openapi_file
+	$(MAKE) frontend-generate
 
-# The web app's generated types (json-schema-to-typescript and openapi-typescript): added by a later task of the web app shell (#86).
+# The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of three
+# data files, all from frontend/scripts/generate-types.mjs. It reads packages/vestagraph-api/openapi.json and
+# packages/fixtures/generated/area-result.json, so it runs after the Python generators.
 frontend-generate:
-	@:
+	$(FRONTEND) generate-types
 
 # Regenerates, then fails if anything under packages/fixtures/generated/ differs from what is committed: a hand edit, an extra
 # file, a deleted file or a stale costs.json (stage 2 plan, task 4b). It reads git status, so run it in a git checkout, and
@@ -117,6 +121,14 @@ generated-check: generate
 		exit 1; \
 	fi
 	@echo "openapi.json and contract_schemas.json: up to date."
+	@changes="$$(git status --porcelain --untracked-files=all -- $(FRONTEND_GENERATED))"; \
+	if [ -n "$$changes" ]; then \
+		echo "The web app's generated types or data copies are out of date: run 'make generate' and commit them."; \
+		echo "$$changes"; \
+		git --no-pager diff --stat -- $(FRONTEND_GENERATED); \
+		exit 1; \
+	fi
+	@echo "Web app generated files: up to date."
 
 # Mutation testing of the Python cost engine (decision 0049 item 11b, register line BE-33): mutmut changes the engine's code in
 # small ways (a `<` becomes `<=`, a string is altered, a line is removed) and checks that a test fails each time. Slow (about a

@@ -1,4 +1,4 @@
-// The browser's way to the backend: /api/v1/me here is GET {API_BASE_URL}/v1/me there.
+// The browser's way to the backend: /api/healthz here is GET {API_BASE_URL}/healthz there.
 // Owned by house-template-nextjs; the work is in src/lib/api/proxy.ts.
 import { forward } from "@/lib/api/proxy";
 

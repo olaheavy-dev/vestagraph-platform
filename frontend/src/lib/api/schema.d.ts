@@ -4,142 +4,444 @@
  */
 
 export interface paths {
-    "/health/live": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Live */
-        get: operations["live_health_live_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  "/health/live": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/health/ready": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Ready */
-        get: operations["ready_health_ready_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Live */
+    get: operations["live_health_live_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/health/ready": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/v1/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Me */
-        get: operations["me_v1_me_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Ready */
+    get: operations["ready_health_ready_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/healthz": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    /** Healthz */
+    get: operations["healthz_healthz_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/area-check": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Area Check */
+    post: operations["area_check_api_area_check_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /** MeOut */
-        MeOut: {
-            /** Id */
-            id: string;
-        };
+  schemas: {
+    /** AreaCheckRequest */
+    AreaCheckRequest: {
+      /** Postcode */
+      postcode: string;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** Found */
+    Found: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      state: "found";
+      /** Postcode */
+      postcode: string;
+      /**
+       * Nation
+       * @constant
+       */
+      nation: "england";
+      /** Result */
+      result: {
+        postcode: string;
+        glance: {
+          found: number;
+          notKnown: number;
+          coverageFound: number;
+          coverageTotal: number;
+          questions: {
+            recordId: string;
+            text: string;
+          }[];
+          checkInPerson: {
+            topicKey: string;
+            text: string;
+          }[];
+        };
+        topics: {
+          key: string;
+          /** @enum {unknown} */
+          outcome: "found" | "not-known" | "not-covered";
+        }[];
+        distances: {
+          recordId: string;
+          metres: number | string;
+          walkingMinutes?: number | string;
+          display: string;
+        }[];
+        busesPerHour: {
+          stopItemId: string;
+          routeNumber: string;
+          destination: string;
+          /** @enum {unknown} */
+          hour: 8 | 12;
+          count: number;
+        }[];
+        priorities: {
+          priorityId: string;
+          /** @enum {unknown} */
+          outcome: "meets" | "misses" | "not-known" | "not-known-beyond-search";
+          nearestRecordId: string | null;
+        }[];
+      };
+      /** Records */
+      records: ({
+        /** @description POSTCODE-AREA-TOPIC-N, for example NB1-4XY-AREA-SCHOOL-1. */
+        id: string & unknown;
+        /** @description UK postcode format, upper case, with the space. */
+        postcode: string;
+        /** @enum {unknown} */
+        topic:
+          | "transport-stop"
+          | "school"
+          | "school-inspection"
+          | "crime"
+          | "sold-price"
+          | "amenity"
+          | "planning"
+          | "deprivation-rank"
+          | "transport-connectivity"
+          | "green-space"
+          | "air-quality"
+          | "council-tax"
+          | "affordability"
+          | "flood-risk-postcode"
+          | "school-demand"
+          | "bus-departures"
+          | "radon"
+          | "broadband-coverage"
+          | "council-rent";
+        level: {
+          /** @enum {unknown} */
+          kind:
+            | "from-postcode-centre"
+            | "named-place"
+            | "radius"
+            | "postcode"
+            | "neighbourhood"
+            | "local-authority"
+            | "grid-square";
+          radiusMetres?: number;
+          areaName?: string;
+          /** @description The length of the grid square's side in metres (1000 for a 1 km square), not its area. */
+          sideMetres?: number;
+        } & (unknown & unknown & unknown);
+        /** @enum {unknown} */
+        subtype?:
+          | "supermarket"
+          | "shop"
+          | "park"
+          | "pharmacy"
+          | "police-station"
+          | "hospital"
+          | "gp-surgery"
+          | "clinic"
+          | "dentist"
+          | "childcare"
+          | "place-of-worship"
+          | "rivers-and-sea"
+          | "groundwater";
+        /**
+         * @description 'no-record-in-source' never means none exists. 'stale' keeps the old value and says so. 'not-covered' means the source does not cover the location. 'source-failed' means the lookup failed. Never 'none' or zero.
+         * @enum {unknown}
+         */
+        status: "recorded" | "no-record-in-source" | "stale" | "not-covered" | "source-failed";
+        label: string;
+        /** @description What the source covers (nation, kind of place), shown with every card. */
+        coverage: string;
+        /** @description The limit of the real source, in plain words, shown next to the value. */
+        doesNotEstablish: string;
+        /** @description Where the user can check further, for example the long-term flood risk checker. */
+        link?: {
+          url: string;
+          text: string;
+        };
+        note?: string;
+        value?: unknown;
+        /** @description Where a value came from (decisions 0028, 0030). 'label' is the plain-language wording shown to the user. */
+        source: {
+          /**
+           * @description 'plan' marks a value set by the stage 2 plan itself (for example 'not calculated in this version'), not taken from a data source.
+           * @enum {unknown}
+           */
+          origin:
+            | "listing-claim"
+            | "document"
+            | "official-dataset"
+            | "user-entered"
+            | "synthetic"
+            | "plan";
+          label: string;
+          /** @enum {unknown} */
+          documentType?:
+            | "listing"
+            | "management-pack"
+            | "lease"
+            | "written-statement-of-terms"
+            | "revised-written-statement"
+            | "agent-statement"
+            | "energy-certificate"
+            | "council-tax-charges"
+            | "council-tax-band"
+            | "user-estimate"
+            | "user-entry"
+            | "official-guidance"
+            | "not-applicable"
+            | "plan-scope";
+          /** @description Stable upper-case identifier such as B1 or B1-SC-LISTING. */
+          documentId?: string;
+          /** @description YYYY, YYYY-MM or YYYY-MM-DD, so a source that only states a year is not given an invented month or day. */
+          date: string;
+          synthetic: boolean;
+          citationUrl?: string;
+          citedText?: string;
+        } & unknown;
+      } & (unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown &
+        unknown))[];
+    };
+    /** NotCovered */
+    NotCovered: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      state: "notCovered";
+      /**
+       * Nation
+       * @enum {string}
+       */
+      nation: "wales" | "scotland" | "northern-ireland";
+    };
+    /** NotFound */
+    NotFound: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      state: "notFound";
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    live_health_live_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
+  live_health_live_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    ready_health_ready_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description A dependency isn't ready */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          };
         };
+      };
     };
-    me_v1_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeOut"];
-                };
-            };
-        };
+  };
+  ready_health_ready_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description A dependency isn't ready */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  healthz_healthz_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+  };
+  area_check_api_area_check_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AreaCheckRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["Found"]
+            | components["schemas"]["NotFound"]
+            | components["schemas"]["NotCovered"];
+        };
+      };
+      /** @description The request is not valid: says where and why, never the value. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+            /** Errors */
+            errors: {
+              /** Loc */
+              loc: (string | number)[];
+              /** Msg */
+              msg: string;
+              /** Type */
+              type: string;
+            }[];
+          };
+        };
+      };
+      /** @description The area check is not open yet (title: Not available yet). */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+    };
+  };
 }

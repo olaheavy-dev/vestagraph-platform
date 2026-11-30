@@ -9,7 +9,7 @@ import type { paths } from "./schema";
  * `API_BASE_URL` directly, with no sign-in (the pilot has none, decision 0063):
  *
  *     const api = serverApi();
- *     const { data, error } = await api.GET("/v1/me");
+ *     const { data, error } = await api.GET("/healthz");
  *
  */
 export function serverApi() {
