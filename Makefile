@@ -1,25 +1,31 @@
 # Vestagraph: single entry point for every automated check (decisions 0035, 0049).
 # CI runs `make check`; run it before pushing. Works on macOS and Linux with GNU Make 3.81 or later.
-# Python only (uv, decisions 0039 and 0049); the .NET stack was removed in port step P8.
+# Python (uv, decisions 0039 and 0049) and the web app in frontend/ (pnpm, from house-template-nextjs, decision 0049).
 
 ARTIFACTS     := .artifacts
 GENERATED     := packages/fixtures/generated
 OPENAPI       := packages/vestagraph-api/openapi.json packages/vestagraph-api/src/vestagraph_api/contract_schemas.json
 
 PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
+FRONTEND      := pnpm --dir frontend
 
-.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean
+.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e
 
 help:
-	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean"
+	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e"
 	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
-	@echo "  build = mypy (type check); format-check = ruff format --check; lint = ruff check; test = pytest with coverage"
+	@echo "  build = mypy and the web app's types and production build; format-check = ruff format --check and Prettier"
+	@echo "  lint = ruff check, import-linter, pnpm peers check and ESLint; test = pytest with coverage, Vitest and the Playwright e2e tests"
+	@echo "  frontend-generate = the web app's generated types (filled in by a later task); frontend-e2e = Playwright against the production build"
 	@echo "  mutate = mutmut mutation testing of the Python cost engine (about a minute; not part of check or CI)"
 
 # Locked mode: fails if uv.lock is out of date.
 restore:
 	@command -v uv >/dev/null || { echo "uv is missing: install uv 0.13.x (https://docs.astral.sh/uv/)"; exit 1; }
 	uv sync --locked --all-packages
+	@command -v pnpm >/dev/null || { echo "pnpm is missing: install pnpm 12 (https://pnpm.io/installation) and Node from .node-version"; exit 1; }
+	$(FRONTEND) install --frozen-lockfile
+	$(FRONTEND) exec playwright install --only-shell chromium
 
 # OPTIONAL, not part of `check` (register line BE-23): a pip-format export of uv.lock, kept as the fallback in case dependency
 # review stops reading uv.lock. The 9 Nov 2026 proof (PRs #50, #51) showed it reads uv.lock directly;
@@ -39,9 +45,12 @@ requirements-check: requirements
 
 build: restore
 	uv run --locked mypy
+	$(FRONTEND) typecheck
+	$(FRONTEND) build
 
 format-check: restore
 	uv run --locked ruff format --check
+	$(FRONTEND) format:check
 
 # Checks every packages/fixtures/data, test-cases and generated file against its JSON Schema (decision 0018, BE-07).
 # Runs the Python validator (vestagraph_fixture_validator, decision 0049 step P5).
@@ -57,10 +66,19 @@ SPEC_MARKERS := not ui and not mcp and not withdrawn
 lint: restore
 	uv run --locked ruff check
 	uv run --locked lint-imports
+	$(FRONTEND) peers check
+	$(FRONTEND) lint
 
 # pytest stops after 5 failures (register line BE-30); CI's job timeout is the only time limit.
 test: build
 	uv run --locked pytest -m "$(SPEC_MARKERS)" --maxfail=5 --cov --cov-branch --cov-report=xml:$(PYTEST_XML) --cov-report=term
+	$(FRONTEND) test
+	$(MAKE) frontend-e2e
+
+# Playwright and axe against the production build (frontend/e2e). Needs `make build` first (it makes frontend/.next). No Docker and
+# no screenshot comparison here (ruling R4 of the web app shell plan).
+frontend-e2e:
+	$(FRONTEND) e2e
 
 # Fails on leftover merge-conflict markers in tracked or untracked (not ignored) files (#372).
 conflict-check: restore
@@ -70,10 +88,14 @@ check: restore conflict-check build format-check generated-check validate lint t
 
 # Runs the Python generator (vestagraph_generator, decision 0049 step P4): it reads packages/fixtures/data and writes
 # packages/fixtures/generated/costs.json, area-result.json, council-result.json and energy-certificate-result.json, then writes the API's resolved contract schemas (package data, contract_schemas.json) and its contract (packages/vestagraph-api/openapi.json). Commit the result. The generator deletes any other *.json in generated/.
-generate: restore
+generate: restore frontend-generate
 	uv run --locked python -m vestagraph_generator
 	uv run --locked python -m vestagraph_api.schemas
 	uv run --locked python -m vestagraph_api.openapi_file
+
+# The web app's generated types (json-schema-to-typescript and openapi-typescript): added by a later task of the web app shell (#86).
+frontend-generate:
+	@:
 
 # Regenerates, then fails if anything under packages/fixtures/generated/ differs from what is committed: a hand edit, an extra
 # file, a deleted file or a stale costs.json (stage 2 plan, task 4b). It reads git status, so run it in a git checkout, and
@@ -116,5 +138,5 @@ mutate: restore
 	uv run --locked python tools/mutation_score.py $(ENGINE_DIR)/mutants/mutmut-cicd-stats.json --break-score $(MUTATION_BREAK)
 
 clean:
-	rm -rf $(ARTIFACTS) .coverage .mypy_cache .ruff_cache .pytest_cache .hypothesis mutants $(ENGINE_DIR)/mutants
+	rm -rf frontend/.next frontend/test-results frontend/playwright-report $(ARTIFACTS) .coverage .mypy_cache .ruff_cache .pytest_cache .hypothesis mutants $(ENGINE_DIR)/mutants
 	find packages -type d -name __pycache__ -prune -exec rm -rf {} +

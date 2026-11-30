@@ -33,6 +33,17 @@ jobs:
           # before the 7-day wait (decision 0027). Move uv by raising the bound in pyproject.toml.
           resolution-strategy: lowest
 
+      - name: Set up Node (the version in .node-version, for the web app in frontend/)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Set up pnpm (the version in frontend/package.json's packageManager field)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+
       - name: Run every automated check
         run: make check
 
