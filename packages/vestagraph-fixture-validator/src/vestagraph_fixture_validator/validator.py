@@ -68,7 +68,7 @@ def find_repository_root(start: Path) -> Path:
 
 
 def _is_integer(_checker: TypeChecker, instance: object) -> bool:
-    """JSON Schema 2020-12: a number with no fractional part is an integer (``5.0``, ``1e2``)."""
+    """JSON Schema 2020-12: a number with no fractional part is an integer (``5.0``)."""
     if isinstance(instance, bool):
         return False
     if isinstance(instance, int):
