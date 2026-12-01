@@ -103,9 +103,11 @@ for (const path of PAGES) {
                 () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
             );
             expect(overflow).toBeLessThanOrEqual(0);
-            for (const heading of await page.locator("main h1, main h2").all()) {
-                // A word is split only if overflow-wrap broke it: no heading may be wider than the column.
-                const fits = await heading.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+            // A word is split only if overflow-wrap broke it: nothing here may be wider than its own box.
+            for (const item of await page
+                .locator("main h1, main h2, main .arrow-link, main [data-placeholder-label]")
+                .all()) {
+                const fits = await item.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
                 expect(fits).toBe(true);
             }
         });

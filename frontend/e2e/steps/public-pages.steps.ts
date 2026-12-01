@@ -436,7 +436,7 @@ async function expectSentences(page: Page, name: string, sentences: readonly str
 
 /**
  * The section's legal placeholder boxes (the draft line apart): one per scenario sentence that lists them (R21), each reading
- * exactly `text` and carrying the label "Placeholder · <what it covers>" above it (public-pages.feature line 6).
+ * exactly `text` and carrying the label "Placeholder · <what it covers>" above it (public-pages.feature, "Boards" line).
  */
 async function expectBoxes(page: Page, name: string, text: string, labels: readonly string[]) {
     const boxes = privSection(page, name).locator("[data-placeholder]:not([data-draft])");
@@ -525,16 +525,22 @@ Then(/^each is shown in a visibly different style from finished text .+$/, async
                 el.closest("section")!.querySelector("h2 ~ p:not([data-placeholder])") ??
                     document.body,
             );
+            const boxCss = getComputedStyle(el.parentElement!);
             return {
-                border: getComputedStyle(el.parentElement!).borderTopStyle,
-                // Ink differs from body text, or the box is hatched (a section with only a box has no body text to compare).
-                differsInk:
-                    css.color !== body.color ||
-                    getComputedStyle(el.parentElement!).backgroundImage !== "none",
+                border: boxCss.borderTopStyle,
+                hatched: boxCss.backgroundImage.includes("gradient"),
+                // Mono label and text against the page's body font.
+                monoFont: css.fontFamily !== body.fontFamily,
+                labelFont: getComputedStyle(
+                    el.parentElement!.querySelector("[data-placeholder-label]")!,
+                ).fontFamily,
+                bodyFont: body.fontFamily,
             };
         });
         expect(style.border).toBe("dashed");
-        expect(style.differsInk).toBe(true);
+        expect(style.hatched).toBe(true);
+        expect(style.monoFont).toBe(true);
+        expect(style.labelFont).not.toBe(style.bodyFont);
     }
 });
 
@@ -1297,10 +1303,13 @@ When('the user opens "Accessibility" from the footer', async ({ page }) => {
 Then(
     /^it says the aim is to meet WCAG 2\.2 level AA and links the standard \(\[([^\]]+)\]\(([^)]+)\)\)$/,
     async ({ page }, name: string, href: string) => {
-        expect(await mainText(page)).toContain("is to meet WCAG 2.2 level AA");
-        await expect(
-            page.getByRole("main").getByRole("link", { name: new RegExp(`^${name}`) }),
-        ).toHaveAttribute("href", href);
+        expect(await mainText(page)).toMatch(/aim\b.*\bis to meet WCAG 2\.2 level AA/);
+        // The link's accessible name is its visible name plus ", opens in a new tab".
+        const link = page
+            .getByRole("main")
+            .getByRole("link", { name: `${name}, opens in a new tab`, exact: true });
+        await expect(link).toHaveAttribute("href", href);
+        await expect(link).toContainText(name);
     },
 );
 
