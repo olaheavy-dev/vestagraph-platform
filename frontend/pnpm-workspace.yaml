@@ -5,6 +5,11 @@
 # the package to an exclude list. Dependabot has the same seven-day cooldown (.github/dependabot.yml).
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
+# Security fix for GHSA-ghv9-86vm-4v8m (cross-spawn 7.0.x, critical). Founder exception, 1 Dec 2026
+# (WW-30): cross-spawn alone may skip the seven-day wait, because 7.1.0 to 7.1.2 are younger than
+# seven days. Remove this entry after 6 Dec 2026, when 7.1.2 is seven days old.
+minimumReleaseAgeExclude:
+  - cross-spawn
 allowBuilds:
   unrs-resolver: false
 # sharp (Next.js's optional image optimiser) is not installed: it pulls in libvips, which is
