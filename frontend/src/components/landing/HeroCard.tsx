@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HeroPinGlyph, type PinCategory } from "@/components/art/Icon";
-import { HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
+import { HERO_PIN_SLOTS } from "@/components/art/hero-map-slots";
 import type { HeroPlaces } from "@/lib/hero-places";
 import { splitDistance } from "@/lib/split-distance";
 

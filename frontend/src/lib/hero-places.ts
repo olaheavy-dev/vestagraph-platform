@@ -1,4 +1,4 @@
-import { HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
+import { HERO_PIN_SLOTS } from "@/components/art/hero-map-slots";
 import { sampleSchool } from "./sample-school";
 import type { GeneratedAreaResult } from "./fixtures/types/generated-area-result";
 import type { PostcodeArea } from "./fixtures/types/postcode-area";

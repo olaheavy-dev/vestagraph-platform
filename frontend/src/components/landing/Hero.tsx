@@ -1,6 +1,7 @@
 import { SearchBox } from "./SearchBox";
 import { HeroLinks } from "./HeroLinks";
 import { HeroMap } from "./HeroMap";
+import { HeroMapArt } from "@/components/art/HeroMapArt";
 import { Container } from "@/components/layout/Container";
 import { heroPlaces, samplePostcode } from "@/lib/hero-places";
 
@@ -40,7 +41,14 @@ export function Hero() {
                     </p>
                 </div>
                 <div className="rise rise-d2">
-                    <HeroMap places={places} postcode={postcode ?? "Not known"} />
+                    <HeroMap
+                        places={places}
+                        postcode={postcode ?? "Not known"}
+                        art={{
+                            phone: <HeroMapArt variant="phone" />,
+                            desktop: <HeroMapArt variant="desktop" />,
+                        }}
+                    />
                 </div>
             </Container>
         </div>

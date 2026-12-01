@@ -1,14 +1,13 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link, Tooltip, TooltipTrigger } from "react-aria-components";
 import {
-    HeroMapArt,
     HERO_PIN_SLOTS,
     HERO_RING_CENTRE,
     HERO_VIEWBOX,
     type HeroVariant,
-} from "@/components/art/HeroMapArt";
+} from "@/components/art/hero-map-slots";
 import type { HeroPin as HeroPinWords, HeroPlaces } from "@/lib/hero-places";
 import { HeroCard } from "./HeroCard";
 import { HeroPin } from "./HeroPin";
@@ -107,7 +106,19 @@ const PIN_WIDTH = 32;
 const EDGE_PERCENT_LEFT = 12;
 const EDGE_PERCENT_RIGHT = 88;
 
-export function HeroMap({ places, postcode }: { places: HeroPlaces; postcode: string }) {
+/**
+ * `art` is the drawing for each width, rendered by the server page (Hero) and passed in, so the large art is never part of the
+ * browser's code: only this pin overlay is (decision FE-92 follow-up, final fix wave A, C-P3-2).
+ */
+export function HeroMap({
+    places,
+    postcode,
+    art,
+}: {
+    places: HeroPlaces;
+    postcode: string;
+    art: { phone: ReactNode; desktop: ReactNode };
+}) {
     const pill = (variant: HeroVariant) => {
         const { width, height } = HERO_VIEWBOX[variant];
         const centre = HERO_RING_CENTRE[variant];
@@ -118,12 +129,8 @@ export function HeroMap({ places, postcode }: { places: HeroPlaces; postcode: st
     const pillDesktop = pill("desktop");
     return (
         <div className="relative aspect-[358/400] w-full overflow-hidden rounded-(--border-radius-xl) bg-(--color-bg-tertiary) shadow-(--shadow-md) md:mx-auto md:aspect-[560/520] md:max-w-[560px] xl:mx-0">
-            <div className="md:hidden">
-                <HeroMapArt variant="phone" />
-            </div>
-            <div className="hidden md:block">
-                <HeroMapArt variant="desktop" />
-            </div>
+            <div className="md:hidden">{art.phone}</div>
+            <div className="hidden md:block">{art.desktop}</div>
             <PinLayer variant="phone" places={places} />
             <PinLayer variant="desktop" places={places} />
             <span
