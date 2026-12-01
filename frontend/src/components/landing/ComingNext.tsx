@@ -5,7 +5,7 @@ const ITEMS = ["Cost estimate", "Compare", "Tracking questions and answers per h
 
 export function ComingNext() {
     return (
-        <section aria-labelledby="coming-next" className="px-4 py-12 md:px-8">
+        <section aria-labelledby="coming-next" className="py-12">
             <Container width="landing">
                 <div className="flex flex-col gap-3 rounded-lg border-2 border-(--color-border-complement) bg-(--color-bg-secondary) p-6">
                     <h2 id="coming-next" className="type-section">

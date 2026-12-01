@@ -25,7 +25,7 @@ export const SOURCES: readonly { name: string; covers?: string }[] = [
 
 export function SourceWall() {
     return (
-        <section aria-labelledby="data-from" className="px-4 py-12 md:px-8">
+        <section aria-labelledby="data-from" className="py-12">
             <Container width="landing" className="flex flex-col gap-6">
                 <h2 id="data-from" className="type-section">
                     Data from

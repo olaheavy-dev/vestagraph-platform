@@ -6,7 +6,7 @@ import { Container } from "@/components/layout/Container";
 // (LAND-06 and LAND-07: no recorded map image, and no rule for the nearest places).
 export function Hero() {
     return (
-        <section className="px-4 py-10 md:px-8">
+        <section className="py-10">
             <Container width="landing" className="flex flex-col items-start gap-6">
                 <h1 className="type-display">Vestagraph</h1>
                 <p className="max-w-3xl text-lg">
