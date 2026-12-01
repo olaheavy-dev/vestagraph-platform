@@ -53,7 +53,7 @@ export function SourceWall() {
                         label: "About the data: dates, coverage and limits",
                     }}
                 />
-                <ul className="grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
                     {SOURCES.map(({ name, covers, icon }) => (
                         <li key={name} className="flex">
                             <Link
