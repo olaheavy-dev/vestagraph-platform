@@ -58,11 +58,12 @@ export function SourceWall() {
                         <li key={name} className="flex">
                             <Link
                                 href="/about-the-data"
-                                className="surface-card flex min-h-11 flex-1 items-center gap-3 px-4 py-3"
+                                className="surface-card flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3"
                             >
                                 <IconTile icon={icon} />
                                 <span className="flex min-w-0 flex-col">
-                                    <span className="font-medium">{name}</span>
+                                    {/* At 320 px and Larger text a long name (OpenStreetMap) is wider than the card; it breaks only then. */}
+                                    <span className="font-medium break-words">{name}</span>
                                     <span className="text-sm text-(--color-text-secondary)">
                                         {covers}
                                     </span>
