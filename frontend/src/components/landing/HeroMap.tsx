@@ -42,10 +42,26 @@ function PinLayer({ variant, places }: { variant: HeroVariant; places: HeroPlace
             {places.pins.map((pin) => {
                 const slot = slots.find((s) => s.recordId === pin.recordId);
                 if (slot === undefined) return null;
+                // The link is at least 44 px wide, centred on the glyph. Near the map's left or right edge a centred box would be
+                // cut by the panel's edge, so there it reaches inwards instead, and the glyph stays on its map point.
+                const half = (PIN_WIDTH * slot.scale) / 2;
+                const shiftX =
+                    slot.x > EDGE_PERCENT_RIGHT
+                        ? `calc(-100% + ${half}px)`
+                        : slot.x < EDGE_PERCENT_LEFT
+                          ? `-${half}px`
+                          : "-50%";
                 const place = {
                     left: `${slot.x}%`,
                     top: `${slot.y}%`,
+                    transform: `translate(${shiftX}, -100%)`,
                 } as CSSProperties;
+                const align =
+                    slot.x > EDGE_PERCENT_RIGHT
+                        ? "justify-end"
+                        : slot.x < EDGE_PERCENT_LEFT
+                          ? "justify-start"
+                          : "justify-center";
                 const glyph = (
                     <div style={{ width: PIN_WIDTH * slot.scale }}>
                         <HeroPin category={slot.category} />
@@ -57,7 +73,7 @@ function PinLayer({ variant, places }: { variant: HeroVariant; places: HeroPlace
                             href="/area#sample"
                             aria-label={pin.name}
                             style={place}
-                            className="pointer-events-auto absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-full items-end justify-center rounded-sm focus-visible:z-10"
+                            className={`pointer-events-auto absolute flex min-h-11 min-w-11 items-end ${align} rounded-sm focus-visible:z-10`}
                         >
                             {glyph}
                         </Link>
@@ -87,6 +103,9 @@ function PinTooltip({ pin }: { pin: HeroPinWords }) {
 
 /** The standard pin is 32 units wide on the desktop drawing; a slot's scale (the board's nearer-is-larger) multiplies it. */
 const PIN_WIDTH = 32;
+/** Slots this close to the panel's edges (per cent of its width) get a tap area that reaches inwards. */
+const EDGE_PERCENT_LEFT = 12;
+const EDGE_PERCENT_RIGHT = 88;
 
 export function HeroMap({ places, postcode }: { places: HeroPlaces; postcode: string }) {
     const pill = (variant: HeroVariant) => {
