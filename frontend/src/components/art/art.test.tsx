@@ -6,7 +6,14 @@ import postcodeArea from "@/lib/generated/postcode-area.json";
 import { AssistantArt } from "./AssistantArt";
 import { BrandMark } from "./BrandMark";
 import { ComingNextArt } from "./ComingNextArt";
-import { HERO_PIN_SLOTS, HERO_RING_CENTRE, HERO_RING_RADIUS, HeroMapArt } from "./HeroMapArt";
+import {
+    HERO_PIN_SLOTS,
+    HERO_RING_CENTRE,
+    HERO_RING_METRES,
+    HERO_RING_RADIUS,
+    HERO_VIEWBOX,
+    HeroMapArt,
+} from "./HeroMapArt";
 import { HeroPinGlyph, Icon, ICON_NAMES, type PinCategory } from "./Icon";
 import { SchoolPinArt } from "./SchoolPinArt";
 import { StepArt } from "./StepArt";
@@ -106,6 +113,18 @@ describe("hero pin slots", () => {
                 expect(slot.x).toBeLessThan(100);
                 expect(slot.y).toBeGreaterThan(0);
                 expect(slot.y).toBeLessThan(100);
+            }
+        });
+        it(`test_HERO_PIN_SLOTS_${variant}_insideTheRingExactlyWhenWithinRingMetres`, () => {
+            const { width, height } = HERO_VIEWBOX[variant];
+            const c = HERO_RING_CENTRE[variant];
+            const r = HERO_RING_RADIUS[variant];
+            for (const slot of HERO_PIN_SLOTS[variant]) {
+                const metres = (records.get(slot.recordId)?.value as { distanceMetres: number })
+                    .distanceMetres;
+                const dx = ((slot.x * width) / 100 - c.x) / r.rx;
+                const dy = ((slot.y * height) / 100 - c.y) / r.ry;
+                expect(Math.hypot(dx, dy) <= 1, slot.recordId).toBe(metres <= HERO_RING_METRES);
             }
         });
         it(`test_HERO_RING_${variant}_isInsideTheViewBox`, () => {

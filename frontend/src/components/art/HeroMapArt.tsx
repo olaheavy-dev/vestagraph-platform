@@ -8,6 +8,9 @@ import { HeroDesktopBody, HeroPhoneBody } from "./hero-art.generated";
 export const HERO_MAP_LABEL =
     "An illustrated 3D sample neighbourhood around a postcode centre, with a ring and pins for bus stops, a station, a supermarket, a pharmacy, a GP surgery, a school, a park, a police station and places of worship";
 
+/** The drawn ring's radius in metres (FE-42: the landing hero keeps its own 400 m ring). The founder's 800 m applies only to the "+N more nearby" count (FE-97), not to this drawing. */
+export const HERO_RING_METRES = 400;
+
 export type HeroVariant = "desktop" | "phone";
 
 export const HERO_VIEWBOX = {
@@ -39,7 +42,7 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             category: "rail",
             scale: 1.0,
         },
-        { recordId: "NB1-4XY-AREA-AMENITY-1", x: 40.23, y: 37.42, category: "shop", scale: 1.133 },
+        { recordId: "NB1-4XY-AREA-AMENITY-1", x: 40.47, y: 37.71, category: "shop", scale: 1.133 },
         { recordId: "NB1-4XY-AREA-AMENITY-2", x: 72.29, y: 47.12, category: "park", scale: 1.0 },
         {
             recordId: "NB1-4XY-AREA-TRANSPORT-STOP-1",
@@ -76,7 +79,7 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             category: "rail",
             scale: 0.74,
         },
-        { recordId: "NB1-4XY-AREA-AMENITY-1", x: 33.91, y: 27.8, category: "shop", scale: 0.839 },
+        { recordId: "NB1-4XY-AREA-AMENITY-1", x: 34.18, y: 28.08, category: "shop", scale: 0.839 },
         { recordId: "NB1-4XY-AREA-AMENITY-2", x: 70.47, y: 37.0, category: "park", scale: 0.74 },
         {
             recordId: "NB1-4XY-AREA-TRANSPORT-STOP-1",
