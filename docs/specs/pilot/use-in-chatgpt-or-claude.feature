@@ -240,8 +240,8 @@ Feature: Use in ChatGPT or Claude (the pilot's how-to page and its landing secti
   @ui
   Scenario: HOWTO-32 the landing section is a short card after "How to read a result" and before "Coming next"
     Given the user is on the landing page
-    When the user scrolls from "How to read a result" to "Coming next, with an account" (founder copy review, 30 Nov 2026: "Drop \"free\"")
-    Then the section between them is a card labelled "Use Vestagraph in ChatGPT or Claude", and the search box is still the first control on the page (LAND-11)
+    When the user scrolls from "How to read a result" ("Every fact comes with its context") to "Coming next" ("Found a home you like?"; W5-1, W5-2)
+    Then the section between them is a panel headed "Use Vestagraph in ChatGPT or Claude" with the "How to connect" button, and the search box is still the first control on the page (LAND-11)
 
   @ui
   Scenario: HOWTO-33 the landing section says what it is in one line, with what Vestagraph keeps in small print
