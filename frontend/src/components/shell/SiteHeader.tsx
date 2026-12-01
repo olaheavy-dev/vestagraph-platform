@@ -18,7 +18,7 @@ export function SiteHeader() {
                     <Link
                         href="/"
                         aria-label="Vestagraph home"
-                        className="brand-link inline-flex min-h-11 min-w-0 items-center gap-2"
+                        className="brand-link inline-flex min-h-11 items-center gap-2"
                     >
                         <span aria-hidden="true" className="brand-mark flex-none">
                             {/* MERGE STEP (Task 2): replace the slot with BrandMark from components/art. */}

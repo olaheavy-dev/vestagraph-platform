@@ -5,6 +5,22 @@ import { expect, test, type Page } from "@playwright/test";
 // project: light and dark at 390 and 1440 px, plus the landing's drawn width, 1280 px. The boards are not read here.
 
 const width = (page: Page) => page.viewportSize()!.width;
+
+// Chooses the Larger text size through the real control: the Menu on the landing at phone width, else the Display button.
+async function chooseLarger(page: Page) {
+    const path = new URL(page.url()).pathname;
+    const useMenu = path === "/" && width(page) < 768;
+    await page
+        .getByRole(
+            "button",
+            useMenu ? { name: "Menu", exact: true } : { name: "Display: theme and text size" },
+        )
+        .click();
+    await page.getByRole("radio", { name: "Larger" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+}
 const isDark = (page: Page) =>
     page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
 const style = (page: Page, selector: string, property: string) =>
@@ -206,7 +222,7 @@ test("H-4: the Menu and its sheet do not scroll sideways at 320 px, at the Large
     test.skip(width(page) >= 768, "phone only");
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto("/");
-    await page.evaluate(() => document.documentElement.setAttribute("data-text-size", "larger"));
+    await chooseLarger(page);
     await page.getByRole("button", { name: "Menu", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
     const overflow = await page.evaluate(
@@ -217,6 +233,41 @@ test("H-4: the Menu and its sheet do not scroll sideways at 320 px, at the Large
     expect(sheet.x).toBeGreaterThanOrEqual(0);
     expect(sheet.x + sheet.width).toBeLessThanOrEqual(320);
 });
+
+for (const viewport of [320, 768]) {
+    for (const path of ["/", "/how-it-works"]) {
+        test(`H-1 and H-3: at Larger text and ${viewport} px on ${path}, the wordmark and each nav link stay on one line`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width: viewport, height: 900 });
+            await page.goto(path);
+            await chooseLarger(page);
+            const wordmark = page.locator("header .wordmark");
+            const lineHeight = await wordmark.evaluate((el) =>
+                parseFloat(getComputedStyle(el).lineHeight),
+            );
+            expect((await wordmark.boundingBox())!.height).toBeLessThanOrEqual(lineHeight + 1);
+            for (const link of await page.locator("header a:visible").all()) {
+                const [height, lh] = await link.evaluate((el) => [
+                    el.getBoundingClientRect().height,
+                    parseFloat(getComputedStyle(el).lineHeight) || 0,
+                ]);
+                // A link may be taller than a line because of its 44 px minimum; its text must still fit one line.
+                const textHeight = await link.evaluate((el) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    return Math.max(...[...range.getClientRects()].map((r) => r.height), 0);
+                });
+                expect(textHeight).toBeLessThanOrEqual(lh + 1);
+                expect(height).toBeGreaterThan(0);
+            }
+            const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            expect(overflow).toBeLessThanOrEqual(0);
+        });
+    }
+}
 
 test("H-5: the Display button reads Display, with an icon, and the selected segment has a visible border (R25)", async ({
     page,
@@ -238,20 +289,45 @@ test("H-6: the header is glass (backdrop blur)", async ({ page }) => {
     expect(await style(page, "header", "backdrop-filter")).toContain("blur");
 });
 
-test("Review Focus 2: header text is at least 4.5:1 against both radiance stops", async ({
+test("Review Focus 2: header text and the Display or Menu button are at least 4.5:1 against the page and both radiance stops", async ({
     page,
 }) => {
     await page.goto("/");
-    const dark = await isDark(page);
-    const base: [number, number, number] = dark ? [13, 17, 23] : [251, 250, 247];
-    const stops = dark
-        ? [base]
-        : [over([211, 235, 223], 0.9, base), over([220, 232, 243], 0.85, base)];
+    // The colours come from the page's computed styles (the tokens), not from numbers typed here.
+    const { baseColour, image } = await page.evaluate(() => ({
+        baseColour: getComputedStyle(document.querySelector("[data-shell]")!).backgroundColor,
+        image: getComputedStyle(document.querySelector("[data-shell]")!).backgroundImage,
+    }));
+    let base = rgb(baseColour);
+    if (baseColour.startsWith("rgba(0, 0, 0, 0")) {
+        base = rgb(await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
+    }
+    // Each radial-gradient starts with a translucent tint; lay it over the base at its own alpha.
+    const stops = [...image.matchAll(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g)]
+        .filter((_, i) => i % 2 === 0)
+        .map((m) => over([+m[1]!, +m[2]!, +m[3]!], +m[4]!, base));
+    if (await isDark(page)) expect(stops).toHaveLength(0);
+    else expect(stops).toHaveLength(2);
+    const backgrounds = stops.length > 0 ? stops : [base];
     const texts = [await style(page, "header .wordmark", "color")];
     if (width(page) >= 768) texts.push(await style(page, "header nav a", "color"));
     for (const text of texts) {
-        for (const stop of stops) expect(ratio(rgb(text), stop)).toBeGreaterThanOrEqual(4.5);
+        for (const stop of backgrounds) {
+            expect(ratio(rgb(text), stop)).toBeGreaterThanOrEqual(4.5);
+        }
     }
+    // The button text sits on the button's own fill.
+    const button = page
+        .getByRole("button", {
+            name: width(page) < 768 ? "Menu" : "Display: theme and text size",
+            exact: width(page) < 768,
+        })
+        .first();
+    const [fill, ink] = await button.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return [cs.backgroundColor, cs.color];
+    });
+    expect(ratio(rgb(ink), rgb(fill))).toBeGreaterThanOrEqual(4.5);
 });
 
 test("F-1 to F-3: the footer order, the small print, and 14 px links with no underline at least 44 px tall", async ({
