@@ -8,7 +8,7 @@ export default function Area() {
     return (
         <InnerPage title="Check an area">
             <AreaFragment />
-            <Placeholder text={PLACEHOLDERS.pageNotBuilt} />
+            <Placeholder text={PLACEHOLDERS.pageNotBuilt} label="Placeholder · Page" />
         </InnerPage>
     );
 }

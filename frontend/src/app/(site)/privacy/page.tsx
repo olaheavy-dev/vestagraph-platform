@@ -1,12 +1,14 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Placeholder } from "@/components/Placeholder";
 import { PLACEHOLDERS } from "@/lib/placeholders";
+import { ArrowLink } from "@/components/layout/ArrowLink";
 import { InnerPage } from "@/components/layout/InnerPage";
 
 // Privacy notice (PRIV-01 to PRIV-21, docs/specs/pilot/public-pages.feature). Static text, no figures. Every sentence is the
-// scenarios' "it says" clause in plain wording; the design canvas could not be read, so the words around the decided facts are
-// proposed, for the founder's copy review. A legal part that no record decides is the SE-02 placeholder (SE-07), never finished
+// scenarios' "it says" clause in plain wording, approved in copy review 3. The board's touches are added (founder, 30 Nov 2026,
+// W6-2 "Keep sentences, add board's touches"): the run-in leads of "The chat", the three Remembering choices as a list, the
+// "Placeholder · <what it covers>" labels inside the boxes, and stand-alone arrow links. The board's "Frankfurt" (PRW-13) and old
+// Maps text (PRW-10) are never used: the Maps section is the one decided in FE-75. A legal part that no record decides is the SE-02 placeholder (SE-07), never finished
 // text. The controller's name is written here only because decision 0065 lets the built Privacy notice carry it.
 
 const LINK = "text-link underline underline-offset-4";
@@ -23,20 +25,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-// A legal part still to be written (SE-07): a "Placeholder" label (or "Placeholder: <what it covers>" where one scenario sentence
-// lists several parts, one box for the group), then the SE-02 text in its dashed box. The draft line is labelled "Draft".
-function Legal({ covers, draft = false }: { covers?: string; draft?: boolean }) {
-    const label = draft ? "Draft" : covers ? `Placeholder: ${covers}` : "Placeholder";
-    return (
-        <div className="flex flex-col items-start gap-1">
-            <p className="text-sm">{label}</p>
-            {draft ? (
-                <Placeholder text={PLACEHOLDERS.draftWording} draft />
-            ) : (
-                <Placeholder text={PLACEHOLDERS.legalToWrite} />
-            )}
-        </div>
-    );
+// A legal part still to be written (SE-07): the SE-02 text in its dashed box, labelled inside it "Placeholder · <what it covers>"
+// (one box for the group where one scenario sentence lists several parts). The draft line is labelled "Draft".
+function Legal({ covers }: { covers: string }) {
+    return <Placeholder text={PLACEHOLDERS.legalToWrite} label={`Placeholder · ${covers}`} />;
+}
+
+// The one line of draft wording (PRIV-11), labelled "Draft" and straight after its section's heading (PR-3).
+function DraftLine() {
+    return <Placeholder text={PLACEHOLDERS.draftWording} label="Draft" draft />;
 }
 
 function Email() {
@@ -96,11 +93,13 @@ export default function Privacy() {
             </Section>
 
             <Section title="Remembering things on your device">
-                <p>
-                    There are three choices: “Remember postcodes on this device”, “Remember councils
-                    on this device” and “Remember these on this device” (the limits you set in
-                    priorities). Each is off until you turn it on, and each is its own choice.
-                </p>
+                <p>There are three choices:</p>
+                <ul className="flex list-disc flex-col gap-1.5 pl-[22px]">
+                    <li>“Remember postcodes on this device”</li>
+                    <li>“Remember councils on this device”</li>
+                    <li>“Remember these on this device” (the limits you set in priorities)</li>
+                </ul>
+                <p>Each is off until you turn it on, and each is its own choice.</p>
                 <p>
                     The lists of postcodes and councils are kept only in your browser and are never
                     sent to us. Remembered limits are also kept only in your browser. They are sent
@@ -167,13 +166,7 @@ export default function Privacy() {
                     The links open with no referrer (<code>{'rel="noreferrer"'}</code>) and never
                     pass through our logs.
                 </p>
-                <p>
-                    The sources of the facts are in{" "}
-                    <Link href="/about-the-data" className={LINK}>
-                        About the data
-                    </Link>
-                    .
-                </p>
+                <ArrowLink href="/about-the-data">About the data</ArrowLink>
             </Section>
 
             <Section title="Maps">
@@ -202,6 +195,7 @@ export default function Privacy() {
             </Section>
 
             <Section title="Using Vestagraph in ChatGPT or Claude">
+                <DraftLine />
                 <p>
                     Your own ChatGPT or Claude does the AI work under its own terms, and
                     Vestagraph’s server only returns sourced facts.
@@ -217,15 +211,8 @@ export default function Privacy() {
                     country and language, and never keep what you asked. Any daily total below 10 is
                     shown as “fewer than 10”. The totals have no end date.
                 </p>
-                <Legal draft />
                 <Legal covers="lawful basis and retention wording around the totals" />
-                <p>
-                    How to connect them is at{" "}
-                    <Link href="/use-in-chatgpt-or-claude" className={LINK}>
-                        Use in ChatGPT or Claude
-                    </Link>
-                    .
-                </p>
+                <ArrowLink href="/use-in-chatgpt-or-claude">Use in ChatGPT or Claude</ArrowLink>
             </Section>
 
             <Section title="Energy certificate numbers">
@@ -251,23 +238,24 @@ export default function Privacy() {
                     kept, and the chat works without one.
                 </p>
                 <p>
-                    Your messages, including any health or similar details you type, go to
-                    Anthropic. Anthropic processes them in the US or “global”, deletes them within
-                    30 days, and keeps content its systems flag for up to 2 years. The safeguard for
-                    the transfer is the UK Addendum to Anthropic’s data processing agreement.
+                    <strong>Who handles your messages.</strong> Your messages, including any health
+                    or similar details you type, go to Anthropic. Anthropic processes them in the US
+                    or “global”, deletes them within 30 days, and keeps content its systems flag for
+                    up to 2 years. The safeguard for the transfer is the UK Addendum to Anthropic’s
+                    data processing agreement.
                 </p>
                 <p>
-                    The words of real chats are kept 14 days in our own Neon database (London), with
-                    the identifier filter and the consent receipt, then deleted. They are gone from
-                    Neon’s 7-day history a week later.
+                    <strong>What we keep.</strong> The words of real chats are kept 14 days in our
+                    own Neon database (London), with the identifier filter and the consent receipt,
+                    then deleted. They are gone from Neon’s 7-day history a week later.
                 </p>
                 <p>
                     Traces without the words go to LangSmith (LangChain) in its EU region (the
                     Netherlands), as a processor of trace data only.
                 </p>
                 <p>
-                    The IP address is used in memory for the day’s count of 15 messages and is never
-                    stored.
+                    <strong>Your IP address.</strong> The IP address is used in memory for the day’s
+                    count of 15 messages and is never stored.
                 </p>
                 <p>
                     Special category details, such as health details, are handled only on your
@@ -276,11 +264,11 @@ export default function Privacy() {
                 <p>The chat sets no cookies and stores nothing on your device.</p>
                 <p>The AI model that writes chat answers may not use your chats for training.</p>
                 <p>
-                    Answering your questions, and the day’s limit and bot check, are on legitimate
-                    interests. Keeping chat words 14 days to fix problems is on legitimate
-                    interests. Special category details such as health details are on your explicit
-                    consent. Answering privacy requests is on legal obligation. Anonymous daily
-                    counts are not personal data.
+                    <strong>Why, and on what basis.</strong> Answering your questions, and the day’s
+                    limit and bot check, are on legitimate interests. Keeping chat words 14 days to
+                    fix problems is on legitimate interests. Special category details such as health
+                    details are on your explicit consent. Answering privacy requests is on legal
+                    obligation. Anonymous daily counts are not personal data.
                 </p>
                 <p>
                     Anthropic deletes within 30 days and keeps flagged content up to 2 years. Our
@@ -290,7 +278,7 @@ export default function Privacy() {
             </Section>
 
             <Section title="Hosting and security">
-                <Legal />
+                <Legal covers="hosting and security services" />
             </Section>
 
             <Section title="Your rights">

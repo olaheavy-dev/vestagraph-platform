@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ArrowLink } from "@/components/layout/ArrowLink";
 import { InnerPage } from "@/components/layout/InnerPage";
 import { SiteShell } from "@/components/shell/SiteShell";
 
@@ -14,9 +14,7 @@ export default function NotFound() {
                 intro="There is nothing at this address. It may have moved, or the link may be wrong."
                 back={false}
             >
-                <Link href="/" className="arrow-link">
-                    Go to the home page
-                </Link>
+                <ArrowLink href="/">Go to the home page</ArrowLink>
             </InnerPage>
         </SiteShell>
     );

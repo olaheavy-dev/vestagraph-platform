@@ -6,7 +6,7 @@ import { PLACEHOLDERS } from "@/lib/placeholders";
 export default function Page() {
     return (
         <InnerPage title="Ask about an area in the chat">
-            <Placeholder text={PLACEHOLDERS.pageNotBuilt} />
+            <Placeholder text={PLACEHOLDERS.pageNotBuilt} label="Placeholder · Page" />
         </InnerPage>
     );
 }

@@ -6,7 +6,7 @@ import { InnerPage } from "@/components/layout/InnerPage";
 export default function AboutTheData() {
     return (
         <InnerPage title="About the data">
-            <Placeholder text={PLACEHOLDERS.pageNotBuilt} />
+            <Placeholder text={PLACEHOLDERS.pageNotBuilt} label="Placeholder · Page" />
         </InnerPage>
     );
 }
