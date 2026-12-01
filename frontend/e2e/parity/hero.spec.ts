@@ -176,7 +176,7 @@ test("L-27: the hero card is glass in light and dark glass in dark", async ({ pa
 test("Review Focus 4: a focused pin shows its tooltip; Escape hides it; hovering the tooltip keeps it", async ({
     page,
 }) => {
-    const pin = page.getByRole("link", { name: /^Mill Road supermarket, Supermarket, \d/ });
+    const pin = page.getByRole("link", { name: "Mill Road supermarket", exact: true });
     await page.keyboard.press("Tab"); // keyboard modality, so focus opens the tooltip
     await pin.focus();
     const tip = page.getByRole("tooltip");
@@ -198,8 +198,58 @@ test("Review Focus 4: a focused pin shows its tooltip; Escape hides it; hovering
     await expect(tip).toBeHidden();
 });
 
+// The pin links that can be focused: those of the layer in use, as the browser shows it.
+const pinLinks = (page: Page) => page.locator("[data-pins] a:visible");
+
+test("P1-1: every pin link is at least 44 by 44 px, and the glyph, not a neighbour's box, takes a click at its centre", async ({
+    page,
+}) => {
+    const links = await pinLinks(page).all();
+    expect(links.length).toBeGreaterThan(3);
+    for (const link of links) {
+        const box = (await link.boundingBox())!;
+        const name = await link.getAttribute("aria-label");
+        expect(box.width, name!).toBeGreaterThanOrEqual(44);
+        expect(box.height, name!).toBeGreaterThanOrEqual(44);
+        // Click target at the glyph's centre (the bottom half of the box): it must be this link.
+        const hit = await link.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const glyph = el.querySelector("svg")!.getBoundingClientRect();
+            const top = document.elementFromPoint(
+                glyph.left + glyph.width / 2,
+                glyph.top + glyph.height / 2,
+            );
+            return { sameLink: top?.closest("a") === el, bottom: r.bottom };
+        });
+        expect(hit.sameLink, `${name}: the glyph's centre is its own link`).toBe(true);
+    }
+});
+
+test("P1-2: no interactive pin's box meets the summary card, and every pin under the card is decoration", async ({
+    page,
+}) => {
+    const card = (await page.locator(".hero-card").boundingBox())!;
+    const meets = (b: { x: number; y: number; width: number; height: number }) =>
+        b.x < card.x + card.width &&
+        b.x + b.width > card.x &&
+        b.y < card.y + card.height &&
+        b.y + b.height > card.y;
+    for (const link of await pinLinks(page).all()) {
+        const box = (await link.boundingBox())!;
+        expect(meets(box), `${await link.getAttribute("aria-label")} is not under the card`).toBe(
+            false,
+        );
+        // Its glyph is not covered either: the element at the glyph's centre is the link.
+    }
+    // A decoration pin is drawn, hidden from assistive technology, and meets the card.
+    for (const d of await page.locator("[data-pins] [data-decoration]:visible").all()) {
+        expect(meets((await d.boundingBox())!)).toBe(true);
+        expect(await d.getAttribute("aria-hidden")).toBe("true");
+    }
+});
+
 test("a pin opens the sample result", async ({ page }) => {
-    await page.getByRole("link", { name: /^Mill Road supermarket, / }).click();
+    await page.getByRole("link", { name: "Mill Road supermarket", exact: true }).click();
     await expect(page).toHaveURL(/\/area#sample$/);
 });
 

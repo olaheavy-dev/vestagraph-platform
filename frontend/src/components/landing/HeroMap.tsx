@@ -9,14 +9,16 @@ import {
     HERO_VIEWBOX,
     type HeroVariant,
 } from "@/components/art/HeroMapArt";
-import type { HeroPlaces } from "@/lib/hero-places";
+import type { HeroPin as HeroPinWords, HeroPlaces } from "@/lib/hero-places";
 import { HeroCard } from "./HeroCard";
 import { HeroPin } from "./HeroPin";
 
 // The hero map (board LAND-06, LAND-07; founder, 30 Nov 2026, W3-4): the static drawing, then a React overlay of pins at the board's
 // positions. Each pin is a link to the sample result with a tooltip that opens on hover and on focus, closes on Escape and stays open
 // while the pointer is over it (WCAG 1.4.13). A pin's words and distance come from the generated files; the page loads no map library.
-// One set of pins serves both widths: each carries its phone and desktop position as CSS variables, and the phone set is the shorter.
+// Each width has its own layer of pins, at that width's board positions; only the layer in use is shown, so only its pins can be focused.
+// A pin whose slot lies under the summary card is drawn as decoration there (not focusable, hidden from assistive technology), so a
+// focused pin is never hidden by the card (WCAG 2.4.11). Each link is at least 44 by 44 px (the glyph sits at the bottom centre of it).
 
 /** The "Postcode centre" pill sits beside the centre marker, as the board draws it (viewBox units from the ring's centre). */
 const PILL_OFFSET: Record<HeroVariant, { dx: number; dy: number }> = {
@@ -25,6 +27,72 @@ const PILL_OFFSET: Record<HeroVariant, { dx: number; dy: number }> = {
 };
 
 const percent = (value: number, of: number) => `${((value / of) * 100).toFixed(2)}%`;
+
+function PinLayer({ variant, places }: { variant: HeroVariant; places: HeroPlaces }) {
+    const slots = HERO_PIN_SLOTS[variant];
+    return (
+        <div
+            data-pins={variant}
+            className={`pointer-events-none absolute inset-0 ${variant === "phone" ? "md:hidden" : "max-md:hidden"}`}
+        >
+            {places.pins.map((pin) => {
+                const slot = slots.find((s) => s.recordId === pin.recordId);
+                if (slot === undefined) return null;
+                const place = {
+                    left: `${slot.x}%`,
+                    top: `${slot.y}%`,
+                } as CSSProperties;
+                const glyph = (
+                    <div style={{ width: PIN_WIDTH * slot.scale }}>
+                        <HeroPin category={slot.category} />
+                    </div>
+                );
+                if (slot.underCard === true) {
+                    return (
+                        <div
+                            key={pin.recordId}
+                            aria-hidden="true"
+                            data-decoration=""
+                            style={place}
+                            className="absolute flex -translate-x-1/2 -translate-y-full items-end justify-center"
+                        >
+                            {glyph}
+                        </div>
+                    );
+                }
+                return (
+                    <TooltipTrigger key={pin.recordId} delay={0} closeDelay={300}>
+                        <Link
+                            href="/area#sample"
+                            aria-label={pin.name}
+                            style={place}
+                            className="pointer-events-auto absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-full items-end justify-center rounded-sm"
+                        >
+                            {glyph}
+                        </Link>
+                        <PinTooltip pin={pin} />
+                    </TooltipTrigger>
+                );
+            })}
+        </div>
+    );
+}
+
+function PinTooltip({ pin }: { pin: HeroPinWords }) {
+    return (
+        <Tooltip
+            placement="top"
+            offset={6}
+            className="hero-tooltip flex max-w-[16rem] flex-col rounded-lg border border-(--color-divider) bg-(--color-bg-secondary) px-[11px] py-2 text-(--color-text-primary) shadow-(--shadow-md)"
+        >
+            <span className="text-[0.9375rem] font-semibold">{pin.name}</span>
+            <span className="text-xs text-(--color-text-secondary)">
+                {pin.category} ·{" "}
+                {pin.known ? `${pin.display} from the postcode centre` : pin.display}
+            </span>
+        </Tooltip>
+    );
+}
 
 /** The standard pin is 32 units wide on the desktop drawing; a slot's scale (the board's nearer-is-larger) multiplies it. */
 const PIN_WIDTH = 32;
@@ -39,48 +107,15 @@ export function HeroMap({ places, postcode }: { places: HeroPlaces; postcode: st
     const pillPhone = pill("phone");
     const pillDesktop = pill("desktop");
     return (
-        <div className="relative aspect-[358/400] w-full overflow-hidden rounded-(--border-radius-xl) bg-(--color-bg-tertiary) shadow-(--shadow-md) md:aspect-[560/520] md:max-w-[560px]">
+        <div className="relative aspect-[358/400] w-full overflow-hidden rounded-(--border-radius-xl) bg-(--color-bg-tertiary) shadow-(--shadow-md) md:mx-auto md:aspect-[560/520] md:max-w-[560px] xl:mx-0">
             <div className="md:hidden">
                 <HeroMapArt variant="phone" />
             </div>
             <div className="hidden md:block">
                 <HeroMapArt variant="desktop" />
             </div>
-            {places.pins.map((pin) => {
-                const desktop = HERO_PIN_SLOTS.desktop.find((s) => s.recordId === pin.recordId);
-                if (desktop === undefined) return null;
-                const phone = HERO_PIN_SLOTS.phone.find((s) => s.recordId === pin.recordId);
-                const style = {
-                    "--dx": `${desktop.x}%`,
-                    "--dy": `${desktop.y}%`,
-                    "--dw": `${PIN_WIDTH * desktop.scale}px`,
-                    "--px": `${(phone ?? desktop).x}%`,
-                    "--py": `${(phone ?? desktop).y}%`,
-                    "--pw": `${PIN_WIDTH * (phone ?? desktop).scale}px`,
-                } as CSSProperties;
-                return (
-                    <TooltipTrigger key={pin.recordId} delay={0} closeDelay={300}>
-                        <Link
-                            href="/area#sample"
-                            aria-label={`${pin.name}, ${pin.category}, ${pin.display} from the postcode centre`}
-                            style={style}
-                            className={`absolute top-(--py) left-(--px) block w-(--pw) -translate-x-1/2 -translate-y-full rounded-sm md:top-(--dy) md:left-(--dx) md:w-(--dw) ${phone === undefined ? "max-md:hidden" : ""}`}
-                        >
-                            <HeroPin category={desktop.category} />
-                        </Link>
-                        <Tooltip
-                            placement="top"
-                            offset={6}
-                            className="hero-tooltip flex max-w-[16rem] flex-col rounded-lg border border-(--color-divider) bg-(--color-bg-secondary) px-[11px] py-2 text-(--color-text-primary) shadow-(--shadow-md)"
-                        >
-                            <span className="text-[0.9375rem] font-semibold">{pin.name}</span>
-                            <span className="text-xs text-(--color-text-secondary)">
-                                {pin.category} · {pin.display} from the postcode centre
-                            </span>
-                        </Tooltip>
-                    </TooltipTrigger>
-                );
-            })}
+            <PinLayer variant="phone" places={places} />
+            <PinLayer variant="desktop" places={places} />
             <span
                 style={
                     {

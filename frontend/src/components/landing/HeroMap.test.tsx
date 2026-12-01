@@ -1,12 +1,16 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { HERO_MAP_LABEL } from "@/components/art/HeroMapArt";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { HERO_MAP_LABEL, HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
 import { heroPlaces } from "@/lib/hero-places";
 import { HeroMap } from "./HeroMap";
 
 const places = heroPlaces();
 
-function pin(name: string) {
-    return screen.getByRole("link", { name: new RegExp(`^${name}, `) });
+function layer(container: HTMLElement, variant: "phone" | "desktop") {
+    return container.querySelector(`[data-pins=${variant}]`) as HTMLElement;
+}
+
+function pin(container: HTMLElement, name: string, variant: "phone" | "desktop" = "desktop") {
+    return within(layer(container, variant)).getByRole("link", { name });
 }
 
 describe("HeroMap", () => {
@@ -24,21 +28,63 @@ describe("HeroMap", () => {
         expect(screen.getByText("Sample area")).toBeInTheDocument();
     });
 
-    it("HeroMap_default_everyPinIsALinkToTheSampleResultNamedFromTheData", () => {
-        render(<HeroMap places={places} postcode="NB1 4XY" />);
-        for (const p of places.pins) {
-            const link = pin(p.name);
-            expect(link).toHaveAttribute("href", "/area#sample");
-            expect(link.getAttribute("aria-label")).toBe(
-                `${p.name}, ${p.category}, ${p.display} from the postcode centre`,
+    it("HeroMap_default_everyUncoveredPinIsALinkToTheSampleResultNamedByItsName", () => {
+        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
+        for (const variant of ["desktop", "phone"] as const) {
+            const covered = new Set(
+                HERO_PIN_SLOTS[variant].filter((s) => s.underCard).map((s) => s.recordId),
             );
+            const links = within(layer(container, variant)).queryAllByRole("link");
+            const expected = places.pins.filter(
+                (p) =>
+                    HERO_PIN_SLOTS[variant].some((s) => s.recordId === p.recordId) &&
+                    !covered.has(p.recordId),
+            );
+            expect(links.map((l) => l.getAttribute("aria-label"))).toEqual(
+                expected.map((p) => p.name),
+            );
+            for (const link of links) expect(link).toHaveAttribute("href", "/area#sample");
         }
     });
 
+    it("HeroMap_coveredSlots_areDecorationWithNoLinkAndHiddenFromAssistiveTechnology", () => {
+        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
+        for (const variant of ["desktop", "phone"] as const) {
+            const covered = HERO_PIN_SLOTS[variant].filter((s) => s.underCard);
+            const decorations = layer(container, variant).querySelectorAll("[data-decoration]");
+            expect(decorations).toHaveLength(covered.length);
+            for (const d of decorations) {
+                expect(d).toHaveAttribute("aria-hidden", "true");
+                expect(d.querySelector("a, button, [tabindex]")).toBeNull();
+            }
+        }
+    });
+
+    it("HeroMap_pinWithoutDistance_saysNotKnownInItsTooltipNotZero", async () => {
+        const first = places.pins.find(
+            (p) => !HERO_PIN_SLOTS.desktop.find((s) => s.recordId === p.recordId)?.underCard,
+        )!;
+        const unknown = {
+            ...places,
+            pins: [{ ...first, display: "Not known", known: false }],
+        };
+        const { container } = render(<HeroMap places={unknown} postcode="NB1 4XY" />);
+        const link = pin(container, first.name);
+        await act(async () => {
+            fireEvent.keyDown(document.body, { key: "Tab" });
+            link.focus();
+        });
+        const tip = await screen.findByRole("tooltip");
+        expect(tip).toHaveTextContent(`${first.category} · Not known`);
+        expect(tip).not.toHaveTextContent(/from the postcode centre|\b0\b/);
+    });
+
     it("HeroMap_pinFocused_showsItsTooltipAndEscapeHidesIt", async () => {
-        render(<HeroMap places={places} postcode="NB1 4XY" />);
-        const first = places.pins[0]!;
-        const link = pin(first.name);
+        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
+        const first = places.pins.find(
+            (p) => !HERO_PIN_SLOTS.desktop.find((s) => s.recordId === p.recordId)?.underCard,
+        )!;
+        const link = pin(container, first.name);
         await act(async () => {
             fireEvent.keyDown(document.body, { key: "Tab" }); // keyboard modality, so focus opens the tooltip
             link.focus();

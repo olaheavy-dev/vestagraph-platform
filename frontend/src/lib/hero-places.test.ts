@@ -215,3 +215,31 @@ describe("splitDistance", () => {
         expect(splitDistance("Not known")).toBeUndefined();
     });
 });
+
+// WCAG 2.4.11 (a focused pin is not hidden by the card): the slot flags against the card's box, in each drawing's own units. The card
+// sizes are the ones measured in the browser (e2e/parity/hero.spec.ts, P1-2): 220 by 222 at the bottom left of the 560 by 520 desktop
+// panel, 22 in from the edges; 338 by 222 across the 358 by 400 phone panel, 10 in from the edges. A link is at least 44 by 44.
+describe("the pin slots under the summary card", () => {
+    const card = {
+        desktop: { left: 22, right: 242, top: 520 - 22 - 222, bottom: 520 - 22 },
+        phone: { left: 10, right: 348, top: 400 - 10 - 222, bottom: 400 - 10 },
+    };
+    for (const variant of ["desktop", "phone"] as const) {
+        it(`slots_${variant}_areFlaggedExactlyWhenTheirLinkBoxMeetsTheCard`, () => {
+            const { width, height } = HERO_VIEWBOX[variant];
+            const c = card[variant];
+            for (const slot of HERO_PIN_SLOTS[variant]) {
+                const tipX = (slot.x * width) / 100;
+                const tipY = (slot.y * height) / 100;
+                const boxWidth = Math.max(44, 32 * slot.scale);
+                const boxHeight = Math.max(44, 52 * slot.scale);
+                const meets =
+                    tipX - boxWidth / 2 < c.right &&
+                    tipX + boxWidth / 2 > c.left &&
+                    tipY - boxHeight < c.bottom &&
+                    tipY > c.top;
+                expect(slot.underCard === true, slot.recordId).toBe(meets);
+            }
+        });
+    }
+});

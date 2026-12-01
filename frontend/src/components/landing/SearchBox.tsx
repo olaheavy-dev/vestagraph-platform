@@ -53,6 +53,7 @@ export function SearchBox() {
                 </div>
             </form>
             <div aria-live="polite">
+                {/* MERGE: label="Placeholder · Town search" (founder, 1 Dec 2026), once Placeholder has its `label` prop (inner-pages branch) */}
                 {notBuilt && <Placeholder text={PLACEHOLDERS.townSearchNotBuilt} />}
             </div>
         </div>
