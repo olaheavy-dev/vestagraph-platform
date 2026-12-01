@@ -82,6 +82,8 @@ test("L-2: the map panel is 560 by 520 with radius 24 (358 by 400 on a phone); t
     page,
 }) => {
     const w = width(page);
+    // The entry animation (rise) moves the panel for a moment; measure once it has finished.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     const box = (await panel(page).boundingBox())!;
     if (w >= 1280) {
         expect([box.width, box.height]).toEqual([560, 520]);

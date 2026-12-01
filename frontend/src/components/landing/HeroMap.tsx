@@ -21,7 +21,10 @@ import { HeroPin } from "./HeroPin";
 // pin layer nor the card's wrapper makes a stacking context, so the pin and the card compete in the map's own) and is never hidden
 // by it (WCAG 2.4.11). Each link is at least 44 by 44 px (the glyph sits at the bottom centre of it).
 
-/** The "Postcode centre" pill sits beside the centre marker, as the board draws it (viewBox units from the ring's centre). */
+/**
+ * The "Postcode centre" pill sits beside the centre marker, as the board draws it (viewBox units from the ring's centre). It may
+ * wrap onto two lines rather than run past the panel's edge when the text is large on a narrow phone.
+ */
 const PILL_OFFSET: Record<HeroVariant, { dx: number; dy: number }> = {
     desktop: { dx: 24, dy: -81 },
     phone: { dx: 19, dy: -65 },
@@ -113,7 +116,7 @@ export function HeroMap({ places, postcode }: { places: HeroPlaces; postcode: st
                         "--dy": pillDesktop.y,
                     } as CSSProperties
                 }
-                className="pointer-events-none absolute top-(--py) left-(--px) inline-flex min-h-6 items-center rounded-full bg-(--color-accent-primary) px-3 text-xs font-semibold whitespace-nowrap text-(--color-on-accent-primary) md:top-(--dy) md:left-(--dx)"
+                className="pointer-events-none absolute top-(--py) left-(--px) inline-flex min-h-6 max-w-[calc(100%-var(--px)-0.5rem)] items-center rounded-2xl bg-(--color-accent-primary) px-3 py-0.5 text-xs leading-tight font-semibold text-(--color-on-accent-primary) md:top-(--dy) md:left-(--dx) md:max-w-[calc(100%-var(--dx)-0.5rem)]"
             >
                 Postcode centre
             </span>
