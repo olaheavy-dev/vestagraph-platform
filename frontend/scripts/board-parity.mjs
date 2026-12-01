@@ -1,9 +1,19 @@
 // Board parity check (board-parity plan, Task 9): shoots each saved design board next to the built page, and counts what each
 // page holds. Run with `make board-parity BOARDS_DIR=<folder of *.dc.html>`. Writes .artifacts/board-parity/ (index.html,
-// inventory.json and the PNG slices). Exits 1 when a built page has fewer illustrations or images, or fewer headings, than its board.
-// Boards open from file:// with every other request aborted, so nothing leaves the machine.
+// inventory.json and the PNG slices). Exits 1 when a built page has fewer illustrations or images, or fewer headings, than its board,
+// when a board file is missing or does not render, or when a crop target is missing on the built page.
+// Nothing leaves the machine: the browser resolves no host name except 127.0.0.1 (--host-resolver-rules), a board context aborts
+// every request that is not file:// and closes every WebSocket, and the built pages are served from 127.0.0.1 only.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+    cpSync,
+    existsSync,
+    mkdirSync,
+    readdirSync,
+    readFileSync,
+    rmSync,
+    writeFileSync,
+} from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -46,12 +56,29 @@ function freePort() {
 
 function build() {
     if (skipBuild && existsSync(path.join(FRONTEND, ".next/standalone/server.js"))) return;
+    // A stale Turbopack cache can build old CSS, so start from none.
+    rmSync(path.join(FRONTEND, ".next/cache/turbopack"), { recursive: true, force: true });
     const r = spawnSync("pnpm", ["exec", "next", "build"], {
         cwd: FRONTEND,
         stdio: "inherit",
         env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
     });
     if (r.status !== 0) throw new Error("next build failed");
+    // Guard against a build whose CSS lost the components' styles: a known component class must be in a CSS chunk.
+    const cssDir = path.join(FRONTEND, ".next/static");
+    const cssFiles = [];
+    const walk = (dir) => {
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, e.name);
+            if (e.isDirectory()) walk(full);
+            else if (e.name.endsWith(".css")) cssFiles.push(full);
+        }
+    };
+    walk(cssDir);
+    if (!cssFiles.some((f) => readFileSync(f, "utf8").includes(".shell-bar")))
+        throw new Error(
+            "the built CSS has no .shell-bar rule: the build is stale or broken. Delete frontend/.next and run again.",
+        );
     // The standalone server serves static files and public/ only once they are copied in (as the container does).
     cpSync(
         path.join(FRONTEND, ".next/static"),
@@ -116,6 +143,7 @@ async function inventory(page, selector) {
 
 // Takes SLICE_HEIGHT slices of the page, or of the clip box. Returns the written file names.
 async function shoot(page, base, { selector, viewportOnly } = {}) {
+    if (!viewportOnly) await loadLazyImages(page);
     let box;
     if (selector) {
         box = await page.locator(selector).first().boundingBox();
@@ -146,6 +174,33 @@ async function shoot(page, base, { selector, viewportOnly } = {}) {
     return files;
 }
 
+// Scrolls to the bottom and back so lazy images load before a full-page shot.
+async function loadLazyImages(page) {
+    await page.evaluate(async () => {
+        const step = Math.max(200, window.innerHeight / 2);
+        const bottom = () =>
+            Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        for (let y = 0; y < bottom(); y += step) {
+            window.scrollTo(0, y);
+            await new Promise((r) => setTimeout(r, 60));
+        }
+        window.scrollTo(0, bottom());
+        await new Promise((r) => setTimeout(r, 100));
+        window.scrollTo(0, 0);
+        await Promise.all(
+            [...document.images].map((img) =>
+                img.complete
+                    ? null
+                    : new Promise((r) => {
+                          img.addEventListener("load", r, { once: true });
+                          img.addEventListener("error", r, { once: true });
+                          setTimeout(r, 3000);
+                      }),
+            ),
+        );
+    });
+}
+
 async function settle(page) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
@@ -162,6 +217,7 @@ async function shootBoard(browser, entry) {
         });
         // "JavaScript off" means the board's own scripts never load (page.evaluate needs JavaScript enabled in the page).
         // A board is static markup; its only script is support.js, and its inline script is of type text/x-dc, which is inert.
+        await context.routeWebSocket(/.*/, (ws) => ws.close());
         await context.route("**/*", (route) => {
             const req = route.request();
             const blocked =
@@ -268,7 +324,14 @@ async function main() {
     let failed = false;
     try {
         const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
-        const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
+        const browser = await chromium.launch({
+            executablePath,
+            args: [
+                // Resolve no host name except 127.0.0.1, so nothing can reach the network.
+                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                ...(executablePath ? ["--no-sandbox"] : []),
+            ],
+        });
         const rows = [];
         try {
             for (const entry of BOARDS) {
