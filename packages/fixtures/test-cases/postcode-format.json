@@ -1,0 +1,807 @@
+{
+  "$schema": "../schema/postcode-format-cases.schema.json",
+  "formatVersion": 1,
+  "cases": [
+    {
+      "id": "complete-nb1-4xy",
+      "description": "The sample postcode, already in shape.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'NB14XY' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "6 is between 5 and 7, so put one space before the last three: 'NB1 4XY'."
+        },
+        {
+          "n": 3,
+          "description": "Outward NB1: N, then B (second letter A to H or J to Y, so B is allowed), then digit 1: shape letter, allowed letter, 1 or 2 digits. Inward 4XY = digit, 2 letters. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-lower-case-extra-spaces",
+      "description": "Lower case with spaces round it and two between the parts.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": " nb1  4xy ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: ' NB1  4XY '. Remove all white space: 'NB14XY' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "6 is between 5 and 7, so put one space before the last three: 'NB1 4XY'."
+        },
+        {
+          "n": 3,
+          "description": "'NB1 4XY' matches (outward N, B, 1; inward 4XY)."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-no-space",
+      "description": "Typed with no space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB14XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'NB14XY'. No white space to remove; 6 characters."
+        },
+        {
+          "n": 2,
+          "description": "Put one space before the last three: 'NB1 4XY'. Matches (outward N, B, 1; inward 4XY)."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-tab-between-parts",
+      "description": "A tab between the parts counts as white space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "nb1\t4xy",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'NB1\\t4XY'. The tab is white space and is removed: 'NB14XY' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "Put one space before the last three: 'NB1 4XY'. Matches (outward N, B, 1; inward 4XY)."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-shape-a9",
+      "description": "Outward shape A9: 1 letter, 1 digit.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "M1 1AE",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'M11AE' (5 characters)."
+        },
+        {
+          "n": 2,
+          "description": "5 is between 5 and 7, so put one space before the last three: 'M1 1AE'."
+        },
+        {
+          "n": 3,
+          "description": "Outward M1 = letter M, digit 1 (letter then 1 or 2 digits). Inward 1AE = digit, 2 letters. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "M1 1AE"
+    },
+    {
+      "id": "complete-shape-a99",
+      "description": "Outward shape A99: 1 letter, 2 digits.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "M60 1NW",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'M601NW' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "6 is between 5 and 7, so put one space before the last three: 'M60 1NW'."
+        },
+        {
+          "n": 3,
+          "description": "Outward M60 = letter M, digits 6 and 0 (letter then 1 or 2 digits). Inward 1NW. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "M60 1NW"
+    },
+    {
+      "id": "complete-shape-aa9",
+      "description": "Outward shape AA9: 2 letters, 1 digit.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "CR2 6XH",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'CR26XH' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "6 is between 5 and 7, so put one space before the last three: 'CR2 6XH'."
+        },
+        {
+          "n": 3,
+          "description": "Outward CR2 = C, then R (allowed second letter), then digit 2. Inward 6XH. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "CR2 6XH"
+    },
+    {
+      "id": "complete-shape-aa99",
+      "description": "Outward shape AA99: 2 letters, 2 digits.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "DN55 1PT",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'DN551PT' (7 characters)."
+        },
+        {
+          "n": 2,
+          "description": "7 is between 5 and 7, so put one space before the last three: 'DN55 1PT'."
+        },
+        {
+          "n": 3,
+          "description": "Outward DN55 = D, then N (allowed second letter), then digits 5 and 5. Inward 1PT. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "DN55 1PT"
+    },
+    {
+      "id": "complete-shape-a9a",
+      "description": "Outward shape A9A: 1 letter, 1 digit, 1 letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "W1A 1HQ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'W1A1HQ' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "6 is between 5 and 7, so put one space before the last three: 'W1A 1HQ'."
+        },
+        {
+          "n": 3,
+          "description": "Outward W1A = letter W, digit 1, letter A (the letter, digit, letter shape). Inward 1HQ. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "W1A 1HQ"
+    },
+    {
+      "id": "complete-shape-aa9a",
+      "description": "Outward shape AA9A: 2 letters, 1 digit, 1 letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "EC1A 1BB",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'EC1A1BB' (7 characters)."
+        },
+        {
+          "n": 2,
+          "description": "7 is between 5 and 7, so put one space before the last three: 'EC1A 1BB'."
+        },
+        {
+          "n": 3,
+          "description": "Outward EC1A = E, then C (allowed second letter), optional digit 1, letter A. Inward 1BB. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "EC1A 1BB"
+    },
+    {
+      "id": "complete-no-space-long-outward",
+      "description": "Seven characters typed with no space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "sw1a2aa",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'SW1A2AA' (7 characters, no white space)."
+        },
+        {
+          "n": 2,
+          "description": "Put one space before the last three: 'SW1A 2AA'."
+        },
+        {
+          "n": 3,
+          "description": "Outward SW1A = S, then W (allowed second letter), digit 1, letter A. Inward 2AA. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "SW1A 2AA"
+    },
+    {
+      "id": "incomplete-outward-only",
+      "description": "Only the outward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1",
+      "steps": [
+        {
+          "n": 1,
+          "description": "'NB1' has 3 characters, fewer than 5, so no space is added."
+        },
+        {
+          "n": 2,
+          "description": "The pattern needs a space and an inward part, so it does not match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-inward-digit-only",
+      "description": "The inward part is missing its letters.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 4",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NB14' (4 characters), fewer than 5, so no space is added."
+        },
+        {
+          "n": 2,
+          "description": "'NB14' has no space, and the pattern needs a space before the inward part. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-inward-one-letter",
+      "description": "The inward part has only one letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 4X",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NB14X' (5 characters); one space before the last three gives 'NB 14X'."
+        },
+        {
+          "n": 2,
+          "description": "The text before the space is 'NB': the outward part needs a digit (or, after a second letter, a third letter) and 'NB' has neither. Inward '14X' also fails: its second character is a digit. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-extra-letter",
+      "description": "An extra character after the inward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 4XYZ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NB14XYZ' (7 characters); one space before the last three gives 'NB14 XYZ'."
+        },
+        {
+          "n": 2,
+          "description": "Outward 'NB14' is fine (N, B, digits 1 and 4), but inward 'XYZ' must start with a digit. 'X' is a letter. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-extra-word",
+      "description": "Another word after a complete postcode.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 4XY near",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove all white space: 'NB14XYNEAR' (10 characters), more than 7, so no space is added."
+        },
+        {
+          "n": 2,
+          "description": "With no space the pattern cannot match, because it needs a space before the inward part."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-trailing-full-stop",
+      "description": "A full stop after the postcode.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 4XY.",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NB14XY.' (7 characters); one space before the last three gives 'NB14 XY.'."
+        },
+        {
+          "n": 2,
+          "description": "The inward part 'XY.' is not a digit and 2 letters. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-town-name",
+      "description": "A town name.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "Sheffield",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'SHEFFIELD' (9 characters), more than 7, so no space is added."
+        },
+        {
+          "n": 2,
+          "description": "No space, so the pattern cannot match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-empty",
+      "description": "Nothing typed.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Empty text has no characters, so no space is added and it cannot match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-spaces-only",
+      "description": "Only spaces.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "   ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Removing all white space leaves empty text, which cannot match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-digit-first",
+      "description": "A digit where the first letter belongs.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "1B1 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: '1B14XY' (6 characters); one space before the last three gives '1B1 4XY'."
+        },
+        {
+          "n": 2,
+          "description": "Every outward shape starts with a letter (or is 'GIR 0AA'); '1' is a digit. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "complete-shape-aaa-official-quirk",
+      "description": "Three letters in the outward part: the official pattern allows it (its last outward shape makes the digit optional).",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NBA 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'NBA 4XY'. Remove the space: 'NBA4XY' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "6 is between 5 and 7, so put one space before the last three: 'NBA 4XY'."
+        },
+        {
+          "n": 3,
+          "description": "Outward NBA = N, then B (allowed second letter), no digit (the digit is optional in the last outward shape), then letter A. Inward 4XY. Matches. The pattern is the official one, so we follow it even though the shape is unusual."
+        }
+      ],
+      "complete": true,
+      "normalised": "NBA 4XY"
+    },
+    {
+      "id": "incomplete-digit-in-inward-letters",
+      "description": "A digit where an inward letter belongs.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 4X1",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NB14X1' (6 characters); one space before the last three gives 'NB1 4X1'."
+        },
+        {
+          "n": 2,
+          "description": "Inward '4X1' needs 2 letters after the digit; the last is '1'. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-letter-first-inward",
+      "description": "A letter where the inward digit belongs.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1 AXY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NB1AXY' (6 characters); one space before the last three gives 'NB1 AXY'."
+        },
+        {
+          "n": 2,
+          "description": "Inward 'AXY' must start with a digit; 'A' is a letter. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-too-many-outward-digits",
+      "description": "Three digits in the outward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB123 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NB1234XY' (8 characters), more than 7, so no space is added."
+        },
+        {
+          "n": 2,
+          "description": "With no space the pattern cannot match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-hyphen",
+      "description": "A hyphen instead of a space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB1-4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Nothing to remove; 'NB1-4XY' has 7 characters, so one space goes before the last three: 'NB1- 4XY'."
+        },
+        {
+          "n": 2,
+          "description": "The text before the last three is 'NB1-'. After 'NB1' the pattern needs a space, and '-' is not one. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "complete-space-inside-outward",
+      "description": "A stray space inside the outward part is ignored.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "N B1 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'N B1 4XY'. Remove all white space: 'NB14XY' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "Put one space before the last three: 'NB1 4XY'. Matches (outward N, B, 1)."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-space-before-last-two",
+      "description": "A space in the wrong place in the inward part is ignored.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NB14 XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'NB14 XY'. Remove the space: 'NB14XY' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "Put one space before the last three: 'NB1 4XY'. Matches (outward N, B, 1)."
+        }
+      ],
+      "complete": true,
+      "normalised": "NB1 4XY"
+    },
+    {
+      "id": "complete-five-characters",
+      "description": "The lower edge: 5 characters, lower case, no space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "m11ae",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'M11AE' (5 characters)."
+        },
+        {
+          "n": 2,
+          "description": "5 is between 5 and 7, so put one space before the last three: 'M1 1AE'."
+        },
+        {
+          "n": 3,
+          "description": "Outward M1 = letter, digit; inward 1AE. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "M1 1AE"
+    },
+    {
+      "id": "complete-gir-0aa",
+      "description": "The special postcode GIR 0AA, which the official pattern lists on its own.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "GIR 0AA",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'GIR 0AA'. Remove the space: 'GIR0AA' (6 characters)."
+        },
+        {
+          "n": 2,
+          "description": "6 is between 5 and 7, so put one space before the last three: 'GIR 0AA'."
+        },
+        {
+          "n": 3,
+          "description": "The pattern's first alternative is exactly 'GIR 0AA'. Matches."
+        }
+      ],
+      "complete": true,
+      "normalised": "GIR 0AA"
+    },
+    {
+      "id": "complete-gir-0aa-lower-no-space",
+      "description": "GIR 0AA typed in lower case with no space.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "gir0aa",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case: 'GIR0AA' (6 characters, no white space)."
+        },
+        {
+          "n": 2,
+          "description": "Put one space before the last three: 'GIR 0AA'."
+        },
+        {
+          "n": 3,
+          "description": "Matches the first alternative, 'GIR 0AA'."
+        }
+      ],
+      "complete": true,
+      "normalised": "GIR 0AA"
+    },
+    {
+      "id": "incomplete-gir-0ab",
+      "description": "Looks like GIR 0AA but the last letter differs; only 'GIR 0AA' is allowed.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "GIR 0AB",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'GIR0AB' (6 characters); one space before the last three gives 'GIR 0AB'."
+        },
+        {
+          "n": 2,
+          "description": "The first alternative is exactly 'GIR 0AA'; 'GIR 0AB' is not it. Outward 'GIR' fits no other shape: G, then I (the second letter may not be I), and every other shape needs a digit or an allowed second letter. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-second-letter-i",
+      "description": "The letter I is not allowed as the second letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "AI1 1AA",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'AI11AA' (6 characters); one space before the last three gives 'AI1 1AA'."
+        },
+        {
+          "n": 2,
+          "description": "Outward 'AI1': the second letter must be A to H or J to Y, and 'I' is not. The shape letter, digit has '1' in second place, not 'I'. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-second-letter-z",
+      "description": "The letter Z is not allowed as the second letter.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "ZZ4 4ZZ",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'ZZ44ZZ' (6 characters); one space before the last three gives 'ZZ4 4ZZ'."
+        },
+        {
+          "n": 2,
+          "description": "Outward 'ZZ4': the second letter must be A to H or J to Y, and 'Z' is not. 'Z' is not a digit either. No match. (This is why the synthetic ZZ test postcodes are not complete.)"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-first-q-second-z",
+      "description": "Q followed by Z: the second letter Z is not allowed.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "QZ1 1AA",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'QZ11AA' (6 characters); one space before the last three gives 'QZ1 1AA'."
+        },
+        {
+          "n": 2,
+          "description": "Outward 'QZ1': the second letter must be A to H or J to Y, and 'Z' is not. No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-synthetic-zz1-0aa",
+      "description": "The synthetic fixture postcode ZZ1 0AA is not complete under the official pattern.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "ZZ1 0AA",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Upper-case; remove the space: 'ZZ10AA' (6 characters); one space before the last three gives 'ZZ1 0AA'."
+        },
+        {
+          "n": 2,
+          "description": "Outward 'ZZ1': second letter 'Z' is not allowed (A to H or J to Y only). No match."
+        }
+      ],
+      "complete": false
+    },
+    {
+      "id": "incomplete-four-letter-outward",
+      "description": "Four letters in the outward part.",
+      "rule": {
+        "source": "Register line FE-90 (founder, 30 Nov 2026: \"Switch to the official pattern\"): GOV.UK, \"Bulk data transfer for sponsors: XML schema\", page updated 3 July 2025, file XML_schema/BulkDataCommon-v2.1.xsd, type UKPostCodeType (\"UK Post-code, corresponding to BS7666\"). The pattern, in upper case and anchored: ^(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z]) [0-9][A-Z]{2})$, applied after upper-casing, removing all white space and, when 5 to 7 characters remain, putting exactly one space before the last three. Second letter allowed: A to H and J to Y (not I, not Z).",
+        "url": "https://www.gov.uk/government/publications/bulk-data-transfer-for-sponsors-xml-schema"
+      },
+      "input": "NBAA 4XY",
+      "steps": [
+        {
+          "n": 1,
+          "description": "Remove the space: 'NBAA4XY' (7 characters); one space before the last three gives 'NBAA 4XY'."
+        },
+        {
+          "n": 2,
+          "description": "Outward 'NBAA' has 4 characters; the longest shape without digits (N, B, A) has 3, then a space is needed but 'A' follows. No match."
+        }
+      ],
+      "complete": false
+    }
+  ]
+}

@@ -33,6 +33,38 @@ updates:
         update-types:
           - "major"
 
+  - package-ecosystem: "npm"
+    # The web app (#86): frontend/package.json and pnpm-lock.yaml (Dependabot reads pnpm lock files with this ecosystem).
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      # 0.x direct dependencies: a minor bump may break things, so it goes to full review, not into the
+      # minor-and-patch group (AGENTS.md "When merging" 1(b): for a direct 0.x dependency a minor counts as major).
+      # A dependency goes into the first group it matches. Keep this list equal to the 0.x entries in frontend/package.json.
+      npm-zero-x:
+        patterns:
+          - "openapi-fetch"
+          - "@opentelemetry/api-logs"
+          - "@opentelemetry/instrumentation"
+          - "@opentelemetry/sdk-logs"
+          - "prettier-plugin-tailwindcss"
+          - "server-only"
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+      npm-major:
+        update-types:
+          - "major"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

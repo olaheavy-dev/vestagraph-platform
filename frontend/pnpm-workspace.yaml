@@ -1,0 +1,13 @@
+# pnpm settings (https://pnpm.io/supply-chain-security). Install scripts run only for packages
+# listed here as true: unrs-resolver ships prebuilt binaries, so it needs none.
+# pnpm refuses any version published less than seven days ago (10080 minutes; founder decision,
+# 18 Nov 2026: "Yes, 7 days everywhere"). Strict mode makes it fail instead of silently adding
+# the package to an exclude list. Dependabot has the same seven-day cooldown (.github/dependabot.yml).
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+allowBuilds:
+  unrs-resolver: false
+# sharp (Next.js's optional image optimiser) is not installed: it pulls in libvips, which is
+# LGPL-3.0-or-later (register line BE-47). next.config.ts turns the optimiser off to match.
+ignoredOptionalDependencies:
+  - sharp

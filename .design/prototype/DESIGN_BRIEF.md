@@ -126,7 +126,7 @@ Three principles that resolve the main tensions. The seven agreed principles in 
 
 ## Existing Patterns
 
-- **Code:** no frontend exists yet; the Next.js app starts in stage 5. There are no components, Tailwind config or Storybook.
+- **Code:** the Next.js app's first slice exists in `frontend/` (the shell, landing, How it works, Privacy and Accessibility pages; #86, 30 Nov 2026); the tokens are in `frontend/src/styles/tokens.css`. There is no Storybook.
 - **Typography:** none in code. Doc 03 §6 asked for an editorial serif plus a clear sans; the founder chose Bricolage Grotesque + Geist instead (11 Nov 2026, see above).
 - **Colours:** doc 03 §6, the palette above, contrast-checked for text on white, paper and sage.
 - **Spacing:** none defined. The tokens phase sets an 8 px base scale.

@@ -221,7 +221,7 @@ The following are proposed design tokens for exploration, not a claim of complet
 |---|---|
 | Main green | Deep forest `#153F35` for primary actions and restrained brand moments |
 | Main text | Ink `#182923`; keep body text high contrast |
-| Background | Warm paper `#F7F5EF`, with clean white working surfaces (since 11 Nov 2026: a clean near-white `#FBFAF7` with a radiant wash; see `.design/prototype/tokens.css`) |
+| Background | Warm paper `#F7F5EF`, with clean white working surfaces (since 11 Nov 2026: a clean near-white `#FBFAF7` with a radiant wash; see `frontend/src/styles/tokens.css`) |
 | Supporting tone | Muted sage `#DCE7DD`; avoid making large green areas mean “safe” |
 | Attention | Amber `#8F560E`; pair with words and icons |
 | Confirmed material concern | Restrained red `#A33636`; use on specific supported findings rather than the whole home |

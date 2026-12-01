@@ -39,3 +39,12 @@ __pycache__/
 .coverage
 .hypothesis/
 mutants/
+
+# The web app (frontend/, house-template-nextjs, decision 0049); frontend/.gitignore has the same, kept here as the repository-wide guard
+frontend/node_modules/
+frontend/.next/
+frontend/test-results/
+frontend/playwright-report/
+frontend/coverage/
+*.tsbuildinfo
+next-env.d.ts

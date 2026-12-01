@@ -264,7 +264,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then "Contact" gives privacy@vestagraph.co.uk, the same contact as "Who we are" (PRIV-04)
     And "Your rights" says you can withdraw your consent at any time: stop using the chat, and email privacy@vestagraph.co.uk to have kept words deleted
     And it says we find a kept chat case by case: if you give enough to find it, we act on it (UK GDPR Article 11(2); 0063 point 5)
-    And it says you have the right to complain to the ICO and links https://ico.org.uk/make-a-complaint/
+    And it says you have the right to complain to the ICO and links "the ICO's complaint page" to https://ico.org.uk/make-a-complaint/ (founder copy review, 30 Nov 2026: "\"the ICO's complaint page\" (Recommended)")
     And the other rights wording, such as access, deletion and objection, reads exactly "To be written before launch (SE-02)" until it is written
 
   @ui

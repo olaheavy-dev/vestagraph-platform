@@ -1,0 +1,1418 @@
+import { readFileSync } from "node:fs";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { Given, Then, When } from "../support/fixtures";
+import { expectNoVerdictWords } from "../support/verdict-words";
+
+// The public pages' scenarios (docs/specs/pilot/public-pages.feature): How it works (HOW-01 to HOW-14). Page-wide checks
+// (axe, target sizes, skip link, sideways scroll, CSP) run once per page in pages.spec.ts.
+
+const HOW = "/how-it-works";
+const SECTION_NAMES = [
+    "What Vestagraph is",
+    "Where the facts come from",
+    "What it never does",
+    "What “Not known” and the source stamp mean",
+    "Explain this",
+    "Use in ChatGPT or Claude",
+    "Report a problem",
+];
+
+const PRIVACY = "/privacy";
+const PRIV_SECTION_NAMES = [
+    "Who we are",
+    "What we collect and what we never collect",
+    "Remembering things on your device",
+    "Report a problem counts",
+    "The bot check",
+    "Rate limits",
+    "Links to other sites",
+    "Maps",
+    "Using Vestagraph in ChatGPT or Claude",
+    "Energy certificate numbers",
+    "The chat",
+    "Hosting and security",
+    "Your rights",
+    "Contact",
+];
+
+const section = (page: Page, name: string): Locator =>
+    page.getByRole("region", { name, exact: true });
+
+Given('the user has opened "How it works"', async ({ page }) => {
+    await page.goto(HOW);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+// HOW-01
+When('the user opens "How it works" from the footer', async ({ page }) => {
+    await page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: "How it works", exact: true })
+        .click();
+});
+
+Then(
+    /^the page "([^"]+)" opens with the heading "([^"]+)"$/,
+    async ({ page }, path: string, heading: string) => {
+        await expect(page).toHaveURL(new RegExp(`${path}$`));
+        await expect(
+            page.getByRole("heading", { level: 1, name: heading, exact: true }),
+        ).toBeVisible();
+    },
+);
+
+Then(
+    /^a line under it says what the page is for, in plain words \(proposed wording: "([^"]+)"\)$/,
+    async ({ page }, line: string) => {
+        const heading = page.getByRole("heading", { level: 1 });
+        await expect(heading.locator("xpath=following-sibling::p[1]")).toHaveText(line);
+    },
+);
+
+// HOW-02
+When("the user reads the page from the top", async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+});
+
+Then(/^the section headings are, in this order: (.+)$/, async ({ page }, list: string) => {
+    const expected = [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+    // The same sentence opens HOW-02 and PRIV-02: the page it is read on says which list applies.
+    expect(expected).toEqual(
+        new URL(page.url()).pathname === PRIVACY ? PRIV_SECTION_NAMES : SECTION_NAMES,
+    );
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveText(
+        expected as string[],
+    );
+});
+
+Then(/^there are no other sections \(.+\)$/, async ({ page }) => {
+    await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(7);
+    await expect(page.getByRole("main").getByRole("region")).toHaveCount(7);
+});
+
+// HOW-03
+Then(
+    /^it says that Vestagraph shows facts about an area in England, each with where it came from and its date, and that it needs no account to check an area$/,
+    async ({ page }) => {
+        const body = section(page, "What Vestagraph is");
+        await expect(body).toContainText(
+            "Vestagraph shows facts about an area in England, each with where it came from and its date.",
+        );
+        await expect(body).toContainText("You do not need an account to check an area.");
+    },
+);
+
+Then(/^it says other parts of the UK show "([^"]+)" \(rule 6\)$/, async ({ page }, gap: string) => {
+    await expect(section(page, "What Vestagraph is")).toContainText(
+        `Other parts of the UK show “${gap}”.`,
+    );
+});
+
+// HOW-04
+Then(
+    /^it says the facts come from named official and open sources, and links "([^"]+)"$/,
+    async ({ page }, name: string) => {
+        const body = section(page, "Where the facts come from");
+        await expect(body).toContainText("The facts come from named official and open sources.");
+        await expect(body.getByRole("link", { name, exact: true })).toHaveAttribute(
+            "href",
+            "/about-the-data",
+        );
+    },
+);
+
+Then(
+    /^"([^"]+)" opens the list of sources and their dates \(AREA-44\), and the page names no source or date of its own \(rule 1\)$/,
+    async ({ page }, name: string) => {
+        const body = section(page, "Where the facts come from");
+        await body.getByRole("link", { name, exact: true }).click();
+        await expect(page).toHaveURL(/\/about-the-data$/);
+        await page.goBack();
+        // The section names no date (a year) and no source of its own: only the words and the link.
+        const text = (await body.innerText()).replace(/\s+/g, " ");
+        expect(text).toBe(
+            `Where the facts come from The facts come from named official and open sources. See ${name}.`,
+        );
+    },
+);
+
+// HOW-05
+Then(
+    /^it says Vestagraph never says a place or a home is "safe", never scores or ranks places, and never gives a verdict, so the choice stays the visitor's \(rules 4 and 7; 0054\)$/,
+    async ({ page }) => {
+        const never = section(page, "What it never does").locator("[data-never-statement]");
+        await expect(never.first()).toContainText(
+            "Vestagraph never says a place or a home is “safe”. It never scores or ranks places. It never gives a verdict, so the choice stays yours.",
+        );
+    },
+);
+
+Then(
+    "it says missing data is never shown as zero, a favourable value or a clean result",
+    async ({ page }) => {
+        await expect(
+            section(page, "What it never does").locator("[data-never-statement]").nth(1),
+        ).toContainText(
+            "Missing data is never shown as zero, a favourable value or a clean result.",
+        );
+    },
+);
+
+// HOW-06
+Then(/^it says "Not known right now" means .+$/, async ({ page }) => {
+    const body = section(page, "What “Not known” and the source stamp mean");
+    await expect(body).toContainText(
+        "“Not known right now” means we hold no figure for that fact and have not guessed one.",
+    );
+    await expect(body).toContainText(
+        "“Not yet covered” means we do not cover that place or that topic yet. Wales, Scotland and Northern Ireland are not covered yet. A topic can also be not covered for a place in England.",
+    );
+});
+
+Then(
+    "it says the source stamp on a fact shows where the fact came from, with a link to the source",
+    async ({ page }) => {
+        await expect(section(page, "What “Not known” and the source stamp mean")).toContainText(
+            "The source stamp on a fact shows where the fact came from, with a link to the source.",
+        );
+    },
+);
+
+// HOW-07
+Then(
+    /^it says each "Explain this" is a short text written in advance and reviewed by a person, and is not written by an AI at the time you read it$/,
+    async ({ page }) => {
+        await expect(section(page, "Explain this")).toContainText(
+            "Each “Explain this” is a short text written in advance and reviewed by a person. It is not written by an AI at the time you read it.",
+        );
+    },
+);
+
+Then(
+    /^a topic with no reviewed text says it is not yet available \(TOPIC-24\)$/,
+    async ({ page }) => {
+        await expect(section(page, "Explain this")).toContainText(
+            "A topic with no reviewed text says it is not yet available.",
+        );
+    },
+);
+
+// HOW-08
+When(/^the user reads "([^"]+)" and chooses its link$/, async ({ page }, name: string) => {
+    await section(page, name).getByRole("link", { name, exact: true }).click();
+});
+
+Then(
+    /^it says, in one or two lines, that you can connect your own ChatGPT or Claude to Vestagraph's public area and council facts, and "([^"]+)" opens \(HOWTO-01\)$/,
+    async ({ page }, name: string) => {
+        await expect(page).toHaveURL(/\/use-in-chatgpt-or-claude$/);
+        await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+        // The words sit in the section on the How it works page.
+        await page.goBack();
+        const body = section(page, name);
+        await expect(body).toContainText(
+            "You can connect your own ChatGPT or Claude to Vestagraph’s public area and council facts.",
+        );
+        const lines = (await body.locator("p").allInnerTexts()).length;
+        expect(lines).toBeLessThanOrEqual(2);
+    },
+);
+
+Then(/^the page names no host setting or plan \(.+\)$/, async ({ page }) => {
+    const text = await section(page, "Use in ChatGPT or Claude").innerText();
+    expect(text).not.toMatch(
+        /\b(?:settings?|plans?|developer mode|connectors?|pricing|subscription|plus|pro|team|enterprise)\b/i,
+    );
+});
+
+// HOW-09
+Then(
+    /^it says a fact's detail has a "Report a problem" link with three choices, "Wrong", "Out of date" and "Missing something", with no free text and no reply$/,
+    async ({ page }) => {
+        await expect(section(page, "Report a problem")).toContainText(
+            "A fact’s detail has a “Report a problem” link with three choices: “Wrong”, “Out of date” and “Missing something”. There is no free text and no reply.",
+        );
+    },
+);
+
+Then(
+    /^it says we only count reports for each fact to see what needs checking, and links "([^"]+)" for what is kept \(PRIV-07\)$/,
+    async ({ page }, name: string) => {
+        const body = section(page, "Report a problem");
+        await expect(body).toContainText(
+            "We only count reports for each fact to see what needs checking.",
+        );
+        await expect(body.getByRole("link", { name, exact: true })).toHaveAttribute(
+            "href",
+            "/privacy",
+        );
+    },
+);
+
+// HOW-10
+// Shared by HOW-10 and A11Y-04 (the section count is HOW-02's and the heading-order step's).
+When("the user reads the whole page", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("main")).not.toBeEmpty();
+});
+
+Then(
+    /^it never calls an area, council or home "verified", "safe" or "approved" and shows no score, rating or ranking \(rule 4\), except where a sentence says Vestagraph never does \(HOW-05\)$/,
+    async ({ page }) => {
+        await expectNoVerdictWords(page);
+    },
+);
+
+// HOW-11
+When("the user looks at the page", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+Then(
+    /^there is at most one illustration, in the isometric style \(FE-10\), with an alternative text that says what it shows or marked as decoration$/,
+    async ({ page }) => {
+        const pictures = page.getByRole("main").locator("img, svg[role='img'], [role='img']");
+        expect(await pictures.count()).toBeLessThanOrEqual(1);
+        for (const picture of await pictures.all()) {
+            const alt =
+                (await picture.getAttribute("alt")) ?? (await picture.getAttribute("aria-label"));
+            expect(alt, "an illustration needs an alternative text").toBeTruthy();
+        }
+    },
+);
+
+Then(/^if there is one, it is recorded in `docs\/assets\/README\.md`$/, async ({ page }) => {
+    const sources = await page
+        .getByRole("main")
+        .locator("img")
+        .evaluateAll((images) => images.map((image) => image.getAttribute("src") ?? ""));
+    const record = readFileSync("../docs/assets/README.md", "utf8");
+    for (const source of sources)
+        expect(record, `${source} in docs/assets/README.md`).toContain(source.split("/").pop());
+});
+
+// HOW-12
+Then("the landing page opens", async ({ page }) => {
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByLabel("Postcode, town or city", { exact: true })).toBeVisible();
+});
+
+Then(
+    /^"([^"]+)" is in the footer of every page \(HOWTO-31\) and is reached from the landing's "([^"]+)" section \(LAND-25\)$/,
+    async ({ page }, name: string, section: string) => {
+        for (const path of ["/", HOW]) {
+            await page.goto(path);
+            await expect(
+                page.getByRole("contentinfo").getByRole("link", { name, exact: true }),
+            ).toHaveAttribute("href", HOW);
+        }
+        await page.goto("/");
+        const landing = page.locator("section", {
+            has: page.getByRole("heading", { name: section, exact: true }),
+        });
+        await expect(
+            landing.getByRole("link", { name: "More on how it works", exact: true }),
+        ).toHaveAttribute("href", HOW);
+    },
+);
+
+// HOW-13
+Given(
+    /^the user has opened "How it works" on a phone \(390 px wide\) and on desktop$/,
+    async ({ page }) => {
+        await page.goto(HOW);
+        const width = page.viewportSize()?.width ?? 0;
+        expect([390, 1440]).toContain(width);
+    },
+);
+
+When("the user works through the page by keyboard", async ({ page }) => {
+    // Tab from the top and record each stop; the list is the reading order of the links.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    const stops: string[] = [];
+    for (let i = 0; i < 40; i++) {
+        await page.keyboard.press("Tab");
+        const stop = await page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            if (!el || el === document.body) return "";
+            const style = getComputedStyle(el);
+            const visible = style.outlineStyle !== "none" || style.boxShadow !== "none";
+            return `${el.tagName}|${el.closest("main") ? (el.getAttribute("href") ?? "") : "outside-main"}|${visible ? "focus-visible" : "no-focus-style"}`;
+        });
+        if (stop === "") break;
+        stops.push(stop);
+        if (stops.filter((s) => s.startsWith("A|")).length > 40) break;
+    }
+    expect(stops.length).toBeGreaterThan(0);
+    keyboardStops.set(page, stops);
+});
+
+const keyboardStops = new WeakMap<Page, string[]>();
+
+Then(
+    /^every link can be reached and used in reading order, each button and standalone link at least 44 px tall .+$/,
+    async ({ page }) => {
+        const stops = keyboardStops.get(page) ?? [];
+        const reached = stops
+            .filter((stop) => stop.startsWith("A|"))
+            .map((stop) => stop.split("|")[1]);
+        const inMain = await page
+            .getByRole("main")
+            .getByRole("link")
+            .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+        // Reading order: the page's own links are reached in the order they appear.
+        expect(reached.filter((href) => href !== "outside-main")).toEqual(inMain);
+        for (const stop of stops) expect(stop, "focus indicator").toContain("focus-visible");
+        // Standalone links and buttons (not inside a paragraph) are at least 44 px tall.
+        for (const control of await page
+            .getByRole("main")
+            .locator("a[href]:not(p a), button")
+            .all()) {
+            const box = await control.boundingBox();
+            expect(box?.height ?? 0, await control.innerText()).toBeGreaterThanOrEqual(44);
+        }
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+    },
+);
+
+Then(
+    "the heading order is one level-1 heading and the seven sections as level-2 headings",
+    async ({ page }) => {
+        const levels = await page
+            .getByRole("main")
+            .getByRole("heading")
+            .evaluateAll((headings) => headings.map((heading) => heading.tagName));
+        expect(levels).toEqual(["H1", ...Array<string>(7).fill("H2")]);
+    },
+);
+
+// HOW-14
+Given("the user has chosen the dark theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+});
+
+When('the user opens "How it works"', async ({ page }) => {
+    await page.goto(HOW);
+});
+
+Then(
+    /^the same sections and wording show, with text and links in WCAG 2.2 AA contrast$/,
+    async ({ page }) => {
+        const readPage = async () =>
+            (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+        const dark = await readPage();
+        expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+            "rgb(13, 17, 23)",
+        );
+        await page.emulateMedia({ colorScheme: "light" });
+        await page.reload();
+        expect(await readPage()).toBe(dark);
+        // Contrast in both themes is checked by axe in pages.spec.ts (checkPage).
+    },
+);
+
+// ---- Privacy notice (PRIV-01 to PRIV-21) ----
+// The decision 0065 file list keeps the controller's name out of this file: the name is read from the scenario's own text.
+
+const privSection = (page: Page, name: string): Locator => section(page, name);
+
+/** The section's text with its whitespace collapsed, placeholders included. */
+async function sectionText(page: Page, name: string): Promise<string> {
+    return (await privSection(page, name).innerText()).replace(/\s+/g, " ");
+}
+
+/** The sentences a section must hold, each exactly as written (curly quotes included). */
+async function expectSentences(page: Page, name: string, sentences: readonly string[]) {
+    const text = await sectionText(page, name);
+    for (const sentence of sentences) expect(text, sentence).toContain(sentence);
+}
+
+/**
+ * The section's legal placeholder boxes (the draft line apart): one per scenario sentence that lists them (R21), each reading
+ * exactly `text` and carrying the label "Placeholder: <what it covers>" above it (public-pages.feature line 6).
+ */
+async function expectBoxes(page: Page, name: string, text: string, labels: readonly string[]) {
+    const boxes = privSection(page, name).locator("[data-placeholder]:not([data-draft])");
+    await expect(boxes).toHaveText(labels.map(() => text));
+    for (const [index, label] of labels.entries()) {
+        await expect(
+            boxes.nth(index).locator("xpath=preceding-sibling::p[1]"),
+            `${name} box ${index + 1}`,
+        ).toHaveText(label);
+    }
+}
+
+const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
+    "Who we are": 0,
+    "What we collect and what we never collect": 1,
+    "Remembering things on your device": 1,
+    "Report a problem counts": 1,
+    "The bot check": 2,
+    "Rate limits": 1,
+    "Links to other sites": 1,
+    Maps: 1,
+    "Using Vestagraph in ChatGPT or Claude": 1,
+    "Energy certificate numbers": 1,
+    "The chat": 0,
+    "Hosting and security": 1,
+    "Your rights": 1,
+    Contact: 0,
+};
+
+Given('the user has opened "Privacy notice"', async ({ page }) => {
+    await page.goto(PRIVACY);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+// PRIV-01
+When('the user opens "Privacy notice" from the footer', async ({ page }) => {
+    await page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: "Privacy notice", exact: true })
+        .click();
+});
+
+Then(
+    /^a line under it says the notice is unfinished and that the parts marked "([^"]+)" are not yet written \(proposed wording\)$/,
+    async ({ page }, marker: string) => {
+        const heading = page.getByRole("heading", { level: 1 });
+        await expect(heading.locator("xpath=following-sibling::p[1]")).toHaveText(
+            `This notice is not finished. The parts marked “${marker}” are not yet written.`,
+        );
+    },
+);
+
+// PRIV-02
+Then(
+    "the headings are proposed wording; the topics and their order are the design's",
+    async ({ page }) => {
+        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(14);
+        await expect(page.getByRole("main").getByRole("region")).toHaveCount(14);
+    },
+);
+
+// PRIV-03
+When(
+    "the user looks for the controller details, the lawful basis, the retention wording and the rights wording",
+    async ({ page }) => {
+        await expect(page.locator("[data-placeholder]").first()).toBeVisible();
+    },
+);
+
+Then(/^each of them reads exactly "([^"]+)", except that .+$/, async ({ page }, text: string) => {
+    for (const [name, count] of Object.entries(PLACEHOLDERS_PER_SECTION)) {
+        const boxes = privSection(page, name).locator("[data-placeholder]:not([data-draft])");
+        await expect(boxes, name).toHaveCount(count);
+        for (const box of await boxes.all()) await expect(box, name).toHaveText(text);
+    }
+});
+
+Then(/^each is shown in a visibly different style from finished text .+$/, async ({ page }) => {
+    const boxes = page.getByRole("main").locator("[data-placeholder]");
+    expect(await boxes.count()).toBeGreaterThan(0);
+    for (const box of await boxes.all()) {
+        await expect(box).toBeVisible();
+        const style = await box.evaluate((el) => {
+            const css = getComputedStyle(el);
+            const body = getComputedStyle(
+                el.closest("section")!.querySelector("h2 ~ p:not([data-placeholder])") ??
+                    document.body,
+            );
+            return {
+                border: css.borderTopStyle,
+                differsInk: css.color !== body.color,
+            };
+        });
+        expect(style.border).toBe("dashed");
+        expect(style.differsInk).toBe(true);
+    }
+});
+
+// PRIV-04
+Then(/^it says what Vestagraph is in one line \(the same facts as HOW-03\)$/, async ({ page }) => {
+    await expectSentences(page, "Who we are", [
+        "Vestagraph shows facts about an area in England, each with where it came from and its date.",
+        "You do not need an account to check an area.",
+    ]);
+});
+
+Then(
+    /^it names the controller as ([^,]+), a private individual \(0063 point 6, 0065\)$/,
+    async ({ page }, name: string) => {
+        await expectSentences(page, "Who we are", [
+            `The controller is ${name}, a private individual.`,
+        ]);
+    },
+);
+
+Then(
+    /^it gives (\S+@\S+) as the contact \(0063 point 6, 0065; Article 13\(1\)\(a\)\)$/,
+    async ({ page }, email: string) => {
+        const body = privSection(page, "Who we are");
+        await expectSentences(page, "Who we are", [`You can contact the controller at ${email}.`]);
+        await expect(body.getByRole("link", { name: email, exact: true })).toHaveAttribute(
+            "href",
+            `mailto:${email}`,
+        );
+    },
+);
+
+Then(/^it names no company and no postal address \(none is decided\)$/, async ({ page }) => {
+    const text = await sectionText(page, "Who we are");
+    expect(text).not.toMatch(/\b(?:company|limited|ltd|plc|street|road|lane|avenue)\b/i);
+    expect(text).not.toMatch(/\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/);
+});
+
+// PRIV-05
+const COLLECT = "What we collect and what we never collect";
+
+Then(
+    /^it says that what you type, a postcode or a place name, is only used to show your result, .+$/,
+    async ({ page }) => {
+        await expectSentences(page, COLLECT, [
+            "What you type, a postcode or a place name, is only used to show your result.",
+            "It travels in the part of the link after the “#” or in the body of a request, never in a query string or an address that reaches a log.",
+        ]);
+    },
+);
+
+Then(
+    /^it says searches are not kept against you, and we keep only anonymous counts, for example the number of checks per day \(0014\)$/,
+    async ({ page }) => {
+        await expectSentences(page, COLLECT, [
+            "Searches are not kept against you. We keep only anonymous counts, for example the number of checks per day.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the limits you set in priorities are sent in the body of a request to work out the comparison, are not kept and are not logged \(0053\)$/,
+    async ({ page }) => {
+        await expectSentences(page, COLLECT, [
+            "The limits you set in priorities are sent in the body of a request to work out the comparison. They are not kept and are not logged.",
+        ]);
+    },
+);
+
+Then(
+    /^it names the City Explorer inputs: .+ \(CITY-101, CITY-59, CITY-103; 0055\)$/,
+    async ({ page }) => {
+        await expectSentences(page, COLLECT, [
+            "The City Explorer inputs are the place name or postcode you type, your budget, the council tax band you pick, and the deposit, mortgage rate and term in the rent or buy section.",
+            "None of them is stored or written to a server, application, hosting or tracing log.",
+            "Analytics never records a form field.",
+            "The amounts travel only in the request body, never in the address or its query string, and are not in a share link or a printout.",
+        ]);
+    },
+);
+
+Then(
+    /^it says IP addresses are dropped or anonymised before logs are written \(0014\)$/,
+    async ({ page }) => {
+        await expectSentences(page, COLLECT, [
+            "IP addresses are dropped or anonymised before logs are written.",
+        ]);
+    },
+);
+
+Then(
+    /^the lawful basis and the retention wording each read exactly "([^"]+)"$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, COLLECT, text, ["Placeholder: lawful basis and retention wording"]);
+    },
+);
+
+// PRIV-06
+const DEVICE = "Remembering things on your device";
+
+Then(
+    /^it names "([^"]+)", "([^"]+)" and "([^"]+)" \(the limits you set in priorities\), each off until you turn it on, each its own choice .+$/,
+    async ({ page }, a: string, b: string, c: string) => {
+        await expectSentences(page, DEVICE, [
+            `There are three choices: “${a}”, “${b}” and “${c}” (the limits you set in priorities). Each is off until you turn it on, and each is its own choice.`,
+        ]);
+    },
+);
+
+Then(
+    /^it says the lists of postcodes and councils are kept only in your browser and are never sent to us, .+$/,
+    async ({ page }) => {
+        await expectSentences(page, DEVICE, [
+            "The lists of postcodes and councils are kept only in your browser and are never sent to us.",
+            "Remembered limits are also kept only in your browser. They are sent only when you check, to work out the comparison, and are never stored or logged by us.",
+            "You can clear or turn off a list at any time.",
+            "An entry is kept at most 12 months, and older entries are dropped automatically.",
+        ]);
+    },
+);
+
+Then(
+    /^the lawful basis and the consent position \(PECR\) read exactly "([^"]+)" .+$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, DEVICE, text, [
+            "Placeholder: lawful basis and consent position (PECR)",
+        ]);
+    },
+);
+
+Then(
+    /^it names no other thing stored on your device, because theme and text size are stored nowhere .+$/,
+    async ({ page }) => {
+        const text = await sectionText(page, DEVICE);
+        expect(text).not.toMatch(/cookie|local storage|session storage|theme|text size/i);
+        // The three named choices are the only ones: nothing else is named as stored.
+        expect([...text.matchAll(/“Remember [^”]+”/g)]).toHaveLength(3);
+    },
+);
+
+// PRIV-07
+const REPORT = "Report a problem counts";
+
+Then(/^it says a report is counted per day, with the source, .+ \(FE-74\)$/, async ({ page }) => {
+    await expectSentences(page, REPORT, [
+        "A report is counted per day, with the source, the topic or the figure, the area or the fact’s public record ID and the reason (“Wrong”, “Out of date” or “Missing something”). There is no free text.",
+    ]);
+});
+
+Then(
+    /^it says the postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored, .+$/,
+    async ({ page }) => {
+        await expectSentences(page, REPORT, [
+            "The postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored.",
+            "The counts are kept 90 days.",
+            "They are used only by us to see what needs checking and are never published.",
+        ]);
+    },
+);
+
+Then(
+    /^the lawful basis and the retention wording around the 90 days read exactly "([^"]+)"$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, REPORT, text, [
+            "Placeholder: lawful basis and retention wording around the 90 days",
+        ]);
+    },
+);
+
+// PRIV-08
+const BOT = "The bot check";
+
+Then(
+    /^it says that for the chat the check is ALTCHA, .+ \(0063 point 4; BE-42\)$/,
+    async ({ page }) => {
+        await expectSentences(page, BOT, [
+            "For the chat the check is ALTCHA, a proof-of-work check that your device runs and that is checked on our own server, so no outside company sees you.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the chat's check runs when you tap "([^"]+)", and again after a set number of messages \(FE-86\), .+$/,
+    async ({ page }, tap: string) => {
+        await expectSentences(page, BOT, [
+            `The chat’s check runs when you tap “${tap}”, and again after a set number of messages. It sets no cookies and stores nothing on your device.`,
+        ]);
+    },
+);
+
+Then(
+    /^it says that when you report a problem a bot check also runs \(REPORT-13\), and its provider reads exactly "([^"]+)" .+$/,
+    async ({ page }, text: string) => {
+        await expectSentences(page, BOT, ["When you report a problem a bot check also runs."]);
+        const first = privSection(page, BOT).locator("[data-placeholder]").first();
+        await expect(first).toHaveText(text);
+        await expect(first.locator("xpath=preceding-sibling::p[1]")).toHaveText(
+            "Placeholder: provider of the bot check for Report a problem",
+        );
+    },
+);
+
+Then(
+    /^the retention wording, if the check keeps anything beyond used proofs until they expire \(BE-42\), reads exactly "([^"]+)"$/,
+    async ({ page }, text: string) => {
+        const boxes = privSection(page, BOT).locator("[data-placeholder]");
+        await expect(boxes).toHaveCount(2);
+        await expect(boxes.nth(1)).toHaveText(text);
+        await expect(boxes.nth(1).locator("xpath=preceding-sibling::p[1]")).toHaveText(
+            "Placeholder: retention wording",
+        );
+    },
+);
+
+// PRIV-09
+const RATE = "Rate limits";
+
+Then(
+    /^it says that to stop one visitor copying the whole dataset, .+ \(DA-35; 0014\)$/,
+    async ({ page }) => {
+        await expectSentences(page, RATE, [
+            "To stop one visitor copying the whole dataset, we count requests to the website per anonymised client key, kept briefly and never written to a log.",
+            "The energy certificate lookup is counted by IP address, held in memory only.",
+        ]);
+    },
+);
+
+Then(
+    /^it says calls from ChatGPT or Claude are limited by an overall cap and a cap for each app, not for each person \(0057, 0051\)$/,
+    async ({ page }) => {
+        await expectSentences(page, RATE, [
+            "Calls from ChatGPT or Claude are limited by an overall cap and a cap for each app, not for each person.",
+        ]);
+    },
+);
+
+Then(
+    /^it says an IP address can be personal data, and the lawful basis reads exactly "([^"]+)"$/,
+    async ({ page }, text: string) => {
+        await expectSentences(page, RATE, ["An IP address can be personal data."]);
+        await expectBoxes(page, RATE, text, ["Placeholder: lawful basis"]);
+    },
+);
+
+// PRIV-10
+const LINKS = "Links to other sites";
+
+Then(
+    /^it says some links in an area check carry the postcode to another site, .+ \(FE-11; 0014\)$/,
+    async ({ page }) => {
+        await expectSentences(page, LINKS, [
+            "Some links in an area check carry the postcode to another site. Each link says so before you click, and nothing is sent until you click.",
+        ]);
+    },
+);
+
+Then(
+    /^it names the sites that receive the postcode when a link is clicked, as the area check's links do \(AREA-18\), including Google Maps and its satellite view, "([^"]+)" \(FE-11\), .+$/,
+    async ({ page }, google: string) => {
+        await expectSentences(page, LINKS, [
+            `The area check’s links send the postcode to the sites they name, including Google Maps and its satellite view (“${google}”).`,
+        ]);
+        expect(await sectionText(page, LINKS)).not.toMatch(/for example/i);
+    },
+);
+
+Then(
+    /^the full list of sites that receive the postcode is a placeholder reading "([^"]+)" until .+$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, LINKS, text, [
+            "Placeholder: full list of sites that receive the postcode",
+        ]);
+    },
+);
+
+Then(
+    /^it says the links open with no referrer \(`rel="noreferrer"`\) and never pass through our logs$/,
+    async ({ page }) => {
+        await expectSentences(page, LINKS, [
+            'The links open with no referrer (rel="noreferrer") and never pass through our logs.',
+        ]);
+    },
+);
+
+// PRIV-11
+const HOSTS = "Using Vestagraph in ChatGPT or Claude";
+
+Then(
+    /^it says your own ChatGPT or Claude does the AI work under its own terms, and Vestagraph's server only returns sourced facts \(0056\)$/,
+    async ({ page }) => {
+        await expectSentences(page, HOSTS, [
+            "Your own ChatGPT or Claude does the AI work under its own terms, and Vestagraph’s server only returns sourced facts.",
+        ]);
+    },
+);
+
+Then(
+    /^it says ChatGPT may send, with a tool call, an anonymised user ID .+ \(0057\)$/,
+    async ({ page }) => {
+        await expectSentences(page, HOSTS, [
+            "ChatGPT may send, with a tool call, an anonymised user ID and conversation ID, an anonymised organisation ID when there is one, a rough location, a device hint and your language. We do not ask for these. Claude sends nothing documented beyond the question’s details.",
+        ]);
+    },
+);
+
+Then(/^it says we keep none of it, count calls per day by tool, .+ \(0057\)$/, async ({ page }) => {
+    await expectSentences(page, HOSTS, [
+        "We keep none of it. We count calls per day by tool, host, outcome, city, region, country and language, and never keep what you asked. Any daily total below 10 is shown as “fewer than 10”. The totals have no end date.",
+    ]);
+});
+
+Then(
+    /^the section carries a visible line that its wording is a draft to be confirmed before launch, .+ \(proposed wording: "([^"]+)"\)$/,
+    async ({ page }, draft: string) => {
+        const line = privSection(page, HOSTS).locator("[data-placeholder][data-draft]");
+        await expect(line).toHaveText(draft);
+        await expect(line).toBeVisible();
+    },
+);
+
+Then(
+    /^the lawful basis and the retention wording around the totals read exactly "([^"]+)" .+$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, HOSTS, text, [
+            "Placeholder: lawful basis and retention wording around the totals",
+        ]);
+    },
+);
+
+// PRIV-12
+const ENERGY = "Energy certificate numbers";
+
+Then(
+    /^it says that when you enter a certificate number, we send the number to the government's energy certificate register .+$/,
+    async ({ page }) => {
+        await expectSentences(page, ENERGY, [
+            "When you enter a certificate number, we send the number to the government’s energy certificate register to fetch that certificate. The number is never logged and never stored.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the lookup limit is counted in memory by IP address and never by the certificate number \(DA-35\)$/,
+    async ({ page }) => {
+        await expectSentences(page, ENERGY, [
+            "The lookup limit is counted in memory by IP address and never by the certificate number.",
+        ]);
+    },
+);
+
+Then(
+    /^it says only the certificate's open building fields are shown, never the address or postcode fields \(DA-09\)$/,
+    async ({ page }) => {
+        await expectSentences(page, ENERGY, [
+            "Only the certificate’s open building fields are shown, never the address or postcode fields.",
+        ]);
+    },
+);
+
+Then(/^the lawful basis reads exactly "([^"]+)"$/, async ({ page }, text: string) => {
+    await expectBoxes(page, ENERGY, text, ["Placeholder: lawful basis"]);
+});
+
+// PRIV-13, PRIV-20, PRIV-21
+const CHAT = "The chat";
+
+Then(
+    /^it says there is no sign-in in the pilot: no account, saved area or chat history is kept, and the chat works without one \(0063 point 2\)$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "There is no sign-in in the pilot. No account, saved area or chat history is kept, and the chat works without one.",
+        ]);
+    },
+);
+
+Then(
+    /^it says your messages, including any health or similar details you type, go to Anthropic, .+$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "Your messages, including any health or similar details you type, go to Anthropic. Anthropic processes them in the US or “global”, deletes them within 30 days, and keeps content its systems flag for up to 2 years. The safeguard for the transfer is the UK Addendum to Anthropic’s data processing agreement.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the words of real chats are kept 14 days in our own Neon database \(London\), .+$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "The words of real chats are kept 14 days in our own Neon database (London), with the identifier filter and the consent receipt, then deleted. They are gone from Neon’s 7-day history a week later.",
+        ]);
+    },
+);
+
+Then(
+    /^it says traces without the words go to LangSmith \(LangChain\) in its EU region \(the Netherlands\), .+$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "Traces without the words go to LangSmith (LangChain) in its EU region (the Netherlands), as a processor of trace data only.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the IP address is used in memory for the day's count of 15 messages and is never stored \(0063 point 3\)$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "The IP address is used in memory for the day’s count of 15 messages and is never stored.",
+        ]);
+    },
+);
+
+Then(
+    /^it says special category details, such as health details, are handled only on your explicit consent, given when you tap "([^"]+)" .+$/,
+    async ({ page }, tap: string) => {
+        await expectSentences(page, CHAT, [
+            `Special category details, such as health details, are handled only on your explicit consent, given when you tap “${tap}”.`,
+        ]);
+    },
+);
+
+Then(
+    /^it says the chat sets no cookies and stores nothing on your device \(0063\)$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "The chat sets no cookies and stores nothing on your device.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the AI model that writes chat answers may not use your chats for training .+$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "The AI model that writes chat answers may not use your chats for training.",
+        ]);
+    },
+);
+
+Then(
+    /^for each processing it says its purpose and its lawful basis \(Article 13\(1\)\(c\)\): .+$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, [
+            "Answering your questions, and the day’s limit and bot check, are on legitimate interests.",
+            "Keeping chat words 14 days to fix problems is on legitimate interests.",
+            "Special category details such as health details are on your explicit consent.",
+            "Answering privacy requests is on legal obligation.",
+        ]);
+    },
+);
+
+Then(
+    /^it says anonymous daily counts are not personal data \(0063 point 9\)$/,
+    async ({ page }) => {
+        await expectSentences(page, CHAT, ["Anonymous daily counts are not personal data."]);
+    },
+);
+
+Then(
+    /^no lawful basis is stated for a processing that no record decides \(rule 1\)$/,
+    async ({ page }) => {
+        // The three lawful bases are stated only where a record decides them, in "The chat" (rule 1).
+        const outside = (
+            await page
+                .getByRole("main")
+                .getByRole("region")
+                .evaluateAll((sections) =>
+                    sections
+                        .filter((el) => el.querySelector("h2")?.textContent !== "The chat")
+                        .map((el) => (el as HTMLElement).innerText),
+                )
+        ).join(" ");
+        expect(outside).not.toMatch(/legitimate interests|legal obligation|explicit consent/i);
+        const text = await sectionText(page, CHAT);
+        expect([
+            ...text.matchAll(/legitimate interests|legal obligation|explicit consent/g),
+        ]).toHaveLength(5);
+        await expect(privSection(page, CHAT).locator("[data-placeholder]")).toHaveCount(0);
+    },
+);
+
+Then(/^it states each keeping period \(Article 13\(2\)\(a\)\): .+$/, async ({ page }) => {
+    await expectSentences(page, CHAT, [
+        "Anthropic deletes within 30 days and keeps flagged content up to 2 years.",
+        "Our Neon table keeps the words 14 days and Neon’s history 7 days more.",
+        "LangSmith keeps its traces, which have no words, 14 days.",
+        "The IP address is not kept.",
+    ]);
+});
+
+Then(
+    /^it names no period that no record decides \(rule 1\), and gives no keeping period for the chat's daily totals .+$/,
+    async ({ page }) => {
+        const text = await sectionText(page, CHAT);
+        const periods = [...text.matchAll(/\b\d+[- ](?:days?|years?|months?)\b|\bweek\b/gi)].map(
+            (m) => m[0],
+        );
+        // Only the decided periods are named: 30 days, 2 years, 14 days, 7-day / 7 days, a week.
+        for (const period of periods)
+            expect(period).toMatch(/^(?:30 days|2 years|14 days|7[- ]days?|week)$/i);
+        expect(text).not.toMatch(/daily (?:counts|totals)[^.]*\b(?:kept|keep)\b/i);
+    },
+);
+
+// PRIV-14
+Then(
+    /^"Contact" gives (\S+@\S+), the same contact as "Who we are" \(PRIV-04\)$/,
+    async ({ page }, email: string) => {
+        await expectSentences(page, "Contact", [`You can contact us at ${email}.`]);
+        await expect(
+            privSection(page, "Contact").getByRole("link", { name: email, exact: true }),
+        ).toHaveAttribute("href", `mailto:${email}`);
+        await expect(
+            privSection(page, "Who we are").getByRole("link", { name: email }),
+        ).toBeVisible();
+    },
+);
+
+Then(
+    /^"Your rights" says you can withdraw your consent at any time: .+ to have kept words deleted$/,
+    async ({ page }) => {
+        await expectSentences(page, "Your rights", [
+            "You can withdraw your consent at any time: stop using the chat, and email",
+            "to have kept words deleted.",
+        ]);
+    },
+);
+
+Then(
+    /^it says we find a kept chat case by case: if you give enough to find it, we act on it .+$/,
+    async ({ page }) => {
+        await expectSentences(page, "Your rights", [
+            "We find a kept chat case by case: if you give enough to find it, we act on it.",
+        ]);
+    },
+);
+
+Then(
+    /^it says you have the right to complain to the ICO and links "([^"]+)" to (https:\S+) \(founder copy review.*\)$/,
+    async ({ page }, label: string, url: string) => {
+        await expectSentences(page, "Your rights", ["You have the right to complain to the ICO."]);
+        await expect(
+            privSection(page, "Your rights").getByRole("link", { name: label, exact: true }),
+        ).toHaveAttribute("href", url);
+    },
+);
+
+Then(
+    /^the other rights wording, such as access, deletion and objection, reads exactly "([^"]+)" until it is written$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, "Your rights", text, [
+            "Placeholder: other rights wording, such as access, deletion and objection",
+        ]);
+    },
+);
+
+// PRIV-15
+Then(
+    /^the sections on ChatGPT or Claude and on links to other sites link "([^"]+)" \(HOWTO-16, HOWTO-17\) and "([^"]+)", and "([^"]+)" is in the footer of every page$/,
+    async ({ page }, hostPage: string, data: string, notice: string) => {
+        // The scenario's When chose "← Back to Vestagraph", so the privacy page is opened again here.
+        await page.goto(PRIVACY);
+        await expect(
+            privSection(page, HOSTS).getByRole("link", { name: hostPage, exact: true }),
+        ).toHaveAttribute("href", "/use-in-chatgpt-or-claude");
+        await expect(
+            privSection(page, LINKS).getByRole("link", { name: data, exact: true }),
+        ).toHaveAttribute("href", "/about-the-data");
+        for (const path of ["/", PRIVACY]) {
+            await page.goto(path);
+            await expect(
+                page.getByRole("contentinfo").getByRole("link", { name: notice, exact: true }),
+            ).toHaveAttribute("href", PRIVACY);
+        }
+    },
+);
+
+// PRIV-16
+Given(
+    /^the user has opened "Privacy notice" on a phone \(390 px wide\) and on desktop$/,
+    async ({ page }) => {
+        await page.goto(PRIVACY);
+        expect([390, 1440]).toContain(page.viewportSize()?.width ?? 0);
+    },
+);
+
+Then(
+    /^every link can be reached and used in reading order, each at least 44 px tall, with the focus visible, and nothing scrolls sideways at 390 px$/,
+    async ({ page }) => {
+        const stops = keyboardStops.get(page) ?? [];
+        const reached = stops
+            .filter((stop) => stop.startsWith("A|"))
+            .map((stop) => stop.split("|")[1]);
+        const inMain = await page
+            .getByRole("main")
+            .getByRole("link")
+            .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+        expect(reached.filter((href) => href !== "outside-main")).toEqual(inMain);
+        for (const stop of stops) expect(stop, "focus indicator").toContain("focus-visible");
+        // A link inside a sentence is exempt (WCAG 2.2 SC 2.5.8, inline targets); standalone links are 44 px tall.
+        for (const control of await page
+            .getByRole("main")
+            .locator("a[href]:not(p a), button")
+            .all()) {
+            const box = await control.boundingBox();
+            expect(box?.height ?? 0, await control.innerText()).toBeGreaterThanOrEqual(44);
+        }
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+    },
+);
+
+Then(
+    /^a placeholder box is read by a screen reader as text, with its words "([^"]+)" and not hidden behind a style$/,
+    async ({ page }, text: string) => {
+        const boxes = page.getByRole("main").locator("[data-placeholder]:not([data-draft])");
+        expect(await boxes.count()).toBeGreaterThan(0);
+        for (const box of await boxes.all()) {
+            await expect(box).toHaveText(text);
+            await expect(box).not.toHaveAttribute("aria-hidden", /.*/);
+            expect(
+                await box.evaluate((el) => {
+                    const css = getComputedStyle(el);
+                    return (
+                        css.display !== "none" &&
+                        css.visibility === "visible" &&
+                        !el.querySelector("[aria-hidden]")
+                    );
+                }),
+            ).toBe(true);
+        }
+    },
+);
+
+// PRIV-17
+When('the user opens "Privacy notice"', async ({ page }) => {
+    await page.goto(PRIVACY);
+});
+
+Then(
+    /^the same sections and wording show in WCAG 2.2 AA contrast, and each placeholder is still visibly different from finished text$/,
+    async ({ page }) => {
+        const read = async () => (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+        const dark = await read();
+        for (const box of await page.locator("[data-placeholder]").all()) {
+            expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+        }
+        await page.emulateMedia({ colorScheme: "light" });
+        await page.reload();
+        expect(await read()).toBe(dark);
+        // Contrast in both themes is checked by axe in pages.spec.ts (checkPage).
+    },
+);
+
+// PRIV-18
+const MAPS = "Maps";
+
+Then(
+    /^it says the map's background tiles come from OpenFreeMap, .+ \(0059\)$/,
+    async ({ page }) => {
+        await expectSentences(page, MAPS, [
+            "The map’s background tiles come from OpenFreeMap, a map service run by a company other than us.",
+            "On a larger screen, such as a laptop or desktop computer, the map loads with your result. On a phone or other small screen, it loads only when you choose “Show map”.",
+            "When the map loads, your browser asks OpenFreeMap for the tiles for the area on screen, which is the area around the postcode you checked, so OpenFreeMap receives your IP address and that area, under its own policy.",
+        ]);
+    },
+);
+
+Then(
+    /^it says OpenFreeMap says it uses no cookies, no keys and no accounts, and its privacy policy \(read 19 Nov 2026\) says .+ \(0059\)$/,
+    async ({ page }) => {
+        await expectSentences(page, MAPS, [
+            "OpenFreeMap says it uses no cookies, no keys and no accounts. Its privacy policy (read 19 Nov 2026) says it does not store IP addresses in its access logs, that an error log may include the IP address and the address requested, that if it detects abuse or a security threat it may switch IP logging on for up to 30 days to investigate, and that server logs are deleted after 7 days (after at most 30 days for a security incident).",
+        ]);
+    },
+);
+
+Then(
+    /^it says OpenFreeMap's policy says it may use Cloudflare as a CDN, .+ \(0059\)$/,
+    async ({ page }) => {
+        await expectSentences(page, MAPS, [
+            "OpenFreeMap’s policy says it may use Cloudflare as a CDN, and that Cloudflare may collect certain information under its own privacy policy.",
+        ]);
+    },
+);
+
+Then(
+    /^our own lawful basis and retention wording read exactly "([^"]+)" .+$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, MAPS, text, [
+            "Placeholder: our own lawful basis and retention wording",
+        ]);
+    },
+);
+
+Then(/^it says that if the map cannot load, the facts still show \(MAP-27\)$/, async ({ page }) => {
+    await expectSentences(page, MAPS, ["If the map cannot load, the facts still show."]);
+});
+
+// PRIV-19
+When(
+    /^the user reads "Hosting and security", which sits after "The chat" \(PRIV-02\)$/,
+    async ({ page }) => {
+        const names = await page
+            .getByRole("main")
+            .getByRole("heading", { level: 2 })
+            .allInnerTexts();
+        expect(names.indexOf("Hosting and security")).toBe(names.indexOf("The chat") + 1);
+    },
+);
+
+Then(
+    /^it reads exactly "([^"]+)", shown as a placeholder \(PRIV-03\), and names no host, security service or retention .+$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, "Hosting and security", text, ["Placeholder"]);
+        expect(await sectionText(page, "Hosting and security")).toBe(
+            `Hosting and security Placeholder ${text}`,
+        );
+    },
+);
+
+// Reading steps: the scenario's When only names the section(s); the Thens check its words. (The single-section step is in landing.steps.ts.)
+When(/^the user reads "([^"]+)" and "([^"]+)"$/, async ({ page }, a: string, b: string) => {
+    await expect(privSection(page, a)).toBeVisible();
+    await expect(privSection(page, b)).toBeVisible();
+});
+
+// ---- Accessibility statement (A11Y-01 to A11Y-09) ----
+
+const ACCESSIBILITY = "/accessibility";
+const mainText = async (page: Page): Promise<string> =>
+    (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+
+Given('the user has opened "Accessibility"', async ({ page }) => {
+    await page.goto(ACCESSIBILITY);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+// A11Y-01
+When('the user opens "Accessibility" from the footer', async ({ page }) => {
+    await page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: "Accessibility", exact: true })
+        .click();
+});
+
+Then(
+    /^it says the aim is to meet WCAG 2\.2 level AA and links the standard \(\[([^\]]+)\]\(([^)]+)\)\)$/,
+    async ({ page }, name: string, href: string) => {
+        expect(await mainText(page)).toContain("aim is to meet WCAG 2.2 level AA");
+        await expect(
+            page.getByRole("main").getByRole("link", { name, exact: true }),
+        ).toHaveAttribute("href", href);
+    },
+);
+
+Then(/^it says "aim" or "target", not that the aim is met$/, async ({ page }) => {
+    const text = await mainText(page);
+    expect(text).toMatch(/\b(aim|target)\b/);
+    expect(text).not.toMatch(/\b(is met|are met|has been met|we meet|meets)\b/i);
+});
+
+// A11Y-02
+When("the user reads the status", async ({ page }) => {
+    await expect(page.getByRole("main")).toContainText("has not been tested yet");
+});
+
+Then(
+    /^it says Vestagraph has not been tested yet, in the words "([^"]+)"$/,
+    async ({ page }, words: string) => {
+        expect(await mainText(page)).toContain(`Vestagraph ${words}`);
+    },
+);
+
+// A11Y-03 and A11Y-05: the box reads exactly the text, labelled "Placeholder", and sits in its own section.
+When("the user looks for the test results and known issues", async ({ page }) => {
+    await expect(page.locator("[data-placeholder]").first()).toBeVisible();
+});
+
+Then(/^they read exactly "([^"]+)"$/, async ({ page }, text: string) => {
+    await expectBoxes(page, "Test results and known issues", text, ["Placeholder"]);
+});
+
+Then(
+    /^the placeholder is shown plainly as a placeholder, not as finished text, and names no tool, date, score, result or issue \(rule 1\)$/,
+    async ({ page }) => {
+        const section = privSection(page, "Test results and known issues");
+        expect(await section.innerText()).toMatch(
+            /^Test results and known issues\s+Placeholder\s+\S/,
+        );
+        const box = section.locator("[data-placeholder]");
+        await expect(box).toHaveCount(1);
+        expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+        expect(await box.innerText()).not.toMatch(/\d/);
+    },
+);
+
+// A11Y-04
+Then(
+    /^it never says the site "conforms", "complies", "is compliant", "is accessible to everyone" or "meets" WCAG, and states no conformance level as achieved$/,
+    async ({ page }) => {
+        const text = await mainText(page);
+        expect(text).not.toMatch(
+            /\b(conforms?|complies|complies with|is compliant|compliant|is accessible to everyone|meets|achieved|achieves)\b/i,
+        );
+        // The only conformance level named is the aim (A11Y-01), and every mention of it sits in the sentence that says "aim".
+        for (const sentence of text.split(/(?<=\.)\s/).filter((s) => /level AA/.test(s)))
+            expect(sentence).toMatch(/\baim\b/);
+    },
+);
+
+// A11Y-05
+When("the user looks for how to report an accessibility problem", async ({ page }) => {
+    await expect(page.locator("[data-placeholder]").last()).toBeVisible();
+});
+
+Then(
+    /^it reads exactly "([^"]+)", with no email address, form or phone number .+$/,
+    async ({ page }, text: string) => {
+        await expectBoxes(page, "Report an accessibility problem", text, ["Placeholder"]);
+        const section = privSection(page, "Report an accessibility problem");
+        await expect(section.locator("a, form, input, textarea, button")).toHaveCount(0);
+        expect(await section.innerText()).not.toMatch(/@|\d{4}/);
+    },
+);
+
+// A11Y-06
+When("the user reads the page", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+Then(
+    /^it names no regulator, no complaints procedure and no legal duty \(no record decides one; rule 1\)$/,
+    async ({ page }) => {
+        expect(await mainText(page)).not.toMatch(
+            /\b(regulator|regulators|complain|complaint|complaints|enforcement|ombudsman|equality|law|laws|legal|legally|duty|duties|act|regulations?)\b/i,
+        );
+        // The standard's own link is the page's only link out; no other link leaves the site.
+        const hrefs = await page
+            .getByRole("main")
+            .getByRole("link")
+            .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+        expect(hrefs.filter((href) => href !== "/")).toEqual(["https://www.w3.org/TR/WCAG22/"]);
+    },
+);
+
+// A11Y-07 (the When and "the landing page opens" are shared with HOW-12)
+Then(/^"([^"]+)" is in the footer of every page \(HOWTO-31\)$/, async ({ page }, name: string) => {
+    for (const path of ["/", ACCESSIBILITY, HOW, PRIVACY]) {
+        await page.goto(path);
+        await expect(
+            page.getByRole("contentinfo").getByRole("link", { name, exact: true }),
+        ).toHaveAttribute("href", ACCESSIBILITY);
+    }
+});
+
+// A11Y-08 (the keyboard When and its Then are shared with HOW-13 and PRIV-16)
+Given(
+    /^the user has opened "Accessibility" on a phone \(390 px wide\) and on desktop$/,
+    async ({ page }) => {
+        await page.goto(ACCESSIBILITY);
+        expect([390, 1440]).toContain(page.viewportSize()?.width ?? 0);
+    },
+);
+
+// A11Y-09 (the dark theme Given is shared with HOW-14)
+When('the user opens "Accessibility"', async ({ page }) => {
+    await page.goto(ACCESSIBILITY);
+});
+
+Then(
+    /^the same wording shows in WCAG 2\.2 AA contrast, and the placeholder is still visibly different from finished text$/,
+    async ({ page }) => {
+        const dark = await mainText(page);
+        expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+            "rgb(13, 17, 23)",
+        );
+        const boxes = page.locator("[data-placeholder]");
+        expect(await boxes.count()).toBeGreaterThan(0);
+        for (const box of await boxes.all()) {
+            expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+        }
+        await page.emulateMedia({ colorScheme: "light" });
+        await page.reload();
+        expect(await mainText(page)).toBe(dark);
+        // Contrast in both themes is checked by axe in pages.spec.ts (checkPage).
+    },
+);

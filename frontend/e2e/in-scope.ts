@@ -1,0 +1,64 @@
+// The `@ui` scenarios of the web app shell (#86): the single list that selects them. Each scenario title in
+// docs/specs starts with its permanent ID, and playwright-bdd puts that title into the test title, so the
+// run's `grep` is built from these IDs. The specification files stay as they are; later slices extend
+// the lists. LAND-06 (the hero's nearest places) is deferred (design "Hero places").
+
+const ids = (code: string, from: number, to: number): string[] =>
+    Array.from({ length: to - from + 1 }, (_, i) => `${code}-${String(from + i).padStart(2, "0")}`);
+
+/** Every scenario this slice must build. `in-scope.test.ts` checks each exists, is `@ui` and is not `@withdrawn`. */
+export const IN_SCOPE: readonly string[] = [
+    ...ids("LAND", 1, 5),
+    ...ids("LAND", 7, 11),
+    "LAND-13",
+    "LAND-18",
+    "LAND-19",
+    "LAND-25",
+    "LAND-26",
+    ...ids("HOW", 1, 14),
+    ...ids("PRIV", 1, 21),
+    ...ids("A11Y", 1, 9),
+];
+
+/**
+ * The in-scope scenarios whose step definitions exist so far. Only these run, so the suite stays green while
+ * the slice is built: each task that adds steps adds its IDs here (a subset of IN_SCOPE, checked by the test).
+ */
+export const IMPLEMENTED: readonly string[] = [
+    "LAND-01",
+    "LAND-02",
+    "LAND-03",
+    "LAND-04",
+    "LAND-05",
+    "LAND-08",
+    "LAND-09",
+    "LAND-10",
+    "LAND-13",
+    "LAND-18",
+    "LAND-19",
+    "LAND-25",
+    "LAND-26",
+    ...ids("HOW", 1, 14),
+    ...ids("PRIV", 1, 21),
+    ...ids("A11Y", 1, 9),
+];
+
+/**
+ * The titles of the two features, as playwright-bdd puts them in a test's full title just before the scenario's
+ * own title (checked against the feature files by in-scope.test.ts).
+ */
+export const FEATURE_TITLES: readonly string[] = [
+    "Landing",
+    "How it works, Privacy and Accessibility (the pilot's three public pages)",
+];
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * A Playwright `grep` that selects a scenario by the ID its title starts with. The ID must come straight after
+ * its feature's title, so a title that only mentions another ID (PRIV-02's mentions PRIV-19) is not selected.
+ */
+export function grepFor(scenarioIds: readonly string[]): RegExp {
+    const features = FEATURE_TITLES.map(escape).join("|");
+    return new RegExp(`(?:${features})\\s(?:\u203a\\s)?(?:${scenarioIds.join("|")})\\s`);
+}

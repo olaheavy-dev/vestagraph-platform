@@ -1,0 +1,93 @@
+import { defineConfig, devices } from "@playwright/test";
+import { defineBddProject } from "playwright-bdd";
+import { grepFor, IMPLEMENTED } from "./e2e/in-scope";
+
+const CI = Boolean(process.env.CI);
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+// Local only: a sandbox that cannot download Playwright's Chromium points this at its own Chromium. CI never sets it.
+const CHROMIUM = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+
+// The `@ui` scenarios of docs/specs, run with playwright-bdd against the production build (`next build`, then
+// the standalone server). The specification files are read in place and never edited. `make frontend-e2e` runs `bddgen` first,
+// which writes the test files into .features-gen/ (git-ignored). Only the scenarios in e2e/in-scope.ts that
+// have steps (IMPLEMENTED) run; the rest wait for the task that builds their steps. There are no screenshot
+// comparisons: pixels differ by machine.
+const FEATURES = [
+    "../docs/specs/screens/01-landing.feature",
+    "../docs/specs/pilot/public-pages.feature",
+];
+
+// Light and dark, at a phone's and a desktop's width.
+const VARIANTS = [
+    { theme: "light", width: 390 },
+    { theme: "dark", width: 390 },
+    { theme: "light", width: 1440 },
+    { theme: "dark", width: 1440 },
+] as const;
+
+export default defineConfig({
+    forbidOnly: CI,
+    retries: CI ? 1 : 0,
+    reporter: CI ? [["github"], ["list"]] : "list",
+    use: {
+        baseURL: `http://127.0.0.1:${PORT}`,
+        trace: "retain-on-failure",
+        launchOptions: CHROMIUM ? { executablePath: CHROMIUM, args: ["--no-sandbox"] } : undefined,
+    },
+    projects: [
+        ...VARIANTS.map(({ theme, width }) => ({
+            ...defineBddProject({
+                name: `${theme}-${width}`,
+                features: FEATURES,
+                featuresRoot: "../docs/specs",
+                steps: ["e2e/steps/*.ts", "e2e/support/fixtures.ts"],
+                outputDir: `.features-gen/${theme}-${width}`,
+                tags: "@ui and not @withdrawn",
+                // Scenarios without steps yet are generated but never run (the grep); one that is IMPLEMENTED but lacks a step fails.
+                missingSteps: "fail-on-run",
+            }),
+            grep: grepFor(IMPLEMENTED),
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: { width, height: 900 },
+                colorScheme: theme,
+                theme,
+                width,
+            },
+        })),
+        // The page checks (pages.spec.ts), once per page in each of the four variants.
+        ...VARIANTS.map(({ theme, width }) => ({
+            name: `pages-${theme}-${width}`,
+            testDir: "./e2e",
+            testMatch: ["pages.spec.ts"],
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: { width, height: 900 },
+                colorScheme: theme,
+                theme,
+                width,
+            },
+        })),
+        // Plain Playwright tests (not scenarios): the security headers and CSP, and the theme and text-size controls.
+        {
+            name: "plain",
+            testDir: "./e2e",
+            testMatch: ["headers.spec.ts", "theme.spec.ts"],
+            use: { ...devices["Desktop Chrome"] },
+        },
+    ],
+    webServer: {
+        // `next build`, then the standalone server as the container serves it (`next start` does not work with
+        // `output: "standalone"`); it serves .next/static only once that is copied in.
+        command:
+            "pnpm exec next build && cp -R .next/static .next/standalone/.next/ && node .next/standalone/server.js",
+        url: `http://127.0.0.1:${PORT}`,
+        env: {
+            PORT: String(PORT),
+            HOSTNAME: "127.0.0.1",
+            NEXT_TELEMETRY_DISABLED: "1",
+        },
+        reuseExistingServer: !CI,
+        timeout: 300_000,
+    },
+});

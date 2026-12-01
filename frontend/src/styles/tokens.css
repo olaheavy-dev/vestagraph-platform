@@ -35,8 +35,8 @@
  *     chip fill 5.06 (on body surfaces 5.83, on raised, as FE-31 records) (5.33 on the info status background, 5.83 on raised; the lowest status colour is error on
  *     info-bg, 6.18).
  *
- * Fonts: Bricolage Grotesque and Geist are Google Fonts under the SIL Open Font License. Record both in
- * docs/references/third-party.md when the app first loads them (stage 5).
+ * Fonts: Bricolage Grotesque, Geist and Geist Mono are under the SIL Open Font License. They are served with the
+ * app from frontend/src/fonts/ (next/font/local sets --font-loaded-display, -body and -mono; see docs/assets/README.md).
  * Tabular figures: use font-variant-numeric: tabular-nums for every figure, and check that Geist
  * supports it in the first build.
  *
@@ -115,9 +115,9 @@
   --color-map-home: #153F35;      /* only the home or postcode-centre pin is deep forest (in dark, the postcode centre is the warm hearth dot, FE-31) */
 
   /* ── Typography ───────────────────────────────────────────────── */
-  --font-family-display: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;  /* optical size set per size (opsz 12–96) */
-  --font-family-body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-family-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-family-display: var(--font-loaded-display), "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;  /* optical size set per size (opsz 12–96) */
+  --font-family-body: var(--font-loaded-body), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-mono: var(--font-loaded-mono), "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
 
   /* Type ramp: mobile-first, with a 1.25 ratio in UI sizes and an editorial jump at display */
   --font-size-xs: 0.75rem;    /* 12: captions, source lines */
