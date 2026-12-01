@@ -390,3 +390,39 @@ test("S-8: the page has no peach wash (agent's call, per tokens.css)", async ({ 
     await page.goto("/how-it-works");
     expect(await style(page, "[data-shell]", "background-image")).not.toContain("255, 241, 220");
 });
+
+test("F-3: the landing footer has 8 px between the links and the small print; an inner page has 4 px", async ({
+    page,
+}) => {
+    await page.goto("/");
+    expect(await px(page, "footer > .shell-bar", "row-gap")).toBe(8);
+    await page.goto("/how-it-works");
+    expect(await px(page, "footer > .shell-bar", "row-gap")).toBe(4);
+});
+
+test("S-7: a focused main button, field and card keep their own shadow and, in dark, add the halo", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const shadows = await page.evaluate(() => {
+        const out: Record<string, string> = {};
+        for (const cls of ["btn-primary", "field", "surface-card"]) {
+            const el = document.createElement("button");
+            el.className = cls;
+            el.textContent = "x";
+            document.body.append(el);
+            el.focus();
+            out[cls] = getComputedStyle(el).boxShadow;
+            el.remove();
+        }
+        return out;
+    });
+    const dark = await isDark(page);
+    expect(shadows["btn-primary"]).toContain("inset");
+    expect(shadows["field"]).toContain("inset");
+    expect(shadows["surface-card"]).toContain("inset");
+    for (const value of Object.values(shadows)) {
+        if (dark) expect(value).toContain("rgba(159, 211, 186, 0.18)");
+        else expect(value).not.toContain("0.18");
+    }
+});

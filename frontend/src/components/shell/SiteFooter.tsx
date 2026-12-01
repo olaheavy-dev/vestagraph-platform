@@ -7,7 +7,7 @@ import { FooterVariant } from "./HeaderVariant";
 export function SiteFooter() {
     return (
         <FooterVariant>
-            <div className="shell-bar flex flex-col gap-1">
+            <div className="shell-bar flex flex-col">
                 <nav aria-label="Footer" className="flex min-w-0 flex-wrap gap-x-6">
                     {FOOTER_LINKS.map(({ href, label }) => (
                         <Link
