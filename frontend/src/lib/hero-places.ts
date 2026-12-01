@@ -1,4 +1,5 @@
 import { HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
+import { sampleSchool } from "./sample-school";
 import type { GeneratedAreaResult } from "./fixtures/types/generated-area-result";
 import type { PostcodeArea } from "./fixtures/types/postcode-area";
 import areaResultJson from "./generated/area-result.json";
@@ -14,7 +15,6 @@ const subtypeNames: { [subtype: string]: string } = pilotTopicsJson.subtypeNames
 // from the generated files (AGENTS.md rule 2): this file types no figure. Missing data is "Not known", never zero (rule 7), and a
 // count of zero is not shown at all, so "+0" can never appear.
 const NOT_KNOWN = "Not known";
-const SAMPLE_POSTCODE = "NB1 4XY";
 
 type Record = PostcodeArea["area"][number];
 type NearbyKind =
@@ -70,8 +70,6 @@ export type HeroPlaces = {
     rows: HeroRow[];
     /** The generated "+N more nearby" count; undefined when it is zero or not known, so no "+0" line is ever drawn. */
     moreNearby: number | undefined;
-    /** The generated ring of the count (FE-97), not the drawn ring. */
-    ringDisplay: string;
     pins: HeroPin[];
     /** True when a Nearby topic of the area result is not "found": the card then must not read as complete. */
     incomplete: boolean;
@@ -89,7 +87,6 @@ export function buildHeroPlaces(
         return {
             rows: [],
             moreNearby: undefined,
-            ringDisplay: NOT_KNOWN,
             pins: [],
             incomplete: true,
         };
@@ -130,7 +127,6 @@ export function buildHeroPlaces(
     return {
         rows,
         moreNearby: more > 0 ? more : undefined,
-        ringDisplay: generated.nearbyPlaces.ringDisplay,
         pins,
         incomplete: NEARBY_TOPICS.some(
             (key) => generated.topics.find((topic) => topic.key === key)?.outcome !== "found",
@@ -138,8 +134,14 @@ export function buildHeroPlaces(
     };
 }
 
-export function heroPlaces(postcode: string = SAMPLE_POSTCODE): HeroPlaces {
-    return buildHeroPlaces(areaResult, postcodeArea, postcode);
+/** The sample area's postcode, read from the sample school's record (rule 2); undefined when the files do not hold it. */
+export function samplePostcode(): string | undefined {
+    return sampleSchool().postcode;
+}
+
+export function heroPlaces(postcode: string | undefined = samplePostcode()): HeroPlaces {
+    // With no postcode there is no area to read: the card then says "Not known" (rule 7).
+    return buildHeroPlaces(areaResult, postcodeArea, postcode ?? "");
 }
 
 // splitDistance lives in split-distance.ts, which imports no data, so the hero card (browser code) does not carry the data files.

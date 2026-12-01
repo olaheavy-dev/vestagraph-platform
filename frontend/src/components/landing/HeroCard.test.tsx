@@ -5,7 +5,6 @@ import { HeroCard } from "./HeroCard";
 const none: HeroPlaces = {
     rows: [],
     moreNearby: undefined,
-    ringDisplay: "Not known",
     pins: [],
     incomplete: true,
 };

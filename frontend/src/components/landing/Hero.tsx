@@ -2,17 +2,17 @@ import { SearchBox } from "./SearchBox";
 import { HeroLinks } from "./HeroLinks";
 import { HeroMap } from "./HeroMap";
 import { Container } from "@/components/layout/Container";
-import { heroPlaces } from "@/lib/hero-places";
+import { heroPlaces, samplePostcode } from "@/lib/hero-places";
 
 // The promise with the search box, and the sample map beside it (board Landing; LAND-01, LAND-06, LAND-07, LAND-17; founder, 30 Nov 2026,
 // W3-1: "Know what’s around a home, then decide."). Two columns from the `xl` breakpoint (the boards' 1280): the text on the left, the
 // 560 wide map panel on the right. Below that one column: headline, subline, search, links, energy block, England line, then the map.
 // The hero's postcode is the sample's; its places come from the generated files through heroPlaces (rule 2).
-const SAMPLE_POSTCODE = "NB1 4XY";
 
 // The page's first band (page.tsx) holds the hero and Data from, so the hero is not a band of its own (L-26).
 export function Hero() {
-    const places = heroPlaces(SAMPLE_POSTCODE);
+    const postcode = samplePostcode();
+    const places = heroPlaces(postcode);
     return (
         <div className="pt-4 pb-10 md:pt-8 md:pb-16">
             <Container
@@ -40,7 +40,7 @@ export function Hero() {
                     </p>
                 </div>
                 <div className="rise rise-d2">
-                    <HeroMap places={places} postcode={SAMPLE_POSTCODE} />
+                    <HeroMap places={places} postcode={postcode ?? "Not known"} />
                 </div>
             </Container>
         </div>

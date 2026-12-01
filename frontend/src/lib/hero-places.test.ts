@@ -18,6 +18,7 @@ import {
     KIND_LABEL,
     splitDistance,
     stripSyntheticSuffix,
+    samplePostcode,
 } from "./hero-places";
 
 const areaResult = areaResultJson as unknown as GeneratedAreaResult;
@@ -35,10 +36,9 @@ describe("heroPlaces", () => {
         );
     });
 
-    it("heroPlaces_sampleData_moreNearbyAndRingAreTheGeneratedValues", () => {
+    it("heroPlaces_sampleData_moreNearbyIsTheGeneratedValue", () => {
         const places = heroPlaces();
         expect(places.moreNearby).toBe(generated.nearbyPlaces.moreNearby);
-        expect(places.ringDisplay).toBe(generated.nearbyPlaces.ringDisplay);
     });
 
     it("heroPlaces_sampleData_namesAreTheRecordLabelsWithoutTheSyntheticSuffix", () => {
@@ -202,7 +202,12 @@ describe("the pins against the drawn ring", () => {
     }
     it("ringCount_usesTheGeneratedRingNotTheDrawnOne", () => {
         expect(generated.nearbyPlaces.ringMetres).toBe(800);
-        expect(heroPlaces().ringDisplay).toBe(generated.nearbyPlaces.ringDisplay);
+    });
+});
+
+describe("samplePostcode", () => {
+    it("samplePostcode_sampleData_isThePostcodeOfTheGeneratedResult", () => {
+        expect(samplePostcode()).toBe(generated.postcode);
     });
 });
 
