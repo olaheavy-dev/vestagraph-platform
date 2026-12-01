@@ -1,0 +1,139 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import postcodeArea from "@/lib/generated/postcode-area.json";
+import { AssistantArt } from "./AssistantArt";
+import { BrandMark } from "./BrandMark";
+import { ComingNextArt } from "./ComingNextArt";
+import { HERO_PIN_SLOTS, HERO_RING_CENTRE, HERO_RING_RADIUS, HeroMapArt } from "./HeroMapArt";
+import { HeroPinGlyph, Icon, ICON_NAMES, type PinCategory } from "./Icon";
+import { SchoolPinArt } from "./SchoolPinArt";
+import { StepArt } from "./StepArt";
+
+const markup = (ui: React.ReactElement) => render(ui).container.innerHTML;
+
+const ART: Record<string, React.ReactElement> = {
+    "hero desktop": <HeroMapArt variant="desktop" />,
+    "hero phone": <HeroMapArt variant="phone" />,
+    "step 1": <StepArt step={1} />,
+    "step 2": <StepArt step={2} />,
+    "step 3": <StepArt step={3} />,
+    "coming next": <ComingNextArt />,
+    assistant: <AssistantArt />,
+    "school pin": <SchoolPinArt />,
+    "brand mark": <BrandMark size={34} />,
+};
+
+describe("the board artwork is text-free (AGENTS.md rule 2)", () => {
+    for (const [name, ui] of Object.entries(ART)) {
+        it(`test_${name.replace(/ /g, "_")}_markup_hasNoTextNoImageNoHostNoDistance`, () => {
+            const html = markup(ui);
+            expect(html).not.toMatch(/<text|<image|<tspan/);
+            expect(html).not.toMatch(/href=|https?:/);
+            expect(html).not.toMatch(/\d[\d,]*\s?(m|metres|miles)\b/);
+            // Colours come from variables. The brand mark's mask is plain white and black, which is not a colour of the drawing.
+            if (name !== "brand mark") expect(html).not.toMatch(/#[0-9a-fA-F]{6}\b/);
+        });
+    }
+});
+
+describe("accessible names", () => {
+    it("test_StepArt_label_isTheAccessibleName", () => {
+        render(<StepArt step={2} label="Step two" />);
+        expect(screen.getByRole("img", { name: "Step two" })).toBeInTheDocument();
+    });
+    it("test_labelledArt_defaultLabel_isTheBoardText", () => {
+        for (const ui of [
+            <HeroMapArt key="h" variant="phone" />,
+            <ComingNextArt key="c" />,
+            <AssistantArt key="a" />,
+            <StepArt key="s" step={1} />,
+        ]) {
+            const { unmount } = render(ui);
+            expect(screen.getByRole("img")).toHaveAccessibleName();
+            unmount();
+        }
+    });
+    it("test_decorativeArt_isHiddenFromAssistiveTech", () => {
+        for (const ui of [
+            <BrandMark key="b" size={26} />,
+            <SchoolPinArt key="s" />,
+            <Icon key="i" name="chat" />,
+            <HeroPinGlyph key="p" category="bus" />,
+        ]) {
+            const { container, unmount } = render(ui);
+            expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+            expect(screen.queryByRole("img")).toBeNull();
+            unmount();
+        }
+    });
+});
+
+describe("icons", () => {
+    it.each([...ICON_NAMES])("test_Icon_%s_renders", (name) => {
+        const { container } = render(<Icon name={name} />);
+        expect(container.querySelectorAll("svg > *").length).toBeGreaterThan(0);
+    });
+    it.each([
+        "bus",
+        "rail",
+        "shop",
+        "school",
+        "park",
+        "health",
+        "pharmacy",
+        "police",
+        "worship",
+    ] as PinCategory[])("test_HeroPinGlyph_%s_renders", (category) => {
+        const { container } = render(<HeroPinGlyph category={category} />);
+        expect(container.querySelectorAll("g > *").length).toBeGreaterThan(0);
+    });
+});
+
+describe("hero pin slots", () => {
+    const records = new Map(postcodeArea.area.map((r) => [r.id, r]));
+    for (const variant of ["desktop", "phone"] as const) {
+        it(`test_HERO_PIN_SLOTS_${variant}_recordIdsExistWithADistance`, () => {
+            expect(HERO_PIN_SLOTS[variant].length).toBeGreaterThan(0);
+            for (const slot of HERO_PIN_SLOTS[variant]) {
+                const record = records.get(slot.recordId);
+                expect(record, slot.recordId).toBeDefined();
+                expect((record?.value as { distanceMetres?: number }).distanceMetres).toEqual(
+                    expect.any(Number),
+                );
+                expect(slot.x).toBeGreaterThan(0);
+                expect(slot.x).toBeLessThan(100);
+                expect(slot.y).toBeGreaterThan(0);
+                expect(slot.y).toBeLessThan(100);
+            }
+        });
+        it(`test_HERO_RING_${variant}_isInsideTheViewBox`, () => {
+            expect(HERO_RING_CENTRE[variant].x).toBeGreaterThan(HERO_RING_RADIUS[variant].rx);
+        });
+    }
+});
+
+describe("the --art-* palette", () => {
+    const css = readFileSync(join(__dirname, "../../styles/art-palette.css"), "utf8");
+    const vars = (block: string) =>
+        new Set([...block.matchAll(/(--art-[a-z0-9-]+):/g)].map((m) => m[1]));
+    const light = css.slice(css.indexOf(":root {"), css.indexOf('[data-theme="dark"]'));
+    const dark = css.slice(css.indexOf('[data-theme="dark"]'), css.indexOf("@media"));
+    const system = css.slice(css.indexOf("@media"), css.indexOf(".vga-"));
+    it("test_artPalette_everyVariableIsDefinedInLightAndBothDarkBlocks", () => {
+        const used = new Set([...css.matchAll(/var\((--art-[a-z0-9-]+)\)/g)].map((m) => m[1]));
+        expect(used.size).toBeGreaterThan(50);
+        const [l, d, s] = [vars(light), vars(dark), vars(system)];
+        for (const v of used) {
+            expect(l.has(v), `light ${v}`).toBe(true);
+            expect(d.has(v), `dark ${v}`).toBe(true);
+            expect(s.has(v), `system dark ${v}`).toBe(true);
+        }
+    });
+    it("test_globalsCss_importsTheArtPalette", () => {
+        expect(readFileSync(join(__dirname, "../../app/globals.css"), "utf8")).toContain(
+            "art-palette.css",
+        );
+    });
+});
