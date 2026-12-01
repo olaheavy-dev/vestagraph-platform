@@ -14,7 +14,9 @@ import {
     buildHeroPlaces,
     categoryLabel,
     heroPlaces,
+    heroSources,
     KIND_LABEL,
+    splitDistance,
     stripSyntheticSuffix,
 } from "./hero-places";
 
@@ -168,5 +170,29 @@ describe("the pins against the drawn ring", () => {
     it("ringCount_usesTheGeneratedRingNotTheDrawnOne", () => {
         expect(generated.nearbyPlaces.ringMetres).toBe(800);
         expect(heroPlaces().ringDisplay).toBe(generated.nearbyPlaces.ringDisplay);
+    });
+});
+
+describe("heroSources", () => {
+    it("heroSources_theSampleRows_isEachShortSourceNameOnce", () => {
+        const ids = heroPlaces().rows.map((r) => r.recordId);
+        expect(heroSources(ids).map((s) => s.name)).toEqual([
+            "NaPTAN",
+            "OpenStreetMap",
+            "Department for Education",
+        ]);
+    });
+    it("heroSources_unknownRecord_givesNoStamp", () => {
+        expect(heroSources(["NOT-A-RECORD"])).toEqual([]);
+    });
+});
+
+describe("splitDistance", () => {
+    it("splitDistance_generatedDisplays_splitIntoNumberAndUnit", () => {
+        expect(splitDistance("120 m")).toEqual({ value: "120", unit: "m" });
+        expect(splitDistance("1,300 m")).toEqual({ value: "1,300", unit: "m" });
+    });
+    it("splitDistance_otherShape_isUndefined", () => {
+        expect(splitDistance("Not known")).toBeUndefined();
     });
 });

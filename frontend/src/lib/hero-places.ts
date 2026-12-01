@@ -1,5 +1,5 @@
 import { HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
-import type { PinCategory } from "@/components/art/Icon";
+import type { IconName, PinCategory } from "@/components/art/Icon";
 import type { GeneratedAreaResult } from "./fixtures/types/generated-area-result";
 import type { PostcodeArea } from "./fixtures/types/postcode-area";
 import areaResultJson from "./generated/area-result.json";
@@ -139,4 +139,27 @@ export function buildHeroPlaces(
 
 export function heroPlaces(postcode: string = SAMPLE_POSTCODE): HeroPlaces {
     return buildHeroPlaces(areaResult, postcodeArea, postcode);
+}
+
+/** The short source names the "Data from" wall uses (founder, 30 Nov 2026, W3-3), by the kind of record; each with its source icon. */
+const SOURCE_STAMP: Readonly<{ [topic: string]: { name: string; icon: IconName } }> = {
+    "transport-stop": { name: "NaPTAN", icon: "source-stop" },
+    school: { name: "Department for Education", icon: "source-education" },
+    amenity: { name: "OpenStreetMap", icon: "source-map" },
+};
+
+/** The source stamps for some records, each once, in the order they first appear. A kind with no stamp gives none (nothing is invented). */
+export function heroSources(recordIds: readonly string[]): { name: string; icon: IconName }[] {
+    const topics = new Map(postcodeArea.area.map((record) => [record.id, record.topic]));
+    const stamps = recordIds.flatMap((id) => {
+        const stamp = SOURCE_STAMP[topics.get(id) ?? ""];
+        return stamp === undefined ? [] : [stamp];
+    });
+    return stamps.filter((stamp, i) => stamps.findIndex((s) => s.name === stamp.name) === i);
+}
+
+/** A generated distance such as "1,300 m" split into its number and unit, so the card can set the unit smaller; undefined if it has another shape. */
+export function splitDistance(display: string): { value: string; unit: string } | undefined {
+    const match = /^([\d,.]+)\s?(km|m)$/.exec(display);
+    return match === null ? undefined : { value: match[1]!, unit: match[2]! };
 }
