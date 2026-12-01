@@ -59,6 +59,8 @@ describe("HowToReadAResult", () => {
             expect(items[index]).toHaveTextContent(text);
             expect(items[index]?.textContent).toContain(String(index + 1));
         });
+        // Callout 2 says there is no overall score: marked as a statement of what we never do (rule 4).
+        expect(items[1]?.querySelector("[data-never-statement]")).not.toBeNull();
         // Callout 4 holds no link of its own (LAND-13).
         expect(items[3]?.querySelector("a")).toBeNull();
     });

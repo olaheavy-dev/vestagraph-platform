@@ -186,7 +186,12 @@ export function HowToReadAResult() {
                                     <Marker n={n} />
                                     <div className="flex min-w-0 flex-col gap-0.5">
                                         <span className="text-base font-medium">{title}</span>
-                                        <span className="text-sm leading-normal text-(--color-text-secondary)">
+                                        {/* Callout 2 says Vestagraph gives no overall score: a statement of what it never does, the one
+                                            place the verdict-words check allows the word (rule 4; HOW-05). */}
+                                        <span
+                                            {...(n === 2 ? { "data-never-statement": "" } : {})}
+                                            className="text-sm leading-normal text-(--color-text-secondary)"
+                                        >
                                             {text}
                                         </span>
                                     </div>
