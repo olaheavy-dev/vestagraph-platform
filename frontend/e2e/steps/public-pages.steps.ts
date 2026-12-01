@@ -1304,10 +1304,11 @@ Then(
     /^it says the aim is to meet WCAG 2\.2 level AA and links the standard \(\[([^\]]+)\]\(([^)]+)\)\)$/,
     async ({ page }, name: string, href: string) => {
         expect(await mainText(page)).toMatch(/aim\b.*\bis to meet WCAG 2\.2 level AA/);
-        // The link's accessible name is its visible name plus ", opens in a new tab".
-        const link = page
-            .getByRole("main")
-            .getByRole("link", { name: `${name}, opens in a new tab`, exact: true });
+        // The link's accessible name is its visible name exactly, then ", opens in a new tab" (the browser puts a space before the comma).
+        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const link = page.getByRole("main").getByRole("link", {
+            name: new RegExp(`^${escaped}\\s*, opens in a new tab$`),
+        });
         await expect(link).toHaveAttribute("href", href);
         await expect(link).toContainText(name);
     },
