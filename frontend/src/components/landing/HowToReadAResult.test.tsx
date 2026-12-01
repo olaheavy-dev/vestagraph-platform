@@ -57,10 +57,10 @@ describe("HowToReadAResult", () => {
         CALLOUTS.forEach(([title, text], index) => {
             expect(items[index]).toHaveTextContent(title);
             expect(items[index]).toHaveTextContent(text);
-            expect(items[index].textContent).toContain(String(index + 1));
+            expect(items[index]?.textContent).toContain(String(index + 1));
         });
         // Callout 4 holds no link of its own (LAND-13).
-        expect(items[3].querySelector("a")).toBeNull();
+        expect(items[3]?.querySelector("a")).toBeNull();
     });
 
     it("has no How we got this row inside the sample card (LAND-13)", () => {
