@@ -1,4 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { sampleSchool } from "@/lib/sample-school";
 import { DisplayPanel } from "./DisplayPanel";
 
 function press(el: HTMLElement, key: string) {
@@ -7,7 +10,7 @@ function press(el: HTMLElement, key: string) {
 }
 
 function open() {
-    render(<DisplayPanel />);
+    render(<DisplayPanel preview={sampleSchool().distance} />);
     const button = screen.getByRole("button", { name: "Display: theme and text size" });
     button.focus(); // a real click focuses the button; fireEvent does not
     fireEvent.click(button);
@@ -90,6 +93,106 @@ describe("DisplayPanel", () => {
         for (const radio of screen.getAllByRole("radio")) {
             expect(radio.className).toContain("min-h-11");
             expect(radio.className).toContain("min-w-11");
+        }
+    });
+
+    it("shows the half-circle icon beside the visible word Display (H-5)", () => {
+        render(<DisplayPanel />);
+        const button = screen.getByRole("button", { name: "Display: theme and text size" });
+        expect(button).toHaveTextContent("Display");
+        expect(button.querySelector("svg circle")).not.toBeNull();
+        expect(button.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("shows the hint, the preview from the data and the corrected note (W7-1, D-3, DW-2)", () => {
+        open();
+        const dialog = screen.getByRole("dialog", { name: "Display" });
+        expect(
+            within(dialog).getByText("Device follows your phone or computer’s setting."),
+        ).toBeInTheDocument();
+        expect(
+            within(dialog).getByText(
+                "For now these choices last until you close or reload the page. Remembering them needs a privacy check first.",
+            ),
+        ).toBeInTheDocument();
+        const preview = within(dialog).getByText(/^Preview:/);
+        expect(preview).toHaveTextContent(`Preview: ${sampleSchool().distance}`);
+    });
+
+    it("shows 'Not known' when the data has no preview figure (rule 7, never a blank or zero)", () => {
+        render(<DisplayPanel />);
+        fireEvent.click(screen.getByRole("button", { name: "Display: theme and text size" }));
+        expect(screen.getByText(/^Preview:/)).toHaveTextContent("Preview: Not known");
+    });
+
+    it("sets the legends at 16 px and 600 (D-2)", () => {
+        open();
+        for (const name of ["Theme", "Text size"]) {
+            const legend = screen.getByText(name, { selector: "span" });
+            expect(legend.className).toContain("text-base");
+            expect(legend.className).toContain("font-semibold");
+        }
+    });
+
+    it("sets the hint in the tertiary text colour and the preview at 22 px (board details)", () => {
+        open();
+        const hint = screen.getByText("Device follows your phone or computer’s setting.");
+        expect(hint.className).toContain("text-(--color-text-tertiary)");
+        const figure = screen.getByText(`${sampleSchool().distance}`, { selector: "span" });
+        expect(figure.className).toContain("text-[1.375rem]");
+    });
+
+    it("marks the selected option with data-selected", () => {
+        open();
+        expect(screen.getByRole("radio", { name: "Device" })).toHaveAttribute("data-selected");
+        expect(screen.getByRole("radio", { name: "Light" })).not.toHaveAttribute("data-selected");
+    });
+});
+
+describe("DisplayPanel below md (D-1, DW-1)", () => {
+    beforeEach(() => {
+        vi.stubGlobal("matchMedia", (query: string) => ({
+            matches: false, // min-width: 48rem does not match: a phone
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+        }));
+    });
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it("opens a bottom sheet with a visible Display heading and a Close button", () => {
+        open();
+        const dialog = screen.getByRole("dialog", { name: "Display" });
+        expect(within(dialog).getByRole("heading", { name: "Display" })).toBeVisible();
+        expect(within(dialog).getByRole("button", { name: "Close" })).toBeInTheDocument();
+        expect(within(dialog).getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
+    });
+
+    it("closes with the Close button and returns focus to the Display button", () => {
+        const button = open();
+        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(button).toHaveFocus();
+    });
+
+    it("closes with Escape and returns focus to the Display button", () => {
+        const button = open();
+        press(screen.getByRole("dialog"), "Escape");
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(button).toHaveFocus();
+    });
+});
+
+describe("client shell files (bundle size)", () => {
+    it("never import sample-school, so its data stays out of every page's browser code", () => {
+        const dir = __dirname;
+        for (const file of readdirSync(dir)) {
+            if (!/\.tsx?$/.test(file) || /\.test\./.test(file)) continue;
+            const source = readFileSync(join(dir, file), "utf8");
+            if (!/^["']use client["']/.test(source)) continue;
+            expect(source, file).not.toMatch(/sample-school/);
         }
     });
 });

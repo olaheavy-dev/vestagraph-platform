@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/art/BrandMark";
+import { sampleSchool } from "@/lib/sample-school";
 import { DisplayChoicesProvider } from "./DisplayChoices";
 import { DisplayPanel } from "./DisplayPanel";
 import { HeaderVariant } from "./HeaderVariant";
@@ -12,7 +13,7 @@ import { PhoneMenu } from "./PhoneMenu";
 // `data-variant`, which HeaderVariant sets from the path.
 export function SiteHeader() {
     return (
-        <DisplayChoicesProvider>
+        <DisplayChoicesProvider preview={sampleSchool().distance}>
             <HeaderVariant>
                 <div className="shell-bar">
                     <Link

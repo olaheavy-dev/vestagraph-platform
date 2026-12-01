@@ -8,7 +8,7 @@ export type PinCategory =
     "bus" | "rail" | "shop" | "school" | "park" | "health" | "pharmacy" | "police" | "worship";
 
 /** One icon from the board's set: 24 point grid, 1.75 stroke in the surrounding text colour. Decorative. */
-export function Icon({ name, size = 18 }: { name: IconName; size?: 14 | 18 | 22 | 24 }) {
+export function Icon({ name, size = 18 }: { name: IconName; size?: 14 | 16 | 18 | 22 | 24 }) {
     const Glyph = GLYPHS[name];
     return (
         <svg
