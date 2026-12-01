@@ -3,7 +3,8 @@ import { BrandMarkSlot } from "./BrandMarkSlot";
 import { DisplayChoicesProvider } from "./DisplayChoices";
 import { DisplayPanel } from "./DisplayPanel";
 import { HeaderVariant } from "./HeaderVariant";
-import { MAIN_LINKS, PhoneMenu } from "./PhoneMenu";
+import { MAIN_LINKS } from "./nav-links";
+import { PhoneMenu } from "./PhoneMenu";
 
 // The glass header (board H-1 to H-6). The brand link is named "Vestagraph home" (founder, 30 Nov 2026) and holds the mark
 // and the wordmark. The landing adds a "Main" nav from `md` and a round Menu button below it (the Menu holds the same links

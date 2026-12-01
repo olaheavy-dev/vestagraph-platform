@@ -3,12 +3,7 @@
 import Link from "next/link";
 import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { DisplayControls } from "./DisplayChoices";
-
-/** The two links of the landing's main navigation (board H-3); the phone Menu holds the same two. */
-export const MAIN_LINKS: readonly { href: string; label: string }[] = [
-    { href: "/how-it-works", label: "How it works" },
-    { href: "/about-the-data", label: "About the data" },
-];
+import { MAIN_LINKS } from "./nav-links";
 
 /**
  * The landing's round "Menu" button on phones (board H-4; founder, 30 Nov 2026, "Nav links + Display (Recommended)"). It opens
