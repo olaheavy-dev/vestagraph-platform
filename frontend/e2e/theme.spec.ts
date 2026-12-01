@@ -76,13 +76,25 @@ test("at 320 px wide and the Larger text size the header does not scroll sideway
     await page.getByRole("radio", { name: "Larger" }).click();
     const { overflow, culprits } = await page.evaluate(() => {
         const width = document.documentElement.clientWidth;
+        const clips = (el: Element) => ["hidden", "clip"].includes(getComputedStyle(el).overflowX);
+        // The right edge an element may reach: the viewport, or the nearest ancestor that clips its overflow (text cut off at a
+        // clipping edge is as unreadable as text past the screen's edge).
+        const limit = (el: Element) => {
+            for (let a = el.parentElement; a !== null && a !== document.body; a = a.parentElement) {
+                if (clips(a)) return Math.min(width, a.getBoundingClientRect().right);
+            }
+            return width;
+        };
         const culprits = [...document.querySelectorAll("body *")]
+            // A drawing's shapes are clipped by its panel on purpose; only text and controls are checked.
+            .filter((el) => el.closest("svg") === null)
             .map((el) => ({ el, right: el.getBoundingClientRect().right }))
-            // Past the edge, or holding text wider than its own box (visually hidden 1 px elements excluded).
+            // Past the edge it may reach, or holding text wider than its own box (visually hidden 1 px elements, and boxes that
+            // clip a drawing on purpose, excluded).
             .filter(
                 ({ el, right }) =>
-                    right > width + 0.5 ||
-                    (el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1),
+                    right > limit(el) + 0.5 ||
+                    (!clips(el) && el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1),
             )
             .map(
                 ({ el, right }) =>

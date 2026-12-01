@@ -11,7 +11,7 @@ import { UseInChatGptOrClaude } from "@/components/landing/UseInChatGptOrClaude"
 
 // The landing, in the order of the information architecture and the boards' bands (L-26): the promise with the search box and
 // Data from, on the page colour (the shell paints the radiance behind them); a cream band with How it works and the street
-// photo; How to read a result; Use in ChatGPT or Claude; and a cream band with Coming next and Questions. The hero map waits.
+// photo; How to read a result; Use in ChatGPT or Claude; and a cream band with Coming next and Questions.
 export default function Home() {
     return (
         <>
