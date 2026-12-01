@@ -38,7 +38,7 @@ export function PhotoBand({
     return (
         <figure
             style={style}
-            className={`relative m-0 h-(--photo-h) overflow-hidden rounded-(--border-radius-lg) md:h-(--photo-h-md) ${radius === "xl" ? "md:rounded-(--border-radius-xl)" : ""} ${className}`}
+            className={`relative m-0 h-(--photo-h) overflow-hidden rounded-(--border-radius-lg) bg-(--color-bg-tint-sage) md:h-(--photo-h-md) ${radius === "xl" ? "md:rounded-(--border-radius-xl)" : ""} ${className}`}
         >
             <picture>
                 <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
