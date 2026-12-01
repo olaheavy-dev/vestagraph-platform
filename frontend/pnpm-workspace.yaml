@@ -7,7 +7,9 @@ minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
 allowBuilds:
   unrs-resolver: false
-# sharp (Next.js's optional image optimiser) is not installed: it pulls in libvips, which is
-# LGPL-3.0-or-later (register line BE-47). next.config.ts turns the optimiser off to match.
+# sharp is a build-only dev tool (register line BE-48): frontend/package.json lists it as a devDependency and
+# frontend/scripts/resize-images.mjs (`make resize-images`) uses it by hand. Next.js's own optional use of sharp (the
+# on-the-fly image optimiser) stays off: images.unoptimized is true in next.config.ts, nothing under src/ imports sharp,
+# and its LGPL-3.0-or-later libvips is never bundled (register lines BE-47 and BE-48).
 ignoredOptionalDependencies:
   - sharp

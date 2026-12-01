@@ -22,8 +22,8 @@ export const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
     // The container ships the minimal standalone server (`node server.js`).
     output: "standalone",
-    // No image optimiser: it needs sharp (libvips, LGPL), which is not installed (register line BE-47).
-    // Resize images at build time if ever needed.
+    // No image optimiser: it needs sharp (libvips, LGPL) at run time, and the app never loads it (register line BE-47).
+    // Web-sized photos are made by hand with sharp as a dev tool (`make resize-images`, register line BE-48).
     images: { unoptimized: true },
     // No X-Powered-By: it tells a scanner which framework to try.
     poweredByHeader: false,
