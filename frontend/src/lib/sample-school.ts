@@ -22,6 +22,8 @@ function textField(value: unknown, key: string): string | undefined {
 const SCHOOL_ID = "NB1-4XY-AREA-SCHOOL-1";
 // The key that picks the outcome row out of the inspection record; the words shown are the record's own.
 const QUALITY_AREA = "Quality of education";
+/** The words of the quality row's label, for the card to show when the data holds no judgement ("Not known"). */
+export const QUALITY_LABEL = QUALITY_AREA;
 
 const MONTHS = [
     "January",

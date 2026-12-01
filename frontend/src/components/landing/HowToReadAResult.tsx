@@ -3,7 +3,8 @@ import { SchoolPinArt } from "@/components/art/SchoolPinArt";
 import { IconTile } from "@/components/layout/IconTile";
 import { Container } from "@/components/layout/Container";
 import { SectionHeader } from "@/components/layout/SectionHeader";
-import { sampleSchool } from "@/lib/sample-school";
+import { stripSyntheticSuffix } from "@/lib/hero-places";
+import { QUALITY_LABEL, sampleSchool } from "@/lib/sample-school";
 
 // "How to read a result" (LAND-09, LAND-13, FE-36; board L-15 to L-17, LW-6 to LW-11; founder's answer W5-1, 30 Nov 2026): the
 // Schools card from the sample data with four numbered callouts. Every figure and the school's quality judgement and source come
@@ -17,7 +18,7 @@ import { sampleSchool } from "@/lib/sample-school";
 // the composition is in rem, so it scales as one piece.
 const NOT_KNOWN = "Not known";
 
-const CALLOUTS: readonly { n: number; title: string; text: string }[] = [
+const CALLOUTS: readonly { n: number; title: string; text: string; never?: string }[] = [
     {
         n: 1,
         title: "Straight-line distance",
@@ -26,7 +27,8 @@ const CALLOUTS: readonly { n: number; title: string; text: string }[] = [
     {
         n: 2,
         title: "When it was inspected",
-        text: "The date shows how old the judgement is. No made-up overall score.",
+        text: "The date shows how old the judgement is.",
+        never: "No made-up overall score.",
     },
     {
         n: 3,
@@ -75,81 +77,95 @@ export function HowToReadAResult() {
                 </div>
                 <div className="rise rise-d2 @container">
                     <div className="relative mt-12 flex flex-col gap-6 @min-[72rem]:mt-0 @min-[72rem]:block @min-[72rem]:h-[31.25rem] @min-[72rem]:w-[72rem]">
-                        <div
-                            data-school-pin
-                            className="absolute -top-21 right-2 z-0 w-35 @min-[72rem]:top-[0.25rem] @min-[72rem]:right-auto @min-[72rem]:left-[46.75rem]"
-                        >
-                            <SchoolPinArt />
-                        </div>
-                        <article
-                            aria-labelledby="sample-schools"
-                            className="surface-card relative z-1 w-full max-w-[32.5rem] overflow-hidden @min-[72rem]:absolute @min-[72rem]:top-[5.625rem] @min-[72rem]:left-[19.75rem]"
-                        >
-                            <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 md:px-6 @min-[72rem]:h-16 @min-[72rem]:py-0">
-                                <div className="flex items-center gap-2">
-                                    <h3 id="sample-schools" className="text-lg font-medium">
-                                        Schools
-                                    </h3>
-                                    <span className="rounded-md border border-(--color-border-complement) px-2 py-0.5 text-xs font-medium text-(--color-accent-complement)">
-                                        Sample
-                                    </span>
-                                </div>
-                                {school.postcode === undefined ? null : (
-                                    <span className="text-xs text-(--color-text-tertiary)">
-                                        Around {school.postcode} · sample
-                                    </span>
-                                )}
+                        {/* Stacked, the pin sits against the card's own width (its top-right corner); wide, this wrapper drops out
+                            (display: contents) and both are placed on the board's 72rem composition. */}
+                        <div className="relative w-full max-w-[32.5rem] @min-[72rem]:contents">
+                            <div
+                                data-school-pin
+                                className="absolute -top-21 right-2 z-0 w-35 @min-[72rem]:top-[0.25rem] @min-[72rem]:right-auto @min-[72rem]:left-[46.75rem]"
+                            >
+                                <SchoolPinArt />
                             </div>
-                            <div className="flex flex-col gap-3 border-t border-(--color-divider) px-4 py-3 md:px-6 md:py-5">
-                                <div className="flex min-h-14 items-center gap-3">
-                                    <IconTile icon="school" radius={12} iconSize={22} />
-                                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                        <span className="text-base leading-[1.375rem] font-medium [overflow-wrap:anywhere]">
-                                            {school.name ?? NOT_KNOWN}
-                                        </span>
-                                        <span className="flex items-center gap-2 text-xs leading-[1.0625rem] text-(--color-text-tertiary)">
-                                            {school.inspected ?? NOT_KNOWN}
-                                            <Marker n={2} inCard />
+                            <article
+                                aria-labelledby="sample-schools"
+                                className="surface-card relative z-1 w-full max-w-[32.5rem] overflow-hidden @min-[72rem]:absolute @min-[72rem]:top-[5.625rem] @min-[72rem]:left-[19.75rem]"
+                            >
+                                <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 md:px-6 @min-[72rem]:h-16 @min-[72rem]:py-0">
+                                    <div className="flex items-center gap-2">
+                                        <h3 id="sample-schools" className="text-lg font-medium">
+                                            Schools
+                                        </h3>
+                                        <span className="rounded-md border border-(--color-border-complement) px-2 py-0.5 text-xs font-medium text-(--color-accent-complement)">
+                                            Sample
                                         </span>
                                     </div>
-                                    <span className="flex flex-none items-center gap-2">
-                                        <span className="text-base font-semibold [font-variant-numeric:tabular-nums]">
-                                            {school.distance ?? NOT_KNOWN}
+                                    {school.postcode === undefined ? null : (
+                                        <span className="text-xs text-(--color-text-tertiary)">
+                                            Around {school.postcode} · sample
                                         </span>
-                                        <Marker n={1} inCard />
-                                    </span>
-                                </div>
-                                <div
-                                    data-well
-                                    className="flex min-h-[2.875rem] items-center justify-between gap-3 rounded-[10px] bg-(--color-bg-tertiary) px-3 text-sm md:px-4"
-                                >
-                                    {school.quality === undefined ? (
-                                        <span>{NOT_KNOWN}</span>
-                                    ) : (
-                                        <>
-                                            <span className="text-(--color-text-secondary)">
-                                                {school.quality.label}
-                                            </span>
-                                            <span className="font-medium">
-                                                {school.quality.value}
-                                            </span>
-                                        </>
                                     )}
                                 </div>
-                            </div>
-                            <div className="flex items-center justify-between gap-2 border-t border-(--color-divider) px-4 py-4 md:px-6">
-                                <span
-                                    data-stamp
-                                    className="inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 text-xs leading-[1.4] font-medium text-(--color-text-tertiary)"
-                                >
-                                    <Icon name="document" size={14} />
-                                    <span className="[overflow-wrap:anywhere]">
-                                        {school.inspectionSourceName ?? NOT_KNOWN}
+                                <div className="flex flex-col gap-3 border-t border-(--color-divider) px-4 py-3 md:px-6 md:py-5">
+                                    <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1">
+                                        <IconTile icon="school" radius={12} iconSize={22} />
+                                        <div className="flex min-w-[min(100%,9rem)] flex-1 basis-[9rem] flex-col gap-0.5">
+                                            <span
+                                                data-school-name
+                                                className="text-base leading-[1.375rem] font-medium break-words"
+                                            >
+                                                {school.name === undefined
+                                                    ? NOT_KNOWN
+                                                    : stripSyntheticSuffix(school.name)}
+                                            </span>
+                                            <span className="flex items-center gap-2 text-xs leading-[1.0625rem] text-(--color-text-tertiary)">
+                                                {school.inspected ?? NOT_KNOWN}
+                                                <Marker n={2} inCard />
+                                            </span>
+                                        </div>
+                                        <span className="flex flex-none items-center gap-2">
+                                            <span className="text-base font-semibold [font-variant-numeric:tabular-nums]">
+                                                {school.distance ?? NOT_KNOWN}
+                                            </span>
+                                            <Marker n={1} inCard />
+                                        </span>
+                                    </div>
+                                    <div
+                                        data-well
+                                        className="flex min-h-[2.875rem] items-center justify-between gap-3 rounded-[10px] bg-(--color-bg-tertiary) px-3 text-sm md:px-4"
+                                    >
+                                        {school.quality === undefined ? (
+                                            <>
+                                                <span className="text-(--color-text-secondary)">
+                                                    {QUALITY_LABEL}
+                                                </span>
+                                                <span className="font-medium">{NOT_KNOWN}</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="text-(--color-text-secondary)">
+                                                    {school.quality.label}
+                                                </span>
+                                                <span className="font-medium">
+                                                    {school.quality.value}
+                                                </span>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 border-t border-(--color-divider) px-4 py-4 md:px-6">
+                                    <span
+                                        data-stamp
+                                        className="inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 text-xs leading-[1.4] font-medium text-(--color-text-tertiary)"
+                                    >
+                                        <Icon name="document" size={14} />
+                                        <span className="[overflow-wrap:anywhere]">
+                                            {school.inspectionSourceName ?? NOT_KNOWN}
+                                        </span>
                                     </span>
-                                </span>
-                                <Marker n={3} inCard />
-                            </div>
-                        </article>
+                                    <Marker n={3} inCard />
+                                </div>
+                            </article>
+                        </div>
                         <svg
                             data-leaders
                             aria-hidden="true"
@@ -174,10 +190,11 @@ export function HowToReadAResult() {
                             </g>
                         </svg>
                         <ol
+                            role="list"
                             aria-labelledby="how-to-read"
                             className="z-2 m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 md:gap-x-8 @min-[72rem]:absolute @min-[72rem]:inset-0"
                         >
-                            {CALLOUTS.map(({ n, title, text }) => (
+                            {CALLOUTS.map(({ n, title, text, never }) => (
                                 <li
                                     key={n}
                                     data-callout={n}
@@ -186,13 +203,17 @@ export function HowToReadAResult() {
                                     <Marker n={n} />
                                     <div className="flex min-w-0 flex-col gap-0.5">
                                         <span className="text-base font-medium">{title}</span>
-                                        {/* Callout 2 says Vestagraph gives no overall score: a statement of what it never does, the one
-                                            place the verdict-words check allows the word (rule 4; HOW-05). */}
-                                        <span
-                                            {...(n === 2 ? { "data-never-statement": "" } : {})}
-                                            className="text-sm leading-normal text-(--color-text-secondary)"
-                                        >
-                                            {text}
+                                        {/* Callout 2's second sentence says Vestagraph gives no overall score: a statement of what it
+                                            never does, marked so the verdict-words check allows the word there (rule 4; HOW-05 has
+                                            more on How it works). Only that sentence is marked. */}
+                                        <span className="text-sm leading-normal text-(--color-text-secondary)">
+                                            <span>{text}</span>
+                                            {never === undefined ? null : (
+                                                <>
+                                                    {" "}
+                                                    <span data-never-statement>{never}</span>
+                                                </>
+                                            )}
                                         </span>
                                     </div>
                                 </li>

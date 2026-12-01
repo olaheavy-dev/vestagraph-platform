@@ -3,6 +3,7 @@ import { vi } from "vitest";
 
 // When the data holds nothing, the card says "Not known": never blank, never a favourable value (rule 7).
 vi.mock("@/lib/sample-school", () => ({
+    QUALITY_LABEL: "Quality of education",
     sampleSchool: () => ({
         name: undefined,
         distance: undefined,
@@ -23,7 +24,9 @@ describe("HowToReadAResult with no data", () => {
         const card = screen.getByRole("article", { name: /schools/i });
         // name, inspected, distance, quality and source
         expect(within(card).getAllByText("Not known")).toHaveLength(5);
-        expect(card.querySelector("[data-well]")).toHaveTextContent("Not known");
+        expect(card.querySelector("[data-well]")).toHaveTextContent(
+            /Quality of education\s*Not known/,
+        );
         expect(card.querySelector("[data-stamp]")).toHaveTextContent("Not known");
     });
 });

@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { stripSyntheticSuffix } from "@/lib/hero-places";
 import { sampleSchool } from "@/lib/sample-school";
 import { HowToReadAResult } from "./HowToReadAResult";
 
@@ -36,7 +37,12 @@ describe("HowToReadAResult", () => {
         render(<HowToReadAResult />);
         const school = sampleSchool();
         const card = screen.getByRole("article", { name: /schools/i });
-        expect(within(card).getByText(school.name!)).toBeInTheDocument();
+        // The name is shown without the data's "(synthetic)" tag (R29); the stamp's own words say "Synthetic sample".
+        expect(school.name).toMatch(/\(synthetic\)/);
+        const name = card.querySelector("[data-school-name]");
+        expect(name).toHaveTextContent(stripSyntheticSuffix(school.name!));
+        expect(name?.textContent).not.toMatch(/synthetic/i);
+        expect(sampleSchool().name).toMatch(/\(synthetic\)/);
         expect(within(card).getByText(school.inspected!)).toBeInTheDocument();
         expect(within(card).getByText(school.distance!)).toBeInTheDocument();
         const well = card.querySelector("[data-well]");
@@ -59,10 +65,20 @@ describe("HowToReadAResult", () => {
             expect(items[index]).toHaveTextContent(text);
             expect(items[index]?.textContent).toContain(String(index + 1));
         });
-        // Callout 2 says there is no overall score: marked as a statement of what we never do (rule 4).
-        expect(items[1]?.querySelector("[data-never-statement]")).not.toBeNull();
+        // Callout 2 says there is no overall score: only that sentence is marked as a statement of what we never do (rule 4).
+        const never = items[1]?.querySelectorAll("[data-never-statement]");
+        expect(never).toHaveLength(1);
+        expect(never?.[0]?.textContent).toBe("No made-up overall score.");
+        for (const other of [0, 2, 3]) {
+            expect(items[other]?.querySelector("[data-never-statement]")).toBeNull();
+        }
         // Callout 4 holds no link of its own (LAND-13).
         expect(items[3]?.querySelector("a")).toBeNull();
+    });
+
+    it("lists the callouts as a list for every screen reader", () => {
+        const { container } = render(<HowToReadAResult />);
+        expect(container.querySelector("ol")).toHaveAttribute("role", "list");
     });
 
     it("has no How we got this row inside the sample card (LAND-13)", () => {
