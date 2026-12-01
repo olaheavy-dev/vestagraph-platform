@@ -44,7 +44,7 @@
 |---|---|---|
 | 0 | T0 | `docs/decisions/README.md` (outcome lines), `.design/prototype/INFORMATION_ARCHITECTURE.md` and feature-file comments where approved words are quoted, this plan's decision appendix |
 | 1 | T1 | `packages/vestagraph-area/**`, `packages/fixtures/{schema/generated-area-result.schema.json,test-cases/hero-places.json,test-cases/README.md,generated/area-result.json}`, `packages/vestagraph-api/{openapi.json,src/vestagraph_api/contract_schemas.json,tests/*}`, `packages/vestagraph-generator/tests/*`, `frontend/src/lib/generated/area-result.json`, `frontend/src/lib/fixtures/types/generated-area-result.d.ts`, `docs/decisions/README.md` (FE-95 amendment) |
-| 1 | T2 | `docs/assets/README.md`, `frontend/src/components/art/**`, `frontend/src/styles/art-palette.css`, `frontend/public/photos/**`, `frontend/scripts/resize-photo.mjs`, one `@import` line in `frontend/src/app/globals.css` |
+| 1 | T2 | `docs/assets/README.md`, `frontend/src/components/art/**`, `frontend/src/styles/art-palette.css`, `frontend/public/images/**`, `frontend/public/brand/**`, `frontend/scripts/resize-images.mjs`, one `@import` line in `frontend/src/app/globals.css` |
 | 2 | T3 | `frontend/src/styles/tokens.css`, `frontend/src/app/globals.css`, `globals.test.ts`, `frontend/src/components/shell/{SiteShell,SiteHeader,HeaderVariant,PhoneMenu,SiteFooter,footer-links}.tsx/.ts` and tests, `frontend/src/components/layout/**`, `frontend/e2e/pages.spec.ts`, the split of `frontend/e2e/steps/landing.steps.ts` and `frontend/src/components/landing/Sections.test.tsx`, `frontend/e2e/parity/shell.spec.ts`, stub routes `(site)/chat`, `(site)/energy-certificate` (if W3-2 = a) |
 | 3 | T4 | `landing/{Hero,SearchBox,HeroMap,HeroCard,HeroLinks}.tsx` and tests, `frontend/src/lib/hero-places.ts` and test, `frontend/e2e/steps/landing-hero.steps.ts`, **`frontend/e2e/in-scope.ts`**, `frontend/e2e/parity/hero.spec.ts` |
 | 3 | T5 | `(site)/page.tsx`, `landing/{SourceWall,HowItWorks,PhotoBand,Questions}.tsx` and tests, `frontend/e2e/steps/landing-sections.steps.ts`, `frontend/e2e/parity/landing-sections.spec.ts` |
@@ -141,7 +141,7 @@
 
 **Files:**
 - Modify: `docs/assets/README.md`, `frontend/src/app/globals.css` (one `@import "../styles/art-palette.css";`)
-- Create: `frontend/src/components/art/{BrandMark,HeroMapArt,StepArt,ComingNextArt,AssistantArt,SchoolPinArt,Icon}.tsx`, `frontend/src/components/art/art.test.tsx`, `frontend/src/styles/art-palette.css`, `frontend/public/photos/*` (per W1-3), `frontend/scripts/resize-photo.mjs` (if W1-3 = a)
+- Create: `frontend/src/components/art/{BrandMark,HeroMapArt,StepArt,ComingNextArt,AssistantArt,SchoolPinArt,Icon}.tsx`, `frontend/src/components/art/art.test.tsx`, `frontend/src/styles/art-palette.css`, `frontend/public/images/*` (web photo copies, W1-3 = a) and `frontend/public/brand/*` (brand mark SVGs), `frontend/scripts/resize-images.mjs` (`make resize-images`, BE-48)
 
 **Interfaces (produces):**
 - `BrandMark({ size }: { size: 26 | 30 | 34 })`: compact Lit doorway (`M13 11 H31 V40 H13 Z` mask, two ruled lines), `aria-hidden`, block `var(--color-accent-primary)`, hearth `var(--color-hearth)`.
@@ -152,7 +152,7 @@
 - `HERO_RING_CENTRE` and `HERO_RING_RADIUS` (viewBox units) per variant.
 - `HeroPinGlyph({ category }: { category: PinCategory })`.
 - `StepArt({ step, label }: { step: 1 | 2 | 3; label: string })`, `ComingNextArt({ label })`, `AssistantArt({ label })`, `SchoolPinArt()` (decorative, `aria-hidden`). Labelled art renders `role="img"` with `aria-label={label}`.
-- Photos: `/photos/01-terraced-street-{w}.webp` and `/photos/02-kitchen-table-{w}.webp` at two widths each (sizes per W1-3).
+- Photos: `/images/01-terraced-street-{800,1600}.{webp,jpg}` and `/images/02-kitchen-table-{400,800}.{webp,jpg}` (made by `make resize-images`, BE-48).
 
 - [ ] **Step 1: Records first.** Add the "Design canvas artwork" section and photo-copy rows to `docs/assets/README.md`:
   - what each item is, which board it comes from and the canvas version (1796076865-a869);

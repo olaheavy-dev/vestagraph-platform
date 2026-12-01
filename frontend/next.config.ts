@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
     // would copy it and its LGPL libvips into the container. Keep both out of the shipped output.
     outputFileTracingExcludes: {
         "*": [
+            "**/node_modules/sharp",
             "**/node_modules/sharp/**",
             "**/node_modules/@img/**",
             "**/node_modules/.pnpm/sharp@*/**",

@@ -2,8 +2,9 @@
 // Text-free by rule (AGENTS.md rule 2): words come from the page and every figure from the generated files. Colours are
 // the --art-* variables in src/styles/art-palette.css, one set for light and one for dark.
 
-/* Tabler Icons credit (MIT, copyright (c) 2020-2025 Paweł Kuna, https://github.com/tabler/tabler-icons): `source-deprivation` is the
-   same drawing as Tabler's `stack-2`; `chevron`, `chevron-right` and `close` are plain shapes that also appear in Tabler, Lucide and Heroicons.
+/* Tabler Icons credit: `source-deprivation` is the same drawing as Tabler's `stack-2` (https://github.com/tabler/tabler-icons).
+   MIT License. Copyright (c) 2020-2026 Paweł Kuna. The full permission notice is in docs/assets/README.md, "Tabler Icons licence"
+   and must stay with this drawing. `chevron`, `chevron-right` and `close` are plain shapes that also appear in Tabler, Lucide and Heroicons.
    Everything else is the project's own design (docs/assets/README.md).
    Thirty-icon grid from the board's Craft page: 24 point grid, 1.75 stroke, round caps and joins (the Icon component sets those).
    Glyph geometry only. "tinted" adds the soft fill the pin chips on the boards use. */
