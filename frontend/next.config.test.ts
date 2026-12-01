@@ -37,3 +37,13 @@ describe("the coding-agent settings", () => {
         expect(nextConfig.experimental?.agentFeedback).toBe(false);
     });
 });
+
+describe("the shipped output", () => {
+    it("test_nextConfig_standaloneTrace_excludesSharpAndLibvips", async () => {
+        const { default: nextConfig } = await import("./next.config");
+        const excludes = (nextConfig.outputFileTracingExcludes?.["*"] ?? []).join(" ");
+        expect(excludes).toContain("node_modules/sharp/");
+        expect(excludes).toContain("node_modules/@img/");
+        expect(nextConfig.images?.unoptimized).toBe(true);
+    });
+});

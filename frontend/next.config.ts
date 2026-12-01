@@ -25,6 +25,16 @@ const nextConfig: NextConfig = {
     // No image optimiser: it needs sharp (libvips, LGPL) at run time, and the app never loads it (register line BE-47).
     // Web-sized photos are made by hand with sharp as a dev tool (`make resize-images`, register line BE-48).
     images: { unoptimized: true },
+    // sharp is a dev tool only (BE-48), but Next.js's server code requires it when it can be resolved, so the standalone trace
+    // would copy it and its LGPL libvips into the container. Keep both out of the shipped output.
+    outputFileTracingExcludes: {
+        "*": [
+            "**/node_modules/sharp/**",
+            "**/node_modules/@img/**",
+            "**/node_modules/.pnpm/sharp@*/**",
+            "**/node_modules/.pnpm/@img+*/**",
+        ],
+    },
     // No X-Powered-By: it tells a scanner which framework to try.
     poweredByHeader: false,
     // Next.js 16's caching model: pages are static unless they read request data or opt out.
