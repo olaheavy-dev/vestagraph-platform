@@ -25,7 +25,8 @@ const tokens = readFileSync(join(__dirname, "../styles/tokens.css"), "utf8");
 
 /** The declarations of the first rule that has `selector` in its selector list. */
 function rule(selector: string, source = css): string {
-    const escaped = selector.replace(/[.[\]()":=]/g, "\\$&");
+    // Escape every character that has a meaning in a regular expression, the backslash included.
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const match = new RegExp(`^\\s*${escaped}\\s*(?:\\{|,[^{]*\\{)([^}]*)\\}`, "m").exec(source);
     if (match === null) throw new Error(`no rule for ${selector}`);
     return match[1]!;
