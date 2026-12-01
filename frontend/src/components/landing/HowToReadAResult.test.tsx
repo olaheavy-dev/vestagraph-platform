@@ -2,34 +2,65 @@ import { render, screen, within } from "@testing-library/react";
 import { sampleSchool } from "@/lib/sample-school";
 import { HowToReadAResult } from "./HowToReadAResult";
 
+// The callouts' words are the founder's answer W5-1 (30 Nov 2026, "Use the board's"); curly apostrophes throughout (LW-11).
+const CALLOUTS = [
+    ["Straight-line distance", "From the postcode centre, not a walking route."],
+    ["When it was inspected", "The date shows how old the judgement is. No made-up overall score."],
+    [
+        "Where it came from",
+        "Every fact names its source, so you can check it yourself; dates are on About the data.",
+    ],
+    [
+        "How we got this",
+        "At the bottom of every result: a short note on how this search was worked out. The full method and what each source can’t tell you are on About the data.",
+    ],
+] as const;
+
 describe("HowToReadAResult", () => {
-    it("labels the Schools card Sample (LAND-09)", () => {
+    it("has the eyebrow and the heading (LW-6)", () => {
+        render(<HowToReadAResult />);
+        expect(screen.getByText("HOW TO READ A RESULT")).toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", { level: 2, name: "Every fact comes with its context" }),
+        ).toBeInTheDocument();
+    });
+
+    it("labels the Schools card Sample and names the area from the data (LAND-09, LW-7)", () => {
         render(<HowToReadAResult />);
         const card = screen.getByRole("article", { name: /schools/i });
         expect(within(card).getByText("Sample")).toBeInTheDocument();
+        expect(within(card).getByText(/^Around NB1 4XY · sample$/)).toBeInTheDocument();
     });
 
-    it("callout 4 reads How we got this with the approved sentence (LAND-13)", () => {
+    it("shows the school row, the quality well and the source stamp from the data (L-17, LW-8 to LW-10)", () => {
         render(<HowToReadAResult />);
-        expect(screen.getByText("How we got this")).toBeInTheDocument();
-        expect(
-            screen.getByText(
-                "At the bottom of every result: a short note on how this search was worked out. The full method and what each source can't tell you are on About the data.",
-            ),
-        ).toBeInTheDocument();
-        // Callout 4 is the fourth numbered callout and holds no link of its own.
-        const callout = screen.getByText("How we got this").closest("li");
-        expect(callout?.querySelector("a")).toBeNull();
+        const school = sampleSchool();
+        const card = screen.getByRole("article", { name: /schools/i });
+        expect(within(card).getByText(school.name!)).toBeInTheDocument();
+        expect(within(card).getByText(school.inspected!)).toBeInTheDocument();
+        expect(within(card).getByText(school.distance!)).toBeInTheDocument();
+        const well = card.querySelector("[data-well]");
+        expect(well).not.toBeNull();
+        expect(well).toHaveTextContent(school.quality!.label);
+        expect(well).toHaveTextContent(school.quality!.value);
+        const stamp = card.querySelector("[data-stamp]");
+        expect(stamp).toHaveTextContent(school.inspectionSourceName!);
+        // The sample record carries no citation URL, so the stamp is not a link (FE-33).
+        expect(within(card).queryByRole("link")).toBeNull();
     });
 
-    it("shows callouts 1 to 3 as values only, with no label words and no typed link", () => {
-        const { container } = render(<HowToReadAResult />);
-        expect(screen.queryByText(/^(distance|inspection|source)$/i)).toBeNull();
-        expect(screen.queryByRole("link")).toBeNull(); // the sample record carries no citation URL
-        const school = sampleSchool();
-        expect(container.textContent).toContain(school.distance ?? "missing");
-        expect(container.textContent).toContain(school.inspected ?? "missing");
-        expect(container.textContent).toContain(school.sourceName ?? "missing");
+    it("has four numbered callouts with the founder's words (LW-9, LW-11)", () => {
+        render(<HowToReadAResult />);
+        const list = screen.getByRole("list", { name: "Every fact comes with its context" });
+        const items = within(list).getAllByRole("listitem");
+        expect(items).toHaveLength(4);
+        CALLOUTS.forEach(([title, text], index) => {
+            expect(items[index]).toHaveTextContent(title);
+            expect(items[index]).toHaveTextContent(text);
+            expect(items[index].textContent).toContain(String(index + 1));
+        });
+        // Callout 4 holds no link of its own (LAND-13).
+        expect(items[3].querySelector("a")).toBeNull();
     });
 
     it("has no How we got this row inside the sample card (LAND-13)", () => {
@@ -39,13 +70,23 @@ describe("HowToReadAResult", () => {
     });
 
     it("lets a screen reader hear each sample value once", () => {
-        render(<HowToReadAResult />);
+        const { container } = render(<HowToReadAResult />);
         const school = sampleSchool();
-        for (const value of [school.distance, school.inspected, school.sourceName]) {
-            const matches = screen.getAllByText(value ?? "Not known");
-            const heard = matches.filter((el) => el.closest('[aria-hidden="true"]') === null);
-            expect(matches).toHaveLength(2);
-            expect(heard).toHaveLength(1);
+        for (const value of [school.distance, school.inspected, school.inspectionSourceName]) {
+            expect(screen.getAllByText(value!)).toHaveLength(1);
         }
+        // The numbered markers inside the card and the leader lines are decoration.
+        for (const marker of container.querySelectorAll("[data-marker]")) {
+            expect(marker).toHaveAttribute("aria-hidden", "true");
+        }
+        expect(container.querySelector("svg[data-leaders]")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("draws the isometric school pin as decoration (L-20)", () => {
+        const { container } = render(<HowToReadAResult />);
+        expect(container.querySelector("[data-school-pin] svg")).toHaveAttribute(
+            "aria-hidden",
+            "true",
+        );
     });
 });

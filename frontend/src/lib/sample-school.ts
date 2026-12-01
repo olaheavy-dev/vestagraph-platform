@@ -64,6 +64,8 @@ export function readQuality(value: unknown): { label: string; value: string } | 
 
 export interface SampleSchool {
     name: string | undefined;
+    /** The postcode the sample area is around, from the school record. */
+    postcode: string | undefined;
     distance: string | undefined;
     inspected: string | undefined;
     sourceName: string | undefined;
@@ -87,6 +89,7 @@ export function sampleSchool(): SampleSchool {
         .find((d) => d.recordId === SCHOOL_ID);
     return {
         name: school?.label,
+        postcode: school?.postcode,
         distance: distance?.display,
         inspected: formatInspected(textField(inspection?.value, "inspectionDate")),
         sourceName: school?.source.label,
