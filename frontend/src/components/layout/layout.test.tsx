@@ -49,7 +49,8 @@ describe("layout primitives", () => {
             "href",
             "/about-the-data",
         );
-        expect(screen.getByRole("link", { name: "W3C" })).toHaveAttribute("target", "_blank");
+        const outside = screen.getByRole("link", { name: "W3C, opens in a new tab" });
+        expect(outside).toHaveAttribute("target", "_blank");
     });
 
     it("SectionHeader shows the eyebrow, the heading and the link", () => {

@@ -17,7 +17,9 @@ export function ArrowLink({
     if (external) {
         return (
             <a href={href} className="arrow-link" target="_blank" rel="noopener noreferrer">
-                {children} <span aria-hidden="true">↗</span>
+                {children}
+                <span className="sr-only">, opens in a new tab</span>{" "}
+                <span aria-hidden="true">↗</span>
             </a>
         );
     }
