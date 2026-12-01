@@ -1,0 +1,313 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Board parity for the shared foundation (Task 3, review IDs S-1 to S-7, H-1 to H-4, H-6, F-1 to F-3): computed values
+// measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md). Run once per
+// project: light and dark at 390 and 1440 px, plus the landing's drawn width, 1280 px. The boards are not read here.
+
+const width = (page: Page) => page.viewportSize()!.width;
+const isDark = (page: Page) =>
+    page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
+const style = (page: Page, selector: string, property: string) =>
+    page
+        .locator(selector)
+        .first()
+        .evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+const px = async (page: Page, selector: string, property: string) =>
+    parseFloat(await style(page, selector, property));
+
+function rgb(colour: string): [number, number, number] {
+    const m = /rgba?\(([^)]+)\)/.exec(colour);
+    if (m === null) throw new Error(`not a colour: ${colour}`);
+    const [r, g, b] = m[1]!.split(/[ ,/]+/).map(Number);
+    return [r!, g!, b!];
+}
+
+function ratio(a: [number, number, number], b: [number, number, number]): number {
+    const lum = ([r, g, b]: [number, number, number]) => {
+        const f = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi! + 0.05) / (lo! + 0.05);
+}
+
+function over(top: [number, number, number], alpha: number, base: [number, number, number]) {
+    return top.map((c, i) => c * alpha + base[i]! * (1 - alpha)) as [number, number, number];
+}
+
+test("S-1: the page wrapper under the header and first band has the radiance in light and none in dark", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const image = await style(page, "[data-shell]", "background-image");
+    if (await isDark(page)) expect(image).toBe("none");
+    else expect(image.match(/radial-gradient/g)).toHaveLength(2);
+});
+
+test("S-1: a card has the sheen, the lit edge and the shadow; the main button has gradient and glow; a field is inset", async ({
+    page,
+}) => {
+    await page.goto("/");
+    // Utilities are applied to throw-away elements, so this holds before any page uses them.
+    const probe = await page.evaluate(() => {
+        const make = (cls: string) => {
+            const el = document.createElement("div");
+            el.className = cls;
+            document.body.append(el);
+            const cs = getComputedStyle(el);
+            const out = { image: cs.backgroundImage, shadow: cs.boxShadow };
+            el.remove();
+            return out;
+        };
+        return { card: make("surface-card"), button: make("btn-primary"), field: make("field") };
+    });
+    expect(probe.card.image).toContain("linear-gradient");
+    expect(probe.card.shadow).not.toBe("none");
+    expect(probe.button.image).toContain("linear-gradient");
+    expect(probe.button.shadow.split("),").length).toBeGreaterThanOrEqual(3);
+    expect(probe.field.shadow).not.toBe("none");
+});
+
+test("S-2: the landing's content box is 1152 px and centred at 1280 and 1440, with 16 px sides on a phone", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const w = width(page);
+    const box = await page
+        .locator("main [data-container=landing]")
+        .first()
+        .evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return {
+                left: r.left + parseFloat(cs.paddingLeft),
+                right: r.right - parseFloat(cs.paddingRight),
+            };
+        });
+    if (w >= 1280) {
+        expect(box.right - box.left).toBe(1152);
+        expect(box.left).toBe((w - 1152) / 2);
+    } else {
+        expect(box.left).toBe(16);
+        expect(box.right).toBe(w - 16);
+    }
+});
+
+test("S-2 and S-3: an inner h1 is 44 px at x = 408 at 1440 (28 px at 16 on a phone), and the h2s have dividers", async ({
+    page,
+}) => {
+    await page.goto("/how-it-works");
+    const w = width(page);
+    expect(await px(page, "h1", "font-size")).toBe(w >= 768 ? 44 : 28);
+    expect((await page.locator("h1").boundingBox())!.x).toBe(
+        w === 1440 ? 408 : w === 1280 ? 328 : 16,
+    );
+    expect(await px(page, "main h2", "font-size")).toBe(w >= 768 ? 26 : 22);
+    expect(await px(page, "main section", "border-top-width")).toBe(1);
+    expect(await px(page, "main p.type-lead, main header + p, h1 + p", "font-size")).toBe(
+        w >= 768 ? 18 : 17,
+    );
+});
+
+test("S-3: the landing headline is 72 px from 1024 (40 px on a phone), tracking -0.04em", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const w = width(page);
+    expect(await px(page, "h1", "font-size")).toBe(w >= 1024 ? 72 : 40);
+    expect(await px(page, "h1", "letter-spacing")).toBeCloseTo((w >= 1024 ? 72 : 40) * -0.04, 1);
+});
+
+test("S-4: inner-page body text is the secondary grey", async ({ page }) => {
+    await page.goto("/how-it-works");
+    const colour = await style(page, "main section p", "color");
+    expect(colour).toBe((await isDark(page)) ? "rgb(177, 183, 189)" : "rgb(74, 90, 83)");
+});
+
+test("S-5: headings use the heading colour and weight (dark: #F5F6F7 at 570)", async ({ page }) => {
+    await page.goto("/how-it-works");
+    const dark = await isDark(page);
+    expect(await style(page, "h1", "color")).toBe(dark ? "rgb(245, 246, 247)" : "rgb(24, 41, 35)");
+    expect(await style(page, "h1", "font-weight")).toBe(dark ? "570" : "600");
+    expect(await style(page, "main h2", "font-weight")).toBe(dark ? "570" : "600");
+});
+
+test("H-1 and H-2: the mark is 34, 30 or 26 px, the wordmark 26 or 23 px in the accent colour", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const w = width(page);
+    const mark = (await page.locator("header .brand-mark").boundingBox())!;
+    expect(mark.height).toBe(w >= 768 ? 34 : 30);
+    expect(await px(page, "header .wordmark", "font-size")).toBe(w >= 768 ? 26 : 23);
+    const accent = (await isDark(page)) ? "rgb(159, 211, 186)" : "rgb(21, 63, 53)";
+    expect(await style(page, "header .wordmark", "color")).toBe(accent);
+    expect(await style(page, "header .wordmark", "font-weight")).toBe("700");
+    await page.goto("/how-it-works");
+    expect((await page.locator("header .brand-mark").boundingBox())!.height).toBe(26);
+    expect(await px(page, "header .wordmark", "font-size")).toBe(23);
+});
+
+test("H-1: the mark is hidden from screen readers and the link is named Vestagraph home", async ({
+    page,
+}) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Vestagraph home" })).toBeVisible();
+    await expect(page.locator("header .brand-mark")).toHaveAttribute("aria-hidden", "true");
+});
+
+test("H-3: the landing's Main nav has How it works and About the data, each at least 44 px tall (from md)", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    if (width(page) < 768) {
+        await expect(nav).toBeHidden();
+        return;
+    }
+    const links = nav.getByRole("link");
+    await expect(links).toHaveText(["How it works", "About the data"]);
+    for (const link of await links.all()) {
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
+    }
+});
+
+test("H-4: on a phone the landing has one round 44 px Menu button holding the links and Display; inner pages keep Display", async ({
+    page,
+}) => {
+    test.skip(width(page) >= 768, "phone only");
+    await page.goto("/");
+    const menu = page.getByRole("button", { name: "Menu", exact: true });
+    const box = (await menu.boundingBox())!;
+    expect([box.width, box.height]).toEqual([44, 44]);
+    expect(await menu.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("9999px");
+    await expect(page.getByRole("button", { name: "Display: theme and text size" })).toBeHidden();
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Menu" });
+    await expect(dialog.getByRole("link", { name: "How it works" })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "About the data" })).toBeVisible();
+    await expect(dialog.getByRole("radiogroup", { name: "Theme" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(menu).toBeFocused();
+    await page.goto("/how-it-works");
+    await expect(page.getByRole("button", { name: "Display: theme and text size" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeHidden();
+});
+
+test("H-4: the Menu and its sheet do not scroll sideways at 320 px, at the Larger text size", async ({
+    page,
+}) => {
+    test.skip(width(page) >= 768, "phone only");
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto("/");
+    await page.evaluate(() => document.documentElement.setAttribute("data-text-size", "larger"));
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    const sheet = (await page.getByRole("dialog", { name: "Menu" }).boundingBox())!;
+    expect(sheet.x).toBeGreaterThanOrEqual(0);
+    expect(sheet.x + sheet.width).toBeLessThanOrEqual(320);
+});
+
+test("H-5: the Display button reads Display, with an icon, and the selected segment has a visible border (R25)", async ({
+    page,
+}) => {
+    test.skip(width(page) < 768, "the Display button is in the phone Menu on the landing");
+    await page.goto("/how-it-works");
+    const button = page.getByRole("button", { name: "Display: theme and text size" });
+    await expect(button).toHaveText("Display");
+    expect(await button.locator("svg").count()).toBe(1);
+    await button.click();
+    const selected = page.getByRole("radio", { checked: true }).first();
+    const border = await selected.evaluate((el) => getComputedStyle(el).borderTopColor);
+    const accent = (await isDark(page)) ? "rgb(159, 211, 186)" : "rgb(21, 63, 53)";
+    expect(border).toBe(accent);
+});
+
+test("H-6: the header is glass (backdrop blur)", async ({ page }) => {
+    await page.goto("/");
+    expect(await style(page, "header", "backdrop-filter")).toContain("blur");
+});
+
+test("Review Focus 2: header text is at least 4.5:1 against both radiance stops", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const dark = await isDark(page);
+    const base: [number, number, number] = dark ? [13, 17, 23] : [251, 250, 247];
+    const stops = dark
+        ? [base]
+        : [over([211, 235, 223], 0.9, base), over([220, 232, 243], 0.85, base)];
+    const texts = [await style(page, "header .wordmark", "color")];
+    if (width(page) >= 768) texts.push(await style(page, "header nav a", "color"));
+    for (const text of texts) {
+        for (const stop of stops) expect(ratio(rgb(text), stop)).toBeGreaterThanOrEqual(4.5);
+    }
+});
+
+test("F-1 to F-3: the footer order, the small print, and 14 px links with no underline at least 44 px tall", async ({
+    page,
+}) => {
+    await page.goto("/how-it-works");
+    const nav = page.getByRole("navigation", { name: "Footer" });
+    await expect(nav.getByRole("link")).toHaveText([
+        "How it works",
+        "About the data",
+        "Privacy notice",
+        "Accessibility",
+        "Use in ChatGPT or Claude",
+    ]);
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toContainText(
+        "Vestagraph is in early development. Covers England only for now.",
+    );
+    await expect(footer).not.toContainText(/OpenStreetMap|AI-generated|Design frame/);
+    for (const link of await nav.getByRole("link").all()) {
+        const cs = await link.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return { size: s.fontSize, decoration: s.textDecorationLine };
+        });
+        expect(cs).toEqual({ size: "14px", decoration: "none" });
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await px(page, "footer p", "font-size")).toBe(12);
+    expect(await px(page, "footer", "border-top-width")).toBe(1);
+    await page.goto("/");
+    await expect(page.getByRole("contentinfo")).toContainText("Covers England only for now.");
+});
+
+test("S-7: the focus ring is 2 px with a 3 px offset in the token colour, and dark adds the halo", async ({
+    page,
+}) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab"); // the skip link
+    await page.keyboard.press("Tab"); // the brand link
+    const ring = await page.evaluate(() => {
+        const s = getComputedStyle(document.activeElement!);
+        return {
+            width: s.outlineWidth,
+            offset: s.outlineOffset,
+            colour: s.outlineColor,
+            shadow: s.boxShadow,
+        };
+    });
+    expect(ring.width).toBe("2px");
+    expect(ring.offset).toBe("3px");
+    if (await isDark(page)) {
+        expect(ring.colour).toBe("rgb(159, 211, 186)");
+        expect(ring.shadow).toContain("rgba(159, 211, 186, 0.18)");
+    } else {
+        expect(ring.colour).toBe("rgb(47, 122, 95)");
+    }
+});
+
+test("S-8: the page has no peach wash (agent's call, per tokens.css)", async ({ page }) => {
+    await page.goto("/how-it-works");
+    expect(await style(page, "[data-shell]", "background-image")).not.toContain("255, 241, 220");
+});

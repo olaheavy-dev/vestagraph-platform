@@ -68,6 +68,18 @@ export default defineConfig({
                 width,
             },
         })),
+        // The board-parity specs (e2e/parity/*.spec.ts, one per area): computed styles against the boards' values, once per
+        // variant, plus the landing's drawn width, 1280 px, in light.
+        ...[...VARIANTS, { theme: "light", width: 1280 } as const].map(({ theme, width }) => ({
+            name: `parity-${theme}-${width}`,
+            testDir: "./e2e/parity",
+            testMatch: ["*.spec.ts"],
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: { width, height: 900 },
+                colorScheme: theme,
+            },
+        })),
         // Plain Playwright tests (not scenarios): the security headers and CSP, and the theme and text-size controls.
         {
             name: "plain",

@@ -14,6 +14,8 @@ const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/area", status: 200, shell: true },
     { path: "/about-the-data", status: 200, shell: true },
     { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },
+    { path: "/chat", status: 200, shell: true },
+    { path: "/energy-certificate", status: 200, shell: true },
     { path: "/a-page-that-does-not-exist", status: 404, shell: true },
 ];
 
@@ -26,17 +28,47 @@ for (const { path, status, shell } of PAGES) {
     });
 }
 
-// One content left edge: the page's main heading starts where the header's brand link starts, on every page
-// (the landing page and the long and stub pages share one container width and padding).
-for (const { path } of PAGES) {
-    test(`${path} shares one left edge with the header`, async ({ page }) => {
+// S-2: the landing's content is 1152 px wide and centred (it stays 1152 above 1280 px); an inner page is a centred 720 px
+// column, so its h1 starts 48 px inside it (x = 408 at 1440) and 16 px from the edge on a phone. The header's brand link is
+// named "Vestagraph home" (founder, 30 Nov 2026).
+test("the brand link is named Vestagraph home on every page", async ({ page }) => {
+    for (const { path } of PAGES) {
         await page.goto(path);
-        const brand = await page
-            .getByRole("banner")
-            .getByRole("link", { name: "vestagraph" })
-            .boundingBox();
+        await expect(
+            page.getByRole("banner").getByRole("link", { name: "Vestagraph home" }),
+            path,
+        ).toHaveAttribute("href", "/");
+    }
+});
+
+test("the landing's content box is 1152 px wide and centred", async ({ page, width }) => {
+    await page.goto("/");
+    const boxes = await page.locator("main [data-container=landing]").evaluateAll((els) =>
+        els.map((el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            const left = r.left + parseFloat(cs.paddingLeft);
+            const right = r.right - parseFloat(cs.paddingRight);
+            return { left, width: right - left, viewport: document.documentElement.clientWidth };
+        }),
+    );
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const box of boxes) {
+        if (width === 1440) {
+            expect(box.width).toBe(1152);
+            expect(box.left).toBe((box.viewport - 1152) / 2);
+        } else {
+            expect(box.left).toBe(16);
+            expect(box.width).toBe(box.viewport - 32);
+        }
+    }
+});
+
+for (const { path } of PAGES.filter((p) => p.path !== "/")) {
+    test(`${path} sits in the centred 720 px column`, async ({ page, width }) => {
+        await page.goto(path);
         const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
-        expect(heading?.x).toBeCloseTo(brand?.x ?? -1, 0);
+        expect(heading?.x).toBe(width === 1440 ? 408 : 16);
     });
 }
 
