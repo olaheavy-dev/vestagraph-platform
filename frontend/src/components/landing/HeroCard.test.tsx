@@ -46,21 +46,25 @@ describe("HeroCard", () => {
         expect(document.body.textContent).not.toMatch(/\+0/);
     });
 
-    it("HeroCard_aNearbyTopicNotFound_doesNotReadAsComplete", () => {
+    it("HeroCard_aNearbyTopicNotFound_saysNotKnownRightNowInPlaceOfTheCount", () => {
         render(<HeroCard places={{ ...heroPlaces(), incomplete: true }} postcode="NB1 4XY" />);
-        expect(screen.getByText("Some places are not known for this area.")).toBeInTheDocument();
-    });
-
-    it("HeroCard_completeData_hasNoIncompleteNote", () => {
-        render(<HeroCard places={heroPlaces()} postcode="NB1 4XY" />);
+        expect(screen.getByText("Not known right now")).toBeInTheDocument();
+        expect(screen.queryByText(/more nearby/)).toBeNull();
+        expect(document.body.textContent).not.toMatch(/\+\d/);
         expect(screen.queryByText(/not known for this area/)).toBeNull();
     });
 
-    it("HeroCard_sampleData_namesTheSourcesOfTheRowsOnceEach", () => {
+    it("HeroCard_completeData_hasNoNotKnownLine", () => {
         render(<HeroCard places={heroPlaces()} postcode="NB1 4XY" />);
-        for (const name of ["NaPTAN", "OpenStreetMap", "Department for Education"]) {
-            expect(screen.getAllByText(name)).toHaveLength(1);
-        }
+        expect(screen.queryByText("Not known right now")).toBeNull();
+        expect(screen.queryByText(/not known for this area/)).toBeNull();
+    });
+
+    it("HeroCard_sampleData_hasNoSourceStamps", () => {
+        render(<HeroCard places={heroPlaces()} postcode="NB1 4XY" />);
+        for (const name of ["NaPTAN", "OpenStreetMap", "Department for Education"])
+            expect(screen.queryByText(name)).toBeNull();
+        expect(screen.getAllByRole("link")).toHaveLength(1);
     });
 
     it("HeroCard_unknownPostcode_isTheNoPlacesCard", () => {

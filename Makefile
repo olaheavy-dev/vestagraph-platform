@@ -17,7 +17,7 @@ help:
 	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
 	@echo "  build = mypy and the web app's types and production build; format-check = ruff format --check and Prettier"
 	@echo "  lint = ruff check, import-linter, pnpm peers check and ESLint; test = pytest with coverage, Vitest and the Playwright e2e tests"
-	@echo "  frontend-generate = the web app's generated types and three data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
+	@echo "  frontend-generate = the web app's generated types and four data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
 	@echo "  mutate = mutmut mutation testing of the Python cost engine (about a minute; not part of check or CI)"
 
 # Locked mode: fails if uv.lock is out of date.

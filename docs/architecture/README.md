@@ -94,7 +94,7 @@ flowchart TB
     ci -->|runs| tests
     ci -->|runs| specs
     ci -->|"runs: build, unit tests,<br/>@ui scenarios with axe"| web
-    generator -->|"make generate also copies three data files<br/>and makes the web app's types"| web
+    generator -->|"make generate also copies four data files<br/>and makes the web app's types"| web
     web -->|"reads copies of the generated area result,<br/>sample postcode data and launch placeholders"| arearesult
     web -->|"types come from the schemas<br/>and openapi.json"| schema
 

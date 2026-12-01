@@ -1,7 +1,7 @@
 // Writes the web app's generated files (run by `make generate` through `make frontend-generate`; decision 0049, issue #86).
 //   1. One TypeScript type file per JSON Schema in packages/fixtures/schema/, with json-schema-to-typescript.
 //   2. The API's types from packages/vestagraph-api/openapi.json, with openapi-typescript.
-//   3. Copies of the three data files the first pages import, so the web app builds from frontend/ alone.
+//   3. Copies of the four data files the first pages import, so the web app builds from frontend/ alone.
 // Offline by design: "$ref" to another schema file is read from the schema folder, never from the network.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -73,6 +73,7 @@ mkdirSync(generatedDir, { recursive: true });
 const copies = {
     "tools/launch_placeholders.json": "launch-placeholders.json",
     "packages/fixtures/data/postcode-area.json": "postcode-area.json",
+    "packages/fixtures/data/pilot-topics.json": "pilot-topics.json",
     "packages/fixtures/generated/area-result.json": "area-result.json",
 };
 for (const [from, to] of Object.entries(copies)) {

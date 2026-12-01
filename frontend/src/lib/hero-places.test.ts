@@ -10,11 +10,11 @@ import type { GeneratedAreaResult } from "./fixtures/types/generated-area-result
 import type { PostcodeArea } from "./fixtures/types/postcode-area";
 import areaResultJson from "./generated/area-result.json";
 import postcodeAreaJson from "./generated/postcode-area.json";
+import pilotTopics from "./generated/pilot-topics.json";
 import {
     buildHeroPlaces,
     categoryLabel,
     heroPlaces,
-    heroSources,
     KIND_LABEL,
     splitDistance,
     stripSyntheticSuffix,
@@ -112,17 +112,50 @@ describe("buildHeroPlaces", () => {
         const copy = structuredClone(areaResult);
         copy.postcodes[0]!.distances = [];
         const places = buildHeroPlaces(copy, postcodeArea, "NB1 4XY");
-        expect(places.pins.every((p) => p.display === "Not known")).toBe(true);
+        expect(places.pins.length).toBeGreaterThan(0);
+        expect(places.pins.every((p) => p.display === "Not known" && !p.known)).toBe(true);
+    });
+
+    it("buildHeroPlaces_aRecordWithNoRecordInTheSource_hasNoPin", () => {
+        const area = structuredClone(postcodeArea);
+        const record = area.area.find((r) => r.id === "NB1-4XY-AREA-AMENITY-1")!;
+        record.status = "no-record-in-source";
+        const pins = buildHeroPlaces(areaResult, area, "NB1 4XY").pins;
+        expect(pins.some((p) => p.recordId === record.id)).toBe(false);
+        expect(pins.length).toBe(HERO_PIN_SLOTS.desktop.length - 1);
+    });
+
+    it("buildHeroPlaces_aStaleRecord_keepsItsPin", () => {
+        const area = structuredClone(postcodeArea);
+        area.area.find((r) => r.id === "NB1-4XY-AREA-AMENITY-1")!.status = "stale";
+        const pins = buildHeroPlaces(areaResult, area, "NB1 4XY").pins;
+        expect(pins.some((p) => p.recordId === "NB1-4XY-AREA-AMENITY-1")).toBe(true);
     });
 });
 
 describe("categoryLabel", () => {
+    it("categoryLabel_eachPin_isDerivedFromItsRecordsSubtypeStopTypeOrPhase", () => {
+        const names = pilotTopics.subtypeNames as { [k: string]: string };
+        const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+        for (const pin of heroPlaces().pins) {
+            const record = postcodeArea.area.find((r) => r.id === pin.recordId)!;
+            const value = record.value as { stopType?: string; phase?: string };
+            const expected =
+                record.subtype !== undefined
+                    ? cap(names[record.subtype]!)
+                    : value.stopType !== undefined
+                      ? cap(value.stopType.replace(/-/g, " "))
+                      : `${cap(value.phase!)} school`;
+            expect(pin.category, pin.recordId).toBe(expected);
+        }
+    });
+
     it("categoryLabel_eachSlotCategory_hasItsWords", () => {
         const labels = HERO_PIN_SLOTS.desktop.map((s) =>
             categoryLabel(postcodeArea.area.find((r) => r.id === s.recordId)!),
         );
         expect(labels).toContain("Bus stop");
-        expect(labels).toContain("Railway station");
+        expect(labels).toContain("Rail station");
         expect(labels).toContain("Place of worship");
         expect(labels).toContain("GP surgery");
         expect(labels).toContain("Police station");
@@ -170,20 +203,6 @@ describe("the pins against the drawn ring", () => {
     it("ringCount_usesTheGeneratedRingNotTheDrawnOne", () => {
         expect(generated.nearbyPlaces.ringMetres).toBe(800);
         expect(heroPlaces().ringDisplay).toBe(generated.nearbyPlaces.ringDisplay);
-    });
-});
-
-describe("heroSources", () => {
-    it("heroSources_theSampleRows_isEachShortSourceNameOnce", () => {
-        const ids = heroPlaces().rows.map((r) => r.recordId);
-        expect(heroSources(ids).map((s) => s.name)).toEqual([
-            "NaPTAN",
-            "OpenStreetMap",
-            "Department for Education",
-        ]);
-    });
-    it("heroSources_unknownRecord_givesNoStamp", () => {
-        expect(heroSources(["NOT-A-RECORD"])).toEqual([]);
     });
 });
 
