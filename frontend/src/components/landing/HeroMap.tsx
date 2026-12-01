@@ -17,8 +17,9 @@ import { HeroPin } from "./HeroPin";
 // positions. Each pin is a link to the sample result with a tooltip that opens on hover and on focus, closes on Escape and stays open
 // while the pointer is over it (WCAG 1.4.13). A pin's words and distance come from the generated files; the page loads no map library.
 // Each width has its own layer of pins, at that width's board positions; only the layer in use is shown, so only its pins can be focused.
-// A pin whose slot lies under the summary card is drawn as decoration there (not focusable, hidden from assistive technology), so a
-// focused pin is never hidden by the card (WCAG 2.4.11). Each link is at least 44 by 44 px (the glyph sits at the bottom centre of it).
+// The summary card grows with the text size and can cover a pin, so a focused pin rises above it (focus-visible:z-10; neither the
+// pin layer nor the card's wrapper makes a stacking context, so the pin and the card compete in the map's own) and is never hidden
+// by it (WCAG 2.4.11). Each link is at least 44 by 44 px (the glyph sits at the bottom centre of it).
 
 /** The "Postcode centre" pill sits beside the centre marker, as the board draws it (viewBox units from the ring's centre). */
 const PILL_OFFSET: Record<HeroVariant, { dx: number; dy: number }> = {
@@ -47,26 +48,13 @@ function PinLayer({ variant, places }: { variant: HeroVariant; places: HeroPlace
                         <HeroPin category={slot.category} />
                     </div>
                 );
-                if (slot.underCard === true) {
-                    return (
-                        <div
-                            key={pin.recordId}
-                            aria-hidden="true"
-                            data-decoration=""
-                            style={place}
-                            className="absolute flex -translate-x-1/2 -translate-y-full items-end justify-center"
-                        >
-                            {glyph}
-                        </div>
-                    );
-                }
                 return (
                     <TooltipTrigger key={pin.recordId} delay={0} closeDelay={300}>
                         <Link
                             href="/area#sample"
                             aria-label={pin.name}
                             style={place}
-                            className="pointer-events-auto absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-full items-end justify-center rounded-sm"
+                            className="pointer-events-auto absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-full items-end justify-center rounded-sm focus-visible:z-10"
                         >
                             {glyph}
                         </Link>

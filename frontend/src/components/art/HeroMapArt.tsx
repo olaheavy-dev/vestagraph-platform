@@ -28,11 +28,9 @@ export type HeroPinSlot = {
     category: PinCategory;
     /** The pin's size on the board (nearer pins are larger); 1 is the desktop's standard pin. */
     scale: number;
-    /** True when the summary card covers this slot at this width: the page then draws the pin as decoration, with no link (WCAG 2.4.11). */
-    underCard?: true;
 };
 
-/** The board's pin positions (`underCard`: the summary card covers the slot at that width, measured in the browser by e2e/parity/hero.spec.ts, P1-2): one slot for each place the board drew, keyed by fixture record ID. */
+/** The board's pin positions: one slot for each place the board drew, keyed by fixture record ID. */
 export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
     desktop: [
         { recordId: "NB1-4XY-AREA-AMENITY-9", x: 81.61, y: 18.5, category: "worship", scale: 1.0 },
@@ -68,7 +66,6 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             y: 53.12,
             category: "pharmacy",
             scale: 1.0,
-            underCard: true,
         },
         {
             recordId: "NB1-4XY-AREA-AMENITY-7",
@@ -76,7 +73,6 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             y: 61.33,
             category: "worship",
             scale: 1.0,
-            underCard: true,
         },
         { recordId: "NB1-4XY-AREA-AMENITY-4", x: 66.55, y: 62.37, category: "health", scale: 1.0 },
     ],
@@ -119,7 +115,6 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             y: 42.7,
             category: "pharmacy",
             scale: 0.74,
-            underCard: true,
         },
         {
             recordId: "NB1-4XY-AREA-AMENITY-7",
@@ -127,7 +122,6 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             y: 50.48,
             category: "worship",
             scale: 0.74,
-            underCard: true,
         },
         {
             recordId: "NB1-4XY-AREA-AMENITY-4",
@@ -135,7 +129,6 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             y: 51.48,
             category: "health",
             scale: 0.74,
-            underCard: true,
         },
     ],
 };

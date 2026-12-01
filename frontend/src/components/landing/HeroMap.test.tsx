@@ -28,41 +28,27 @@ describe("HeroMap", () => {
         expect(screen.getByText("Sample area")).toBeInTheDocument();
     });
 
-    it("HeroMap_default_everyUncoveredPinIsALinkToTheSampleResultNamedByItsName", () => {
+    it("HeroMap_default_everyPinWithARecordIsALinkToTheSampleResultNamedByItsNameAndRisesWhenFocused", () => {
         const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
         for (const variant of ["desktop", "phone"] as const) {
-            const covered = new Set(
-                HERO_PIN_SLOTS[variant].filter((s) => s.underCard).map((s) => s.recordId),
-            );
             const links = within(layer(container, variant)).queryAllByRole("link");
-            const expected = places.pins.filter(
-                (p) =>
-                    HERO_PIN_SLOTS[variant].some((s) => s.recordId === p.recordId) &&
-                    !covered.has(p.recordId),
+            const expected = places.pins.filter((p) =>
+                HERO_PIN_SLOTS[variant].some((s) => s.recordId === p.recordId),
             );
             expect(links.map((l) => l.getAttribute("aria-label"))).toEqual(
                 expected.map((p) => p.name),
             );
-            for (const link of links) expect(link).toHaveAttribute("href", "/area#sample");
-        }
-    });
-
-    it("HeroMap_coveredSlots_areDecorationWithNoLinkAndHiddenFromAssistiveTechnology", () => {
-        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
-        for (const variant of ["desktop", "phone"] as const) {
-            const covered = HERO_PIN_SLOTS[variant].filter((s) => s.underCard);
-            const decorations = layer(container, variant).querySelectorAll("[data-decoration]");
-            expect(decorations).toHaveLength(covered.length);
-            for (const d of decorations) {
-                expect(d).toHaveAttribute("aria-hidden", "true");
-                expect(d.querySelector("a, button, [tabindex]")).toBeNull();
+            expect(layer(container, variant).querySelector("[data-decoration]")).toBeNull();
+            for (const link of links) {
+                expect(link).toHaveAttribute("href", "/area#sample");
+                expect(link.className).toContain("focus-visible:z-10");
             }
         }
     });
 
     it("HeroMap_pinWithoutDistance_saysNotKnownInItsTooltipNotZero", async () => {
-        const first = places.pins.find(
-            (p) => !HERO_PIN_SLOTS.desktop.find((s) => s.recordId === p.recordId)?.underCard,
+        const first = places.pins.find((p) =>
+            HERO_PIN_SLOTS.desktop.some((s) => s.recordId === p.recordId),
         )!;
         const unknown = {
             ...places,
@@ -81,8 +67,8 @@ describe("HeroMap", () => {
 
     it("HeroMap_pinFocused_showsItsTooltipAndEscapeHidesIt", async () => {
         const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
-        const first = places.pins.find(
-            (p) => !HERO_PIN_SLOTS.desktop.find((s) => s.recordId === p.recordId)?.underCard,
+        const first = places.pins.find((p) =>
+            HERO_PIN_SLOTS.desktop.some((s) => s.recordId === p.recordId),
         )!;
         const link = pin(container, first.name);
         await act(async () => {

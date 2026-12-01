@@ -211,41 +211,54 @@ test("P1-1: every pin link is at least 44 by 44 px, and the glyph, not a neighbo
         const name = await link.getAttribute("aria-label");
         expect(box.width, name!).toBeGreaterThanOrEqual(44);
         expect(box.height, name!).toBeGreaterThanOrEqual(44);
-        // Click target at the glyph's centre (the bottom half of the box): it must be this link.
+        // Click target at the glyph's centre (the bottom half of the box): it must be this link (focused first: a pin under the card
+        // rises above it only while focused).
+        await link.focus();
         const hit = await link.evaluate((el) => {
-            const r = el.getBoundingClientRect();
             const glyph = el.querySelector("svg")!.getBoundingClientRect();
             const top = document.elementFromPoint(
                 glyph.left + glyph.width / 2,
                 glyph.top + glyph.height / 2,
             );
-            return { sameLink: top?.closest("a") === el, bottom: r.bottom };
+            return { sameLink: top?.closest("a") === el };
         });
         expect(hit.sameLink, `${name}: the glyph's centre is its own link`).toBe(true);
     }
 });
 
-test("P1-2: no interactive pin's box meets the summary card, and every pin under the card is decoration", async ({
+// WCAG 2.4.11: a pin that has keyboard focus is not hidden by the summary card, at any text size. Each link is focused with the keyboard
+// and the element at its glyph's centre must be that link.
+async function expectEveryFocusedPinVisible(page: Page) {
+    await page.keyboard.press("Tab"); // keyboard modality, so :focus-visible applies
+    const links = await pinLinks(page).all();
+    expect(links.length).toBeGreaterThan(3);
+    for (const link of links) {
+        const name = await link.getAttribute("aria-label");
+        await link.focus();
+        await expect(link).toBeFocused();
+        const onTop = await link.evaluate((el) => {
+            const glyph = el.querySelector("svg")!.getBoundingClientRect();
+            const top = document.elementFromPoint(
+                glyph.left + glyph.width / 2,
+                glyph.top + glyph.height / 2,
+            );
+            return top !== null && el.contains(top);
+        });
+        expect(onTop, `${name}: focused, its glyph's centre is not covered`).toBe(true);
+    }
+}
+
+test("P1-2: at the standard text size a focused pin is never covered by the summary card", async ({
     page,
 }) => {
-    const card = (await page.locator(".hero-card").boundingBox())!;
-    const meets = (b: { x: number; y: number; width: number; height: number }) =>
-        b.x < card.x + card.width &&
-        b.x + b.width > card.x &&
-        b.y < card.y + card.height &&
-        b.y + b.height > card.y;
-    for (const link of await pinLinks(page).all()) {
-        const box = (await link.boundingBox())!;
-        expect(meets(box), `${await link.getAttribute("aria-label")} is not under the card`).toBe(
-            false,
-        );
-        // Its glyph is not covered either: the element at the glyph's centre is the link.
-    }
-    // A decoration pin is drawn, hidden from assistive technology, and meets the card.
-    for (const d of await page.locator("[data-pins] [data-decoration]:visible").all()) {
-        expect(meets((await d.boundingBox())!)).toBe(true);
-        expect(await d.getAttribute("aria-hidden")).toBe("true");
-    }
+    await expectEveryFocusedPinVisible(page);
+});
+
+test("P1-2: at Larger text a focused pin is never covered by the summary card", async ({
+    page,
+}) => {
+    await chooseLarger(page);
+    await expectEveryFocusedPinVisible(page);
 });
 
 test("a pin opens the sample result", async ({ page }) => {
