@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { HeroPinGlyph, type PinCategory } from "@/components/art/Icon";
 import { HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
-import { splitDistance, type HeroPlaces } from "@/lib/hero-places";
+import type { HeroPlaces } from "@/lib/hero-places";
+import { splitDistance } from "@/lib/split-distance";
 
 // The hero's summary card (board LAND-06, W3-3, W3-4): the nearest place of each kind, read from the generated area result through
 // heroPlaces (AGENTS.md rule 2). With no places it says "Not known"; a count of zero is never drawn, and when a Nearby topic is not
