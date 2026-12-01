@@ -252,13 +252,15 @@ for (const viewport of [320, 768]) {
                     el.getBoundingClientRect().height,
                     parseFloat(getComputedStyle(el).lineHeight) || 0,
                 ]);
-                // A link may be taller than a line because of its 44 px minimum; its text must still fit one line.
-                const textHeight = await link.evaluate((el) => {
+                // A link may be taller than a line because of its 44 px minimum; its text must still fit one line. A range gives
+                // one rectangle per line of text, so a wrapped link has rectangles at more than one height on the page.
+                const lineTops = await link.evaluate((el) => {
                     const range = document.createRange();
                     range.selectNodeContents(el);
-                    return Math.max(...[...range.getClientRects()].map((r) => r.height), 0);
+                    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
                 });
-                expect(textHeight).toBeLessThanOrEqual(lh + 1);
+                expect(lineTops).toBe(1);
+                expect(lh).toBeGreaterThan(0);
                 expect(height).toBeGreaterThan(0);
             }
             const overflow = await page.evaluate(

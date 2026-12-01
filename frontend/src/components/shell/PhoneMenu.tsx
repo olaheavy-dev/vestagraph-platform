@@ -60,8 +60,17 @@ export function PhoneMenu() {
                                         <Link
                                             key={href}
                                             href={href}
-                                            onClick={() => {
-                                                focusMainAfterNavigation.current = true;
+                                            onClick={(event) => {
+                                                // Only a plain click changes this page; a modifier click opens a new tab or window.
+                                                const plain =
+                                                    event.button === 0 &&
+                                                    !(
+                                                        event.metaKey ||
+                                                        event.ctrlKey ||
+                                                        event.shiftKey ||
+                                                        event.altKey
+                                                    );
+                                                focusMainAfterNavigation.current = plain;
                                                 close();
                                             }}
                                             className="text-ink inline-flex min-h-11 items-center text-base font-medium"

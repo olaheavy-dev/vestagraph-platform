@@ -85,4 +85,31 @@ describe("PhoneMenu", () => {
         main.remove();
         path.current = "/";
     });
+
+    it("leaves focus alone after a modifier click, which opens a new tab instead", () => {
+        path.current = "/";
+        const main = document.createElement("main");
+        main.id = "main";
+        main.tabIndex = -1;
+        document.body.append(main);
+        const { rerender } = render(
+            <DisplayChoicesProvider>
+                <PhoneMenu />
+            </DisplayChoicesProvider>,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+        fireEvent.click(screen.getByRole("link", { name: "How it works" }), { ctrlKey: true });
+        // A later page change made some other way must not pull focus to main.
+        path.current = "/about-the-data";
+        act(() => {
+            rerender(
+                <DisplayChoicesProvider>
+                    <PhoneMenu />
+                </DisplayChoicesProvider>,
+            );
+        });
+        expect(main).not.toHaveFocus();
+        main.remove();
+        path.current = "/";
+    });
 });
