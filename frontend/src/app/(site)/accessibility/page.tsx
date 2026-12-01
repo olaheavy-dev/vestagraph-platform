@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Placeholder } from "@/components/Placeholder";
 import { PLACEHOLDERS } from "@/lib/placeholders";
+import { InnerPage } from "@/components/layout/InnerPage";
 
 // Accessibility statement (A11Y-01 to A11Y-09, docs/specs/pilot/public-pages.feature). Static text, no figures. Every sentence is
 // the scenarios' "it says" clause in plain wording; the design canvas could not be read, so the words around the two fixed
@@ -14,10 +14,8 @@ const WCAG = "https://www.w3.org/TR/WCAG22/";
 function Section({ title, children }: { title: string; children: ReactNode }) {
     const id = title.toLowerCase().replace(/[^a-z]+/g, "-");
     return (
-        <section aria-labelledby={id} className="flex flex-col gap-3">
-            <h2 id={id} className="font-display text-2xl font-semibold">
-                {title}
-            </h2>
+        <section aria-labelledby={id}>
+            <h2 id={id}>{title}</h2>
             {children}
         </section>
     );
@@ -35,17 +33,7 @@ function Pending({ text }: { text: string }) {
 
 export default function Accessibility() {
     return (
-        <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-8 px-4 py-8 md:px-8 [&>*]:max-w-(--max-width-wide)">
-            <Link
-                href="/"
-                className="text-link inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-                ← Back to Vestagraph
-            </Link>
-            <header className="flex flex-col gap-2">
-                <h1 className="font-display text-3xl font-semibold">Accessibility</h1>
-            </header>
-
+        <InnerPage title="Accessibility">
             <Section title="Our aim">
                 <p>
                     Our aim is to meet WCAG 2.2 level AA, the standard from the{" "}
@@ -67,6 +55,6 @@ export default function Accessibility() {
             <Section title="Report an accessibility problem">
                 <Pending text={PLACEHOLDERS.contactToAdd} />
             </Section>
-        </div>
+        </InnerPage>
     );
 }

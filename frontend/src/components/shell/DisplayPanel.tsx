@@ -1,26 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button, Dialog, DialogTrigger, Heading, Popover } from "react-aria-components";
-import { applyTextSize, applyTheme, readPreferences, type Preferences } from "@/lib/preferences";
-import { TextSizeControl } from "./TextSizeControl";
-import { ThemeControl } from "./ThemeControl";
+import {
+    DisplayChoicesProvider,
+    DisplayControls,
+    useOptionalDisplayChoices,
+} from "./DisplayChoices";
+
+/** The half-filled circle of the board's Display button (18 px, stroke 1.75). */
+export function DisplayIcon() {
+    return (
+        <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+        >
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 4v16" />
+            <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+        </svg>
+    );
+}
 
 /**
- * The "Display" button and its panel (DISP-01), built with React Aria's `DialogTrigger`, `Popover`
- * and `Dialog`: the button opens a small panel with the Theme and Text size groups; Escape or a
- * click outside closes it and focus returns to the button (DISP-06). Nothing is stored (DISP-05).
- * React Aria unmounts the panel when it closes, so this component holds the choices and puts them
- * on <html>; they last for this page view only.
+ * The "Display" button and its panel (DISP-01), built with React Aria's `DialogTrigger`, `Popover` and `Dialog`: the button
+ * opens a small panel with the Theme and Text size groups; Escape or a click outside closes it and focus returns to the
+ * button (DISP-06). Nothing is stored (DISP-05). The button reads "Display" and is named "Display: theme and text size"
+ * (founder, 30 Nov 2026). Inside the header, the choices come from the shared provider; on its own the panel makes one.
  */
 export function DisplayPanel() {
-    const [theme, setTheme] = useState<Preferences["theme"]>(() => readPreferences().theme);
-    const [size, setSize] = useState<Preferences["textSize"]>(() => readPreferences().textSize);
-    useEffect(() => applyTheme(document.documentElement, theme), [theme]);
-    useEffect(() => applyTextSize(document.documentElement, size), [size]);
+    return useOptionalDisplayChoices() === null ? (
+        <DisplayChoicesProvider>
+            <Panel />
+        </DisplayChoicesProvider>
+    ) : (
+        <Panel />
+    );
+}
+
+function Panel() {
     return (
         <DialogTrigger>
-            <Button className="text-ink data-[hovered]:bg-well data-[pressed]:bg-well inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-(--color-border-strong) px-4 text-sm">
+            <Button
+                aria-label="Display: theme and text size"
+                className="btn-quiet min-h-11 min-w-11 data-[pressed]:bg-(--color-bg-tertiary)"
+            >
+                <DisplayIcon />
                 Display
             </Button>
             <Popover
@@ -31,14 +61,7 @@ export function DisplayPanel() {
                     <Heading slot="title" className="sr-only">
                         Display
                     </Heading>
-                    <div className="flex min-w-0 flex-col gap-2">
-                        <span className="text-sm font-medium">Theme</span>
-                        <ThemeControl value={theme} onChange={setTheme} />
-                    </div>
-                    <div className="flex min-w-0 flex-col gap-2">
-                        <span className="text-sm font-medium">Text size</span>
-                        <TextSizeControl value={size} onChange={setSize} />
-                    </div>
+                    <DisplayControls />
                 </Dialog>
             </Popover>
         </DialogTrigger>

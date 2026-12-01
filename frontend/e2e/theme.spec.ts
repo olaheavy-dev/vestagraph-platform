@@ -60,7 +60,7 @@ test.describe("system theme light", () => {
         await page.keyboard.press("Space");
         await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
         expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
-            "24px",
+            "22px", // Larger is 137.5% of 16 px (the board's step; founder, 30 Nov 2026)
         );
     });
 });
@@ -71,7 +71,8 @@ test("at 320 px wide and the Larger text size the header does not scroll sideway
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("button", { name: "Display" }).click();
+    // On the landing at phone width the Display choices are in the Menu sheet (founder, 30 Nov 2026).
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
     await page.getByRole("radio", { name: "Larger" }).click();
     const { overflow, culprits } = await page.evaluate(() => {
         const width = document.documentElement.clientWidth;

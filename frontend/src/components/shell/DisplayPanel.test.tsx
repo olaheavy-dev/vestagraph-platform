@@ -8,7 +8,7 @@ function press(el: HTMLElement, key: string) {
 
 function open() {
     render(<DisplayPanel />);
-    const button = screen.getByRole("button", { name: "Display" });
+    const button = screen.getByRole("button", { name: "Display: theme and text size" });
     button.focus(); // a real click focuses the button; fireEvent does not
     fireEvent.click(button);
     return button;
@@ -22,7 +22,9 @@ describe("DisplayPanel", () => {
 
     it("shows only the Display button until it is chosen", () => {
         render(<DisplayPanel />);
-        expect(screen.getByRole("button", { name: "Display" })).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Display: theme and text size" }),
+        ).toBeInTheDocument();
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 

@@ -67,6 +67,13 @@
   --color-border-complement: #668599;     /* slate outlines: demo strip, "coming next" panels (3.32 on its tint, 3.13 on the mint wash) */
   --color-bg-tint-illustration: #E6EEF2;  /* pale slate, behind drawings and the demo strip */
   --color-hearth: #9A4A28;                /* clay: the hearth dot in the mark and drawings only */
+  --color-text-heading: #182923;          /* headings: solid ink in light; #F5F6F7 in dark (board, Craft) */
+  --color-divider: #E8E4DA;               /* section dividers on inner pages and Questions */
+  --color-hairline: rgba(21, 63, 53, 0.08);  /* the header's base line, the footer's top line, the cream band's edges */
+  --color-border-control: #D9D4C8;        /* the round Menu button */
+  --glass-header: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(247, 245, 239, 0.6));  /* the header surface; solid page colour under reduced transparency */
+  --focus-offset: 3px;                    /* "a 2-point ring with a 3-point gap" (Craft) */
+  --focus-halo: 0 0 0 0 transparent;      /* dark adds a soft halo */
 
   /* ── Colour: borders ──────────────────────────────────────────── */
   --color-border-primary: #E6E2D8;   /* decorative hairline: the card edge (exempt from 3:1) */
@@ -129,6 +136,7 @@
   --font-size-2xl: 2.5rem;    /* 40: Title 1 and hero figures (pence a step smaller and lighter) */
   --font-size-3xl: 4rem;      /* 64: display */
   --font-size-4xl: clamp(2.75rem, 5vw + 1rem, 4rem); /* 44–64: landing display */
+  --font-size-display: 4.5rem;  /* 72: the landing headline from `lg` up (board: 72/1.02; 40/1.05 on a phone) */
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -145,6 +153,8 @@
 
   --letter-spacing-tight: -0.02em;  /* figures and titles */
   --letter-spacing-display: -0.035em; /* Bricolage Grotesque at 40 and above */
+  --letter-spacing-display-tight: -0.04em; /* the landing headline (72 and 40 px) */
+  --letter-spacing-section: -0.03em;  /* landing section headings (40 and 28 px) and the wordmark */
   --letter-spacing-normal: 0;
   --letter-spacing-wide: 0.06em;    /* small caps labels such as "EACH MONTH" */
 
@@ -308,6 +318,12 @@
   --field-shadow: inset 0 1px 0 rgba(220, 235, 250, 0.04);  /* from the dark boards' input style */
   --texture-paper-opacity: 0.04;
   --color-hearth: #E8A07A;  /* warm hearth dot: 8.78 on the page */
+  --color-text-heading: #F5F6F7;  /* the board's heading colour in dark */
+  --color-divider: rgba(200, 220, 240, 0.12);
+  --color-hairline: rgba(200, 220, 240, 0.12);
+  --color-border-control: rgba(200, 220, 240, 0.12);
+  --glass-header: linear-gradient(180deg, rgba(33, 38, 45, 0.78), rgba(13, 17, 23, 0.62));
+  --focus-halo: 0 0 0 6px rgba(159, 211, 186, 0.18);  /* the dark boards' halo around the mint ring */
   --color-border-complement: #93B8CE;
   --font-weight-body: 380;  /* light text on dark reads heavier */
   --font-weight-heading: 570;
@@ -382,6 +398,12 @@
     --field-shadow: inset 0 1px 0 rgba(220, 235, 250, 0.04);  /* from the dark boards' input style */
     --texture-paper-opacity: 0.04;
     --color-hearth: #E8A07A;  /* warm hearth dot: 8.78 on the page */
+    --color-text-heading: #F5F6F7;  /* the board's heading colour in dark */
+    --color-divider: rgba(200, 220, 240, 0.12);
+    --color-hairline: rgba(200, 220, 240, 0.12);
+    --color-border-control: rgba(200, 220, 240, 0.12);
+    --glass-header: linear-gradient(180deg, rgba(33, 38, 45, 0.78), rgba(13, 17, 23, 0.62));
+    --focus-halo: 0 0 0 6px rgba(159, 211, 186, 0.18);  /* the dark boards' halo around the mint ring */
     --color-border-complement: #93B8CE;
     --font-weight-body: 380;  /* light text on dark reads heavier */
     --font-weight-heading: 570;
@@ -410,5 +432,5 @@
 
 /* Reduced transparency: glass becomes solid (selectors match the dark rules' specificity so they win in every theme) */
 @media (prefers-reduced-transparency: reduce) {
-  :root, :root:not([data-theme="light"]), [data-theme="dark"] { --glass-bg: var(--color-bg-primary); --glass-blur: 0px; }
+  :root, :root:not([data-theme="light"]), [data-theme="dark"] { --glass-bg: var(--color-bg-primary); --glass-header: var(--color-bg-primary); --glass-blur: 0px; }
 }

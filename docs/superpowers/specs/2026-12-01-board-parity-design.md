@@ -1,6 +1,6 @@
 # Board parity for the web app shell (#86, second PR): design
 
-Date: 1 Dec 2026. Size: a project. Status: approved (founder, 30 Nov 2026, prompt window: "Approve, start wave 1 now (Recommended)"; answers in "Founder answers" at the end). Issues: #86; #441 (hero places, map, brand mark; this PR closes the hero part). Builds on PR #438 (`feat/web-app-shell`), which merges first. Input: the board review `.superpowers/sdd/2026-11-30-web-app-shell/board-review.md`, with 64 look findings (21 P1, 36 P2, 5 P3), 45 word rows, board-only words and 5 asset groups. Register lines: FE-92 to FE-96.
+Date: 1 Dec 2026. Size: a project. Status: approved (founder, 30 Nov 2026, prompt window: "Approve, start wave 1 now (Recommended)"; answers in "Founder answers" at the end). Issues: #86; #441 (hero places, map, brand mark; this PR closes the hero part). Builds on PR #438 (`feat/web-app-shell`), which merges first. Input: the board review `.superpowers/sdd/2026-11-30-web-app-shell/board-review.md`, with 64 look findings (21 P1, 36 P2, 5 P3), 45 word rows, board-only words and 5 asset groups. Register lines: FE-92 to FE-97 (and FE-98 for the footer order).
 
 ## Intent and why
 
@@ -24,7 +24,7 @@ This PR brings every page of this slice up to its boards. Deploying stays blocke
 - "Second PR, before any deploy (Recommended)": this PR. Deploy waits for it.
 - Brand mark: "Build it in, clear before launch (Recommended)" (FE-93). Trade-mark clearance (0009) is a launch blocker.
 - Photos: "we dont need a line for ai generated photos please", then "No line now, recheck before launch (Recommended)" (FE-94). No AI-generated footer line. Re-checking OpenAI's publication policy is a launch blocker.
-- Hero places: "Nearest of each Nearby kind (Recommended)" (FE-95). The card shows, for the Nearby kinds (shops, parks, health, transport, schools), the nearest record of each kind, for the 4 kinds that are closest. "+N more nearby" counts the other Nearby records within 800 m (corrected 30 Nov 2026; see the founder answers at the end and FE-95, FE-97). This is computed in `vestagraph_area`, test-first, as a new generated field in `area-result.json`, and unlocks LAND-06, LAND-07 and LAND-11. Two details are still open (W1-1, W1-2).
+- Hero places: "Nearest of each Nearby kind (Recommended)" (FE-95). The card shows, for the Nearby kinds (shops, parks, health, transport, schools), the nearest record of each kind, for the 4 kinds that are closest. "+N more nearby" counts the other Nearby records within 800 m (corrected 30 Nov 2026; see the founder answers at the end and FE-95, FE-97). This is computed in `vestagraph_area`, test-first, as a new generated field in `area-result.json`, and unlocks LAND-06, LAND-07 and LAND-11. Both details were settled on 30 Nov 2026 (W1-1, W1-2; see the founder answers at the end).
 - Parallel builds: "Yes, when files don't overlap (Recommended)" (WW-29). Tasks in parallel git worktrees. Risky tasks get their own review; small ones are reviewed in a batch.
 - Controller ruling R25: the selected segment in the Display panel gets a visible border (WCAG 1.4.11). As drawn on the board it is about 1.07:1.
 - Never copied from a board:

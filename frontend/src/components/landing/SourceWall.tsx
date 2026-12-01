@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Container } from "@/components/layout/Container";
 
 // "Data from" (LAND-08): one card per source in the information architecture's landing section 3, name and what it covers, no logo
 // (a logo could read as endorsement) and no "can't tell you" line (FE-34). Words, not figures. A source with no "covering" words
@@ -24,9 +25,9 @@ export const SOURCES: readonly { name: string; covers?: string }[] = [
 
 export function SourceWall() {
     return (
-        <section aria-labelledby="data-from" className="px-4 py-12 md:px-8">
-            <div className="mx-auto flex max-w-(--max-width-page) flex-col gap-6">
-                <h2 id="data-from" className="font-display text-2xl font-semibold">
+        <section aria-labelledby="data-from" className="py-12">
+            <Container width="landing" className="flex flex-col gap-6">
+                <h2 id="data-from" className="type-section">
                     Data from
                 </h2>
                 <ul className="grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-4">
@@ -49,7 +50,7 @@ export function SourceWall() {
                         </li>
                     ))}
                 </ul>
-            </div>
+            </Container>
         </section>
     );
 }

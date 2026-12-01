@@ -9,7 +9,7 @@ const CHOICES = [
     { value: "larger", label: "Larger" },
 ] as const;
 
-/** Page text at 100%, 125% or 150% (set in globals.css). The panel holds the state. */
+/** Page text at 100%, 118.75% or 137.5% (set in globals.css). The panel holds the state. */
 export function TextSizeControl({
     value,
     onChange,

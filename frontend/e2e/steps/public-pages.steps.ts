@@ -1249,7 +1249,7 @@ Then(
     },
 );
 
-// Reading steps: the scenario's When only names the section(s); the Thens check its words. (The single-section step is in landing.steps.ts.)
+// Reading steps: the scenario's When only names the section(s); the Thens check its words. (The single-section step is in landing-sections.steps.ts.)
 When(/^the user reads "([^"]+)" and "([^"]+)"$/, async ({ page }, a: string, b: string) => {
     await expect(privSection(page, a)).toBeVisible();
     await expect(privSection(page, b)).toBeVisible();
