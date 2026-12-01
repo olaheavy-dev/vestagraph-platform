@@ -1,0 +1,114 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The landing on the narrowest phones with larger text (final fix wave A, review items V-P1, V-P2a, V-P2c): at 320 and 390 px, in each
+// text size, the hero's summary card stays inside its panel with its eyebrow showing and some pins uncovered, the search box shows
+// its whole placeholder, and no source card splits a word. Measured in the browser; run in the 390 px projects only (each test sets
+// its own width).
+
+const SIZES = ["Standard", "Large", "Larger"] as const;
+const WIDTHS = [320, 390] as const;
+
+async function open(page: Page, width: number, size: (typeof SIZES)[number]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    if (size !== "Standard") {
+        await page.getByRole("button", { name: "Menu", exact: true }).click();
+        await page.getByRole("radio", { name: size, exact: true }).click();
+        await expect(page.locator("html")).toHaveAttribute("data-text-size", size.toLowerCase());
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toBeHidden();
+    }
+}
+
+test.beforeEach(({ page }) => {
+    test.skip(page.viewportSize()!.width !== 390, "sets its own widths; run once per theme");
+});
+
+for (const width of WIDTHS) {
+    for (const size of SIZES) {
+        test(`V-P1: at ${width} px and ${size} text the summary card is inside its panel, its eyebrow shows and some pins are uncovered`, async ({
+            page,
+        }) => {
+            await open(page, width, size);
+            const panel = page.locator("svg[role=img]:visible").first().locator("xpath=../../..");
+            await panel.scrollIntoViewIfNeeded();
+            const box = (await panel.boundingBox())!;
+            const card = (await page.locator(".hero-card").boundingBox())!;
+            const eyebrow = (await page.locator(".hero-card p").first().boundingBox())!;
+            expect(card.y, "card top is inside the panel").toBeGreaterThanOrEqual(box.y - 0.5);
+            expect(card.y + card.height, "card bottom is inside the panel").toBeLessThanOrEqual(
+                box.y + box.height + 0.5,
+            );
+            expect(eyebrow.y).toBeGreaterThanOrEqual(box.y);
+            expect(eyebrow.y + eyebrow.height).toBeLessThanOrEqual(box.y + box.height);
+            await expect(page.locator(".hero-card p").first()).toBeVisible();
+            const uncovered = await page.evaluate(() => {
+                const links = [...document.querySelectorAll("[data-pins=phone] a")];
+                return links.filter((link) => {
+                    const glyph = link.querySelector("svg")!.getBoundingClientRect();
+                    const top = document.elementFromPoint(
+                        glyph.left + glyph.width / 2,
+                        glyph.top + glyph.height / 2,
+                    );
+                    return top !== null && link.contains(top);
+                }).length;
+            });
+            expect(uncovered, "pins whose glyph is not under the card").toBeGreaterThanOrEqual(3);
+        });
+
+        test(`V-P2a: at ${width} px and ${size} text the search box shows its whole placeholder`, async ({
+            page,
+        }) => {
+            await open(page, width, size);
+            const field = page.getByLabel("Postcode, town or city", { exact: true });
+            const room = await field.evaluate((el) => {
+                const input = el as HTMLInputElement;
+                const css = getComputedStyle(input);
+                // The placeholder's own size (it may be smaller than the input's text on a narrow box).
+                const ph = getComputedStyle(input, "::placeholder");
+                const canvas = document.createElement("canvas").getContext("2d")!;
+                canvas.font = `${ph.fontWeight} ${ph.fontSize} ${ph.fontFamily}`;
+                const text = canvas.measureText(input.placeholder).width;
+                const inner =
+                    input.getBoundingClientRect().width -
+                    parseFloat(css.paddingLeft) -
+                    parseFloat(css.paddingRight) -
+                    parseFloat(css.borderLeftWidth) -
+                    parseFloat(css.borderRightWidth);
+                return { text, inner };
+            });
+            expect(
+                room.inner,
+                "the input is wider than its placeholder's text",
+            ).toBeGreaterThanOrEqual(room.text);
+            const sideways = await page.evaluate(
+                () => document.documentElement.scrollWidth - window.innerWidth,
+            );
+            expect(sideways).toBeLessThanOrEqual(0);
+        });
+
+        test(`V-P2c: at ${width} px and ${size} text no source card needs to split a word`, async ({
+            page,
+        }) => {
+            await open(page, width, size);
+            // With breaking mid-word switched off, every name and line of words must still fit its card: if not, the page would be
+            // splitting a word to make it fit.
+            const tooWide = await page.evaluate(() => {
+                const section = [...document.querySelectorAll("section")].find((s) =>
+                    s.querySelector("#data-from"),
+                )!;
+                const bad: string[] = [];
+                for (const li of section.querySelectorAll("li")) {
+                    for (const el of li.querySelectorAll<HTMLElement>("a span")) {
+                        const before = el.style.overflowWrap;
+                        el.style.overflowWrap = "normal";
+                        if (el.scrollWidth > el.clientWidth + 1) bad.push(el.textContent ?? "");
+                        el.style.overflowWrap = before;
+                    }
+                }
+                return bad;
+            });
+            expect(tooWide).toEqual([]);
+        });
+    }
+}

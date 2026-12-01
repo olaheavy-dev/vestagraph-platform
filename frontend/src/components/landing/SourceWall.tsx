@@ -55,14 +55,14 @@ export function SourceWall() {
                 />
                 <ul className="grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
                     {SOURCES.map(({ name, covers, icon }) => (
-                        <li key={name} className="flex">
+                        <li key={name} className="@container flex">
                             <Link
                                 href="/about-the-data"
-                                className="surface-card flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3"
+                                className="surface-card flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3 @max-[14rem]:flex-col @max-[14rem]:items-start"
                             >
                                 <IconTile icon={icon} />
                                 <span className="flex min-w-0 flex-col">
-                                    {/* At 320 px and Larger text a long name (OpenStreetMap) is wider than the card; it breaks only then. */}
+                                    {/* A card narrower than 14rem (320 px at Larger text) stacks its icon above its words, so a long name (OpenStreetMap) keeps its letters together. */}
                                     <span className="font-medium break-words">{name}</span>
                                     <span className="text-sm text-(--color-text-secondary)">
                                         {covers}
