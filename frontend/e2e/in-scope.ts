@@ -1,7 +1,7 @@
 // The `@ui` scenarios of the web app shell (#86): the single list that selects them. Each scenario title in
 // docs/specs starts with its permanent ID, and playwright-bdd puts that title into the test title, so the
 // run's `grep` is built from these IDs. The specification files stay as they are; later slices extend
-// the lists. LAND-06 (the hero's nearest places) is deferred (design "Hero places").
+// the lists. LAND-06 (the hero's nearest places) is built (board parity, Task 4).
 
 const ids = (code: string, from: number, to: number): string[] =>
     Array.from({ length: to - from + 1 }, (_, i) => `${code}-${String(from + i).padStart(2, "0")}`);
@@ -9,7 +9,9 @@ const ids = (code: string, from: number, to: number): string[] =>
 /** Every scenario this slice must build. `in-scope.test.ts` checks each exists, is `@ui` and is not `@withdrawn`. */
 export const IN_SCOPE: readonly string[] = [
     ...ids("LAND", 1, 5),
+    "LAND-06",
     ...ids("LAND", 7, 11),
+    "LAND-21",
     "LAND-13",
     "LAND-18",
     "LAND-19",
@@ -30,6 +32,10 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-03",
     "LAND-04",
     "LAND-05",
+    "LAND-06",
+    "LAND-07",
+    "LAND-11",
+    "LAND-21",
     "LAND-08",
     "LAND-09",
     "LAND-10",

@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Placeholder } from "@/components/Placeholder";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { PLACEHOLDERS } from "@/lib/placeholders";
 
-// The landing's one search box (FE-37 amended 15 Nov 2026; LAND-01 to LAND-04). A postcode never reaches a request: the form has
-// no action or method, and a complete postcode goes to Check an area in the address fragment, which the browser does not send.
+// The landing's one search box (FE-37 amended 15 Nov 2026; LAND-01 to LAND-04), styled from the board. A postcode never reaches a
+// request: the form has no action or method, and a complete postcode goes to Check an area in the address fragment, which the browser
+// does not send. The links under the box and the England line are the hero's (HeroLinks, Hero).
 export function SearchBox() {
     const [text, setText] = useState("");
     const [notBuilt, setNotBuilt] = useState(false);
@@ -24,12 +24,12 @@ export function SearchBox() {
     }
 
     return (
-        <div className="flex w-full max-w-xl flex-col items-start gap-3">
-            <form onSubmit={search} className="flex w-full flex-col gap-2">
-                <label htmlFor="landing-search" className="font-medium">
+        <div className="flex w-full max-w-[540px] flex-col gap-1">
+            <form role="search" onSubmit={search} className="flex w-full flex-col gap-1">
+                <label htmlFor="landing-search" className="text-base font-medium">
                     Postcode, town or city
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex gap-2">
                     <input
                         id="landing-search"
                         type="text"
@@ -42,11 +42,11 @@ export function SearchBox() {
                             setText(event.target.value);
                             setNotBuilt(false);
                         }}
-                        className="min-h-11 min-w-0 flex-1 basis-40 rounded-md border border-(--color-border-strong) bg-(--color-bg-primary) px-3 text-(--color-text-primary) placeholder:text-(--color-text-secondary)"
+                        className="field flex-1 placeholder:text-(--color-text-secondary)"
                     />
                     <button
                         type="submit"
-                        className="min-h-11 rounded-md bg-(--color-accent-primary) px-5 font-medium text-(--color-on-accent-primary)"
+                        className="btn-primary min-h-14 flex-none rounded-(--border-radius-lg)"
                     >
                         Search
                     </button>
@@ -60,15 +60,6 @@ export function SearchBox() {
                     />
                 )}
             </div>
-            <p className="text-(--color-text-secondary)">
-                England only for now
-                <span className="hidden md:inline">
-                    . Wales, Scotland and Northern Ireland aren{"’"}t covered yet.
-                </span>
-            </p>
-            <Link href="/area#sample" className="min-h-11 py-2 underline">
-                Try a sample
-            </Link>
         </div>
     );
 }

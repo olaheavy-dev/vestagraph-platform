@@ -104,9 +104,10 @@ Then(
         expect(url.search).toBe("");
         await expect(page.getByText("NB1 4XY")).toBeVisible();
         // The fragment never reaches a server: no request after typing holds the postcode, in either case.
-        // The URL, the body and every header (the Referer among them) are checked.
+        // The URL, the body and every header (the Referer among them) are checked. headers() is what the browser sent so far (the
+        // Referer is among them); allHeaders() waits for the response's extra information and can stall on a request still in flight.
         for (const request of requestsAfterTyping.get(page) ?? []) {
-            const sent = `${request.url()} ${request.postData() ?? ""} ${JSON.stringify(await request.allHeaders())}`;
+            const sent = `${request.url()} ${request.postData() ?? ""} ${JSON.stringify(request.headers())}`;
             expect(sent, request.url()).not.toMatch(/4XY|4xy/);
         }
     },

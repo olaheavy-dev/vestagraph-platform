@@ -67,7 +67,13 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             category: "pharmacy",
             scale: 1.0,
         },
-        { recordId: "NB1-4XY-AREA-AMENITY-7", x: 35.32, y: 61.33, category: "worship", scale: 1.0 },
+        {
+            recordId: "NB1-4XY-AREA-AMENITY-7",
+            x: 35.32,
+            y: 61.33,
+            category: "worship",
+            scale: 1.0,
+        },
         { recordId: "NB1-4XY-AREA-AMENITY-4", x: 66.55, y: 62.37, category: "health", scale: 1.0 },
     ],
     phone: [
@@ -110,8 +116,20 @@ export const HERO_PIN_SLOTS: Record<HeroVariant, readonly HeroPinSlot[]> = {
             category: "pharmacy",
             scale: 0.74,
         },
-        { recordId: "NB1-4XY-AREA-AMENITY-7", x: 28.3, y: 50.48, category: "worship", scale: 0.74 },
-        { recordId: "NB1-4XY-AREA-AMENITY-4", x: 63.94, y: 51.48, category: "health", scale: 0.74 },
+        {
+            recordId: "NB1-4XY-AREA-AMENITY-7",
+            x: 28.3,
+            y: 50.48,
+            category: "worship",
+            scale: 0.74,
+        },
+        {
+            recordId: "NB1-4XY-AREA-AMENITY-4",
+            x: 63.94,
+            y: 51.48,
+            category: "health",
+            scale: 0.74,
+        },
     ],
 };
 
