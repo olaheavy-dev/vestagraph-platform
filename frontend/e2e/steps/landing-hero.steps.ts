@@ -29,7 +29,7 @@ When("the user reads the landing page", async ({ page }) => {
 
 // LAND-06
 Then(
-    /^the hero summary card's four nearest places, their distances and the "\+N more nearby" count come from the postcode-level sample data, the pin is labelled "([^"]+)", and the hero map and card carry a visible "([^"]+)" label/,
+    /^the hero summary card's nearest place of each Nearby kind \(the four closest kinds, FE-95\), their distances and the "\+N more nearby" count come from the postcode-level sample data, the pin is labelled "([^"]+)", and the hero map and card carry a visible "([^"]+)" label/,
     async ({ page }, pin: string, label: string) => {
         const panel = card(page);
         await expect(panel).toBeVisible();

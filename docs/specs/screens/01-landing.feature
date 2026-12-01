@@ -62,11 +62,12 @@ Feature: Landing
     Then the cost estimate, compare and tracking questions appear only in the "Coming next · not available yet" panel headed "Found a home you like?", described in one sentence ("With an account you’ll be able to build a monthly cost estimate with every assumption shown, compare homes side by side, and keep track of your questions to agents until you decide."), with no active control
 
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY, the hero's nearest places)
+  # Changed 1 Dec 2026: the card shows the nearest place of each Nearby kind (FE-95), not the four nearest places.
   @ui
   Scenario: LAND-06 the hero's places come from the sample data
     Given the user is not signed in
     When the user opens the landing page
-    Then the hero summary card's four nearest places, their distances and the "+N more nearby" count come from the postcode-level sample data, the pin is labelled "Postcode centre", and the hero map and card carry a visible "Sample area" label (M5: the town is invented and the page sits beside real data)
+    Then the nearest place of each Nearby kind (the four closest kinds, FE-95), their distances and the "+N more nearby" count come from the postcode-level sample data, the pin is labelled "Postcode centre", and the hero map and card carry a visible "Sample area" label (M5: the town is invented and the page sits beside real data)
 
   @ui
   Scenario: LAND-07 the hero map is a static image

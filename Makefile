@@ -10,7 +10,7 @@ PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
 FRONTEND      := pnpm --dir frontend
 FRONTEND_GENERATED := frontend/src/lib/fixtures/types frontend/src/lib/api/schema.d.ts frontend/src/lib/generated
 
-.PHONY: resize-images help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e stop-test-servers board-parity
+.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity
 
 help:
 	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity"
