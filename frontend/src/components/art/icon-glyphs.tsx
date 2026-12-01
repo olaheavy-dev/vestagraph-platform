@@ -82,7 +82,7 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
             <path d="M8 18l-2.5 3M16 18l2.5 3M6.5 21h11" />
         </>
     ),
-    shop: ({ tinted }: { tinted: boolean }) => (
+    shop: () => (
         <>
             <path d="M2.5 4h2.5l2.4 10.5h10.2l2.4-7.5H6.3" />
             <path d="M7.6 9.5h11.2M8.7 12h9.3M10.6 7v7.5M13.5 7v7.5M16.4 7v7.5" strokeWidth="1.2" />
@@ -180,119 +180,119 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
             <circle cx="12" cy="13.5" r="2.2" />
         </>
     ),
-    display: ({ tinted }: { tinted: boolean }) => (
+    display: () => (
         <>
             <circle cx="12" cy="12" r="8" />
             <path d="M12 4v16" />
             <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
         </>
     ),
-    chat: ({ tinted }: { tinted: boolean }) => (
+    chat: () => (
         <>
             <path d="M4 5h16v11H9l-5 4z" />
             <path d="M8 9h8M8 12h5" />
         </>
     ),
-    menu: ({ tinted }: { tinted: boolean }) => (
+    menu: () => (
         <>
             <path d="M4 7h16M4 12h16M4 17h16" />
         </>
     ),
-    close: ({ tinted }: { tinted: boolean }) => (
+    close: () => (
         <>
             <path d="M6 6l12 12M18 6L6 18" />
         </>
     ),
-    chevron: ({ tinted }: { tinted: boolean }) => (
+    chevron: () => (
         <>
             <path d="M6 9l6 6 6-6" />
         </>
     ),
-    "chevron-right": ({ tinted }: { tinted: boolean }) => (
+    "chevron-right": () => (
         <>
             <path d="M9 6l6 6-6 6" />
         </>
     ),
-    external: ({ tinted }: { tinted: boolean }) => (
+    external: () => (
         <>
             <path d="M7.2 16.8L16.8 7.2M9.6 7.2h7.2v7.2" />
         </>
     ),
-    document: ({ tinted }: { tinted: boolean }) => (
+    document: () => (
         <>
             <path d="M7 3h7l5 5v13H7z" />
             <path d="M14 3v5h5M10 13h6M10 17h4" />
         </>
     ),
-    "source-stop": ({ tinted }: { tinted: boolean }) => (
+    "source-stop": () => (
         <>
             <rect x="5" y="4" width="14" height="13" rx="3" />
             <path d="M5 11h14M8 20l1.5-3M16 20l-1.5-3" />
         </>
     ),
-    "source-map": ({ tinted }: { tinted: boolean }) => (
+    "source-map": () => (
         <>
             <path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z" />
             <circle cx="12" cy="10" r="2" />
         </>
     ),
-    "source-education": ({ tinted }: { tinted: boolean }) => (
+    "source-education": () => (
         <>
             <path d="M3 9l9-4 9 4-9 4z" />
             <path d="M7 11v5c3 2 7 2 10 0v-5" />
         </>
     ),
-    "source-flood": ({ tinted }: { tinted: boolean }) => (
+    "source-flood": () => (
         <>
             <path d="M3 16c2 0 2-1.5 4.5-1.5S9.5 16 12 16s2-1.5 4.5-1.5S19 16 21 16M3 20c2 0 2-1.5 4.5-1.5S9.5 20 12 20s2-1.5 4.5-1.5S19 20 21 20" />
             <path d="M12 3c2 3 3 4.5 3 6a3 3 0 0 1-6 0c0-1.5 1-3 3-6z" />
         </>
     ),
-    "source-crime": ({ tinted }: { tinted: boolean }) => (
+    "source-crime": () => (
         <>
             <rect x="4" y="4" width="16" height="16" rx="3" />
             <path d="M8 16v-3M12 16V8M16 16v-5" />
         </>
     ),
-    "source-prices": ({ tinted }: { tinted: boolean }) => (
+    "source-prices": () => (
         <>
             <path d="M4 4h7l9 9-7 7-9-9z" />
             <circle cx="8.5" cy="8.5" r="1.5" />
         </>
     ),
-    "source-broadband": ({ tinted }: { tinted: boolean }) => (
+    "source-broadband": () => (
         <>
             <path d="M3.5 9a12 12 0 0 1 17 0M6.5 12.5a7.5 7.5 0 0 1 11 0M9.5 16a3 3 0 0 1 5 0" />
             <circle cx="12" cy="19" r="1" />
         </>
     ),
-    "source-planning": ({ tinted }: { tinted: boolean }) => (
+    "source-planning": () => (
         <>
             <path d="M4 20h16M6 20V9l6-4 6 4v11" />
             <path d="M10 20v-5h4v5" />
         </>
     ),
-    "source-deprivation": ({ tinted }: { tinted: boolean }) => (
+    "source-deprivation": () => (
         <>
             <path d="M12 4l8 4-8 4-8-4z" />
             <path d="M4 12l8 4 8-4M4 16l8 4 8-4" />
         </>
     ),
-    "source-connectivity": ({ tinted }: { tinted: boolean }) => (
+    "source-connectivity": () => (
         <>
             <circle cx="6" cy="18" r="2" />
             <circle cx="18" cy="6" r="2" />
             <path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" />
         </>
     ),
-    "source-green-space": ({ tinted }: { tinted: boolean }) => (
+    "source-green-space": () => (
         <>
             <path d="M12 21v-6.5" />
             <path d="M12 3c-3.8 0-6.5 2.8-6.5 6.2 0 3.2 2.6 5.3 6.5 5.3s6.5-2.1 6.5-5.3C18.5 5.8 15.8 3 12 3z" />
             <path d="M12 14.5l-2.6-2.6M12 12.4l2.4-2.4M8.5 21h7" />
         </>
     ),
-    "source-affordability": ({ tinted }: { tinted: boolean }) => (
+    "source-affordability": () => (
         <>
             <circle cx="7" cy="7" r="2.5" />
             <circle cx="17" cy="17" r="2.5" />
