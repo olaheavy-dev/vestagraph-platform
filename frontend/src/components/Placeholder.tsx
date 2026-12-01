@@ -14,13 +14,13 @@ export function Placeholder({
 }) {
     return (
         <div data-placeholder-box className="placeholder-box">
-            <span data-placeholder-label className="font-mono placeholder-label">
+            <span data-placeholder-label className="placeholder-label font-mono">
                 {label}
             </span>
             <span
                 data-placeholder
                 data-draft={draft ? "" : undefined}
-                className="font-mono placeholder-text"
+                className="placeholder-text font-mono"
             >
                 {text}
             </span>

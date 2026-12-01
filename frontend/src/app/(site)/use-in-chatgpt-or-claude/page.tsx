@@ -6,7 +6,7 @@ import { InnerPage } from "@/components/layout/InnerPage";
 export default function UseInChatgptOrClaude() {
     return (
         <InnerPage title="Use in ChatGPT or Claude">
-            <Placeholder text={PLACEHOLDERS.pageNotBuilt} />
+            <Placeholder text={PLACEHOLDERS.pageNotBuilt} label="Placeholder · Page" />
         </InnerPage>
     );
 }

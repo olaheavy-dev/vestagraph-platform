@@ -6,7 +6,7 @@ import { PLACEHOLDERS } from "@/lib/placeholders";
 export default function Page() {
     return (
         <InnerPage title="Check an energy certificate">
-            <Placeholder text={PLACEHOLDERS.pageNotBuilt} />
+            <Placeholder text={PLACEHOLDERS.pageNotBuilt} label="Placeholder · Page" />
         </InnerPage>
     );
 }
