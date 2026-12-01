@@ -1,4 +1,4 @@
-"""The hero card's places (FE-95 as corrected, FE-97), proved by worked cases in hero-places.json."""
+"""The hero card's places (FE-95 as corrected, FE-97), proved by worked cases."""
 
 from fractions import Fraction
 from typing import Any
