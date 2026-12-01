@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { DisplayControls } from "./DisplayChoices";
 import { MAIN_LINKS } from "./nav-links";
@@ -13,6 +15,16 @@ import { MAIN_LINKS } from "./nav-links";
  * when the page changes.
  */
 export function PhoneMenu() {
+    // The Menu button is hidden once the page is an inner one, so focus would be lost with the closed sheet. After a link in
+    // the sheet changes the page, focus moves to the main landmark (the same place the skip link goes).
+    const pathname = usePathname();
+    const focusMainAfterNavigation = useRef(false);
+    useEffect(() => {
+        if (focusMainAfterNavigation.current) {
+            focusMainAfterNavigation.current = false;
+            document.getElementById("main")?.focus({ preventScroll: true });
+        }
+    }, [pathname]);
     return (
         <DialogTrigger>
             <Button
@@ -48,7 +60,10 @@ export function PhoneMenu() {
                                         <Link
                                             key={href}
                                             href={href}
-                                            onClick={close}
+                                            onClick={() => {
+                                                focusMainAfterNavigation.current = true;
+                                                close();
+                                            }}
                                             className="text-ink inline-flex min-h-11 items-center text-base font-medium"
                                         >
                                             {label}

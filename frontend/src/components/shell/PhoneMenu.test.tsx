@@ -1,6 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { DisplayChoicesProvider } from "./DisplayChoices";
 import { PhoneMenu } from "./PhoneMenu";
+
+const path = { current: "/" };
+vi.mock("next/navigation", () => ({ usePathname: () => path.current }));
 
 function press(el: HTMLElement, key: string) {
     fireEvent.keyDown(el, { key });
@@ -54,5 +57,32 @@ describe("PhoneMenu", () => {
         open();
         fireEvent.click(screen.getByRole("link", { name: "How it works" }));
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("moves focus to the main landmark once a chosen link has changed the page", () => {
+        path.current = "/";
+        const main = document.createElement("main");
+        main.id = "main";
+        main.tabIndex = -1;
+        document.body.append(main);
+        const { rerender } = render(
+            <DisplayChoicesProvider>
+                <PhoneMenu />
+            </DisplayChoicesProvider>,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+        fireEvent.click(screen.getByRole("link", { name: "How it works" }));
+        expect(main).not.toHaveFocus();
+        path.current = "/how-it-works";
+        act(() => {
+            rerender(
+                <DisplayChoicesProvider>
+                    <PhoneMenu />
+                </DisplayChoicesProvider>,
+            );
+        });
+        expect(main).toHaveFocus();
+        main.remove();
+        path.current = "/";
     });
 });
