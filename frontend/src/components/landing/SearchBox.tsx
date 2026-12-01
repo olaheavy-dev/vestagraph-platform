@@ -53,7 +53,12 @@ export function SearchBox() {
                 </div>
             </form>
             <div aria-live="polite">
-                {notBuilt && <Placeholder text={PLACEHOLDERS.townSearchNotBuilt} />}
+                {notBuilt && (
+                    <Placeholder
+                        text={PLACEHOLDERS.townSearchNotBuilt}
+                        label="Placeholder · Town search"
+                    />
+                )}
             </div>
             <p className="text-(--color-text-secondary)">
                 England only for now

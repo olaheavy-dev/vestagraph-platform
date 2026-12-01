@@ -5,11 +5,11 @@
 // `data-placeholder` stays on the text element itself, so the launch guard and the tests read the text exactly.
 export function Placeholder({
     text,
-    label = "Placeholder",
+    label,
     draft = false,
 }: {
     text: string;
-    label?: string;
+    label: string;
     draft?: boolean;
 }) {
     return (

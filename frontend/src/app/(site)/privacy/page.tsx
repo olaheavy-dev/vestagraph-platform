@@ -27,16 +27,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 // A legal part still to be written (SE-07): the SE-02 text in its dashed box, labelled inside it "Placeholder · <what it covers>"
 // (one box for the group where one scenario sentence lists several parts). The draft line is labelled "Draft".
-function Legal({ covers, draft = false }: { covers?: string; draft?: boolean }) {
-    if (draft) return <Placeholder text={PLACEHOLDERS.draftWording} label="Draft" draft />;
-    return (
-        <Placeholder
-            text={PLACEHOLDERS.legalToWrite}
-            label={
-                covers ? `Placeholder · ${covers}` : "Placeholder · hosting and security services"
-            }
-        />
-    );
+function Legal({ covers }: { covers: string }) {
+    return <Placeholder text={PLACEHOLDERS.legalToWrite} label={`Placeholder · ${covers}`} />;
+}
+
+// The one line of draft wording (PRIV-11), labelled "Draft" and straight after its section's heading (PR-3).
+function DraftLine() {
+    return <Placeholder text={PLACEHOLDERS.draftWording} label="Draft" draft />;
 }
 
 function Email() {
@@ -169,7 +166,6 @@ export default function Privacy() {
                     The links open with no referrer (<code>{'rel="noreferrer"'}</code>) and never
                     pass through our logs.
                 </p>
-                <p>The sources of the facts are in About the data.</p>
                 <ArrowLink href="/about-the-data">About the data</ArrowLink>
             </Section>
 
@@ -199,6 +195,7 @@ export default function Privacy() {
             </Section>
 
             <Section title="Using Vestagraph in ChatGPT or Claude">
+                <DraftLine />
                 <p>
                     Your own ChatGPT or Claude does the AI work under its own terms, and
                     Vestagraph’s server only returns sourced facts.
@@ -214,9 +211,7 @@ export default function Privacy() {
                     country and language, and never keep what you asked. Any daily total below 10 is
                     shown as “fewer than 10”. The totals have no end date.
                 </p>
-                <Legal draft />
                 <Legal covers="lawful basis and retention wording around the totals" />
-                <p>How to connect them is at Use in ChatGPT or Claude.</p>
                 <ArrowLink href="/use-in-chatgpt-or-claude">Use in ChatGPT or Claude</ArrowLink>
             </Section>
 
@@ -283,7 +278,7 @@ export default function Privacy() {
             </Section>
 
             <Section title="Hosting and security">
-                <Legal />
+                <Legal covers="hosting and security services" />
             </Section>
 
             <Section title="Your rights">

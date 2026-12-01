@@ -35,9 +35,4 @@ describe("Placeholder", () => {
         expect(screen.getByText("Legal part")).not.toHaveAttribute("data-draft");
         expect(screen.getByText("Draft")).toBeInTheDocument();
     });
-
-    it("falls back to the plain label when none is given", () => {
-        render(<Placeholder text="Some text" />);
-        expect(screen.getByText("Placeholder")).toBeInTheDocument();
-    });
 });

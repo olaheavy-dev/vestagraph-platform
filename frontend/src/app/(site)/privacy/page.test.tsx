@@ -80,4 +80,33 @@ describe("Privacy notice page", () => {
             draft.closest("[data-placeholder-box]")!.querySelector("[data-placeholder-label]"),
         ).toHaveTextContent("Draft");
     });
+
+    it("page_rendered_dropsTheTwoPointerSentencesAndKeepsTheArrowLinks_FE101", () => {
+        render(<Privacy />);
+        const text = document.body.textContent ?? "";
+        expect(text).not.toContain("The sources of the facts are in About the data.");
+        expect(text).not.toContain("How to connect them is at Use in ChatGPT or Claude.");
+        expect(screen.getByRole("link", { name: "About the data" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Use in ChatGPT or Claude" })).toBeInTheDocument();
+    });
+
+    it("page_rendered_putsTheDraftLineStraightAfterTheChatHeading_PR3", () => {
+        render(<Privacy />);
+        const region = screen.getByRole("region", {
+            name: "Using Vestagraph in ChatGPT or Claude",
+        });
+        const heading = within(region).getByRole("heading", { level: 2 });
+        expect(heading.nextElementSibling).toHaveAttribute("data-placeholder-box");
+        expect(heading.nextElementSibling!.querySelector("[data-placeholder]")).toHaveAttribute(
+            "data-draft",
+        );
+    });
+
+    it("page_rendered_labelsTheHostingBoxAsTheKindOfServiceNotAProvider_FE101", () => {
+        render(<Privacy />);
+        const region = screen.getByRole("region", { name: "Hosting and security" });
+        expect(region.querySelector("[data-placeholder-label]")).toHaveTextContent(
+            "Placeholder · hosting and security services",
+        );
+    });
 });
