@@ -58,7 +58,7 @@ export function Questions() {
                             className="group border-b border-(--color-border-secondary)"
                         >
                             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-medium [&::-webkit-details-marker]:hidden">
-                                {question}
+                                <span>{question}</span>
                                 <span aria-hidden="true" className="text-(--color-text-link)">
                                     <span className="group-open:hidden">+</span>
                                     <span className="hidden group-open:inline">−</span>
