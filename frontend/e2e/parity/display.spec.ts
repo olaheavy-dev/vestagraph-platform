@@ -67,3 +67,36 @@ test("D-2: the legends are 16 px and weight 600", async ({ page }) => {
         expect(weight).toBe("600");
     }
 });
+
+test("the desktop popover is a fixed width, with no overflow or split words at Larger", async ({
+    page,
+}) => {
+    for (const width of [768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await openPanel(page);
+        const dialog = page.getByRole("dialog", { name: "Display" });
+        const standard = (await dialog.boundingBox())!;
+        expect(standard.width).toBeLessThanOrEqual(352 + 1); // 22rem at the standard size
+        await page.getByRole("radio", { name: "Larger" }).click();
+        const { overflowing, splitWords } = await dialog.evaluate((el) => {
+            const popover = el.parentElement!;
+            const bad = [...popover.querySelectorAll("*")].filter(
+                (n) => n.clientWidth > 1 && n.scrollWidth > n.clientWidth + 1,
+            );
+            const words = [...popover.querySelectorAll("p, span")].filter((n) => {
+                const text = n.childNodes.length === 1 ? (n.textContent ?? "") : "";
+                return (
+                    /^\S+$/.test(text) &&
+                    n.getBoundingClientRect().height >
+                        2.2 * parseFloat(getComputedStyle(n).lineHeight)
+                );
+            });
+            return { overflowing: bad.length, splitWords: words.length };
+        });
+        expect(overflowing).toBe(0);
+        expect(splitWords).toBe(0);
+        const box = (await dialog.boundingBox())!;
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        await page.keyboard.press("Escape");
+    }
+});

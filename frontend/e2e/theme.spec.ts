@@ -212,3 +212,36 @@ test.describe("the Display sheet on a phone", () => {
         expect(await size()).toBe("16px");
     });
 });
+
+test.describe("the Display panel when the window crosses md while it is open", () => {
+    const button = (page: import("@playwright/test").Page) =>
+        page.getByRole("button", { name: "Display: theme and text size" });
+
+    test("opened at 390 px, widened to 844 px: Escape still closes it and focus returns to the button", async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 390, height: 780 });
+        await page.goto("/how-it-works");
+        await page.waitForLoadState("networkidle");
+        await button(page).click();
+        await expect(page.getByRole("dialog", { name: "Display" })).toBeVisible();
+        await page.setViewportSize({ width: 844, height: 780 });
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toBeHidden();
+        await expect(button(page)).toBeFocused();
+    });
+
+    test("opened at 844 px, narrowed to 390 px: Escape still closes it and focus returns to the button", async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 844, height: 780 });
+        await page.goto("/how-it-works");
+        await page.waitForLoadState("networkidle");
+        await button(page).click();
+        await expect(page.getByRole("dialog", { name: "Display" })).toBeVisible();
+        await page.setViewportSize({ width: 390, height: 780 });
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toBeHidden();
+        await expect(button(page)).toBeFocused();
+    });
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
     Button,
     Dialog,
@@ -24,9 +25,9 @@ import { useIsPhone } from "./useIsPhone";
  * button (DISP-06). Nothing is stored (DISP-05). The button reads "Display" and is named "Display: theme and text size"
  * (founder, 30 Nov 2026). Inside the header, the choices come from the shared provider; on its own the panel makes one.
  */
-export function DisplayPanel() {
+export function DisplayPanel({ preview }: { preview?: string | undefined }) {
     return useOptionalDisplayChoices() === null ? (
-        <DisplayChoicesProvider>
+        <DisplayChoicesProvider preview={preview}>
             <Panel />
         </DisplayChoicesProvider>
     ) : (
@@ -35,9 +36,20 @@ export function DisplayPanel() {
 }
 
 function Panel() {
-    const phone = useIsPhone();
+    const livePhone = useIsPhone();
+    // The layout is fixed when the panel opens: if the window crosses `md` while it is open, the panel keeps its layout, so
+    // Escape or Close still closes it and focus still returns to the button.
+    const [open, setOpen] = useState(false);
+    const [openAsPhone, setOpenAsPhone] = useState(false);
+    const phone = open ? openAsPhone : livePhone;
     return (
-        <DialogTrigger>
+        <DialogTrigger
+            isOpen={open}
+            onOpenChange={(next) => {
+                if (next) setOpenAsPhone(livePhone);
+                setOpen(next);
+            }}
+        >
             <Button
                 aria-label="Display: theme and text size"
                 className="btn-quiet min-h-11 min-w-11 data-[pressed]:bg-(--color-bg-tertiary)"
@@ -50,7 +62,7 @@ function Panel() {
                     isDismissable
                     className="fixed inset-0 z-50 flex items-end justify-center bg-(--color-surface-overlay)"
                 >
-                    <Modal className="surface-card max-h-[85dvh] w-full max-w-full overflow-y-auto overscroll-contain rounded-t-(--border-radius-xl) rounded-b-none shadow-(--sheet-shadow)">
+                    <Modal className="surface-card max-h-[85dvh] w-full max-w-full overflow-y-auto overscroll-contain rounded-t-[1.25rem] rounded-b-none shadow-(--sheet-shadow)">
                         <Dialog className="flex flex-col outline-none">
                             {({ close }) => (
                                 <>
@@ -67,7 +79,7 @@ function Panel() {
                                             onPress={close}
                                             className="inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-(--color-bg-tertiary) text-(--color-text-primary)"
                                         >
-                                            <Icon name="close" size={14} />
+                                            <Icon name="close" size={16} />
                                         </Button>
                                     </div>
                                     <div className="flex flex-col gap-3 px-4 pt-1 pb-6">
@@ -81,7 +93,7 @@ function Panel() {
             ) : (
                 <Popover
                     placement="bottom end"
-                    className="text-ink w-max max-w-[calc(100vw-1.5rem)] min-w-0 rounded-lg border border-(--color-border-primary) bg-(--color-bg-secondary) p-4 shadow-(--shadow-md)"
+                    className="text-ink w-[min(22rem,calc(100vw-1.5rem))] rounded-lg border border-(--color-border-primary) bg-(--color-bg-secondary) p-4 shadow-(--shadow-md)"
                 >
                     <Dialog aria-label="Display" className="flex flex-col gap-3 outline-none">
                         <Heading slot="title" className="sr-only">

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { sampleSchool } from "@/lib/sample-school";
 import { DisplayPanel } from "./DisplayPanel";
@@ -8,7 +10,7 @@ function press(el: HTMLElement, key: string) {
 }
 
 function open() {
-    render(<DisplayPanel />);
+    render(<DisplayPanel preview={sampleSchool().distance} />);
     const button = screen.getByRole("button", { name: "Display: theme and text size" });
     button.focus(); // a real click focuses the button; fireEvent does not
     fireEvent.click(button);
@@ -110,11 +112,17 @@ describe("DisplayPanel", () => {
         ).toBeInTheDocument();
         expect(
             within(dialog).getByText(
-                "For now these choices last only while this page is open. Remembering them needs a privacy check first.",
+                "For now these choices last until you close or reload the page. Remembering them needs a privacy check first.",
             ),
         ).toBeInTheDocument();
         const preview = within(dialog).getByText(/^Preview:/);
         expect(preview).toHaveTextContent(`Preview: ${sampleSchool().distance}`);
+    });
+
+    it("shows 'Not known' when the data has no preview figure (rule 7, never a blank or zero)", () => {
+        render(<DisplayPanel />);
+        fireEvent.click(screen.getByRole("button", { name: "Display: theme and text size" }));
+        expect(screen.getByText(/^Preview:/)).toHaveTextContent("Preview: Not known");
     });
 
     it("sets the legends at 16 px and 600 (D-2)", () => {
@@ -124,6 +132,14 @@ describe("DisplayPanel", () => {
             expect(legend.className).toContain("text-base");
             expect(legend.className).toContain("font-semibold");
         }
+    });
+
+    it("sets the hint in the tertiary text colour and the preview at 22 px (board details)", () => {
+        open();
+        const hint = screen.getByText("Device follows your phone or computer’s setting.");
+        expect(hint.className).toContain("text-(--color-text-tertiary)");
+        const figure = screen.getByText(`${sampleSchool().distance}`, { selector: "span" });
+        expect(figure.className).toContain("text-[1.375rem]");
     });
 
     it("marks the selected option with data-selected", () => {
@@ -166,5 +182,17 @@ describe("DisplayPanel below md (D-1, DW-1)", () => {
         press(screen.getByRole("dialog"), "Escape");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(button).toHaveFocus();
+    });
+});
+
+describe("client shell files (bundle size)", () => {
+    it("never import sample-school, so its data stays out of every page's browser code", () => {
+        const dir = __dirname;
+        for (const file of readdirSync(dir)) {
+            if (!/\.tsx?$/.test(file) || /\.test\./.test(file)) continue;
+            const source = readFileSync(join(dir, file), "utf8");
+            if (!/^["']use client["']/.test(source)) continue;
+            expect(source, file).not.toMatch(/sample-school/);
+        }
     });
 });
