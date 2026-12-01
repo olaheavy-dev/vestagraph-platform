@@ -252,14 +252,22 @@ for (const viewport of [320, 768]) {
                     el.getBoundingClientRect().height,
                     parseFloat(getComputedStyle(el).lineHeight) || 0,
                 ]);
-                // A link may be taller than a line because of its 44 px minimum; its text must still fit one line. A range gives
-                // one rectangle per line of text, so a wrapped link has rectangles at more than one height on the page.
-                const lineTops = await link.evaluate((el) => {
-                    const range = document.createRange();
-                    range.selectNodeContents(el);
-                    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+                // A link may be taller than a line because of its 44 px minimum; its text must still fit one line. A range over
+                // one text node gives one rectangle per line that text runs over, so a wrapped label gives more than one. Each text
+                // node is measured alone: the brand link also holds the mark, which sits at a different height from the text.
+                const linesPerText = await link.evaluate((el) => {
+                    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                    const counts: number[] = [];
+                    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+                        if ((node.textContent ?? "").trim() === "") continue;
+                        const range = document.createRange();
+                        range.selectNodeContents(node);
+                        counts.push(range.getClientRects().length);
+                    }
+                    return counts;
                 });
-                expect(lineTops).toBe(1);
+                expect(linesPerText.length).toBeGreaterThan(0);
+                for (const lines of linesPerText) expect(lines).toBe(1);
                 expect(lh).toBeGreaterThan(0);
                 expect(height).toBeGreaterThan(0);
             }
