@@ -32,7 +32,7 @@ describe("Hero", () => {
 
     it("Hero_default_linksTheChatAndTheEnergyCertificateStubsWithoutAnyText", () => {
         render(<Hero />);
-        const chat = screen.getByRole("link", { name: /^Ask about an area in the chat\s?AI$/ });
+        const chat = screen.getByRole("link", { name: /^Ask about an area in the chat\s?,\s?AI$/ });
         expect(chat).toHaveAttribute("href", "/chat");
         const energy = screen.getByRole("link", { name: "Check an energy certificate" });
         expect(energy).toHaveAttribute("href", "/energy-certificate");

@@ -17,6 +17,7 @@ export function HeroLinks() {
                 <Link href="/chat" className={LINK}>
                     <Icon name="chat" size={18} />
                     <span>Ask about an area in the chat</span>
+                    <span className="sr-only">, </span>
                     <span className="inline-block rounded-full bg-(--color-bg-tertiary) px-2 py-0.5 text-xs font-semibold tracking-[0.04em] text-(--color-accent-complement) no-underline">
                         AI
                     </span>

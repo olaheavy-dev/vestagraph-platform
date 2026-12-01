@@ -101,7 +101,7 @@ generate: restore
 stop-test-servers:
 	uv run --locked python tools/stop_test_servers.py
 
-# The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of three
+# The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of four
 # data files, all from frontend/scripts/generate-types.mjs. It reads packages/vestagraph-api/openapi.json and
 # packages/fixtures/generated/area-result.json, so it runs after the Python generators.
 frontend-generate:
