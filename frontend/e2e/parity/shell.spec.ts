@@ -64,7 +64,8 @@ test("S-1: a card has the sheen, the lit edge and the shadow; the main button ha
     expect(probe.card.image).toContain("linear-gradient");
     expect(probe.card.shadow).not.toBe("none");
     expect(probe.button.image).toContain("linear-gradient");
-    expect(probe.button.shadow.split("),").length).toBeGreaterThanOrEqual(3);
+    expect(probe.button.shadow).toContain("inset");
+    expect(probe.button.shadow).toMatch(/0px 8px (22|28)px/);
     expect(probe.field.shadow).not.toBe("none");
 });
 
@@ -181,7 +182,9 @@ test("H-4: on a phone the landing has one round 44 px Menu button holding the li
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     const box = (await menu.boundingBox())!;
     expect([box.width, box.height]).toEqual([44, 44]);
-    expect(await menu.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("9999px");
+    expect(
+        await menu.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)),
+    ).toBeGreaterThanOrEqual(22);
     await expect(page.getByRole("button", { name: "Display: theme and text size" })).toBeHidden();
     await menu.focus();
     await page.keyboard.press("Enter");

@@ -323,7 +323,7 @@
         letter-spacing: var(--letter-spacing-tight);
     }
 
-    .inner-page p,
+    .inner-page p:not(.type-lead),
     .inner-page li {
         color: var(--color-text-secondary);
         font-size: var(--font-size-base);
@@ -335,7 +335,7 @@
             font-size: 1.625rem;
         }
 
-        .inner-page p,
+        .inner-page p:not(.type-lead),
         .inner-page li {
             font-size: 1.0625rem;
         }

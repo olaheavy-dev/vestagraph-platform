@@ -37,7 +37,7 @@ export function SegmentedControl<T extends string>({
                 <ToggleButton
                     key={id}
                     id={id}
-                    className="text-ink data-[hovered]:bg-well data-[selected]:bg-action data-[selected]:text-on-action inline-flex min-h-11 min-w-11 flex-auto cursor-pointer items-center justify-center rounded-md border border-(--color-border-strong) px-2 text-center text-sm outline-offset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-border-focus)"
+                    className="text-ink data-[hovered]:bg-well data-[selected]:bg-action data-[selected]:text-on-action inline-flex min-h-11 min-w-11 flex-auto cursor-pointer items-center justify-center rounded-md border border-(--color-border-strong) px-2 text-center text-sm outline-offset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-border-focus) data-[selected]:border-(--color-accent-primary)"
                 >
                     {text}
                 </ToggleButton>
