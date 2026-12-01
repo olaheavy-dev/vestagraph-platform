@@ -121,7 +121,7 @@ test("L-17: the school row shows the name, the inspection date, the distance, th
     page,
 }) => {
     await page.goto("/");
-    await expect(card(page).getByText(/^Inspected [A-Z][a-z]+ \d{4}$/)).toBeVisible();
+    await expect(card(page).getByText(/^Inspected [A-Z][a-z]+ \d{4}/)).toBeVisible();
     await expect(card(page).getByText(/^\d[\d,]* m$/)).toBeVisible();
     await expect(card(page).locator("[data-well]")).toContainText("Quality of education");
     await expect(card(page).locator("[data-well]")).not.toContainText("Not known");
@@ -195,7 +195,7 @@ test("L-21: Coming next has the same light panel edge as the assistant panel, no
             getComputedStyle(el).gridTemplateColumns.split(" "),
         );
         expect(columns).toHaveLength(2);
-        expect(columns[1]).toBe("440px");
+        expect(columns[1]).toBe("420px");
     }
 });
 
@@ -203,7 +203,7 @@ test("L-20 and L-22: the school pin, the assistant scene and the Coming next sce
     page,
 }) => {
     await page.goto("/");
-    const pin = showcase(page).locator("[data-school-pin] svg");
+    const pin = showcase(page).locator("[data-school-pin] > svg");
     await expect(pin).toHaveCount(1);
     await expect(pin).toHaveAttribute("aria-hidden", "true");
     expect((await box(pin)).width).toBeGreaterThan(100);

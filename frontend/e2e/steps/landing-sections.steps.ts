@@ -8,17 +8,14 @@ import { expectNoVerdictWords } from "../support/verdict-words";
 Then(
     /^the cost estimate, compare, and tracking questions and answers per home appear only in a "([^"]+)" panel labelled "([^"]+)", with no active control$/,
     async ({ page }, title: string, label: string) => {
+        // The panel is named by its eyebrow, "COMING NEXT · NOT AVAILABLE YET", over the heading "Found a home you like?" (W5-2).
         const panel = page.locator("section", {
-            has: page.getByRole("heading", { name: new RegExp(`^${title}`) }),
+            has: page.getByText(new RegExp(`^${title} · ${label}$`, "i")),
         });
         await expect(panel).toBeVisible();
-        await expect(panel.getByText(label).first()).toBeVisible();
-        for (const item of [
-            "Cost estimate",
-            "Compare",
-            "Tracking questions and answers per home",
-        ]) {
-            await expect(panel.getByText(item, { exact: true })).toBeVisible();
+        // The three features are named in the panel's sentence (the founder's words, W5-2), not as a list.
+        for (const words of [/cost estimate/, /compare homes/, /track of your questions/]) {
+            await expect(panel.getByText(words)).toBeVisible();
         }
         await expect(panel.locator("a, button, input, select, textarea, [tabindex]")).toHaveCount(
             0,

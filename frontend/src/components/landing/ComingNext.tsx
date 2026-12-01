@@ -8,7 +8,7 @@ export function ComingNext() {
     return (
         <section aria-labelledby="coming-next" className="pt-8 md:pt-[4.5rem]">
             <Container width="landing">
-                <div className="surface-panel rise grid grid-cols-1 items-center gap-3 px-4 py-6 md:grid-cols-[minmax(0,1fr)_26.25rem] md:gap-10 md:p-10 lg:grid-cols-[minmax(0,1fr)_27.5rem]">
+                <div className="surface-panel rise grid grid-cols-1 items-center gap-3 px-4 py-6 md:gap-10 md:p-10 lg:grid-cols-[minmax(0,1fr)_26.25rem]">
                     <div className="flex min-w-0 flex-col gap-3">
                         <p className="eyebrow self-start">COMING NEXT · NOT AVAILABLE YET</p>
                         <h2 id="coming-next" className="type-subsection">
