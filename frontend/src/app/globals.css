@@ -46,7 +46,7 @@
         overflow-wrap: break-word;
     }
 
-    /* The text-size control (a choice lasts for this page view only). Everything is in rem, so it all scales. */
+    /* The text-size control (a choice lasts until the page is closed or reloaded; stored nowhere, DISP-05, FE-102). Everything is in rem, so it all scales. */
     /* The board's steps (founder, 30 Nov 2026: "Board's 118.75% / 137.5%"); browser zoom still reaches 200% (WCAG 1.4.4). */
     html[data-text-size="large"] {
         font-size: 118.75%;

@@ -17,7 +17,7 @@ type Choices = {
 const DisplayChoicesContext = createContext<Choices | null>(null);
 
 /**
- * Holds the page view's Display choices and puts them on <html> (nothing is stored, DISP-05). The header's Display panel and
+ * Holds the Display choices until the page is closed or reloaded and puts them on <html> (nothing is stored, DISP-05). The header's Display panel and
  * the phone Menu both show them, so the state lives here, above both, and the two never disagree.
  */
 export function DisplayChoicesProvider({

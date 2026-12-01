@@ -339,7 +339,7 @@ In every option, Frankfurt and the old Maps text are never used.
 ### Window 7: Display panel (gates T8)
 
 **W7-1. Display panel words (DW-1, DW-2, D-3).**
-- **(a) Visible title "Display", the hint "Device follows your phone or computer’s setting.", "Preview:" plus a sample from the data (the sample school's distance), and a corrected note (Recommended).** The note reads "For now these choices last only while this page is open. Remembering them needs a privacy check first." The board's "until you close the page" overstates it, because the choices also reset when you move to another page (DISP-05).
+- **(a) Visible title "Display", the hint "Device follows your phone or computer’s setting.", "Preview:" plus a sample from the data (the sample school's distance), and a corrected note (Recommended).** The note reads "For now these choices last only while this page is open. Remembering them needs a privacy check first." The board's "until you close the page" overstates it, because the choices also reset when you move to another page (DISP-05). *(Superseded by FE-102, 1 Dec 2026: the choices carry across pages and clear only on reload or closing the tab.)*
 - **(b)** The board's note verbatim.
 - **(c)** Title only.
 
