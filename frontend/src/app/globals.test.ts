@@ -19,3 +19,77 @@ describe("the Tailwind breakpoints", () => {
         expect(breakpoints("globals.css")).toEqual(tokens);
     });
 });
+
+const css = readFileSync(join(__dirname, "globals.css"), "utf8");
+const tokens = readFileSync(join(__dirname, "../styles/tokens.css"), "utf8");
+
+/** The declarations of the first rule that has `selector` in its selector list. */
+function rule(selector: string, source = css): string {
+    const escaped = selector.replace(/[.[\]()":=]/g, "\\$&");
+    const match = new RegExp(`^\\s*${escaped}\\s*(?:\\{|,[^{]*\\{)([^}]*)\\}`, "m").exec(source);
+    if (match === null) throw new Error(`no rule for ${selector}`);
+    return match[1]!;
+}
+
+describe("the soft gloss utilities (S-1)", () => {
+    it("surface-card reads the sheen, the shadow and the edge border tokens", () => {
+        const body = rule(".surface-card");
+        expect(body).toContain("var(--surface-sheen)");
+        expect(body).toContain("var(--surface-edge-border)");
+        expect(body).toContain("var(--surface-shadow)");
+    });
+
+    it("surface-page reads the radiance, with no peach wash (S-8)", () => {
+        expect(rule(".surface-page")).toContain("var(--page-radiance)");
+        expect(tokens).not.toMatch(/255, 241, 220/);
+    });
+
+    it("btn-primary reads the gradient, the bevel and the glow", () => {
+        const body = rule(".btn-primary");
+        expect(body).toContain("var(--accent-gradient)");
+        expect(body).toContain("var(--accent-bevel)");
+        expect(body).toContain("var(--accent-glow)");
+    });
+
+    it("field reads the inset shadow", () => {
+        expect(rule(".field")).toContain("var(--field-shadow)");
+    });
+
+    it("glass-header is glass with a solid page-colour fallback under reduced transparency (H-6)", () => {
+        expect(rule(".glass-header")).toContain("var(--glass-header)");
+        expect(rule(".glass-header")).toContain("blur(");
+        const media =
+            /@media \(prefers-reduced-transparency: reduce\)\s*\{\s*\.glass-header\s*\{([^}]*)\}/.exec(
+                css,
+            );
+        expect(media?.[1]).toContain("background: var(--color-bg-primary)");
+        expect(media?.[1]).toContain("backdrop-filter: none");
+    });
+
+    it("rise is switched off under reduced motion (S-6)", () => {
+        expect(rule(".rise")).toContain("animation: vg-rise");
+        const media = /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.rise\s*\{([^}]*)\}/.exec(
+            css,
+        );
+        expect(media?.[1]).toContain("animation: none");
+    });
+
+    it("the focus ring has a 3 px offset token and the dark block adds the halo (S-7)", () => {
+        expect(rule(":focus-visible")).toContain("outline-offset: var(--focus-offset)");
+        expect(tokens).toMatch(/--focus-offset: 3px/);
+        expect(tokens).toMatch(/\[data-theme="dark"\][\s\S]*--focus-halo: 0 0 0 6px/);
+        expect(tokens).toMatch(/--color-border-focus: #2F7A5F/);
+    });
+
+    it("the type tokens exist: 72 px display, the two trackings, the heading colour", () => {
+        expect(tokens).toMatch(/--font-size-display: 4\.5rem/);
+        expect(tokens).toMatch(/--letter-spacing-display-tight: -0\.04em/);
+        expect(tokens).toMatch(/--letter-spacing-section: -0\.03em/);
+        expect(tokens).toMatch(/--color-text-heading: #F5F6F7/);
+    });
+
+    it("the text sizes are the board's 118.75% and 137.5% (D-4)", () => {
+        expect(css).toMatch(/data-text-size="large"\]\s*\{\s*font-size: 118\.75%/);
+        expect(css).toMatch(/data-text-size="larger"\]\s*\{\s*font-size: 137\.5%/);
+    });
+});

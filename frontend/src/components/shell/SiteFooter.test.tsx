@@ -1,17 +1,17 @@
 import { render, screen, within } from "@testing-library/react";
-import { FOOTER_LINKS } from "./footer-links";
+import { FOOTER_LINKS, FOOTER_NOTE } from "./footer-links";
 import { SiteFooter } from "./SiteFooter";
 
 const EXPECTED = [
     { href: "/how-it-works", label: "How it works" },
     { href: "/about-the-data", label: "About the data" },
-    { href: "/use-in-chatgpt-or-claude", label: "Use in ChatGPT or Claude" },
     { href: "/privacy", label: "Privacy notice" },
     { href: "/accessibility", label: "Accessibility" },
+    { href: "/use-in-chatgpt-or-claude", label: "Use in ChatGPT or Claude" },
 ];
 
 describe("SiteFooter", () => {
-    it("lists the five links in the agreed order (HOWTO-31, LAND-25)", () => {
+    it("lists the five links in the board's order (FE-98, amending HOWTO-31)", () => {
         expect(FOOTER_LINKS).toEqual(EXPECTED);
     });
 
@@ -23,5 +23,15 @@ describe("SiteFooter", () => {
             EXPECTED.map(({ label, href }) => [label, href]),
         );
         expect(screen.getByRole("contentinfo")).toContainElement(nav);
+    });
+
+    it("shows the early-development line on every page, and no OpenStreetMap, AI-photo or design-frame text", () => {
+        render(<SiteFooter />);
+        expect(FOOTER_NOTE).toBe(
+            "Vestagraph is in early development. Covers England only for now.",
+        );
+        const footer = screen.getByRole("contentinfo");
+        expect(footer).toHaveTextContent(FOOTER_NOTE);
+        expect(footer).not.toHaveTextContent(/OpenStreetMap|AI-generated|Design frame/);
     });
 });
