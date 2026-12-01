@@ -95,7 +95,7 @@ for (const path of PAGES) {
             }
         });
 
-        test("at the Larger text size no heading or arrow link scrolls the page sideways or splits a word", async ({
+        test("at the Larger text size no heading, arrow link or placeholder label scrolls the page sideways or splits a word", async ({
             page,
         }) => {
             await chooseLarger(page);
