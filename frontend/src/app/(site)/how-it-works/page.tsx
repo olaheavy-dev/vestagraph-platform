@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { InnerPage } from "@/components/layout/InnerPage";
 
 // How it works (HOW-01 to HOW-14, docs/specs/pilot/public-pages.feature). Static text, no figures, no illustration (HOW-11
 // allows at most one; images wait for #174). The section names are the scenarios' (HOW-02); the sentences are the
@@ -11,10 +12,8 @@ const LINK = "text-link underline underline-offset-4";
 function Section({ title, children }: { title: string; children: ReactNode }) {
     const id = title.toLowerCase().replace(/[^a-z]+/g, "-");
     return (
-        <section aria-labelledby={id} className="flex flex-col gap-3">
-            <h2 id={id} className="font-display text-2xl font-semibold">
-                {title}
-            </h2>
+        <section aria-labelledby={id}>
+            <h2 id={id}>{title}</h2>
             {children}
         </section>
     );
@@ -22,18 +21,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function HowItWorks() {
     return (
-        <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-8 px-4 py-8 md:px-8 [&>*]:max-w-(--max-width-wide)">
-            <Link
-                href="/"
-                className="text-link inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-                ← Back to Vestagraph
-            </Link>
-            <header className="flex flex-col gap-2">
-                <h1 className="font-display text-3xl font-semibold">How it works</h1>
-                <p>What Vestagraph is, where its facts come from and what it will never do.</p>
-            </header>
-
+        <InnerPage
+            title="How it works"
+            intro="What Vestagraph is, where its facts come from and what it will never do."
+        >
             <Section title="What Vestagraph is">
                 <p>
                     Vestagraph shows facts about an area in England, each with where it came from
@@ -110,6 +101,6 @@ export default function HowItWorks() {
                     for what is kept.
                 </p>
             </Section>
-        </div>
+        </InnerPage>
     );
 }

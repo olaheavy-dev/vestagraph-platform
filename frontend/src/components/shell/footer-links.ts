@@ -1,8 +1,19 @@
-/** The footer's links, in order (HOWTO-31; "Explore council areas" waits for City Explorer). */
+/**
+ * The footer's links, in the board's order (founder, 30 Nov 2026, "Use the board's (Recommended)"): How it works, About the
+ * data, Privacy notice, Accessibility, Use in ChatGPT or Claude. This amends the information architecture's order
+ * (HOWTO-31, which put Use in ChatGPT or Claude third); register line FE-98. "Explore council areas" waits for City Explorer.
+ */
 export const FOOTER_LINKS: readonly { href: string; label: string }[] = [
     { href: "/how-it-works", label: "How it works" },
     { href: "/about-the-data", label: "About the data" },
-    { href: "/use-in-chatgpt-or-claude", label: "Use in ChatGPT or Claude" },
     { href: "/privacy", label: "Privacy notice" },
     { href: "/accessibility", label: "Accessibility" },
+    { href: "/use-in-chatgpt-or-claude", label: "Use in ChatGPT or Claude" },
 ];
+
+/**
+ * The small print on every page (founder, 30 Nov 2026, "Board order + early-dev line (Recommended)"). Left out on purpose: the
+ * OpenStreetMap credit (no page shows OpenStreetMap data today, rule 1), the board's "Design frame" sentence (a note about the
+ * canvas) and the AI-photo sentence (FE-94).
+ */
+export const FOOTER_NOTE = "Vestagraph is in early development. Covers England only for now.";

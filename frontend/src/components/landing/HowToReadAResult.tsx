@@ -1,4 +1,5 @@
 import { sampleSchool } from "@/lib/sample-school";
+import { Container } from "@/components/layout/Container";
 
 // "How to read a result" (LAND-09, LAND-13, FE-36): the Schools card from the sample data, labelled Sample, with numbered callouts.
 // Every value comes from the generated files through sampleSchool (rule 2); a missing value reads "Not known" (rule 7). No label
@@ -16,8 +17,8 @@ export function HowToReadAResult() {
     ];
     return (
         <section aria-labelledby="how-to-read" className="px-4 py-12 md:px-8">
-            <div className="mx-auto flex max-w-(--max-width-page) flex-col gap-6">
-                <h2 id="how-to-read" className="font-display text-2xl font-semibold">
+            <Container width="landing" className="flex flex-col gap-6">
+                <h2 id="how-to-read" className="type-section">
                     How to read a result
                 </h2>
                 <div className="grid grid-cols-1 gap-6 [overflow-wrap:anywhere] md:grid-cols-2">
@@ -85,7 +86,7 @@ export function HowToReadAResult() {
                         </li>
                     </ol>
                 </div>
-            </div>
+            </Container>
         </section>
     );
 }

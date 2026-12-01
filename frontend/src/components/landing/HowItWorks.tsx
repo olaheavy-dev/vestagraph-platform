@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Container } from "@/components/layout/Container";
 
 // How it works (LAND-18, LAND-26). Words from the feature file. The third step (print or save, FE-49) has no wording in the
 // specifications and the canvas could not be read, so it is not written; the illustrations and the photo band wait (#174).
@@ -15,9 +16,9 @@ const STEPS: readonly { title: string; text: string }[] = [
 
 export function HowItWorks() {
     return (
-        <section aria-labelledby="how-it-works" className="bg-band px-4 py-12 md:px-8">
-            <div className="mx-auto flex max-w-(--max-width-page) flex-col gap-6">
-                <h2 id="how-it-works" className="font-display text-2xl font-semibold">
+        <section aria-labelledby="how-it-works" className="bg-band py-12">
+            <Container width="landing" className="flex flex-col gap-6">
+                <h2 id="how-it-works" className="type-section">
                     How it works
                 </h2>
                 <ol className="grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
@@ -43,7 +44,7 @@ export function HowItWorks() {
                 >
                     More on how it works
                 </Link>
-            </div>
+            </Container>
         </section>
     );
 }
