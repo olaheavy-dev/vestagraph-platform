@@ -8,7 +8,7 @@ Feature: Landing
   Updated 17 Nov 2026 (PR C of the City Explorer plan, Task 14c; decisions 0055 and 0056; register lines FE-37 amended and FE-49): the postcode box became one box for a postcode, town or city (LAND-01, LAND-02, LAND-11, LAND-14 to LAND-16); the four wording edits and the FAQ answer "Do you keep my search?" are LAND-17 to LAND-19; the City Explorer council link and the how-to section are in the section list below (LAND-20; the section's own scenarios are HOWTO-32 to HOWTO-34). Boards: Landing, LandingDark, LandingPhone and LandingPhoneDark, and LandingAssistantSection and LandingAssistantSectionPhone with their Dark twins, on the canvas page "Pilot · public area check" (design canvas version 407). Quoted strings are the canvas's, word for word.
   The link "No postcode yet? Explore a council area" under the box (the site plan's item 1, which left "kept or dropped" to this task) is dropped: the one box now takes a town, the boards draw no such link, and a second way in under it would compete with the box (agent's call, approved by the founder on 18 Nov 2026 (prompt window, "Keep all (Recommended)")). The council link stays in the footer (LAND-20).
   Sections, in order, from the information architecture's "Landing": the promise with the search
-    box; the hero map; Data from (the source wall); How it works; How to read a result (a showcase card, FE-36); Use in ChatGPT or Claude (a short section with a "How to connect" link, decision 0056; its scenarios are HOWTO-32 to HOWTO-34 in `use-in-chatgpt-or-claude.feature`); Coming next, with an account (founder copy review, 30 Nov 2026: "Drop \"free\""); Questions; the footer, with the City Explorer council link "Explore council areas" (decision 0055) and "Use in ChatGPT or Claude" (LAND-20)
+    box; the hero map; Data from (the source wall); How it works; How to read a result (a showcase card, FE-36); Use in ChatGPT or Claude (a short section with a "How to connect" link, decision 0056; its scenarios are HOWTO-32 to HOWTO-34 in `use-in-chatgpt-or-claude.feature`); Coming next (eyebrow "COMING NEXT · NOT AVAILABLE YET", heading "Found a home you like?", W5-2); How to read a result's heading is "Every fact comes with its context" (W5-1); Questions; the footer, with the City Explorer council link "Explore council areas" (decision 0055) and "Use in ChatGPT or Claude" (LAND-20)
     ("Honest by design" removed 14 Nov 2026, FE-35).
   Required states (doc 03 §5):
     basic/paid boundaries -> LAND-05
@@ -24,7 +24,7 @@ Feature: Landing
     A complete postcode hands over to Check an area (14-check-an-area.feature), which holds the
     loading, not found, source failed and outside England states.
   Free and paid: the area check is free and needs no account. Account features (cost estimate,
-    compare, questions) are described only as "Coming next … not available yet" (LAND-05; decision 0046).
+    compare, questions) are described only in the "Coming next · not available yet" panel (LAND-05; decision 0046).
 
   @ui
   # Changed 14 Nov 2026 (FE-37): placeholder "Enter a postcode", no example hint; the label stays.
@@ -54,11 +54,12 @@ Feature: Landing
     When the user chooses "Try a sample"
     Then Check an area opens on the sample postcode, labelled "Sample data"
 
+  # Changed 1 Dec 2026 (W5-2, founder 30 Nov 2026)
   @ui
   Scenario: LAND-05 account features are described, never offered
     Given the user is not signed in
     When the user opens the landing page
-    Then the cost estimate, compare, and tracking questions and answers per home appear only in a "Coming next" panel labelled "not available yet", with no active control
+    Then the cost estimate, compare and tracking questions appear only in the "Coming next · not available yet" panel headed "Found a home you like?", described in one sentence ("With an account you’ll be able to build a monthly cost estimate with every assumption shown, compare homes side by side, and keep track of your questions to agents until you decide."), with no active control
 
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY, the hero's nearest places)
   @ui
