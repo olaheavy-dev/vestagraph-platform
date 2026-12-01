@@ -93,3 +93,122 @@ test("at 320 px wide and the Larger text size the header does not scroll sideway
     expect(culprits).toEqual([]);
     expect(overflow).toBeLessThanOrEqual(0);
 });
+
+// Task 8 (D-1, D-4, DISP-06): below md the Display panel is a bottom sheet, not a popover.
+test.describe("the Display sheet on a phone", () => {
+    test.use({ viewport: { width: 390, height: 780 } });
+
+    const openSheet = async (page: import("@playwright/test").Page) => {
+        await page.goto("/how-it-works");
+        await page.waitForLoadState("networkidle");
+        const button = page.getByRole("button", { name: "Display: theme and text size" });
+        await button.click();
+        await expect(page.getByRole("dialog", { name: "Display" })).toBeVisible();
+        return button;
+    };
+
+    test("has a scrim, a grab handle, a visible title and a Close button", async ({ page }) => {
+        await openSheet(page);
+        const dialog = page.getByRole("dialog", { name: "Display" });
+        await expect(dialog.getByRole("heading", { name: "Display" })).toBeVisible();
+        await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+        const sheet = (await page.locator("[role=dialog]").locator("..").boundingBox())!;
+        const box = (await dialog.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.width).toBeLessThanOrEqual(390);
+        expect(sheet.y + sheet.height).toBeGreaterThan(779); // it sits at the bottom edge
+        // The scrim: the dialog's ancestor that covers the screen has a colour (the overlay token).
+        const scrim = await page.evaluate(() => {
+            let el: Element | null = document.querySelector("[role=dialog]");
+            while (el !== null) {
+                const cs = getComputedStyle(el);
+                if (cs.position === "fixed") return cs.backgroundColor;
+                el = el.parentElement;
+            }
+            return "none";
+        });
+        expect(scrim).not.toBe("none");
+        expect(scrim).not.toBe("rgba(0, 0, 0, 0)");
+        // The grab handle: a 40 x 4 px decorative bar.
+        const handle = await dialog.locator("span[aria-hidden=true]").first().boundingBox();
+        expect(Math.round(handle!.width)).toBe(40);
+        expect(Math.round(handle!.height)).toBe(4);
+    });
+
+    test("Escape closes it and focus returns to the Display button", async ({ page }) => {
+        const button = await openSheet(page);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toBeHidden();
+        await expect(button).toBeFocused();
+    });
+
+    test("Close closes it and focus returns to the Display button", async ({ page }) => {
+        const button = await openSheet(page);
+        await page.getByRole("button", { name: "Close" }).click();
+        await expect(page.getByRole("dialog")).toBeHidden();
+        await expect(button).toBeFocused();
+    });
+
+    test("a tap on the scrim closes it and focus returns to the Display button", async ({
+        page,
+    }) => {
+        const button = await openSheet(page);
+        await page.mouse.click(195, 20); // above the sheet
+        await expect(page.getByRole("dialog")).toBeHidden();
+        await expect(button).toBeFocused();
+    });
+
+    test("keeps Tab inside the sheet (a focus trap)", async ({ page }) => {
+        await openSheet(page);
+        for (let i = 0; i < 12; i++) {
+            await page.keyboard.press("Tab");
+            const inside = await page.evaluate(() =>
+                Boolean(document.activeElement?.closest("[role=dialog]")),
+            );
+            expect(inside).toBe(true);
+        }
+    });
+
+    test("at 320 px wide and Larger the sheet scrolls inside itself, with no sideways page scroll", async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 320, height: 520 });
+        const button = await openSheet(page);
+        await page.getByRole("radio", { name: "Larger" }).click(); // the real control
+        await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
+        const dialog = page.getByRole("dialog", { name: "Display" });
+        const box = (await dialog.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(320);
+        const { pageOverflow, sheetScrolls, culprits } = await page.evaluate(() => {
+            const width = document.documentElement.clientWidth;
+            const modal = document.querySelector("[role=dialog]")!.parentElement!;
+            const culprits = [...modal.querySelectorAll("*")]
+                .filter((el) => el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1)
+                .map((el) => `${el.tagName} ${(el.textContent ?? "").slice(0, 20)}`);
+            return {
+                pageOverflow: document.documentElement.scrollWidth - width,
+                sheetScrolls: modal.scrollHeight > modal.clientHeight,
+                culprits,
+            };
+        });
+        expect(pageOverflow).toBeLessThanOrEqual(0);
+        expect(culprits).toEqual([]);
+        expect(sheetScrolls).toBe(true);
+        await page.keyboard.press("Escape");
+        await expect(button).toBeFocused();
+    });
+
+    test("the text sizes are the board's 118.75% and 137.5% (D-4), chosen through the control", async ({
+        page,
+    }) => {
+        await openSheet(page);
+        const size = () => page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+        await page.getByRole("radio", { name: "Large", exact: true }).click();
+        expect(await size()).toBe("19px");
+        await page.getByRole("radio", { name: "Larger" }).click();
+        expect(await size()).toBe("22px");
+        await page.getByRole("radio", { name: "Standard" }).click();
+        expect(await size()).toBe("16px");
+    });
+});
