@@ -356,6 +356,41 @@
         }
     }
 
+    /* The placeholder box (board PR-2): a 2 px dashed slate border, the slate tint with 135 degree hatching, and a mono label inside.
+       The colours are tokens, so dark follows the dark boards (#93B8CE on #1A2329). */
+    .placeholder-box {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+        max-width: 100%;
+        border: 2px dashed var(--color-border-complement);
+        border-radius: 12px;
+        background-color: var(--color-bg-tint-illustration);
+        background-image: repeating-linear-gradient(
+            135deg,
+            color-mix(in srgb, var(--color-accent-complement) 10%, transparent) 0 6px,
+            transparent 6px 12px
+        );
+        padding: 12px 14px;
+    }
+
+    .placeholder-label {
+        color: var(--color-accent-complement);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .placeholder-text {
+        color: var(--color-text-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
     /* The page-entrance rise (board S-6). It is off under reduced motion; figures never animate. */
     .rise {
         animation: vg-rise var(--duration-slow) var(--easing-default) both;
