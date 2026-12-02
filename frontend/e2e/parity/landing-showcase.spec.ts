@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import postcodeArea from "../../src/lib/generated/postcode-area.json";
+import { radioBox } from "../support/radio";
 
 // Board parity for the landing's showcase sections (Task 6, review IDs L-15 to L-17, L-19 to L-22, the dark part of L-27, and
 // Review Focus 5): How to read a result, Use in ChatGPT or Claude, and Coming next. Computed values measured in the browser
@@ -20,7 +21,7 @@ async function chooseSize(page: Page, size: "Large" | "Larger") {
             useMenu ? { name: "Menu", exact: true } : { name: "Display: theme and text size" },
         )
         .click();
-    await page.getByRole("radio", { name: size, exact: true }).click();
+    await radioBox(page, size).click();
     await expect(page.locator("html")).toHaveAttribute("data-text-size", size.toLowerCase());
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();

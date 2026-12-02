@@ -128,7 +128,7 @@ export function HeroMap({
     const pillPhone = pill("phone");
     const pillDesktop = pill("desktop");
     return (
-        <div className="@container relative w-full overflow-hidden rounded-(--border-radius-xl) bg-(--color-bg-tertiary) shadow-(--shadow-md) md:mx-auto md:max-w-[560px] xl:mx-0">
+        <div className="@container relative w-full overflow-hidden rounded-(--border-radius-xl) bg-(--color-bg-tertiary) shadow-(--shadow-map-panel) md:mx-auto md:max-w-[560px] xl:mx-0">
             <div className="relative aspect-[358/400] md:aspect-[560/520]">
                 <div className="md:hidden">{art.phone}</div>
                 <div className="hidden md:block">{art.desktop}</div>
@@ -143,7 +143,7 @@ export function HeroMap({
                             "--dy": pillDesktop.y,
                         } as CSSProperties
                     }
-                    className="pointer-events-none absolute top-(--py) left-(--px) inline-flex min-h-6 max-w-[calc(100%-var(--px)-0.5rem)] items-center rounded-2xl bg-(--color-accent-primary) px-3 py-0.5 text-xs leading-tight font-semibold text-(--color-on-accent-primary) md:top-(--dy) md:left-(--dx) md:max-w-[calc(100%-var(--dx)-0.5rem)]"
+                    className="pointer-events-none absolute top-(--py) left-(--px) inline-flex min-h-6 max-w-[calc(100%-var(--px)-0.5rem)] items-center rounded-2xl border border-(--color-map-pill-border) bg-(--color-map-pill-bg) px-3 py-0.5 text-xs leading-tight font-semibold text-(--color-map-pill-text) md:top-(--dy) md:left-(--dx) md:max-w-[calc(100%-var(--dx)-0.5rem)]"
                 >
                     Postcode centre
                 </span>

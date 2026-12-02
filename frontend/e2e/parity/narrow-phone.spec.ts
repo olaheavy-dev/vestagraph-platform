@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { radioBox } from "../support/radio";
 
 // The landing on the narrowest phones with larger text (final fix wave A, review items V-P1, V-P2a, V-P2c): at 320 and 390 px, in each
 // text size, the hero's summary card stays inside its panel with its eyebrow showing and some pins uncovered, the search box shows
@@ -13,7 +14,7 @@ async function open(page: Page, width: number, size: (typeof SIZES)[number]) {
     await page.goto("/");
     if (size !== "Standard") {
         await page.getByRole("button", { name: "Menu", exact: true }).click();
-        await page.getByRole("radio", { name: size, exact: true }).click();
+        await radioBox(page, size).click();
         await expect(page.locator("html")).toHaveAttribute("data-text-size", size.toLowerCase());
         await page.keyboard.press("Escape");
         await expect(page.getByRole("dialog")).toBeHidden();

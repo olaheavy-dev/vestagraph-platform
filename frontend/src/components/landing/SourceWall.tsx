@@ -60,7 +60,7 @@ export function SourceWall() {
                                 href="/about-the-data"
                                 className="surface-card flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3 @max-[14rem]:flex-col @max-[14rem]:items-start"
                             >
-                                <IconTile icon={icon} />
+                                <IconTile icon={icon} iconSize={22} />
                                 <span className="flex min-w-0 flex-col">
                                     {/* A card narrower than 14rem (320 px at Larger text) stacks its icon above its words, so a long name (OpenStreetMap) keeps its letters together. */}
                                     <span className="font-medium break-words">{name}</span>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ratio, rgb } from "../support/contrast";
+import { radioBox } from "../support/radio";
 
 // Board parity for the Display panel (Task 8, review IDs D-2, R25): computed values measured in the browser. Run once per
 // project: light and dark, at 390 and 1440 px (a sheet below md, a popover from it). The Display button is on an inner page.
@@ -15,7 +16,7 @@ test("D-2: the track has a 12 px radius and every option is at least 44 px", asy
     for (const name of ["Theme", "Text size"]) {
         const track = page.getByRole("radiogroup", { name });
         expect(await track.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("12px");
-        for (const radio of await track.getByRole("radio").all()) {
+        for (const radio of await track.locator("label").all()) {
             const box = (await radio.boundingBox())!;
             expect(box.height).toBeGreaterThanOrEqual(44);
             expect(box.width).toBeGreaterThanOrEqual(44);
@@ -29,7 +30,7 @@ test("R25: the selected option's border is at least 3:1 against the track, and a
     await openPanel(page);
     for (const name of ["Theme", "Text size"]) {
         const track = page.getByRole("radiogroup", { name });
-        const selected = track.getByRole("radio", { checked: true });
+        const selected = track.locator("label[data-selected]");
         await expect(selected).toHaveAttribute("data-selected", "true");
         const { border, width, trackBg, accent } = await selected.evaluate((el) => {
             const cs = getComputedStyle(el);
@@ -46,7 +47,7 @@ test("R25: the selected option's border is at least 3:1 against the track, and a
         expect(ratio(rgb(border), rgb(trackBg))).toBeGreaterThanOrEqual(3);
         expect(accent).not.toBe("");
         // The unselected options have no visible border (it is transparent, so nothing moves when the choice changes).
-        const other = track.getByRole("radio", { checked: false }).first();
+        const other = track.locator("label:not([data-selected])").first();
         expect(await other.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(
             "rgba(0, 0, 0, 0)",
         );
@@ -77,7 +78,7 @@ test("the desktop popover is a fixed width, with no overflow or split words at L
         const dialog = page.getByRole("dialog", { name: "Display" });
         const standard = (await dialog.boundingBox())!;
         expect(standard.width).toBeLessThanOrEqual(352 + 1); // 22rem at the standard size
-        await page.getByRole("radio", { name: "Larger" }).click();
+        await radioBox(page, "Larger").click();
         const { overflowing, splitWords } = await dialog.evaluate((el) => {
             const popover = el.parentElement!;
             const bad = [...popover.querySelectorAll("*")].filter(
@@ -99,4 +100,47 @@ test("the desktop popover is a fixed width, with no overflow or split words at L
         expect(box.x + box.width).toBeLessThanOrEqual(width);
         await page.keyboard.press("Escape");
     }
+});
+
+test("V-P2b: Tab enters each group on the chosen option, the arrows move and choose, and the focus ring is not the chosen option's border", async ({
+    page,
+}) => {
+    await openPanel(page);
+    const theme = page.getByRole("radiogroup", { name: "Theme" });
+    await theme.getByRole("radio", { name: "Device" }).focus();
+    await page.keyboard.press("Tab"); // out of the first group: then back with Shift+Tab lands on its chosen option
+    await page.keyboard.press("Shift+Tab");
+    await expect(theme.getByRole("radio", { name: "Device" })).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(theme.getByRole("radio", { name: "Light" })).toBeFocused();
+    await expect(theme.getByRole("radio", { name: "Light" })).toBeChecked();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    // The ring: a 2 px outline, offset outside the option, in the focus colour; the chosen option's border is a 1 px accent line.
+    const ring = await theme.locator("label[data-focus-visible]").evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return {
+            width: cs.outlineWidth,
+            style: cs.outlineStyle,
+            offset: parseFloat(cs.outlineOffset),
+            colour: cs.outlineColor,
+            border: cs.borderTopColor,
+            borderWidth: cs.borderTopWidth,
+        };
+    });
+    expect(ring.style).toBe("solid");
+    expect(ring.width).toBe("2px");
+    expect(ring.offset).toBeGreaterThan(0);
+    expect(ring.borderWidth).toBe("1px");
+    expect(rgb(ring.colour)).toEqual(
+        rgb(
+            await page.evaluate(() => {
+                const probe = document.createElement("i");
+                probe.style.color = "var(--color-border-focus)";
+                document.body.append(probe);
+                const c = getComputedStyle(probe).color;
+                probe.remove();
+                return c;
+            }),
+        ),
+    );
 });

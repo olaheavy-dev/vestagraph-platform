@@ -107,7 +107,11 @@ export function HowToReadAResult() {
                                 </div>
                                 <div className="flex flex-col gap-3 border-t border-(--color-divider) px-4 py-3 md:px-6 md:py-5">
                                     <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1">
-                                        <IconTile icon="school" radius={12} iconSize={22} />
+                                        <IconTile
+                                            icon="source-education"
+                                            radius={12}
+                                            iconSize={22}
+                                        />
                                         <div className="flex min-w-[min(100%,9rem)] flex-1 basis-[9rem] flex-col gap-0.5">
                                             <span
                                                 data-school-name

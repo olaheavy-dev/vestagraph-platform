@@ -38,13 +38,13 @@ describe("DisplayPanel", () => {
         expect(
             within(theme)
                 .getAllByRole("radio")
-                .map((r) => r.textContent),
+                .map((r) => r.closest("label")?.textContent),
         ).toEqual(["Device", "Light", "Dark"]);
         const size = within(dialog).getByRole("radiogroup", { name: "Text size" });
         expect(
             within(size)
                 .getAllByRole("radio")
-                .map((r) => r.textContent),
+                .map((r) => r.closest("label")?.textContent),
         ).toEqual(["Standard", "Large", "Larger"]);
         expect(within(theme).getByRole("radio", { name: "Device" })).toBeChecked();
         expect(within(size).getByRole("radio", { name: "Standard" })).toBeChecked();
@@ -67,17 +67,24 @@ describe("DisplayPanel", () => {
         expect(document.documentElement).not.toHaveAttribute("data-text-size");
     });
 
-    it("operates by keyboard: Space chooses an option", () => {
+    it("operates by keyboard: one Tab stop on the chosen option, and the arrow keys move and choose", () => {
         open();
-        const light = screen.getByRole("radio", { name: "Light" });
-        light.focus();
-        press(light, " ");
-        expect(light).toBeChecked();
+        const theme = screen.getByRole("radiogroup", { name: "Theme" });
+        const radios = within(theme).getAllByRole("radio");
+        // One Tab stop: only the chosen option is in the tab order (the others have tabindex -1).
+        expect(radios.map((r) => r.tabIndex)).toEqual([0, -1, -1]);
+        const device = within(theme).getByRole("radio", { name: "Device" });
+        device.focus();
+        press(device, "ArrowRight");
+        expect(within(theme).getByRole("radio", { name: "Light" })).toBeChecked();
         expect(document.documentElement).toHaveAttribute("data-theme", "light");
-        const large = screen.getByRole("radio", { name: "Large" });
-        large.focus();
-        press(large, "Enter");
-        expect(document.documentElement).toHaveAttribute("data-text-size", "large");
+        expect(within(theme).getByRole("radio", { name: "Light" })).toHaveFocus();
+        press(within(theme).getByRole("radio", { name: "Light" }), "ArrowLeft");
+        expect(within(theme).getByRole("radio", { name: "Device" })).toBeChecked();
+        expect(
+            radios.map((r) => r.tabIndex),
+            "after the arrows the Tab stop follows the chosen option",
+        ).toEqual([0, -1, -1]);
     });
 
     it("closes with Escape and returns focus to the Display button", () => {
@@ -91,8 +98,9 @@ describe("DisplayPanel", () => {
         const button = open();
         expect(button.className).toContain("min-h-11");
         for (const radio of screen.getAllByRole("radio")) {
-            expect(radio.className).toContain("min-h-11");
-            expect(radio.className).toContain("min-w-11");
+            const box = radio.closest("label")!;
+            expect(box.className).toContain("min-h-11");
+            expect(box.className).toContain("min-w-11");
         }
     });
 
@@ -144,8 +152,9 @@ describe("DisplayPanel", () => {
 
     it("marks the selected option with data-selected", () => {
         open();
-        expect(screen.getByRole("radio", { name: "Device" })).toHaveAttribute("data-selected");
-        expect(screen.getByRole("radio", { name: "Light" })).not.toHaveAttribute("data-selected");
+        const box = (name: string) => screen.getByRole("radio", { name }).closest("label")!;
+        expect(box("Device")).toHaveAttribute("data-selected");
+        expect(box("Light")).not.toHaveAttribute("data-selected");
     });
 });
 

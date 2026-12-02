@@ -70,6 +70,30 @@ describe("layout primitives", () => {
         expect(screen.getByRole("link", { name: "More" })).toBeInTheDocument();
     });
 
+    it("InnerPage without the back link keeps the title where the other pages have it (3.75rem above)", () => {
+        const { container: withBack } = render(<InnerPage title="A">x</InnerPage>);
+        expect(withBack.firstElementChild!.className).toContain("pt-2");
+        const { container } = render(
+            <InnerPage title="A" back={false}>
+                x
+            </InnerPage>,
+        );
+        expect(container.firstElementChild!.className).toContain("pt-15");
+    });
+
+    it("ArrowLink small is 14 px (text-sm), the default is not", () => {
+        render(
+            <>
+                <ArrowLink href="/a" small>
+                    Small
+                </ArrowLink>
+                <ArrowLink href="/b">Big</ArrowLink>
+            </>,
+        );
+        expect(screen.getByRole("link", { name: /Small/ }).className).toContain("text-sm");
+        expect(screen.getByRole("link", { name: /Big/ }).className).not.toContain("text-sm");
+    });
+
     it("IconTile draws the named icon and hides it from screen readers", () => {
         const { container } = render(<IconTile icon="bus" />);
         expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");

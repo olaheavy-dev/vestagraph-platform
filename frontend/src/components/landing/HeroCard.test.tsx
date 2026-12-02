@@ -26,6 +26,8 @@ describe("HeroCard", () => {
         const places = heroPlaces();
         render(<HeroCard places={places} postcode="NB1 4XY" />);
         const link = screen.getByRole("link", { name: `+${places.moreNearby} more nearby` });
+        // The link is inline-flex, which drops the space before the arrow, so a gap keeps the two apart.
+        expect(link.className).toContain("gap-1");
         expect(link).toHaveAttribute("href", "/area#sample");
     });
 

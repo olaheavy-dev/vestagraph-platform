@@ -56,7 +56,7 @@ export function HeroCard({ places, postcode }: { places: HeroPlaces; postcode: s
                 places.moreNearby !== undefined && (
                     <Link
                         href="/area#sample"
-                        className="text-link inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-3"
+                        className="text-link inline-flex min-h-11 items-center gap-1 text-sm font-medium underline underline-offset-3"
                     >
                         +{places.moreNearby} more nearby <span aria-hidden="true">→</span>
                     </Link>
