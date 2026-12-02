@@ -2,6 +2,14 @@ import { render, screen, within } from "@testing-library/react";
 import { SourceWall, SOURCES } from "./SourceWall";
 
 describe("SourceWall", () => {
+    it("draws each source's icon at 22 px (board L-8) and stacks it above the words in a narrow card", () => {
+        render(<SourceWall />);
+        for (const link of screen.getAllByRole("link", { name: /.+/ }).slice(1)) {
+            expect(link.querySelector("[aria-hidden='true'] svg")).toHaveAttribute("width", "22");
+            expect(link.className).toContain("@max-[14rem]:flex-col");
+        }
+    });
+
     it("has one card per source, each a link to About the data with an icon tile and no logo (LAND-08, L-7, L-8)", () => {
         const { container } = render(<SourceWall />);
         const items = screen.getAllByRole("listitem");

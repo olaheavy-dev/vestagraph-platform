@@ -14,3 +14,20 @@ describe("the landing's browser code", () => {
         }
     });
 });
+
+// The hero's drawing is big generated code. It is rendered by the server page and passed to HeroMap, so no browser file imports it
+// (final fix wave A, C-P3-2). The pin overlay's numbers come from hero-map-slots.ts, which holds no art.
+describe("the landing's browser code and the hero art", () => {
+    it.each(["HeroMap.tsx", "HeroCard.tsx", "HeroPin.tsx", "SearchBox.tsx"])(
+        "%s imports neither HeroMapArt nor the generated art",
+        (file) => {
+            const source = readFileSync(join(__dirname, file), "utf8");
+            expect(source).not.toMatch(/from "[^"]*(HeroMapArt|hero-art\.generated)"/);
+        },
+    );
+
+    it("hero-map-slots.ts, which the pin overlay imports, holds no art import", () => {
+        const slots = readFileSync(join(__dirname, "../art/hero-map-slots.ts"), "utf8");
+        expect(slots).not.toMatch(/hero-art\.generated/);
+    });
+});

@@ -78,6 +78,7 @@ export default defineConfig({
                 ...devices["Desktop Chrome"],
                 viewport: { width, height: 900 },
                 colorScheme: theme,
+                reducedMotion: "reduce" as const,
             },
         })),
         // Plain Playwright tests (not scenarios): the security headers and CSP, and the theme and text-size controls.

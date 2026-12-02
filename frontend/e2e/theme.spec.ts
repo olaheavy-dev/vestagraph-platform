@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { radioBox } from "./support/radio";
 
 // Review Focus 3: the first paint follows the system theme with no light flash, and a choice made
 // with the header's controls lasts for this page view only: nothing is stored (FE-23, DISP-05).
@@ -27,7 +28,7 @@ test.describe("system theme dark", () => {
         expect(await pageColour(page)).toBe(DARK_PAGE);
 
         await page.getByRole("button", { name: "Display" }).click();
-        await page.getByRole("radio", { name: "Light" }).click();
+        await radioBox(page, "Light").click();
         expect(await pageColour(page)).toBe(LIGHT_PAGE);
         await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
@@ -73,7 +74,7 @@ test("at 320 px wide and the Larger text size the header does not scroll sideway
     await page.waitForLoadState("networkidle");
     // On the landing at phone width the Display choices are in the Menu sheet (founder, 30 Nov 2026).
     await page.getByRole("button", { name: "Menu", exact: true }).click();
-    await page.getByRole("radio", { name: "Larger" }).click();
+    await radioBox(page, "Larger").click();
     const { overflow, culprits } = await page.evaluate(() => {
         const width = document.documentElement.clientWidth;
         const clips = (el: Element) => ["hidden", "clip"].includes(getComputedStyle(el).overflowX);
@@ -88,6 +89,8 @@ test("at 320 px wide and the Larger text size the header does not scroll sideway
         const culprits = [...document.querySelectorAll("body *")]
             // A drawing's shapes are clipped by its panel on purpose; only text and controls are checked.
             .filter((el) => el.closest("svg") === null)
+            // A radio's input is visually hidden inside its label (React Aria); the label is what shows, and it is checked.
+            .filter((el) => !(el instanceof HTMLInputElement && el.type === "radio"))
             .map((el) => ({ el, right: el.getBoundingClientRect().right }))
             // Past the edge it may reach, or holding text wider than its own box (visually hidden 1 px elements, and boxes that
             // clip a drawing on purpose, excluded).
@@ -186,7 +189,7 @@ test.describe("the Display sheet on a phone", () => {
     }) => {
         await page.setViewportSize({ width: 320, height: 520 });
         const button = await openSheet(page);
-        await page.getByRole("radio", { name: "Larger" }).click(); // the real control
+        await radioBox(page, "Larger").click(); // the real control
         await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
         const dialog = page.getByRole("dialog", { name: "Display" });
         const box = (await dialog.boundingBox())!;
@@ -216,11 +219,11 @@ test.describe("the Display sheet on a phone", () => {
     }) => {
         await openSheet(page);
         const size = () => page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
-        await page.getByRole("radio", { name: "Large", exact: true }).click();
+        await radioBox(page, "Large").click();
         expect(await size()).toBe("19px");
-        await page.getByRole("radio", { name: "Larger" }).click();
+        await radioBox(page, "Larger").click();
         expect(await size()).toBe("22px");
-        await page.getByRole("radio", { name: "Standard" }).click();
+        await radioBox(page, "Standard").click();
         expect(await size()).toBe("16px");
     });
 });

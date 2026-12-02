@@ -10,7 +10,8 @@ const LINK =
 export function HeroLinks() {
     return (
         <>
-            <div className="flex flex-wrap items-center gap-x-5">
+            {/* The negative margin cancels the column's gap: the 44 px boxes of Search and these links are 4 px apart, as the board draws them (the box has a 4 px live-region gap). */}
+            <div className="-mt-3 flex flex-wrap items-center gap-x-5 md:-mt-6">
                 <Link href="/area#sample" className={LINK}>
                     Try a sample
                 </Link>

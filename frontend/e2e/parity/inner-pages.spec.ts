@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { radioBox } from "../support/radio";
 
 // Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4, stubs and the 404 page):
 // computed values measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md).
@@ -18,7 +19,7 @@ const px = async (page: Page, selector: string, property: string) =>
 // Chooses the Larger text size through the real control (the Display button on an inner page).
 async function chooseLarger(page: Page) {
     await page.getByRole("button", { name: "Display: theme and text size" }).click();
-    await page.getByRole("radio", { name: "Larger" }).click();
+    await radioBox(page, "Larger").click();
     await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();

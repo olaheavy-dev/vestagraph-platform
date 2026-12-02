@@ -1,14 +1,13 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link, Tooltip, TooltipTrigger } from "react-aria-components";
 import {
-    HeroMapArt,
     HERO_PIN_SLOTS,
     HERO_RING_CENTRE,
     HERO_VIEWBOX,
     type HeroVariant,
-} from "@/components/art/HeroMapArt";
+} from "@/components/art/hero-map-slots";
 import type { HeroPin as HeroPinWords, HeroPlaces } from "@/lib/hero-places";
 import { HeroCard } from "./HeroCard";
 import { HeroPin } from "./HeroPin";
@@ -107,7 +106,19 @@ const PIN_WIDTH = 32;
 const EDGE_PERCENT_LEFT = 12;
 const EDGE_PERCENT_RIGHT = 88;
 
-export function HeroMap({ places, postcode }: { places: HeroPlaces; postcode: string }) {
+/**
+ * `art` is the drawing for each width, rendered by the server page (Hero) and passed in, so the large art is never part of the
+ * browser's code: only this pin overlay is (decision FE-92 follow-up, final fix wave A, C-P3-2).
+ */
+export function HeroMap({
+    places,
+    postcode,
+    art,
+}: {
+    places: HeroPlaces;
+    postcode: string;
+    art: { phone: ReactNode; desktop: ReactNode };
+}) {
     const pill = (variant: HeroVariant) => {
         const { width, height } = HERO_VIEWBOX[variant];
         const centre = HERO_RING_CENTRE[variant];
@@ -117,32 +128,33 @@ export function HeroMap({ places, postcode }: { places: HeroPlaces; postcode: st
     const pillPhone = pill("phone");
     const pillDesktop = pill("desktop");
     return (
-        <div className="relative aspect-[358/400] w-full overflow-hidden rounded-(--border-radius-xl) bg-(--color-bg-tertiary) shadow-(--shadow-md) md:mx-auto md:aspect-[560/520] md:max-w-[560px] xl:mx-0">
-            <div className="md:hidden">
-                <HeroMapArt variant="phone" />
+        <div className="@container relative w-full overflow-hidden rounded-(--border-radius-xl) bg-(--color-bg-tertiary) shadow-(--shadow-map-panel) md:mx-auto md:max-w-[560px] xl:mx-0">
+            <div className="relative aspect-[358/400] md:aspect-[560/520]">
+                <div className="md:hidden">{art.phone}</div>
+                <div className="hidden md:block">{art.desktop}</div>
+                <PinLayer variant="phone" places={places} />
+                <PinLayer variant="desktop" places={places} />
+                <span
+                    style={
+                        {
+                            "--px": pillPhone.x,
+                            "--py": pillPhone.y,
+                            "--dx": pillDesktop.x,
+                            "--dy": pillDesktop.y,
+                        } as CSSProperties
+                    }
+                    className="pointer-events-none absolute top-(--py) left-(--px) inline-flex min-h-6 max-w-[calc(100%-var(--px)-0.5rem)] items-center rounded-2xl border border-(--color-map-pill-border) bg-(--color-map-pill-bg) px-3 py-0.5 text-xs leading-tight font-semibold text-(--color-map-pill-text) md:top-(--dy) md:left-(--dx) md:max-w-[calc(100%-var(--dx)-0.5rem)]"
+                >
+                    Postcode centre
+                </span>
+                <span className="absolute top-2 left-2 inline-flex min-h-6 items-center rounded-full bg-(--glass-bg) px-2 text-xs font-medium text-(--color-text-secondary) backdrop-blur-[14px] md:top-3 md:left-3">
+                    Sample area
+                </span>
             </div>
-            <div className="hidden md:block">
-                <HeroMapArt variant="desktop" />
-            </div>
-            <PinLayer variant="phone" places={places} />
-            <PinLayer variant="desktop" places={places} />
-            <span
-                style={
-                    {
-                        "--px": pillPhone.x,
-                        "--py": pillPhone.y,
-                        "--dx": pillDesktop.x,
-                        "--dy": pillDesktop.y,
-                    } as CSSProperties
-                }
-                className="pointer-events-none absolute top-(--py) left-(--px) inline-flex min-h-6 max-w-[calc(100%-var(--px)-0.5rem)] items-center rounded-2xl bg-(--color-accent-primary) px-3 py-0.5 text-xs leading-tight font-semibold text-(--color-on-accent-primary) md:top-(--dy) md:left-(--dx) md:max-w-[calc(100%-var(--dx)-0.5rem)]"
-            >
-                Postcode centre
-            </span>
-            <span className="absolute top-2 left-2 inline-flex min-h-6 items-center rounded-full bg-(--glass-bg) px-2 text-xs font-medium text-(--color-text-secondary) backdrop-blur-[14px] md:top-3 md:left-3">
-                Sample area
-            </span>
-            <div className="absolute inset-x-[10px] bottom-[10px] md:inset-x-auto md:bottom-[22px] md:left-[22px] md:w-[220px]">
+            {/* On a phone the card lies over the map's foot only while the panel is at least 22rem wide (the board's 390 px at the
+                standard text size). A narrower panel, or larger text, makes the card taller than the map can spare, so it sits
+                below the map inside the same panel and covers no pin or eyebrow (V-P1). From md up it is always the board's overlay. */}
+            <div className="p-[10px] md:inset-x-auto md:bottom-[22px] md:left-[22px] md:w-[220px] md:p-0 @min-[22rem]:absolute @min-[22rem]:inset-x-[10px] @min-[22rem]:bottom-[10px] @min-[22rem]:p-0">
                 <HeroCard places={places} postcode={postcode} />
             </div>
         </div>

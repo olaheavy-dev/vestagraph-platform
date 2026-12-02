@@ -9,14 +9,18 @@ export function ArrowLink({
     href,
     children,
     external = false,
+    small = false,
 }: {
     href: string;
     children: ReactNode;
     external?: boolean;
+    /** The landing's section links are 14 px on the boards (L-7); inner pages use the 17 px size. */
+    small?: boolean;
 }) {
+    const className = small ? "arrow-link text-sm" : "arrow-link";
     if (external) {
         return (
-            <a href={href} className="arrow-link" target="_blank" rel="noopener noreferrer">
+            <a href={href} className={className} target="_blank" rel="noopener noreferrer">
                 {children}
                 <span className="sr-only">, opens in a new tab</span>{" "}
                 <span aria-hidden="true">↗</span>
@@ -24,7 +28,7 @@ export function ArrowLink({
         );
     }
     return (
-        <Link href={href} className="arrow-link">
+        <Link href={href} className={className}>
             {children} <span aria-hidden="true">→</span>
         </Link>
     );

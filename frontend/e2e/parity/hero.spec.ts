@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { radioBox } from "../support/radio";
 
 // Board parity for the landing hero (Task 4; review IDs L-1 to L-6, LW-1, Review Focus 4): computed values measured in the browser
 // against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md). Run once per project: light and dark at 390 and 1440,
@@ -17,7 +18,7 @@ async function chooseLarger(page: Page) {
             useMenu ? { name: "Menu", exact: true } : { name: "Display: theme and text size" },
         )
         .click();
-    await page.getByRole("radio", { name: "Larger" }).click();
+    await radioBox(page, "Larger").click();
     await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
@@ -33,7 +34,9 @@ const px = async (page: Page, selector: string, property: string) =>
 
 // The pieces of the hero, found by what they are.
 const grid = (page: Page) => page.locator("h1").locator("xpath=../..");
-const panel = (page: Page) => page.locator("svg[role=img]:visible").first().locator("xpath=../..");
+// The panel is the svg's wrapper (md:hidden or hidden md:block), then the art box, then the panel.
+const panel = (page: Page) =>
+    page.locator("svg[role=img]:visible").first().locator("xpath=../../..");
 const subline = (page: Page) => page.locator("h1 + p");
 const field = (page: Page) => page.getByLabel("Postcode, town or city", { exact: true });
 const search = (page: Page) => page.getByRole("button", { name: "Search", exact: true });

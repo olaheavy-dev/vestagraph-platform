@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { radioBox } from "../support/radio";
 
 // Board parity for the shared foundation (Task 3, review IDs S-1 to S-7, H-1 to H-4, H-6, F-1 to F-3): computed values
 // measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md). Run once per
@@ -16,7 +17,7 @@ async function chooseLarger(page: Page) {
             useMenu ? { name: "Menu", exact: true } : { name: "Display: theme and text size" },
         )
         .click();
-    await page.getByRole("radio", { name: "Larger" }).click();
+    await radioBox(page, "Larger").click();
     await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
@@ -288,7 +289,7 @@ test("H-5: the Display button reads Display, with an icon, and the selected segm
     await expect(button).toHaveText("Display");
     expect(await button.locator("svg").count()).toBe(1);
     await button.click();
-    const selected = page.getByRole("radio", { checked: true }).first();
+    const selected = page.locator("label[data-selected]").first();
     const border = await selected.evaluate((el) => getComputedStyle(el).borderTopColor);
     const accent = (await isDark(page)) ? "rgb(159, 211, 186)" : "rgb(21, 63, 53)";
     expect(border).toBe(accent);

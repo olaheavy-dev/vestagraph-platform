@@ -1,9 +1,13 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { HERO_MAP_LABEL, HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
+import { HeroMapArt, HERO_MAP_LABEL, HERO_PIN_SLOTS } from "@/components/art/HeroMapArt";
 import { heroPlaces } from "@/lib/hero-places";
 import { HeroMap } from "./HeroMap";
 
 const places = heroPlaces();
+const art = {
+    phone: <HeroMapArt variant="phone" />,
+    desktop: <HeroMapArt variant="desktop" />,
+};
 
 function layer(container: HTMLElement, variant: "phone" | "desktop") {
     return container.querySelector(`[data-pins=${variant}]`) as HTMLElement;
@@ -15,7 +19,7 @@ function pin(container: HTMLElement, name: string, variant: "phone" | "desktop" 
 
 describe("HeroMap", () => {
     it("HeroMap_default_hasTheBoardsAltTextAndNoOutsideRequestTags", () => {
-        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
+        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" art={art} />);
         const svgs = container.querySelectorAll("svg[role=img]");
         expect(svgs.length).toBeGreaterThan(0);
         for (const svg of svgs) expect(svg).toHaveAttribute("aria-label", HERO_MAP_LABEL);
@@ -23,13 +27,13 @@ describe("HeroMap", () => {
     });
 
     it("HeroMap_default_labelsThePostcodeCentreAndTheSampleArea", () => {
-        render(<HeroMap places={places} postcode="NB1 4XY" />);
+        render(<HeroMap places={places} postcode="NB1 4XY" art={art} />);
         expect(screen.getByText("Postcode centre")).toBeInTheDocument();
         expect(screen.getByText("Sample area")).toBeInTheDocument();
     });
 
     it("HeroMap_default_everyPinWithARecordIsALinkToTheSampleResultNamedByItsNameAndRisesWhenFocused", () => {
-        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
+        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" art={art} />);
         for (const variant of ["desktop", "phone"] as const) {
             const links = within(layer(container, variant)).queryAllByRole("link");
             const expected = places.pins.filter((p) =>
@@ -54,7 +58,7 @@ describe("HeroMap", () => {
             ...places,
             pins: [{ ...first, display: "Not known", known: false }],
         };
-        const { container } = render(<HeroMap places={unknown} postcode="NB1 4XY" />);
+        const { container } = render(<HeroMap places={unknown} postcode="NB1 4XY" art={art} />);
         const link = pin(container, first.name);
         await act(async () => {
             fireEvent.keyDown(document.body, { key: "Tab" });
@@ -66,7 +70,7 @@ describe("HeroMap", () => {
     });
 
     it("HeroMap_pinFocused_showsItsTooltipAndEscapeHidesIt", async () => {
-        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" />);
+        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" art={art} />);
         const first = places.pins.find((p) =>
             HERO_PIN_SLOTS.desktop.some((s) => s.recordId === p.recordId),
         )!;

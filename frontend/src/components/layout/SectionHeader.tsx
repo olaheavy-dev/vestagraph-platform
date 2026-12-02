@@ -26,7 +26,11 @@ export function SectionHeader({
                     {title}
                 </h2>
             </div>
-            {link === undefined ? null : <ArrowLink href={link.href}>{link.label}</ArrowLink>}
+            {link === undefined ? null : (
+                <ArrowLink href={link.href} small>
+                    {link.label}
+                </ArrowLink>
+            )}
         </div>
     );
 }
