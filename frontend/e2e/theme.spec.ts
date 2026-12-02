@@ -89,6 +89,8 @@ test("at 320 px wide and the Larger text size the header does not scroll sideway
         const culprits = [...document.querySelectorAll("body *")]
             // A drawing's shapes are clipped by its panel on purpose; only text and controls are checked.
             .filter((el) => el.closest("svg") === null)
+            // A radio's input is visually hidden inside its label (React Aria); the label is what shows, and it is checked.
+            .filter((el) => !(el instanceof HTMLInputElement && el.type === "radio"))
             .map((el) => ({ el, right: el.getBoundingClientRect().right }))
             // Past the edge it may reach, or holding text wider than its own box (visually hidden 1 px elements, and boxes that
             // clip a drawing on purpose, excluded).
