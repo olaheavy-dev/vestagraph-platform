@@ -57,31 +57,21 @@ for (const width of WIDTHS) {
             expect(uncovered, "pins whose glyph is not under the card").toBeGreaterThanOrEqual(3);
         });
 
-        test(`V-P2a: at ${width} px and ${size} text the search box shows its whole placeholder`, async ({
+        test(`V-P2a: at ${width} px and ${size} text the placeholder follows the field's text size and the label stays`, async ({
             page,
         }) => {
             await open(page, width, size);
+            // WCAG 1.4.4 (resize text): the hint is not given a smaller size of its own, so it grows with the user's text size. Where
+            // it cannot fit (320 px, Larger) it ends in an ellipsis; the visible label is the real label (FE-37).
             const field = page.getByLabel("Postcode, town or city", { exact: true });
-            const room = await field.evaluate((el) => {
-                const input = el as HTMLInputElement;
-                const css = getComputedStyle(input);
-                // The placeholder's own size (it may be smaller than the input's text on a narrow box).
-                const ph = getComputedStyle(input, "::placeholder");
-                const canvas = document.createElement("canvas").getContext("2d")!;
-                canvas.font = `${ph.fontWeight} ${ph.fontSize} ${ph.fontFamily}`;
-                const text = canvas.measureText(input.placeholder).width;
-                const inner =
-                    input.getBoundingClientRect().width -
-                    parseFloat(css.paddingLeft) -
-                    parseFloat(css.paddingRight) -
-                    parseFloat(css.borderLeftWidth) -
-                    parseFloat(css.borderRightWidth);
-                return { text, inner };
-            });
-            expect(
-                room.inner,
-                "the input is wider than its placeholder's text",
-            ).toBeGreaterThanOrEqual(room.text);
+            await expect(page.locator("label[for=landing-search]")).toBeVisible();
+            const sizes = await field.evaluate((el) => ({
+                input: getComputedStyle(el).fontSize,
+                placeholder: getComputedStyle(el, "::placeholder").fontSize,
+                overflow: getComputedStyle(el).textOverflow,
+            }));
+            expect(sizes.placeholder, "placeholder size equals the input's").toBe(sizes.input);
+            if (width === 320 && size === "Larger") expect(sizes.overflow).toBe("ellipsis");
             const sideways = await page.evaluate(
                 () => document.documentElement.scrollWidth - window.innerWidth,
             );

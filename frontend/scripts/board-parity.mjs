@@ -329,6 +329,8 @@ async function main() {
             args: [
                 // Resolve no host name except 127.0.0.1, so nothing can reach the network.
                 "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                // A proxy given as an IP address would skip the rule above, so the browser uses no proxy at all.
+                "--no-proxy-server",
                 ...(executablePath ? ["--no-sandbox"] : []),
             ],
         });

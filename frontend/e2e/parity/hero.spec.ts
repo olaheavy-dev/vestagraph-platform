@@ -155,6 +155,20 @@ test("L-6: the subline is 18 px in the secondary colour and at most 520 px wide 
     expect(colour).toBe(secondary);
 });
 
+// Review item P2 (fix C): the card's offset from the panel's edge is the board's own. 22 px at md and up (desktop board), 10 px
+// on the phone board at the standard text size (390 px).
+test("L-2b: the summary card sits 22 px from the panel's left and bottom edges from 768 px, 10 px on the phone board", async ({
+    page,
+}) => {
+    const w = width(page);
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    const box = (await panel(page).boundingBox())!;
+    const card = (await page.locator(".hero-card").boundingBox())!;
+    const gap = w >= 768 ? 22 : 10;
+    expect(card.x - box.x, "left offset").toBeCloseTo(gap, 0);
+    expect(box.y + box.height - (card.y + card.height), "bottom gap").toBeCloseTo(gap, 0);
+});
+
 test("L-27: the hero card is glass in light and dark glass in dark", async ({ page }) => {
     const luminance = (css: string) => {
         const [r, g, b] = /rgba?\(([^)]+)\)/
