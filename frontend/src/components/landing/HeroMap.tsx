@@ -153,8 +153,9 @@ export function HeroMap({
             </div>
             {/* On a phone the card lies over the map's foot only while the panel is at least 22rem wide (the board's 390 px at the
                 standard text size). A narrower panel, or larger text, makes the card taller than the map can spare, so it sits
-                below the map inside the same panel and covers no pin or eyebrow (V-P1). From md up it is always the board's overlay. */}
-            <div className="p-[10px] md:inset-x-auto md:bottom-[22px] md:left-[22px] md:w-[220px] md:p-0 @min-[22rem]:absolute @min-[22rem]:inset-x-[10px] @min-[22rem]:bottom-[10px] @min-[22rem]:p-0">
+                below the map inside the same panel and covers no pin or eyebrow (V-P1). From md up it is always the board's overlay, 22 px from
+                the panel's left and bottom edges; the phone rules are scoped with max-md so a container variant cannot override them. */}
+            <div className="p-[10px] md:absolute md:bottom-[22px] md:left-[22px] md:w-[220px] md:p-0 max-md:@min-[22rem]:absolute max-md:@min-[22rem]:inset-x-[10px] max-md:@min-[22rem]:bottom-[10px] max-md:@min-[22rem]:p-0">
                 <HeroCard places={places} postcode={postcode} />
             </div>
         </div>
