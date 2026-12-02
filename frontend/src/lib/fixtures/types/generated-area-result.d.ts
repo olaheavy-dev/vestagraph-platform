@@ -18,6 +18,7 @@ export interface Postcode {
   distances: Distance[];
   busesPerHour: BusesPerHour[];
   priorities: Priority[];
+  nearbyPlaces: NearbyPlaces;
 }
 export interface Glance {
   found: Count;
@@ -54,4 +55,85 @@ export interface Priority {
   priorityId: string;
   outcome: "meets" | "misses" | "not-known" | "not-known-beyond-search";
   nearestRecordId: string | null;
+}
+/**
+ * The hero card's places (FE-95 as corrected, FE-97): the nearest record of each Nearby kind, the four closest kinds, and the count of other Nearby records within the ring.
+ */
+export interface NearbyPlaces {
+  ringMetres: number;
+  ringDisplay: string;
+  /**
+   * @maxItems 4
+   */
+  places:
+    | []
+    | [
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+      ]
+    | [
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+      ]
+    | [
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+      ]
+    | [
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+        {
+          recordId: string;
+          kind: "transport" | "shops" | "health" | "parks" | "schools";
+          metres: WholeOrDecimal;
+          display: string;
+        },
+      ];
+  moreNearby: Count;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ArrowLink } from "@/components/layout/ArrowLink";
+import { InnerPage } from "@/components/layout/InnerPage";
 import { SiteShell } from "@/components/shell/SiteShell";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -8,20 +9,13 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
     return (
         <SiteShell>
-            <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-4 px-4 py-8 md:px-8 [&>*]:max-w-(--max-width-wide)">
-                <h1 className="font-display text-3xl font-semibold tracking-tight">
-                    Page not found
-                </h1>
-                <p className="text-ink-muted">
-                    There is nothing at this address. It may have moved, or the link may be wrong.
-                </p>
-                <Link
-                    href="/"
-                    className="text-link inline-flex min-h-11 items-center underline underline-offset-4"
-                >
-                    Go to the home page
-                </Link>
-            </div>
+            <InnerPage
+                title="Page not found"
+                intro="There is nothing at this address. It may have moved, or the link may be wrong."
+                back={false}
+            >
+                <ArrowLink href="/">Go to the home page</ArrowLink>
+            </InnerPage>
         </SiteShell>
     );
 }

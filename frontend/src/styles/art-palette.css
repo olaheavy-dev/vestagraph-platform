@@ -1,0 +1,638 @@
+/*
+ * Colours for the design canvas artwork in src/components/art/ (docs/assets/README.md, "Design canvas artwork").
+ * The drawings carry no colour of their own: each shape has a class (vga-...) that reads one variable below. Light
+ * values are the light boards' colours and dark values the dark boards', as drawn. Every variable is set in the light block and in both dark
+ * blocks (the selected theme and the system preference), the same pattern as tokens.css.
+ */
+:root {
+    --art-c1: #e6eef2;
+    --art-c2: #153f35;
+    --art-c3: #153f35;
+    --art-c4: #9dba9f;
+    --art-c5: #dce7dd;
+    --art-c6: #cfe2e8;
+    --art-c7: #e4eff2;
+    --art-c8: #c9dcc9;
+    --art-c9: #fdfcf8;
+    --art-c10: #ddd8cc;
+    --art-c11: #a5b2a9;
+    --art-c12: #182923;
+    --art-c13: #3a6079;
+    --art-c14: #153f35;
+    --art-c15: #a4b8ae;
+    --art-c16: #a2b1a8;
+    --art-c17: #a4b8ae;
+    --art-c18: #a2b1a8;
+    --art-c19: #a4b8ae;
+    --art-c20: #afc8bb;
+    --art-c21: #cadacc;
+    --art-c22: #d7e4d7;
+    --art-c23: #e1ebe1;
+    --art-c24: #a2b1a8;
+    --art-c25: #e5ede5;
+    --art-c26: #afc1c1;
+    --art-c27: #ddd8cc;
+    --art-c28: none;
+    --art-c29: #e2e8de;
+    --art-c30: #fdfcf8;
+    --art-c31: #fdfcf8;
+    --art-c32: #0c2620;
+    --art-c33: #ffffff;
+    --art-c34: none;
+    --art-c35: #f0ebe0;
+    --art-c36: #e5ede5;
+    --art-c37: #dce3d8;
+    --art-c38: #0c2620;
+    --art-c39: #a4b8ae;
+    --art-c40: #afc8bb;
+    --art-c41: #e5ede5;
+    --art-c42: #9dba9f;
+    --art-c43: #eef5ed;
+    --art-c44: #cfe2e8;
+    --art-c45: #3b7a64;
+    --art-c46: #0c2620;
+    --art-c47: #153f35;
+    --art-c48: #153f35;
+    --art-c49: #153f35;
+    --art-c50: #3b7a64;
+    --art-c51: #f0ebe0;
+    --art-c52: #fdfcf8;
+    --art-c53: #d8e6e0;
+    --art-c54: #182923;
+    --art-c55: #ffffff;
+    --art-c56: #ffffff;
+    --art-c57: #ffffff;
+    --art-c58: #000000;
+    --art-c59: #eef5ed;
+    --art-c60: #fdfcf8;
+    --art-c61: #9dba9f;
+    --art-c62: #c9dcc9;
+    --art-c63: #ddd8cc;
+    --art-c64: none;
+    --art-c65: #f0ebe0;
+    --art-c66: #fdfcf8;
+    --art-c67: #0c2620;
+    --art-c68: #153f35;
+    --art-c69: #9dba9f;
+    --art-c70: #dce7dd;
+    --art-c71: #0c2620;
+    --art-c72: #9a4a28;
+    --art-c73: #fdfcf8;
+    --art-c74: #c9dcc9;
+    --art-c75: #eef5ed;
+    --art-c76: #ddd8cc;
+    --art-c77: #f0ebe0;
+    --art-c78: #ffffff;
+    --art-c79: #9a4a28;
+    --art-c80: #e3ece2;
+    --art-c81: rgba(21, 63, 53, 0.18);
+    --art-c82: #153f35;
+    --art-c83: #dce7dd;
+    --art-n1: 0.24;
+    --art-n2: 0.75;
+    --art-n3: 0.6;
+    --art-n4: 1;
+    --art-n5: 1;
+    --art-n6: 0.6;
+    --art-n7: 0.85;
+    --art-n8: 0.85;
+    --art-pin-bus: #3a6079;
+    --art-pin-bus-ink: #22394a;
+    --art-pin-rail: #3a6079;
+    --art-pin-rail-ink: #22394a;
+    --art-pin-shop: #7a4e7a;
+    --art-pin-shop-ink: #4a2d4a;
+    --art-pin-school: #5c5a9e;
+    --art-pin-school-ink: #36346a;
+    --art-pin-park: #5e7a35;
+    --art-pin-park-ink: #38491e;
+    --art-pin-health: #2f7a7a;
+    --art-pin-health-ink: #1a4a4a;
+    --art-pin-pharmacy: #2f7a7a;
+    --art-pin-pharmacy-ink: #1a4a4a;
+    --art-pin-police: #4c5560;
+    --art-pin-police-ink: #2c3238;
+    --art-pin-worship: #7a6a55;
+    --art-pin-worship-ink: #4a3f30;
+    --art-pin-disc: #ffffff;
+    --art-pin-edge: #ffffff;
+}
+
+[data-theme="dark"] {
+    --art-c1: #0d1117;
+    --art-c2: #000000;
+    --art-c3: #080b0f;
+    --art-c4: #12161e;
+    --art-c5: #161c24;
+    --art-c6: #28414c;
+    --art-c7: #1f3540;
+    --art-c8: #212831;
+    --art-c9: #12161e;
+    --art-c10: #161c24;
+    --art-c11: #50555b;
+    --art-c12: #e6e8ea;
+    --art-c13: #93b8ce;
+    --art-c14: #9fd3ba;
+    --art-c15: #10141a;
+    --art-c16: #191f28;
+    --art-c17: #2e353f;
+    --art-c18: #161c24;
+    --art-c19: #191f28;
+    --art-c20: #28303a;
+    --art-c21: #161c24;
+    --art-c22: #191f28;
+    --art-c23: #28303a;
+    --art-c24: #12171e;
+    --art-c25: #131920;
+    --art-c26: #394854;
+    --art-c27: #12161e;
+    --art-c28: #212831;
+    --art-c29: #151a22;
+    --art-c30: #12181f;
+    --art-c31: #0d1117;
+    --art-c32: #080b0f;
+    --art-c33: #e6e8ea;
+    --art-c34: #161c24;
+    --art-c35: #11161d;
+    --art-c36: #151b23;
+    --art-c37: #151a22;
+    --art-c38: #161c24;
+    --art-c39: #28303a;
+    --art-c40: #2b333d;
+    --art-c41: #151a22;
+    --art-c42: #161c24;
+    --art-c43: #586474;
+    --art-c44: #93b8ce;
+    --art-c45: #626d7c;
+    --art-c46: #212831;
+    --art-c47: #586474;
+    --art-c48: #6c7785;
+    --art-c49: #212831;
+    --art-c50: #586474;
+    --art-c51: #212831;
+    --art-c52: #586474;
+    --art-c53: #394854;
+    --art-c54: #000000;
+    --art-c55: #e8a07a;
+    --art-c56: #000000;
+    --art-c57: #ffffff;
+    --art-c58: #000000;
+    --art-c59: #21262d;
+    --art-c60: #2e3640;
+    --art-c61: #212831;
+    --art-c62: #3c4652;
+    --art-c63: #2e3640;
+    --art-c64: #626d7c;
+    --art-c65: #444f5c;
+    --art-c66: #505b6a;
+    --art-c67: #3c4652;
+    --art-c68: #21262d;
+    --art-c69: #2e3640;
+    --art-c70: #212831;
+    --art-c71: #21262d;
+    --art-c72: #93b8ce;
+    --art-c73: #21262d;
+    --art-c74: #444f5c;
+    --art-c75: #505b6a;
+    --art-c76: #212831;
+    --art-c77: #3c4652;
+    --art-c78: #161b22;
+    --art-c79: #e8a07a;
+    --art-c80: #161b22;
+    --art-c81: rgba(0, 0, 0, 0.4);
+    --art-c82: #12161e;
+    --art-c83: #12181f;
+    --art-n1: 0.4;
+    --art-n2: 0.55;
+    --art-n3: 0.5;
+    --art-n4: 0.7;
+    --art-n5: 0.6;
+    --art-n6: 1;
+    --art-n7: 0.9;
+    --art-n8: 1;
+    --art-pin-bus: #93b8ce;
+    --art-pin-bus-ink: #d6e6f0;
+    --art-pin-rail: #93b8ce;
+    --art-pin-rail-ink: #d6e6f0;
+    --art-pin-shop: #cda6cd;
+    --art-pin-shop-ink: #f0ddf0;
+    --art-pin-school: #b0aee6;
+    --art-pin-school-ink: #e2e1fa;
+    --art-pin-park: #b7cb80;
+    --art-pin-park-ink: #e6f0cc;
+    --art-pin-health: #8ccac6;
+    --art-pin-health-ink: #d6f0ee;
+    --art-pin-pharmacy: #8ccac6;
+    --art-pin-pharmacy-ink: #d6f0ee;
+    --art-pin-police: #bcc3cc;
+    --art-pin-police-ink: #e8ecf0;
+    --art-pin-worship: #cbbfae;
+    --art-pin-worship-ink: #f2ebe1;
+    --art-pin-disc: #161b22;
+    --art-pin-edge: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --art-c1: #0d1117;
+        --art-c2: #000000;
+        --art-c3: #080b0f;
+        --art-c4: #12161e;
+        --art-c5: #161c24;
+        --art-c6: #28414c;
+        --art-c7: #1f3540;
+        --art-c8: #212831;
+        --art-c9: #12161e;
+        --art-c10: #161c24;
+        --art-c11: #50555b;
+        --art-c12: #e6e8ea;
+        --art-c13: #93b8ce;
+        --art-c14: #9fd3ba;
+        --art-c15: #10141a;
+        --art-c16: #191f28;
+        --art-c17: #2e353f;
+        --art-c18: #161c24;
+        --art-c19: #191f28;
+        --art-c20: #28303a;
+        --art-c21: #161c24;
+        --art-c22: #191f28;
+        --art-c23: #28303a;
+        --art-c24: #12171e;
+        --art-c25: #131920;
+        --art-c26: #394854;
+        --art-c27: #12161e;
+        --art-c28: #212831;
+        --art-c29: #151a22;
+        --art-c30: #12181f;
+        --art-c31: #0d1117;
+        --art-c32: #080b0f;
+        --art-c33: #e6e8ea;
+        --art-c34: #161c24;
+        --art-c35: #11161d;
+        --art-c36: #151b23;
+        --art-c37: #151a22;
+        --art-c38: #161c24;
+        --art-c39: #28303a;
+        --art-c40: #2b333d;
+        --art-c41: #151a22;
+        --art-c42: #161c24;
+        --art-c43: #586474;
+        --art-c44: #93b8ce;
+        --art-c45: #626d7c;
+        --art-c46: #212831;
+        --art-c47: #586474;
+        --art-c48: #6c7785;
+        --art-c49: #212831;
+        --art-c50: #586474;
+        --art-c51: #212831;
+        --art-c52: #586474;
+        --art-c53: #394854;
+        --art-c54: #000000;
+        --art-c55: #e8a07a;
+        --art-c56: #000000;
+        --art-c57: #ffffff;
+        --art-c58: #000000;
+        --art-c59: #21262d;
+        --art-c60: #2e3640;
+        --art-c61: #212831;
+        --art-c62: #3c4652;
+        --art-c63: #2e3640;
+        --art-c64: #626d7c;
+        --art-c65: #444f5c;
+        --art-c66: #505b6a;
+        --art-c67: #3c4652;
+        --art-c68: #21262d;
+        --art-c69: #2e3640;
+        --art-c70: #212831;
+        --art-c71: #21262d;
+        --art-c72: #93b8ce;
+        --art-c73: #21262d;
+        --art-c74: #444f5c;
+        --art-c75: #505b6a;
+        --art-c76: #212831;
+        --art-c77: #3c4652;
+        --art-c78: #161b22;
+        --art-c79: #e8a07a;
+        --art-c80: #161b22;
+        --art-c81: rgba(0, 0, 0, 0.4);
+        --art-c82: #12161e;
+        --art-c83: #12181f;
+        --art-n1: 0.4;
+        --art-n2: 0.55;
+        --art-n3: 0.5;
+        --art-n4: 0.7;
+        --art-n5: 0.6;
+        --art-n6: 1;
+        --art-n7: 0.9;
+        --art-n8: 1;
+        --art-pin-bus: #93b8ce;
+        --art-pin-bus-ink: #d6e6f0;
+        --art-pin-rail: #93b8ce;
+        --art-pin-rail-ink: #d6e6f0;
+        --art-pin-shop: #cda6cd;
+        --art-pin-shop-ink: #f0ddf0;
+        --art-pin-school: #b0aee6;
+        --art-pin-school-ink: #e2e1fa;
+        --art-pin-park: #b7cb80;
+        --art-pin-park-ink: #e6f0cc;
+        --art-pin-health: #8ccac6;
+        --art-pin-health-ink: #d6f0ee;
+        --art-pin-pharmacy: #8ccac6;
+        --art-pin-pharmacy-ink: #d6f0ee;
+        --art-pin-police: #bcc3cc;
+        --art-pin-police-ink: #e8ecf0;
+        --art-pin-worship: #cbbfae;
+        --art-pin-worship-ink: #f2ebe1;
+        --art-pin-disc: #161b22;
+        --art-pin-edge: #000000;
+    }
+}
+
+.vga-f1 {
+    fill: var(--art-c1);
+}
+.vga-f2 {
+    fill: var(--art-c2);
+}
+.vga-fo3 {
+    fill-opacity: var(--art-n1);
+}
+.vga-f4 {
+    fill: var(--art-c3);
+}
+.vga-f5 {
+    fill: var(--art-c4);
+}
+.vga-f6 {
+    fill: var(--art-c5);
+}
+.vga-f7 {
+    fill: var(--art-c6);
+}
+.vga-f8 {
+    fill: var(--art-c7);
+}
+.vga-f9 {
+    fill: var(--art-c8);
+}
+.vga-fo10 {
+    fill-opacity: var(--art-n2);
+}
+.vga-f11 {
+    fill: var(--art-c9);
+}
+.vga-s12 {
+    stroke: var(--art-c10);
+}
+.vga-f13 {
+    fill: var(--art-c11);
+}
+.vga-f14 {
+    fill: var(--art-c12);
+}
+.vga-s15 {
+    stroke: var(--art-c13);
+}
+.vga-f16 {
+    fill: var(--art-c14);
+}
+.vga-s17 {
+    stroke: var(--art-c14);
+}
+.vga-f18 {
+    fill: var(--art-c15);
+}
+.vga-f19 {
+    fill: var(--art-c16);
+}
+.vga-f20 {
+    fill: var(--art-c17);
+}
+.vga-f21 {
+    fill: var(--art-c18);
+}
+.vga-f22 {
+    fill: var(--art-c19);
+}
+.vga-f23 {
+    fill: var(--art-c20);
+}
+.vga-f24 {
+    fill: var(--art-c21);
+}
+.vga-f25 {
+    fill: var(--art-c22);
+}
+.vga-f26 {
+    fill: var(--art-c23);
+}
+.vga-f27 {
+    fill: var(--art-c24);
+}
+.vga-f28 {
+    fill: var(--art-c25);
+}
+.vga-f29 {
+    fill: var(--art-c26);
+}
+.vga-f30 {
+    fill: var(--art-c27);
+}
+.vga-s31 {
+    stroke: var(--art-c28);
+}
+.vga-f32 {
+    fill: var(--art-c29);
+}
+.vga-f33 {
+    fill: var(--art-c30);
+}
+.vga-f34 {
+    fill: var(--art-c31);
+}
+.vga-f35 {
+    fill: var(--art-c13);
+}
+.vga-f36 {
+    fill: var(--art-c32);
+}
+.vga-f37 {
+    fill: var(--art-c33);
+}
+.vga-fo38 {
+    fill-opacity: var(--art-n3);
+}
+.vga-s39 {
+    stroke: var(--art-c34);
+}
+.vga-f40 {
+    fill: var(--art-c35);
+}
+.vga-f41 {
+    fill: var(--art-c36);
+}
+.vga-f42 {
+    fill: var(--art-c37);
+}
+.vga-fo43 {
+    fill-opacity: var(--art-n4);
+}
+.vga-fo44 {
+    fill-opacity: var(--art-n5);
+}
+.vga-f45 {
+    fill: var(--art-c38);
+}
+.vga-f46 {
+    fill: var(--art-c39);
+}
+.vga-f47 {
+    fill: var(--art-c40);
+}
+.vga-f48 {
+    fill: var(--art-c41);
+}
+.vga-f49 {
+    fill: var(--art-c42);
+}
+.vga-f50 {
+    fill: var(--art-c43);
+}
+.vga-f51 {
+    fill: var(--art-c44);
+}
+.vga-s52 {
+    stroke: var(--art-c32);
+}
+.vga-f53 {
+    fill: var(--art-c45);
+}
+.vga-f54 {
+    fill: var(--art-c46);
+}
+.vga-f55 {
+    fill: var(--art-c47);
+}
+.vga-f56 {
+    fill: var(--art-c48);
+}
+.vga-f57 {
+    fill: var(--art-c49);
+}
+.vga-f58 {
+    fill: var(--art-c50);
+}
+.vga-f59 {
+    fill: var(--art-c10);
+}
+.vga-f60 {
+    fill: var(--art-c51);
+}
+.vga-f61 {
+    fill: var(--art-c52);
+}
+.vga-f62 {
+    fill: var(--art-c53);
+}
+.vga-f63 {
+    fill: var(--art-c54);
+}
+.vga-f64 {
+    fill: var(--art-c55);
+}
+.vga-s65 {
+    stroke: var(--art-c56);
+}
+.vga-f66 {
+    fill: var(--art-c57);
+}
+.vga-f67 {
+    fill: var(--art-c58);
+}
+.vga-f68 {
+    fill: var(--art-c56);
+}
+.vga-f69 {
+    fill: var(--art-c59);
+}
+.vga-fo70 {
+    fill-opacity: var(--art-n6);
+}
+.vga-f71 {
+    fill: var(--art-c60);
+}
+.vga-fo72 {
+    fill-opacity: var(--art-n7);
+}
+.vga-f73 {
+    fill: var(--art-c61);
+}
+.vga-f74 {
+    fill: var(--art-c62);
+}
+.vga-f75 {
+    fill: var(--art-c63);
+}
+.vga-s76 {
+    stroke: var(--art-c64);
+}
+.vga-f77 {
+    fill: var(--art-c65);
+}
+.vga-f78 {
+    fill: var(--art-c66);
+}
+.vga-f79 {
+    fill: var(--art-c67);
+}
+.vga-f80 {
+    fill: var(--art-c68);
+}
+.vga-f81 {
+    fill: var(--art-c69);
+}
+.vga-f82 {
+    fill: var(--art-c70);
+}
+.vga-f83 {
+    fill: var(--art-c71);
+}
+.vga-f84 {
+    fill: var(--art-c72);
+}
+.vga-f85 {
+    fill: var(--art-c73);
+}
+.vga-fo86 {
+    fill-opacity: var(--art-n8);
+}
+.vga-f87 {
+    fill: var(--art-c74);
+}
+.vga-f88 {
+    fill: var(--art-c75);
+}
+.vga-f89 {
+    fill: var(--art-c76);
+}
+.vga-f90 {
+    fill: var(--art-c77);
+}
+.vga-f91 {
+    fill: var(--art-c78);
+}
+.vga-f92 {
+    fill: var(--art-c79);
+}
+.vga-f93 {
+    fill: var(--art-c80);
+}
+.vga-f94 {
+    fill: var(--art-c81);
+}
+.vga-f95 {
+    fill: var(--art-c82);
+}
+.vga-f96 {
+    fill: var(--art-c83);
+}

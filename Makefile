@@ -10,14 +10,14 @@ PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
 FRONTEND      := pnpm --dir frontend
 FRONTEND_GENERATED := frontend/src/lib/fixtures/types frontend/src/lib/api/schema.d.ts frontend/src/lib/generated
 
-.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e stop-test-servers
+.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity
 
 help:
-	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e stop-test-servers"
+	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity"
 	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
 	@echo "  build = mypy and the web app's types and production build; format-check = ruff format --check and Prettier"
 	@echo "  lint = ruff check, import-linter, pnpm peers check and ESLint; test = pytest with coverage, Vitest and the Playwright e2e tests"
-	@echo "  frontend-generate = the web app's generated types and three data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
+	@echo "  frontend-generate = the web app's generated types and four data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
 	@echo "  mutate = mutmut mutation testing of the Python cost engine (about a minute; not part of check or CI)"
 
 # Locked mode: fails if uv.lock is out of date.
@@ -101,11 +101,22 @@ generate: restore
 stop-test-servers:
 	uv run --locked python tools/stop_test_servers.py
 
-# The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of three
+# Board parity (#86): shoots the saved design boards next to the built pages and compares what they hold. Not part of `check`
+# (it needs the boards, which live outside the repository). Usage: make board-parity BOARDS_DIR=<folder of *.dc.html>.
+board-parity:
+	@test -n "$(BOARDS_DIR)" || { echo "Give the boards folder: make board-parity BOARDS_DIR=<folder of *.dc.html>"; exit 2; }
+	cd frontend && node scripts/board-parity.mjs "$(abspath $(BOARDS_DIR))"
+
+# The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of four
 # data files, all from frontend/scripts/generate-types.mjs. It reads packages/vestagraph-api/openapi.json and
 # packages/fixtures/generated/area-result.json, so it runs after the Python generators.
 frontend-generate:
 	$(FRONTEND) generate-types
+
+# Manual step (not in `make check`, CI does not run it): writes the web-sized copies of the atmosphere photos into
+# frontend/public/images/ with sharp, a build-only dev tool (register line BE-48). Commit the output.
+resize-images:
+	$(FRONTEND) exec node scripts/resize-images.mjs
 
 # Regenerates, then fails if anything under packages/fixtures/generated/ differs from what is committed: a hand edit, an extra
 # file, a deleted file or a stale costs.json (stage 2 plan, task 4b). It reads git status, so run it in a git checkout, and

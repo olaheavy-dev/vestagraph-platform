@@ -1,16 +1,51 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { SiteHeader } from "./SiteHeader";
 
+const path = vi.hoisted(() => ({ current: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => path.current }));
+
 describe("SiteHeader", () => {
-    it("shows the wordmark in lower case as a link to the home page", () => {
-        render(<SiteHeader />);
-        const link = screen.getByRole("link", { name: "vestagraph" });
-        expect(link).toHaveAttribute("href", "/");
-        expect(screen.getByRole("banner")).toContainElement(link);
+    afterEach(() => {
+        path.current = "/";
     });
 
-    it("holds the Display button", () => {
+    it("names the brand link Vestagraph home, with the mark hidden from screen readers (H-1)", () => {
         render(<SiteHeader />);
-        expect(screen.getByRole("button", { name: "Display" })).toBeInTheDocument();
+        const link = screen.getByRole("link", { name: "Vestagraph home" });
+        expect(link).toHaveAttribute("href", "/");
+        expect(screen.getByRole("banner")).toContainElement(link);
+        expect(link.querySelector(".brand-mark")).toHaveAttribute("aria-hidden", "true");
+        // The Lit doorway mark (T2) fills the box the header sizes.
+        const mark = link.querySelector(".brand-mark [data-brand-mark]");
+        expect(mark).toHaveAttribute("width", "100%");
+    });
+
+    it("holds the Display button, named Display: theme and text size", () => {
+        render(<SiteHeader />);
+        const button = screen.getByRole("button", { name: "Display: theme and text size" });
+        expect(button).toHaveTextContent("Display");
+    });
+
+    it("sets the landing variant on / and the inner variant elsewhere", () => {
+        const { unmount } = render(<SiteHeader />);
+        expect(screen.getByRole("banner")).toHaveAttribute("data-variant", "landing");
+        unmount();
+        path.current = "/how-it-works";
+        render(<SiteHeader />);
+        expect(screen.getByRole("banner")).toHaveAttribute("data-variant", "inner");
+    });
+
+    it("has a Main nav with How it works and About the data, and a Menu button (H-3, H-4)", () => {
+        render(<SiteHeader />);
+        const nav = screen.getByRole("navigation", { name: "Main" });
+        expect(
+            within(nav)
+                .getAllByRole("link")
+                .map((a) => [a.textContent, a.getAttribute("href")]),
+        ).toEqual([
+            ["How it works", "/how-it-works"],
+            ["About the data", "/about-the-data"],
+        ]);
+        expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
     });
 });

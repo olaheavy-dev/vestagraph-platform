@@ -48,8 +48,12 @@ jobs:
           # @apidevtools/json-schema-ref-parser ("Allow by name, build-only (Recommended)"), JSON AND MIT per GitHub (its
           # package.json declares MIT; the JSON licence adds "shall be used for Good, not Evil"); build-time only via
           # json-schema-to-typescript, never shipped. Revisit if it is ever shipped.
-          allow-dependencies-licenses: pkg:npm/uri-js, pkg:npm/%40apidevtools/json-schema-ref-parser, pkg:npm/caniuse-lite, pkg:npm/type-fest, pkg:pypi/grimp, pkg:pypi/protobuf, pkg:pypi/typing-extensions, pkg:pypi/libcst, pkg:pypi/vestagraph-engine, pkg:pypi/vestagraph-generator, pkg:pypi/vestagraph-fixture-validator, pkg:pypi/vestagraph-area, pkg:pypi/vestagraph-api
-
+          # Recorded exception (register line BE-48, founder, 1 Dec 2026: "Allow sharp as a build-only tool"): sharp is a
+          # frontend devDependency that resizes the photos by hand (make resize-images); it is never imported by the app, so
+          # it is not bundled or shipped. Its prebuilt libvips is LGPL-3.0-or-later (the @img/sharp-libvips-* packages, and
+          # the @img/sharp-wasm32 and @img/sharp-win32-* packages, "Apache-2.0 AND LGPL-3.0-or-later"), allowed by name,
+          # dev-only. sharp itself is Apache-2.0. Revisit if sharp is ever imported by app code.
+          allow-dependencies-licenses: pkg:npm/uri-js, pkg:npm/%40apidevtools/json-schema-ref-parser, pkg:npm/caniuse-lite, pkg:npm/type-fest, pkg:npm/%40img/sharp-libvips-darwin-arm64, pkg:npm/%40img/sharp-libvips-darwin-x64, pkg:npm/%40img/sharp-libvips-linux-arm64, pkg:npm/%40img/sharp-libvips-linux-arm, pkg:npm/%40img/sharp-libvips-linux-ppc64, pkg:npm/%40img/sharp-libvips-linux-riscv64, pkg:npm/%40img/sharp-libvips-linux-s390x, pkg:npm/%40img/sharp-libvips-linux-x64, pkg:npm/%40img/sharp-libvips-linuxmusl-arm64, pkg:npm/%40img/sharp-libvips-linuxmusl-x64, pkg:npm/%40img/sharp-wasm32, pkg:npm/%40img/sharp-win32-arm64, pkg:npm/%40img/sharp-win32-ia32, pkg:npm/%40img/sharp-win32-x64, pkg:pypi/grimp, pkg:pypi/protobuf, pkg:pypi/typing-extensions, pkg:pypi/libcst, pkg:pypi/vestagraph-engine, pkg:pypi/vestagraph-generator, pkg:pypi/vestagraph-fixture-validator, pkg:pypi/vestagraph-area, pkg:pypi/vestagraph-api
 
       # The action prints packages with no detectable licence but does not fail on them (issue #30). Decision 0027 does
       # not allow them, so fail here, listing each one. The output is passed through `env`, never into the script text.

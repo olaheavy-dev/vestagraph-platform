@@ -33,7 +33,14 @@ def test_openapi_found_result_has_the_generated_schemas_required_keys() -> None:
     found = _openapi()["components"]["schemas"]["Found"]["properties"]["result"]
     generated = json.loads(GENERATED_SCHEMA.read_text(encoding="utf-8"))["$defs"]["postcode"]
     assert found["required"] == generated["required"]
-    assert {"glance", "topics", "distances", "busesPerHour", "priorities"} <= set(found["required"])
+    assert {
+        "glance",
+        "topics",
+        "distances",
+        "busesPerHour",
+        "priorities",
+        "nearbyPlaces",
+    } <= set(found["required"])
 
 
 def test_openapi_found_records_items_have_the_record_shape() -> None:

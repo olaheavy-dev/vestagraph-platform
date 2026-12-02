@@ -1,8 +1,9 @@
 import { type Page } from "@playwright/test";
 
 // The verdict-words check shared by LAND-10 and HOW-10 (AGENTS.md rule 4): the visible text never calls an area or a home
-// "safe", "verified" or "approved", and never gives a score, rating or ranking. The one allowed place is an element marked
-// `data-never-statement` (HOW-05's sentences that say Vestagraph never does this).
+// "safe", "verified" or "approved", and never gives a score, rating or ranking. The allowed places are elements marked
+// `data-never-statement` (HOW-05's sentences on How it works, and the landing's callout 2 sentence "No made-up overall score.", that say
+// Vestagraph never does this).
 const VERDICT = /\b(?:safe|verified|approved|score|rating|ranking)\b/gi;
 
 /** The verdict words in a text (whole words, any case), as written. */

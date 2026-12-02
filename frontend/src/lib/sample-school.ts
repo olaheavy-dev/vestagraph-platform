@@ -20,6 +20,10 @@ function textField(value: unknown, key: string): string | undefined {
 // the sample data and the area result (AGENTS.md rule 2): the card types no figure. A value the files do not hold is undefined,
 // and the card says "Not known", never zero (rule 7).
 const SCHOOL_ID = "NB1-4XY-AREA-SCHOOL-1";
+// The key that picks the outcome row out of the inspection record; the words shown are the record's own.
+const QUALITY_AREA = "Quality of education";
+/** The words of the quality row's label, for the card to show when the data holds no judgement ("Not known"). */
+export const QUALITY_LABEL = QUALITY_AREA;
 
 const MONTHS = [
     "January",
@@ -43,13 +47,36 @@ export function formatInspected(date: string | undefined): string | undefined {
     return match && month ? `Inspected ${month} ${match[1]}` : undefined;
 }
 
+/**
+ * The inspection's "Quality of education" row, label and judgement both as the record holds them (never typed here). Anything
+ * the record does not hold gives undefined, and the card then says "Not known" (rule 7).
+ */
+export function readQuality(value: unknown): { label: string; value: string } | undefined {
+    if (typeof value !== "object" || value === null) return undefined;
+    const outcomes = (value as Record<string, unknown>).outcomes;
+    if (!Array.isArray(outcomes)) return undefined;
+    for (const outcome of outcomes) {
+        if (textField(outcome, "area") === QUALITY_AREA) {
+            const judgement = textField(outcome, "judgement");
+            return judgement ? { label: QUALITY_AREA, value: judgement } : undefined;
+        }
+    }
+    return undefined;
+}
+
 export interface SampleSchool {
     name: string | undefined;
+    /** The postcode the sample area is around, from the school record. */
+    postcode: string | undefined;
     distance: string | undefined;
     inspected: string | undefined;
     sourceName: string | undefined;
     /** The record's own citation URL; undefined when the data has none (no link is then shown). */
     sourceUrl: string | undefined;
+    /** The inspection record's "Quality of education" row: the area's name and the judgement, from the data. */
+    quality: { label: string; value: string } | undefined;
+    /** The inspection record's own source label (the stamp on the card), not the school register's. */
+    inspectionSourceName: string | undefined;
 }
 
 export function sampleSchool(): SampleSchool {
@@ -64,9 +91,12 @@ export function sampleSchool(): SampleSchool {
         .find((d) => d.recordId === SCHOOL_ID);
     return {
         name: school?.label,
+        postcode: school?.postcode,
         distance: distance?.display,
         inspected: formatInspected(textField(inspection?.value, "inspectionDate")),
         sourceName: school?.source.label,
         sourceUrl: school?.source.citationUrl,
+        quality: readQuality(inspection?.value),
+        inspectionSourceName: inspection?.source.label,
     };
 }

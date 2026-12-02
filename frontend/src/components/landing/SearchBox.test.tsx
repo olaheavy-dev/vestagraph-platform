@@ -61,21 +61,4 @@ describe("SearchBox", () => {
         type("Sheffieldx");
         expect(screen.queryByText(/not built yet/)).toBeNull();
     });
-
-    it("links Try a sample to /area#sample (LAND-04)", () => {
-        render(<SearchBox />);
-        expect(screen.getByRole("link", { name: "Try a sample" })).toHaveAttribute(
-            "href",
-            "/area#sample",
-        );
-    });
-
-    it("says England only under the box (LAND-02)", () => {
-        render(<SearchBox />);
-        expect(screen.getByText(/England only for now/)).toBeInTheDocument();
-        // The desktop board continues the line; the phone board has the first sentence only (CSS shows the second).
-        expect(
-            screen.getByText(/Wales, Scotland and Northern Ireland aren\u2019t covered yet\./),
-        ).toBeInTheDocument();
-    });
 });

@@ -131,7 +131,7 @@ Then(
         // The section names no date (a year) and no source of its own: only the words and the link.
         const text = (await body.innerText()).replace(/\s+/g, " ");
         expect(text).toBe(
-            `Where the facts come from The facts come from named official and open sources. See ${name}.`,
+            `Where the facts come from The facts come from named official and open sources. Each fact shows its source and date. ${name} →`,
         );
     },
 );
@@ -164,8 +164,12 @@ Then(/^it says "Not known right now" means .+$/, async ({ page }) => {
     await expect(body).toContainText(
         "“Not known right now” means we hold no figure for that fact and have not guessed one.",
     );
+    // Board HW-6: the same words, in separate paragraphs.
     await expect(body).toContainText(
-        "“Not yet covered” means we do not cover that place or that topic yet. Wales, Scotland and Northern Ireland are not covered yet. A topic can also be not covered for a place in England.",
+        "“Not yet covered” means we do not cover that place or that topic yet.",
+    );
+    await expect(body).toContainText(
+        "Wales, Scotland and Northern Ireland are not covered yet. A topic can also be not covered for a place in England.",
     );
 });
 
@@ -240,7 +244,7 @@ Then(
     async ({ page }, name: string) => {
         const body = section(page, "Report a problem");
         await expect(body).toContainText(
-            "We only count reports for each fact to see what needs checking.",
+            "We only count reports for each fact, to see what needs checking.",
         );
         await expect(body.getByRole("link", { name, exact: true })).toHaveAttribute(
             "href",
@@ -432,14 +436,14 @@ async function expectSentences(page: Page, name: string, sentences: readonly str
 
 /**
  * The section's legal placeholder boxes (the draft line apart): one per scenario sentence that lists them (R21), each reading
- * exactly `text` and carrying the label "Placeholder: <what it covers>" above it (public-pages.feature line 6).
+ * exactly `text` and carrying the label "Placeholder · <what it covers>" above it (public-pages.feature, "Boards" line).
  */
 async function expectBoxes(page: Page, name: string, text: string, labels: readonly string[]) {
     const boxes = privSection(page, name).locator("[data-placeholder]:not([data-draft])");
     await expect(boxes).toHaveText(labels.map(() => text));
     for (const [index, label] of labels.entries()) {
         await expect(
-            boxes.nth(index).locator("xpath=preceding-sibling::p[1]"),
+            boxes.nth(index).locator("xpath=preceding-sibling::*[1]"),
             `${name} box ${index + 1}`,
         ).toHaveText(label);
     }
@@ -521,13 +525,22 @@ Then(/^each is shown in a visibly different style from finished text .+$/, async
                 el.closest("section")!.querySelector("h2 ~ p:not([data-placeholder])") ??
                     document.body,
             );
+            const boxCss = getComputedStyle(el.parentElement!);
             return {
-                border: css.borderTopStyle,
-                differsInk: css.color !== body.color,
+                border: boxCss.borderTopStyle,
+                hatched: boxCss.backgroundImage.includes("gradient"),
+                // Mono label and text against the page's body font.
+                monoFont: css.fontFamily !== body.fontFamily,
+                labelFont: getComputedStyle(
+                    el.parentElement!.querySelector("[data-placeholder-label]")!,
+                ).fontFamily,
+                bodyFont: body.fontFamily,
             };
         });
         expect(style.border).toBe("dashed");
-        expect(style.differsInk).toBe(true);
+        expect(style.hatched).toBe(true);
+        expect(style.monoFont).toBe(true);
+        expect(style.labelFont).not.toBe(style.bodyFont);
     }
 });
 
@@ -621,7 +634,9 @@ Then(
 Then(
     /^the lawful basis and the retention wording each read exactly "([^"]+)"$/,
     async ({ page }, text: string) => {
-        await expectBoxes(page, COLLECT, text, ["Placeholder: lawful basis and retention wording"]);
+        await expectBoxes(page, COLLECT, text, [
+            "Placeholder · lawful basis and retention wording",
+        ]);
     },
 );
 
@@ -631,8 +646,15 @@ const DEVICE = "Remembering things on your device";
 Then(
     /^it names "([^"]+)", "([^"]+)" and "([^"]+)" \(the limits you set in priorities\), each off until you turn it on, each its own choice .+$/,
     async ({ page }, a: string, b: string, c: string) => {
+        // Board PR-4 (founder W6-2): the three choices are a list between the two approved sentences.
         await expectSentences(page, DEVICE, [
-            `There are three choices: “${a}”, “${b}” and “${c}” (the limits you set in priorities). Each is off until you turn it on, and each is its own choice.`,
+            "There are three choices:",
+            "Each is off until you turn it on, and each is its own choice.",
+        ]);
+        await expect(privSection(page, DEVICE).getByRole("listitem")).toHaveText([
+            `“${a}”`,
+            `“${b}”`,
+            `“${c}” (the limits you set in priorities)`,
         ]);
     },
 );
@@ -653,7 +675,7 @@ Then(
     /^the lawful basis and the consent position \(PECR\) read exactly "([^"]+)" .+$/,
     async ({ page }, text: string) => {
         await expectBoxes(page, DEVICE, text, [
-            "Placeholder: lawful basis and consent position (PECR)",
+            "Placeholder · lawful basis and consent position (PECR)",
         ]);
     },
 );
@@ -692,7 +714,7 @@ Then(
     /^the lawful basis and the retention wording around the 90 days read exactly "([^"]+)"$/,
     async ({ page }, text: string) => {
         await expectBoxes(page, REPORT, text, [
-            "Placeholder: lawful basis and retention wording around the 90 days",
+            "Placeholder · lawful basis and retention wording around the 90 days",
         ]);
     },
 );
@@ -724,8 +746,8 @@ Then(
         await expectSentences(page, BOT, ["When you report a problem a bot check also runs."]);
         const first = privSection(page, BOT).locator("[data-placeholder]").first();
         await expect(first).toHaveText(text);
-        await expect(first.locator("xpath=preceding-sibling::p[1]")).toHaveText(
-            "Placeholder: provider of the bot check for Report a problem",
+        await expect(first.locator("xpath=preceding-sibling::*[1]")).toHaveText(
+            "Placeholder · provider of the bot check for Report a problem",
         );
     },
 );
@@ -736,8 +758,8 @@ Then(
         const boxes = privSection(page, BOT).locator("[data-placeholder]");
         await expect(boxes).toHaveCount(2);
         await expect(boxes.nth(1)).toHaveText(text);
-        await expect(boxes.nth(1).locator("xpath=preceding-sibling::p[1]")).toHaveText(
-            "Placeholder: retention wording",
+        await expect(boxes.nth(1).locator("xpath=preceding-sibling::*[1]")).toHaveText(
+            "Placeholder · retention wording",
         );
     },
 );
@@ -768,7 +790,7 @@ Then(
     /^it says an IP address can be personal data, and the lawful basis reads exactly "([^"]+)"$/,
     async ({ page }, text: string) => {
         await expectSentences(page, RATE, ["An IP address can be personal data."]);
-        await expectBoxes(page, RATE, text, ["Placeholder: lawful basis"]);
+        await expectBoxes(page, RATE, text, ["Placeholder · lawful basis"]);
     },
 );
 
@@ -798,7 +820,7 @@ Then(
     /^the full list of sites that receive the postcode is a placeholder reading "([^"]+)" until .+$/,
     async ({ page }, text: string) => {
         await expectBoxes(page, LINKS, text, [
-            "Placeholder: full list of sites that receive the postcode",
+            "Placeholder · full list of sites that receive the postcode",
         ]);
     },
 );
@@ -852,7 +874,7 @@ Then(
     /^the lawful basis and the retention wording around the totals read exactly "([^"]+)" .+$/,
     async ({ page }, text: string) => {
         await expectBoxes(page, HOSTS, text, [
-            "Placeholder: lawful basis and retention wording around the totals",
+            "Placeholder · lawful basis and retention wording around the totals",
         ]);
     },
 );
@@ -888,7 +910,7 @@ Then(
 );
 
 Then(/^the lawful basis reads exactly "([^"]+)"$/, async ({ page }, text: string) => {
-    await expectBoxes(page, ENERGY, text, ["Placeholder: lawful basis"]);
+    await expectBoxes(page, ENERGY, text, ["Placeholder · lawful basis"]);
 });
 
 // PRIV-13, PRIV-20, PRIV-21
@@ -1078,7 +1100,7 @@ Then(
     /^the other rights wording, such as access, deletion and objection, reads exactly "([^"]+)" until it is written$/,
     async ({ page }, text: string) => {
         await expectBoxes(page, "Your rights", text, [
-            "Placeholder: other rights wording, such as access, deletion and objection",
+            "Placeholder · other rights wording, such as access, deletion and objection",
         ]);
     },
 );
@@ -1173,7 +1195,9 @@ Then(
         const read = async () => (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
         const dark = await read();
         for (const box of await page.locator("[data-placeholder]").all()) {
-            expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+            expect(
+                await box.locator("xpath=..").evaluate((el) => getComputedStyle(el).borderTopStyle),
+            ).toBe("dashed");
         }
         await page.emulateMedia({ colorScheme: "light" });
         await page.reload();
@@ -1218,7 +1242,7 @@ Then(
     /^our own lawful basis and retention wording read exactly "([^"]+)" .+$/,
     async ({ page }, text: string) => {
         await expectBoxes(page, MAPS, text, [
-            "Placeholder: our own lawful basis and retention wording",
+            "Placeholder · our own lawful basis and retention wording",
         ]);
     },
 );
@@ -1242,14 +1266,16 @@ When(
 Then(
     /^it reads exactly "([^"]+)", shown as a placeholder \(PRIV-03\), and names no host, security service or retention .+$/,
     async ({ page }, text: string) => {
-        await expectBoxes(page, "Hosting and security", text, ["Placeholder"]);
+        await expectBoxes(page, "Hosting and security", text, [
+            "Placeholder · hosting and security services",
+        ]);
         expect(await sectionText(page, "Hosting and security")).toBe(
-            `Hosting and security Placeholder ${text}`,
+            `Hosting and security PLACEHOLDER · HOSTING AND SECURITY SERVICES ${text}`,
         );
     },
 );
 
-// Reading steps: the scenario's When only names the section(s); the Thens check its words. (The single-section step is in landing.steps.ts.)
+// Reading steps: the scenario's When only names the section(s); the Thens check its words. (The single-section step is in landing-sections.steps.ts.)
 When(/^the user reads "([^"]+)" and "([^"]+)"$/, async ({ page }, a: string, b: string) => {
     await expect(privSection(page, a)).toBeVisible();
     await expect(privSection(page, b)).toBeVisible();
@@ -1277,10 +1303,14 @@ When('the user opens "Accessibility" from the footer', async ({ page }) => {
 Then(
     /^it says the aim is to meet WCAG 2\.2 level AA and links the standard \(\[([^\]]+)\]\(([^)]+)\)\)$/,
     async ({ page }, name: string, href: string) => {
-        expect(await mainText(page)).toContain("aim is to meet WCAG 2.2 level AA");
-        await expect(
-            page.getByRole("main").getByRole("link", { name, exact: true }),
-        ).toHaveAttribute("href", href);
+        expect(await mainText(page)).toMatch(/aim\b.*\bis to meet WCAG 2\.2 level AA/);
+        // The link's accessible name is its visible name exactly, then ", opens in a new tab" (the browser puts a space before the comma).
+        const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const link = page.getByRole("main").getByRole("link", {
+            name: new RegExp(`^${escaped}\\s*, opens in a new tab$`),
+        });
+        await expect(link).toHaveAttribute("href", href);
+        await expect(link).toContainText(name);
     },
 );
 
@@ -1308,7 +1338,9 @@ When("the user looks for the test results and known issues", async ({ page }) =>
 });
 
 Then(/^they read exactly "([^"]+)"$/, async ({ page }, text: string) => {
-    await expectBoxes(page, "Test results and known issues", text, ["Placeholder"]);
+    await expectBoxes(page, "Test results and known issues", text, [
+        "Placeholder · Test results and known issues",
+    ]);
 });
 
 Then(
@@ -1316,11 +1348,13 @@ Then(
     async ({ page }) => {
         const section = privSection(page, "Test results and known issues");
         expect(await section.innerText()).toMatch(
-            /^Test results and known issues\s+Placeholder\s+\S/,
+            /^Test results and known issues\s+PLACEHOLDER · TEST RESULTS AND KNOWN ISSUES\s+\S/,
         );
         const box = section.locator("[data-placeholder]");
         await expect(box).toHaveCount(1);
-        expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+        expect(
+            await box.locator("xpath=..").evaluate((el) => getComputedStyle(el).borderTopStyle),
+        ).toBe("dashed");
         expect(await box.innerText()).not.toMatch(/\d/);
     },
 );
@@ -1347,7 +1381,7 @@ When("the user looks for how to report an accessibility problem", async ({ page 
 Then(
     /^it reads exactly "([^"]+)", with no email address, form or phone number .+$/,
     async ({ page }, text: string) => {
-        await expectBoxes(page, "Report an accessibility problem", text, ["Placeholder"]);
+        await expectBoxes(page, "Report an accessibility problem", text, ["Placeholder · Contact"]);
         const section = privSection(page, "Report an accessibility problem");
         await expect(section.locator("a, form, input, textarea, button")).toHaveCount(0);
         expect(await section.innerText()).not.toMatch(/@|\d{4}/);
@@ -1408,7 +1442,9 @@ Then(
         const boxes = page.locator("[data-placeholder]");
         expect(await boxes.count()).toBeGreaterThan(0);
         for (const box of await boxes.all()) {
-            expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+            expect(
+                await box.locator("xpath=..").evaluate((el) => getComputedStyle(el).borderTopStyle),
+            ).toBe("dashed");
         }
         await page.emulateMedia({ colorScheme: "light" });
         await page.reload();

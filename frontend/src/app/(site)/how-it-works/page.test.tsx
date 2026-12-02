@@ -55,6 +55,62 @@ describe("How it works page", () => {
         expect(within(never).getByText(/never shown as zero/)).toBeInTheDocument();
     });
 
+    it("page_rendered_putsThePageLinksOnTheirOwnLinesAsArrowLinks", () => {
+        render(<HowItWorks />);
+        // HW-5 and W6-1: the three links stand alone after their sentences, not inside them.
+        for (const [name, section] of [
+            ["About the data", "Where the facts come from"],
+            ["Use in ChatGPT or Claude", "Use in ChatGPT or Claude"],
+            ["Privacy notice", "Report a problem"],
+        ] as const) {
+            const region = screen.getByRole("region", { name: section });
+            const link = within(region).getByRole("link", { name });
+            expect(link.className).toContain("arrow-link");
+            expect(link.parentElement).toBe(region);
+            expect(link).toHaveTextContent(`${name} →`);
+        }
+    });
+
+    it("page_rendered_usesTheBoardsSentencesWhereALinkMovedAndTheApprovedOnesElsewhere", () => {
+        render(<HowItWorks />);
+        // W6-1 (a): HWW-2, 4 and 5 are the board's; HWW-1 and 3 stay as approved in copy review 4.
+        const facts = screen.getByRole("region", { name: "Where the facts come from" });
+        expect(facts).toHaveTextContent(
+            "The facts come from named official and open sources. Each fact shows its source and date.",
+        );
+        expect(facts).not.toHaveTextContent("See About the data");
+        const assistant = screen.getByRole("region", { name: "Use in ChatGPT or Claude" });
+        expect(assistant).toHaveTextContent(
+            "You can connect your own ChatGPT or Claude to Vestagraph’s public area and council facts.",
+        );
+        expect(assistant).not.toHaveTextContent("Read how at");
+        const report = screen.getByRole("region", { name: "Report a problem" });
+        expect(report).toHaveTextContent(
+            "We only count reports for each fact, to see what needs checking. What is kept is in the Privacy notice.",
+        );
+        expect(
+            screen.getByText(/You do not need an account to check an area\./),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/It never scores or ranks places\. It never gives a verdict/),
+        ).toBeInTheDocument();
+    });
+
+    it("page_rendered_splitsTheNotYetCoveredParagraphIntoThree", () => {
+        render(<HowItWorks />);
+        // HW-6: the same words as approved, in the board's separate paragraphs (look only).
+        const region = screen.getByRole("region", {
+            name: "What “Not known” and the source stamp mean",
+        });
+        const paragraphs = Array.from(region.querySelectorAll("p")).map((p) => p.textContent);
+        expect(paragraphs).toEqual([
+            "“Not known right now” means we hold no figure for that fact and have not guessed one.",
+            "“Not yet covered” means we do not cover that place or that topic yet.",
+            "Wales, Scotland and Northern Ireland are not covered yet. A topic can also be not covered for a place in England.",
+            "The source stamp on a fact shows where the fact came from, with a link to the source.",
+        ]);
+    });
+
     it("page_rendered_hasNoImage", () => {
         const { container } = render(<HowItWorks />);
         expect(container.querySelectorAll("img, [role='img']")).toHaveLength(0);

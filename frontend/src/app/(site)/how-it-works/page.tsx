@@ -1,20 +1,19 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArrowLink } from "@/components/layout/ArrowLink";
+import { InnerPage } from "@/components/layout/InnerPage";
 
 // How it works (HOW-01 to HOW-14, docs/specs/pilot/public-pages.feature). Static text, no figures, no illustration (HOW-11
 // allows at most one; images wait for #174). The section names are the scenarios' (HOW-02); the sentences are the
-// scenarios' "it says" clauses in plain wording, for the founder's copy review, because the design canvas could not be read.
+// scenarios' "it says" clauses in plain wording (copy review 4). The board's own sentences are used where a link moved onto its
+// own line (HWW-2, 4 and 5; founder, 30 Nov 2026, W6-1); HWW-1 and 3 keep the approved sentences. The three page links are
+// stand-alone arrow links (HW-5) and the "Not yet covered" paragraph is split as drawn (HW-6, look only).
 // Where the scenarios give no sentence (the example fact under "Not yet covered", the second step of the stamp), none is written.
-
-const LINK = "text-link underline underline-offset-4";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     const id = title.toLowerCase().replace(/[^a-z]+/g, "-");
     return (
-        <section aria-labelledby={id} className="flex flex-col gap-3">
-            <h2 id={id} className="font-display text-2xl font-semibold">
-                {title}
-            </h2>
+        <section aria-labelledby={id}>
+            <h2 id={id}>{title}</h2>
             {children}
         </section>
     );
@@ -22,18 +21,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function HowItWorks() {
     return (
-        <div className="mx-auto flex max-w-(--max-width-page) flex-col items-start gap-8 px-4 py-8 md:px-8 [&>*]:max-w-(--max-width-wide)">
-            <Link
-                href="/"
-                className="text-link inline-flex min-h-11 items-center underline underline-offset-4"
-            >
-                ← Back to Vestagraph
-            </Link>
-            <header className="flex flex-col gap-2">
-                <h1 className="font-display text-3xl font-semibold">How it works</h1>
-                <p>What Vestagraph is, where its facts come from and what it will never do.</p>
-            </header>
-
+        <InnerPage
+            title="How it works"
+            intro="What Vestagraph is, where its facts come from and what it will never do."
+        >
             <Section title="What Vestagraph is">
                 <p>
                     Vestagraph shows facts about an area in England, each with where it came from
@@ -44,12 +35,10 @@ export default function HowItWorks() {
 
             <Section title="Where the facts come from">
                 <p>
-                    The facts come from named official and open sources. See{" "}
-                    <Link href="/about-the-data" className={LINK}>
-                        About the data
-                    </Link>
-                    .
+                    The facts come from named official and open sources. Each fact shows its source
+                    and date.
                 </p>
+                <ArrowLink href="/about-the-data">About the data</ArrowLink>
             </Section>
 
             <Section title="What it never does">
@@ -67,10 +56,10 @@ export default function HowItWorks() {
                     “Not known right now” means we hold no figure for that fact and have not guessed
                     one.
                 </p>
+                <p>“Not yet covered” means we do not cover that place or that topic yet.</p>
                 <p>
-                    “Not yet covered” means we do not cover that place or that topic yet. Wales,
-                    Scotland and Northern Ireland are not covered yet. A topic can also be not
-                    covered for a place in England.
+                    Wales, Scotland and Northern Ireland are not covered yet. A topic can also be
+                    not covered for a place in England.
                 </p>
                 <p>
                     The source stamp on a fact shows where the fact came from, with a link to the
@@ -89,12 +78,9 @@ export default function HowItWorks() {
             <Section title="Use in ChatGPT or Claude">
                 <p>
                     You can connect your own ChatGPT or Claude to Vestagraph’s public area and
-                    council facts. Read how at{" "}
-                    <Link href="/use-in-chatgpt-or-claude" className={LINK}>
-                        Use in ChatGPT or Claude
-                    </Link>
-                    .
+                    council facts.
                 </p>
+                <ArrowLink href="/use-in-chatgpt-or-claude">Use in ChatGPT or Claude</ArrowLink>
             </Section>
 
             <Section title="Report a problem">
@@ -103,13 +89,11 @@ export default function HowItWorks() {
                     of date” and “Missing something”. There is no free text and no reply.
                 </p>
                 <p>
-                    We only count reports for each fact to see what needs checking. See the{" "}
-                    <Link href="/privacy" className={LINK}>
-                        Privacy notice
-                    </Link>{" "}
-                    for what is kept.
+                    We only count reports for each fact, to see what needs checking. What is kept is
+                    in the Privacy notice.
                 </p>
+                <ArrowLink href="/privacy">Privacy notice</ArrowLink>
             </Section>
-        </div>
+        </InnerPage>
     );
 }

@@ -68,6 +68,19 @@ export default defineConfig({
                 width,
             },
         })),
+        // The board-parity specs (e2e/parity/*.spec.ts, one per area): computed styles against the boards' values, once per
+        // variant, plus the landing's drawn width, 1280 px, in light.
+        ...[...VARIANTS, { theme: "light", width: 1280 } as const].map(({ theme, width }) => ({
+            name: `parity-${theme}-${width}`,
+            testDir: "./e2e/parity",
+            testMatch: ["*.spec.ts"],
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: { width, height: 900 },
+                colorScheme: theme,
+                reducedMotion: "reduce" as const,
+            },
+        })),
         // Plain Playwright tests (not scenarios): the security headers and CSP, and the theme and text-size controls.
         {
             name: "plain",
@@ -78,9 +91,9 @@ export default defineConfig({
     ],
     webServer: {
         // `next build`, then the standalone server as the container serves it (`next start` does not work with
-        // `output: "standalone"`); it serves .next/static only once that is copied in.
+        // `output: "standalone"`); it serves .next/static and public/ (the photos) only once they are copied in.
         command:
-            "pnpm exec next build && cp -R .next/static .next/standalone/.next/ && node .next/standalone/server.js",
+            "pnpm exec next build && cp -R .next/static .next/standalone/.next/ && cp -R public .next/standalone/ && node .next/standalone/server.js",
         url: `http://127.0.0.1:${PORT}`,
         env: {
             PORT: String(PORT),

@@ -1,0 +1,127 @@
+import { expect, type Page, type Request } from "@playwright/test";
+import { Given, Then, When } from "../support/fixtures";
+
+// The landing page's search box (LAND-01 to LAND-04). Page-wide checks run once per page in pages.spec.ts.
+
+const BOX = "Postcode, town or city";
+// Wide enough for the desktop board (the `md` breakpoint, 768 px).
+const DESKTOP_MIN = 768;
+
+// Requests made after the postcode was typed, per page, for the "never in a request" check (Review Focus 1 and 2).
+const requestsAfterTyping = new WeakMap<Page, Request[]>();
+
+Given("the user is not signed in", async () => {
+    // The pilot has no sign-in, so a visitor is never signed in; nothing to set up.
+});
+
+When("the user opens the landing page", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});
+
+// LAND-01
+Then(
+    /^the first action is a field with a persistent "([^"]+)" label, the placeholder "([^"]+)" meeting 4\.5:1 contrast, no example hint under it, and a "([^"]+)" button$/,
+    async ({ page }, label: string, placeholder: string, button: string) => {
+        const field = page.getByLabel(label, { exact: true });
+        await expect(field).toBeVisible();
+        await expect(field).toHaveAttribute("placeholder", placeholder);
+        // The first control in the page's main content is the box.
+        const firstControl = await page
+            .locator("main")
+            .locator("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")
+            .first()
+            .getAttribute("id");
+        expect(firstControl).toBe(await field.getAttribute("id"));
+        await expect(page.getByRole("button", { name: button, exact: true })).toBeVisible();
+        // No example hint: the form holds only the label, the field and the button.
+        const formText = (await page.locator("form", { has: field }).innerText()).replace(
+            /\s+/g,
+            " ",
+        );
+        expect(formText).toBe(`${label} ${button}`);
+        // The placeholder's colour against the field's background, as the browser paints them (any CSS colour, via a canvas).
+        const ratio = await field.evaluate((input) => {
+            const toRgb = (css: string): [number, number, number] => {
+                const context = document.createElement("canvas").getContext("2d");
+                if (!context) throw new Error("No canvas");
+                context.fillStyle = "#000";
+                context.fillStyle = css;
+                context.fillRect(0, 0, 1, 1);
+                const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
+                return [r, g, b];
+            };
+            const luminance = ([r, g, b]: [number, number, number]) => {
+                const lin = (v: number) => {
+                    const c = v / 255;
+                    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                };
+                return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+            };
+            const text = luminance(toRgb(getComputedStyle(input, "::placeholder").color));
+            const back = luminance(toRgb(getComputedStyle(input).backgroundColor));
+            return (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
+        });
+        expect(ratio, "placeholder contrast").toBeGreaterThanOrEqual(4.5);
+    },
+);
+
+// LAND-02
+Then(
+    /^"([^"]+)" is shown under the search box, and on desktop it continues "([^"]+)"$/,
+    async ({ page, width }, first: string, second: string) => {
+        const field = page.getByLabel(BOX, { exact: true });
+        const line = page.locator("main p", { hasText: first });
+        await expect(line).toBeVisible();
+        const [fieldBox, lineBox] = [await field.boundingBox(), await line.boundingBox()];
+        expect(lineBox?.y ?? 0, "under the box").toBeGreaterThan(
+            (fieldBox?.y ?? 0) + (fieldBox?.height ?? 0),
+        );
+        const continuation = line.getByText(second);
+        if (width >= DESKTOP_MIN) await expect(continuation).toBeVisible();
+        else await expect(continuation).toBeHidden();
+    },
+);
+
+// LAND-03
+When("the user checks a complete postcode", async ({ page }) => {
+    const seen: Request[] = [];
+    requestsAfterTyping.set(page, seen);
+    const field = page.getByLabel(BOX, { exact: true });
+    // Listen before typing, so a request sent while the text is typed is caught too; the page itself was loaded already.
+    page.on("request", (request) => seen.push(request));
+    await field.fill(" nb1  4xy ");
+    await field.press("Enter");
+    await page.waitForURL(/\/area#postcode=/);
+});
+
+Then(
+    /^Check an area opens with the postcode after "#postcode=", and the query string holds no postcode$/,
+    async ({ page }) => {
+        const url = new URL(page.url());
+        expect(url.pathname).toBe("/area");
+        expect(url.hash).toBe("#postcode=NB1%204XY");
+        expect(url.search).toBe("");
+        await expect(page.getByText("NB1 4XY")).toBeVisible();
+        // The fragment never reaches a server: no request after typing holds the postcode, in either case.
+        // The URL, the body and every header (the Referer among them) are checked. headers() is what the browser sent so far (the
+        // Referer is among them); allHeaders() waits for the response's extra information and can stall on a request still in flight.
+        for (const request of requestsAfterTyping.get(page) ?? []) {
+            const sent = `${request.url()} ${request.postData() ?? ""} ${JSON.stringify(request.headers())}`;
+            expect(sent, request.url()).not.toMatch(/4XY|4xy/);
+        }
+    },
+);
+
+// LAND-04
+When(/^the user chooses "([^"]+)"$/, async ({ page }, name: string) => {
+    await page.getByRole("link", { name, exact: true }).click();
+});
+
+Then(
+    /^Check an area opens on the sample postcode, labelled "([^"]+)"$/,
+    async ({ page }, label: string) => {
+        await expect(page).toHaveURL(/\/area#sample$/);
+        await expect(page.getByText(label, { exact: true })).toBeVisible();
+    },
+);

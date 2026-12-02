@@ -193,3 +193,32 @@ def test_main_area_file_the_reader_refuses_exits_two(tmp_path: Path, text: str) 
 
     assert exit_code == 2
     assert "postcode-area.json" in err.getvalue()
+
+
+def test_generate_area_sample_nearby_places_matches_worked_case() -> None:
+    # Worked by hand in test-cases/hero-places.json (case nb1-4xy-sample): the four nearest kinds
+    # (bus stop 120 m, pharmacy 250 m, supermarket 400 m, primary school 450 m) and four more
+    # records (350, 550, 650, 700 m) inside the 800 m ring.
+    nearby = _postcode("NB1 4XY")["nearbyPlaces"]
+
+    assert nearby["ringMetres"] == 800
+    assert nearby["ringDisplay"] == "800 m"
+    assert [(p["recordId"], p["kind"], p["metres"], p["display"]) for p in nearby["places"]] == [
+        ("NB1-4XY-AREA-TRANSPORT-STOP-1", "transport", 120, "120 m"),
+        ("NB1-4XY-AREA-AMENITY-3", "health", 250, "250 m"),
+        ("NB1-4XY-AREA-AMENITY-1", "shops", 400, "400 m"),
+        ("NB1-4XY-AREA-SCHOOL-1", "schools", 450, "450 m"),
+    ]
+    assert nearby["moreNearby"] == 4
+
+
+def test_generate_area_nb7_nearby_places_has_one_place_none_nearby() -> None:
+    # NB7 1RR: a stop at 2,400 m and a school at 4,600 m are Nearby records (the place of worship
+    # is not); the supermarket has no record. Both are outside 800 m, and both are shown.
+    nearby = _postcode("NB7 1RR")["nearbyPlaces"]
+
+    assert [(p["recordId"], p["kind"], p["metres"], p["display"]) for p in nearby["places"]] == [
+        ("NB7-1RR-AREA-TRANSPORT-STOP-1", "transport", 2400, "1.5 miles"),
+        ("NB7-1RR-AREA-SCHOOL-1", "schools", 4600, "2.9 miles"),
+    ]
+    assert nearby["moreNearby"] == 0
