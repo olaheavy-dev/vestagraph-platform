@@ -25,14 +25,13 @@ export function SearchBox() {
 
     return (
         <div className="flex w-full max-w-[540px] flex-col gap-1">
-            {/* The form is a size container: at the narrowest phone with larger text the box is narrower than its placeholder, so the
-                placeholder's size follows the box (cqw) and never falls below what fits (V-P2a). */}
-            <form role="search" onSubmit={search} className="@container flex w-full flex-col gap-1">
+            {/* WCAG 1.4.4 (resize text): the placeholder keeps the field's own size, so it grows with the user's text size. Where it
+                cannot fit (320 px, Larger text) it ends in an ellipsis; the visible label is the real label (FE-37). */}
+            <form role="search" onSubmit={search} className="flex w-full flex-col gap-1">
                 <label htmlFor="landing-search" className="text-base font-medium">
                     Postcode, town or city
                 </label>
-                {/* The Search button wraps onto its own line below the input when the two do not fit side by side. The input's basis (15.5rem)
-                is wider than its placeholder at any text size, so side by side it is never cut. */}
+                {/* The Search button wraps onto its own line below the input when the two do not fit side by side. */}
                 <div className="flex flex-wrap gap-2">
                     <input
                         id="landing-search"
@@ -46,7 +45,7 @@ export function SearchBox() {
                             setText(event.target.value);
                             setNotBuilt(false);
                         }}
-                        className="field grow basis-[15.5rem] placeholder:text-[length:min(1rem,calc((100cqw-2rem-4px)/13.5))] placeholder:text-(--color-text-secondary)"
+                        className="field grow basis-[15.5rem] overflow-hidden text-ellipsis whitespace-nowrap placeholder:text-(--color-text-secondary)"
                     />
                     <button
                         type="submit"
