@@ -67,7 +67,7 @@ updates:
     # Held back until the toolchain supports them (founder, 3 Dec 2026, prompt window: "Ignore rules in dependabot.yml
     # (Recommended)" and "Wait for tool support (Recommended)"; register line BE-49). Lift each hold by deleting its entry.
     ignore:
-      # OpenTelemetry JS's new line (SDK 3.x, experimental 0.30x, api 1.10) cannot mix with the 2.x line, and @vercel/otel
+      # OpenTelemetry JS's new line (SDK 3.x, experimental packages 0.30x or 3.x, api 1.10) cannot mix with the 2.x line, and @vercel/otel
       # (up to 2.3.0) accepts only the 2.x line; support is a draft, vercel/otel#223. Move all of these with @vercel/otel together.
       - dependency-name: "@opentelemetry/api"
         versions: [">=1.10.0"]
