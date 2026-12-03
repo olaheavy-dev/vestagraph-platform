@@ -64,6 +64,31 @@ updates:
       npm-major:
         update-types:
           - "major"
+    # Held back until the toolchain supports them (founder, 3 Dec 2026, prompt window: "Ignore rules in dependabot.yml
+    # (Recommended)" and "Wait for tool support (Recommended)"; register line BE-49). Lift each hold by deleting its entry.
+    ignore:
+      # OpenTelemetry JS's new line (SDK 3.x, experimental 0.30x, api 1.10) cannot mix with the 2.x line, and @vercel/otel
+      # (up to 2.3.0) accepts only the 2.x line; support is a draft, vercel/otel#223. Move all of these with @vercel/otel together.
+      - dependency-name: "@opentelemetry/api"
+        versions: [">=1.10.0"]
+      - dependency-name: "@opentelemetry/api-logs"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/instrumentation"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/sdk-logs"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/resources"
+        versions: [">=3.0.0"]
+      - dependency-name: "@opentelemetry/sdk-metrics"
+        versions: [">=3.0.0"]
+      - dependency-name: "@opentelemetry/sdk-trace-base"
+        versions: [">=3.0.0"]
+      # TypeScript 6+ and ESLint 10: typescript-eslint, eslint-config-next and openapi-typescript (TypeScript) and the
+      # React, jsx-a11y and import ESLint plugins (ESLint 10) don't support them yet (typescript-eslint#10940).
+      - dependency-name: "typescript"
+        versions: [">=6.0.0"]
+      - dependency-name: "eslint"
+        versions: [">=10.0.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
