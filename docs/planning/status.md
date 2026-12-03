@@ -256,7 +256,7 @@ Repository settings changed with the founder's approval: Python added to CodeQL'
 
 ## Open pull requests
 - No open agent pull requests apart from this status update. **#448 (board parity): merged on 2 Dec 2026.**
-- **Dependabot (open, to triage):** #442 (zizmor-action 0.8.1 to 0.9.2: a minor bump of a `0.` action counts as major, so normal review), #443 (npm zero-x group), #445 (coverage 7.17.3 to 7.17.5), #449 (npm major group, 7 updates: normal review), #457 (npm minor-and-patch group, 12 updates). Small ones merge on green checks; any major bump follows the normal route (AGENTS.md "When merging" 1b).
+- **Dependabot (triaged 3 Dec 2026):** #445 (coverage) merged. #442 (zizmor-action 0.9.2): Codex clean after the third-party record was fixed; waits for its review thread to be resolved (only possible in the GitHub page) and then merges. #443, #449 and #457 failed because the new OpenTelemetry line does not work with `@vercel/otel` yet, and TypeScript 6 and later (7.0.2 offered) and ESLint 10 are not supported by the toolchain: held back by ignore rules (BE-49). Dependabot should regenerate #449 and #457 with the safe updates on its next run (check after the merge) (10 of #457's 12; jest-dom 8 and jsdom 31 from #449, a major, so normal review) and close #443. Lifting the holds: #459 (OpenTelemetry 3), #460 (TypeScript 7, ESLint 10). Noticed: #461.
 - **#438: merged on 1 Dec 2026** (the web app shell, first slice, #86; it was a founder merge: it changed CI, `.claude/settings.json`, packages and a workflow). Its CI was the official proof; the sandbox ran a local Chromium. None in the private infrastructure repository or agent-workflows.
 
 ## Start of the next session
