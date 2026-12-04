@@ -28,7 +28,7 @@ The API image starts with `AREA_CHECK_OPEN` unset, so `POST /api/area-check` ans
 Only the approved release job writes each package: after the founder approves the `production` environment, it builds the image from the approved `main` commit and pushes `sha-<commit>` and `production` with a token held by that environment. Each workflow runs only when its own files change, so a web change never queues an API release, and the reverse; they share only `deploy/compose.yml` and `tools/release_check.py`, which start both. A documentation-only merge queues nothing.
 
 - **API paths:** the API, area and engine packages, the fixture data and schemas, the root `pyproject.toml`, `uv.lock`, `deploy/api.Dockerfile`, `deploy/compose.yml`, `.dockerignore`, `tools/release_check.py` and `images.yml`.
-- **Web paths:** `frontend/`, `deploy/web.Dockerfile`, `deploy/compose.yml`, `tools/release_check.py`, the launch guard (`tools/launch_guard.py`, `tools/launch_placeholders.json`), `tools/web_smoke_check.py` and `images-web.yml`.
+- **Web paths:** `frontend/` (except `e2e/`, `*.test.ts(x)` and the Vitest set-up), `deploy/web.Dockerfile`, `deploy/compose.yml`, `tools/release_check.py`, the launch guard (`tools/launch_guard.py`, `tools/launch_placeholders.json`), `tools/web_smoke_check.py` and `images-web.yml`.
 
 **Rollback:** run that image's workflow by hand with an earlier `main` commit; it rebuilds that commit. It works for API commits from #93 on and web commits from #86's deploy on: older commits have no Dockerfile, so the build fails safely and pushes nothing.
 

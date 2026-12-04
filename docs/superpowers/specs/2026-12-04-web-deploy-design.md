@@ -87,3 +87,5 @@ flowchart LR
 - How the CI smoke check finds a `/_next/static/` file from the home page.
 - Whether the release check reuses `tools/release_check.py` with a new path argument or needs a small change, with tests either way.
 - The memory limit, from a measured run of the standalone server (start at 256 MB and measure).
+
+**Outcomes (4 Dec 2026, the builder's rulings):** no `tmpfs`: a read-only run read every page with no write error (prerendered pages are cached without revalidation; a later `cacheLife` or `revalidate` would need one, and the CI smoke check would show it); memory 58 to 67 MiB, so `mem_limit: 128m`; base image Node 26.13.1, because 26.14.0's image was under the seven-day wait; `e2e/` stays in the build context, because `next build` type-checks `playwright.config.ts`.

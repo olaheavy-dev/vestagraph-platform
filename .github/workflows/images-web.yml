@@ -14,6 +14,12 @@ on:
   pull_request:
     paths: &image-paths
       - "frontend/**"
+      # Tests never change the image's output, so a test-only change queues no release.
+      - "!frontend/e2e/**"
+      - "!frontend/**/*.test.ts"
+      - "!frontend/**/*.test.tsx"
+      - "!frontend/vitest.config.ts"
+      - "!frontend/vitest.setup.ts"
       - "deploy/web.Dockerfile"
       - "deploy/compose.yml"
       - "tools/release_check.py"
