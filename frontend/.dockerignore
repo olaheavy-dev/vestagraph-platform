@@ -1,0 +1,9 @@
+# The context of deploy/web.Dockerfile is this folder. Send only what `next build` needs.
+node_modules
+.next
+.features-gen
+test-results
+playwright-report
+*.tsbuildinfo
+.env*
+!.env.example

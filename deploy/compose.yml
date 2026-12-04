@@ -1,4 +1,5 @@
-# The pilot API service (#93). It replaced the placeholder service of stage 5b group A.
+# The pilot's two services: the API (#93, which replaced the placeholder of stage 5b group A) and the web app (#86).
+# Caddy sends /api/* and /healthz to api:8080 and everything else to web:3000.
 # Replace <CADDY_NETWORK> on the server. The server copy lives in the private infrastructure repository.
 services:
   api:
@@ -31,6 +32,43 @@ services:
         - python
         - -c
         - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    image: ghcr.io/olaheavy-dev/vestagraph-web-live:production
+    # GIT_COMMIT is built into the image (the health page is prerendered). The web app reaches the API
+    # on the shared network; the browser never calls it directly in the pilot.
+    environment:
+      API_BASE_URL: http://api:8080
+    restart: unless-stopped
+    # Next.js wrote nothing at run time in a read-only test run (4 Dec 2026), so no tmpfs is needed.
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # About twice the 58 MiB measured after reading every page (4 Dec 2026).
+    mem_limit: 128m
+    pids_limit: 64
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+      - "com.centurylinklabs.watchtower.scope=vestagraph"
+    networks:
+      - caddy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/live').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
       interval: 30s
       timeout: 5s
       retries: 3
