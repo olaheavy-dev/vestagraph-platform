@@ -168,7 +168,7 @@ Run from the repository root. Needs [uv](https://docs.astral.sh/uv/) 0.13.7 or l
 2. Run `make check`'s steps except the browser tests on the machine: `make restore conflict-check build format-check generated-check validate lint`, then `uv run --locked pytest -m "not ui and not mcp and not withdrawn" --maxfail=5` and `pnpm --dir frontend test`.
 3. Run the browser tests (`make frontend-e2e`'s command) inside the image, as your own user, lending it the machine's pnpm: `docker run --rm --init --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":"$PWD" -v /usr/local/lib/node_modules/pnpm:/opt/pnpm:ro -w "$PWD" mcr.microsoft.com/playwright:v<version>-noble sh -c 'mkdir -p /tmp/bin && printf "#!/bin/sh\nexec node /opt/pnpm/bin/pnpm.mjs \"\$@\"\n" > /tmp/bin/pnpm && chmod +x /tmp/bin/pnpm && PATH=/tmp/bin:$PATH pnpm --dir frontend e2e'`. The image's Node is 26, as the web app needs. About 30 minutes on one worker; run `agent-browser stop` first.
 
-After a Playwright upgrade, the sandbox needs the image for the new version (or a proxy that allows `storage.googleapis.com`).
+After a Playwright upgrade, the sandbox needs the image for the new version. The proxy keeps `storage.googleapis.com` blocked on purpose: it serves every public Google Cloud Storage bucket and the proxy cannot allow one path. These manual steps stand until #476 adds the `E2E_DOCKER` option to `make` (founder, 5 Dec 2026: "Tests in Playwright image (Recommended)").
 
 | Command | What it does |
 |---|---|
