@@ -9,6 +9,6 @@ import type { paths } from "./schema";
  * same-origin proxy (src/app/api/[...path]/route.ts) forwards it. There is no sign-in in the pilot (decision 0063); if
  * there ever is, the proxy will add the credentials server-side so the browser never holds them:
  *
- *     const { data, error } = await api.GET("/healthz");
+ *     const { data, error } = await api.POST("/api/area-check", { body });
  */
 export const api = createClient<paths>({ baseUrl: "" });

@@ -144,6 +144,29 @@ describe("the API proxy", () => {
         expect(response.headers.get("location")).toBeNull();
     });
 
+    // Pinning tests: the redirect boundary already held when these were written.
+    it.each([
+        ["/healthz"],
+        ["/api/../healthz"],
+        ["/api/%2e%2e/healthz"],
+        ["/apix/foo"],
+        ["/api"],
+        ["//evil.example/api/x"],
+    ])("drops a Location on the backend's own host outside /api/: %s", async (location) => {
+        answer = (respond) => respond(307, { location });
+        const response = await call(["v1", "me"]);
+        expect(response.status).toBe(307);
+        expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("forwards an encoded dot-dot segment encoded, so it cannot climb out of /api/", async () => {
+        await forward(new Request("http://frontend.test/api/x"), ["%2e%2e", "healthz"], {
+            baseUrl,
+            credentials: {},
+        });
+        expect(seen[0]!.url).toBe("/api/%252e%252e/healthz");
+    });
+
     it("sets a locked-down Content-Security-Policy on every answer", async () => {
         const csp = "default-src 'none'; frame-ancestors 'none'; sandbox";
         expect((await call(["v1", "me"])).headers.get("content-security-policy")).toBe(csp);
