@@ -14,6 +14,10 @@ import { requestsAfterTyping } from "./landing-search.steps";
 // from the bundled copies and make no request. Page-wide checks run once per page in pages.spec.ts.
 
 const FIELD = "Postcode";
+
+// The page's status line (role="status", screen readers only) repeats each state's title, so visible text is looked up outside it.
+const shown = (page: Page, text: string, options?: { exact?: boolean }) =>
+    page.getByText(text, options).and(page.locator(":not([role='status'])"));
 const MESSAGE = (example: string) => `Enter a full postcode, like ${example}.`;
 
 async function type(page: Page, text: string) {
@@ -35,7 +39,7 @@ Then(
         await expect(page).toHaveURL(/\/area#postcode=NB1%204XY$/);
         const url = new URL(page.url());
         expect(url.search).toBe("");
-        await expect(page.getByText("NB1 4XY", { exact: true })).toBeVisible();
+        await expect(shown(page, "NB1 4XY", { exact: true })).toBeVisible();
     },
 );
 
@@ -48,10 +52,10 @@ Then(
     /^an inline message under the "Postcode" field explains the format, and no search is made$/,
     async ({ page, areaApi }) => {
         const field = page.getByLabel(FIELD, { exact: true });
-        const message = page.getByText(MESSAGE(sampleFoundPostcode()));
+        const message = shown(page, MESSAGE(sampleFoundPostcode()));
         await expect(message).toBeVisible();
         await expect(
-            page.getByText("Nothing is searched until the postcode is complete."),
+            shown(page, "Nothing is searched until the postcode is complete."),
         ).toBeVisible();
         expect(await field.getAttribute("aria-describedby")).toBeTruthy();
         await expect(field).toBeFocused();
@@ -73,9 +77,9 @@ When(
 );
 
 Then(/^"We couldn't find that postcode" is shown, and no topic is shown$/, async ({ page }) => {
-    await expect(page.getByText("We couldn't find that postcode")).toBeVisible();
+    await expect(shown(page, "We couldn't find that postcode")).toBeVisible();
     for (const topic of topicNames().topics) {
-        await expect(page.getByText(topic.name, { exact: true })).toHaveCount(0);
+        await expect(shown(page, topic.name, { exact: true })).toHaveCount(0);
     }
     await expect(page.locator("[data-skeleton]")).toHaveCount(0);
 });
@@ -86,7 +90,7 @@ When(
     async ({ page, areaApi }) => {
         areaApi.answer(200, foundAnswerFor(NON_SAMPLE_POSTCODE), { delayMs: 8000 });
         await type(page, NON_SAMPLE_POSTCODE);
-        await expect(page.getByText(`Checking ${NON_SAMPLE_POSTCODE}…`)).toBeVisible();
+        await expect(shown(page, `Checking ${NON_SAMPLE_POSTCODE}…`)).toBeVisible();
     },
 );
 
@@ -95,7 +99,7 @@ Then("each topic shows a loading skeleton, and no topic shows as empty", async (
     const skeletons = page.locator("[data-skeleton]");
     await expect(skeletons).toHaveCount(topics.length);
     for (const topic of topics) {
-        await expect(page.getByText(`Loading ${topic.name}`)).toHaveCount(1);
+        await expect(shown(page, `Loading ${topic.name}`)).toHaveCount(1);
     }
     // No topic is drawn as an empty row, and no result is shown yet.
     await expect(page.getByRole("heading", { level: 2, name: NON_SAMPLE_POSTCODE })).toHaveCount(0);
@@ -115,9 +119,10 @@ When(
 Then(
     /^a "Not yet covered" card is shown on Check an area with the postcode still only after "#postcode=", and no topic is shown as empty$/,
     async ({ page }) => {
-        await expect(page.getByText("Not yet covered", { exact: true })).toBeVisible();
+        await expect(shown(page, "Not yet covered", { exact: true })).toBeVisible();
         await expect(
-            page.getByText(
+            shown(
+                page,
                 `${NON_SAMPLE_POSTCODE} is in Wales. Vestagraph covers England only for now.`,
             ),
         ).toBeVisible();
@@ -125,7 +130,7 @@ Then(
         expect(url.hash).toBe("#postcode=NB2%202AA");
         expect(url.search).toBe("");
         for (const topic of topicNames().topics) {
-            await expect(page.getByText(topic.name, { exact: true })).toHaveCount(0);
+            await expect(shown(page, topic.name, { exact: true })).toHaveCount(0);
         }
         await expect(page.locator("[data-skeleton]")).toHaveCount(0);
     },
@@ -168,13 +173,13 @@ When(
 Then(
     /^the page shows "Couldn't load this · Try again", never "We couldn't find that postcode" and never an empty or clean result$/,
     async ({ page }) => {
-        await expect(page.getByText("Couldn't load this", { exact: true })).toBeVisible();
+        await expect(shown(page, "Couldn't load this", { exact: true })).toBeVisible();
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-        await expect(page.getByText("We couldn't find that postcode")).toHaveCount(0);
-        await expect(page.getByText("Not yet covered")).toHaveCount(0);
+        await expect(shown(page, "We couldn't find that postcode")).toHaveCount(0);
+        await expect(shown(page, "Not yet covered")).toHaveCount(0);
         await expect(page.locator("[data-skeleton]")).toHaveCount(0);
         for (const topic of topicNames().topics) {
-            await expect(page.getByText(topic.name, { exact: true })).toHaveCount(0);
+            await expect(shown(page, topic.name, { exact: true })).toHaveCount(0);
         }
     },
 );
@@ -183,7 +188,7 @@ Then(
 Given("the user has checked a complete postcode and the results are shown", async ({ page }) => {
     await page.goto("/area");
     await type(page, sampleFoundPostcode());
-    await expect(page.getByText("Sample data", { exact: true })).toBeVisible();
+    await expect(shown(page, "Sample data: a made-up town")).toBeVisible();
 });
 
 const shownBeforeOffline = new WeakMap<Page, string>();
@@ -196,7 +201,7 @@ When("the device goes offline", async ({ page, context }) => {
 Then(
     /^the page says the connection is down and offers "Try again" for when it is back, and the results already shown stay on the page unchanged$/,
     async ({ page, context }) => {
-        await expect(page.getByText("You're offline", { exact: true })).toBeVisible();
+        await expect(shown(page, "You're offline", { exact: true })).toBeVisible();
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
         // The results are unchanged: every line of the main content from before is still there.
         const after = await page.locator("main").innerText();
@@ -218,28 +223,29 @@ Given(
         areaApi.answer(200, { state: "notCovered", nation: "wales" });
         await page.goto("/area");
         await type(page, NON_SAMPLE_POSTCODE);
-        await expect(page.getByText("Not yet covered", { exact: true })).toBeVisible();
-        await expect(page.getByText("Ask about this area")).toHaveCount(0);
+        await expect(shown(page, "Not yet covered", { exact: true })).toBeVisible();
+        await expect(shown(page, "Ask about this area")).toHaveCount(0);
         await type(page, unknown);
-        await expect(page.getByText("We couldn't find that postcode")).toBeVisible();
+        await expect(shown(page, "We couldn't find that postcode")).toBeVisible();
     },
 );
 
 When("the user looks for the entry", async ({ page }) => {
-    await expect(page.getByText("We couldn't find that postcode")).toBeVisible();
+    await expect(shown(page, "We couldn't find that postcode")).toBeVisible();
 });
 
 Then(
     /^neither result shows "Ask about this area", because there is nothing to ask about \(WCHAT-151\)$/,
     async ({ page }) => {
-        await expect(page.getByText("Ask about this area")).toHaveCount(0);
+        await expect(shown(page, "Ask about this area")).toHaveCount(0);
         await page.goBack();
-        await expect(page.getByText("Not yet covered", { exact: true })).toBeVisible();
-        await expect(page.getByText("Ask about this area")).toHaveCount(0);
+        await expect(shown(page, "Not yet covered", { exact: true })).toBeVisible();
+        await expect(shown(page, "Ask about this area")).toHaveCount(0);
     },
 );
 
-// SHARE-06 and SHARE-07: a shared link is checked as if typed.
+// SHARE-06 and SHARE-07: a shared link is checked as if typed. SHARE-06's step shows the result for a sample link; the loading, not found
+// and not covered states a link can open are covered by AREA-05, AREA-06 and AREA-08 (the same code path as a typed postcode).
 Given(/^the visitor opens a shared link holding "([^"]+)"$/, async ({ page }, text: string) => {
     await page.goto(`/area#postcode=${encodeURIComponent(text)}`);
 });
@@ -282,7 +288,7 @@ Then(
     async ({ page, areaApi }) => {
         await page.goto(`/area#postcode=${encodeURIComponent("NB1 4X")}`);
         await page.reload();
-        await expect(page.getByText(MESSAGE(sampleFoundPostcode()))).toBeVisible();
+        await expect(shown(page, MESSAGE(sampleFoundPostcode()))).toBeVisible();
         expect(areaApi.calls).toEqual([]);
     },
 );

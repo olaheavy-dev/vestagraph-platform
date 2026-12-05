@@ -30,7 +30,8 @@ function stateOf(postcode: string, outcome: CheckOutcome): CheckState {
  * Checks the postcode in the fragment and gives the one state of the page (AREA-04 to AREA-08, AREA-19). Only the postcode starts a
  * check: a change of the topic part alone keeps the result, a new postcode aborts the old request and ignores its late answer, and
  * `retry()` checks again. A retry that cannot load keeps a result already shown (AREA-30). `onFound` is called with the postcode
- * for each found answer, never for any other outcome (C1's hook).
+ * for each found answer, never for any other outcome (C1's hook). It may fire more than once for the same postcode (a retry, or Back to
+ * a result already seen): consumers de-duplicate, as Recent postcodes does.
  */
 export function useAreaCheck(
     fragment: Fragment,

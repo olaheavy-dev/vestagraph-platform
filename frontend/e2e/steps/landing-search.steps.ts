@@ -126,6 +126,7 @@ Then(
     /^Check an area opens on the sample postcode, labelled "([^"]+)"$/,
     async ({ page }, label: string) => {
         await expect(page).toHaveURL(/\/area#sample$/);
-        await expect(page.getByText(label, { exact: true })).toBeVisible();
+        // The label reads "Sample data: a made-up town" (FE-46, AREA-37), so the words are matched inside it.
+        await expect(page.getByText(label)).toBeVisible();
     },
 );

@@ -80,7 +80,8 @@ flowchart LR
 12. **Real results** have no place name (the contract carries none): the header shows the postcode and "England" only; the sample shows its `placeName` and "Sample data: a made-up town".
 13. **Money** is shown as published: pounds with a thousands comma and pence only when not `.00`; never rounded.
 14. **"Every source unavailable"** (AREA-31, AREA-34) is shown when every counted topic is `not-known`; its e2e answer is the NB7 1RR sample with every record made `source-failed` by a small, unit-tested test helper.
-15. **No draft markers** on the new words: they come from the specifications and boards, and the words that do not are listed for the copy review below. The page holds no launch-guard string once B1 lands.
+15. **Not found is not a result:** a sample postcode that is not found (NB9 9ZZ) shows the not found state and no "Sample data" label; the label marks a result built from the bundled copies (B1 review, 5 Dec 2026).
+16. **No draft markers** on the new words: they come from the specifications and boards, and the words that do not are listed for the copy review below. The page holds no launch-guard string once B1 lands.
 
 ## Scenario coverage
 
@@ -143,3 +144,6 @@ Words not quoted from a specification or a board, each proposed by the builder i
 8. The screen-reader names of the loading skeletons and of a topic sheet's or panel's region.
 9. Two summary lines that cannot follow the board exactly: Places of worship (the data holds no building word such as "Church", so the line names the places) and Sold nearby (the street is not parsed from the address).
 10. The source stamp's name for the school admissions statistics (no board draws it).
+11. **The closed check's line (item 1, as built in B1):** one line, "Checking a new postcode is not available yet.", with "Try a sample" as its action.
+12. **Parked: the not covered state's action.** The AreaStatesPilot board's action "What England-only means ↗" has no target in the specifications (only CITY-20 names it). Until one is decided the state's one action is "Check another postcode" (focus to the field).
+13. **Wording taken from the AreaStatesPilot board, not the specifications** (so the founder sees it once): the loading, not found, couldn't load, not yet covered and offline cause and reassurance lines, and the action "Check another postcode". Apostrophes are straight, as in the specifications' strings. The "Check" button's word is the builder's (the board draws a button with that word).

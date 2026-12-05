@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Three pull requests in order, each on its own branch: B1 `feat/area-check-states`, B2 `feat/area-result-layout`, B3 `feat/area-topic-details`. B1 starts after #439 merges (browser client base `""`, request `/api/area-check`).
+- Three pull requests in order, each on its own branch: B1 `feat/area-check-states`, B2 `feat/area-result-layout`, B3 `feat/area-topic-details`. B1 starts after #439 merges (browser client base `""`, request `/api/area-check`; #439 merged in #487 on 5 Dec 2026). **B1 ships from `docs/area-result-plan` together with the design and this plan, not from `feat/area-check-states`.**
 - No new packages. No API, schema or fixture change (open items 1 and 2 of the spec stay open).
 - Rule 2: every figure, distance, count, date and summary value is quoted from the answer or the bundled copies in `frontend/src/lib/generated/`; distances are the engine's `display` strings (FE-27); the browser selects and formats, never calculates. Money is shown as published, never rounded (pence only when not `.00`; `pricePence` formatted with integer arithmetic).
 - Rule 7: a missing field reads "Not known"; a gap is never zero, "none" or a clean result.
