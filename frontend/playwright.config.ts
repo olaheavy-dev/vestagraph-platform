@@ -34,7 +34,9 @@ export default defineConfig({
     use: {
         baseURL: `http://127.0.0.1:${PORT}`,
         trace: "retain-on-failure",
-        connectOptions: BROWSER_SERVER ? { wsEndpoint: BROWSER_SERVER, exposeNetwork: "<loopback>" } : undefined,
+        connectOptions: BROWSER_SERVER
+            ? { wsEndpoint: BROWSER_SERVER, exposeNetwork: "<loopback>" }
+            : undefined,
     },
     projects: [
         ...VARIANTS.map(({ theme, width }) => ({
