@@ -1,0 +1,457 @@
+import { CHECK_THIS_IN_TOPIC, ROUTE_ONLY_WORDS, SOURCE_FAILED } from "./route-only-words";
+import { FIXED_LINKS } from "./fixed-links";
+import { compareMetres, levelLine, NOT_KNOWN, plainName } from "./format";
+import { sourceStamp, type SourceStamp } from "./sources";
+import {
+    isFact,
+    nearest,
+    subjectName,
+    summarise,
+    valuesOf,
+    type Distances,
+    type RegistryTopic,
+} from "./summaries";
+import type { AreaRecord, Found, TopicRegistry } from "./types";
+
+// The result of a check as a view: counts, rows, gaps, places and details, built from the answer and the topic registry by tested
+// pure functions. The components only draw it (design, "Approaches"). Nothing here calculates a figure that is shown (rule 2): it
+// selects records, compares engine-made distances as exact decimals, and words what the records hold. A missing value reads
+// "Not known" (rule 7).
+
+export type Link = { text: string; url: string };
+export type GapStatus = "no-record-in-source" | "not-covered" | "source-failed";
+export type GapLine = {
+    recordId: string;
+    topicKey: string;
+    /** What the gap belongs to: the topic's name ("Flood risk by postcode" for the flood record). */
+    heading: string;
+    status: GapStatus;
+    label: string;
+    reassurance: string | null;
+};
+export type CheckThisRow = { id: string; title: string; text: string; link: Link };
+export type TopicRowView = {
+    key: string;
+    name: string;
+    outcome: "found" | "not-known" | "not-covered" | "uncounted";
+    lines: string[];
+    level: string | null;
+    /** Gap lines drawn under the row itself (an everyday place with no record), each in the row's own words. */
+    gaps: GapLine[];
+    checkThis: CheckThisRow[];
+    links: Link[];
+    stamps: SourceStamp[];
+    note: string | null;
+};
+export type RouteOnlyRow = {
+    key: string;
+    name: string;
+    marker: string;
+    text: string;
+    officialLink: { text: string; url: string | null };
+    vestagraphLink: { text: string; href: string } | null;
+};
+export type GlanceFigure = {
+    slot: "bus-stop" | "rail-station" | "gp-surgery" | "primary-school";
+    recordId: string | null;
+    name: string | null;
+    display: string | null;
+    stamp: SourceStamp | null;
+};
+export type GlanceView = {
+    found: number;
+    notKnown: number;
+    coverageFound: number;
+    coverageTotal: number;
+    questions: { recordId: string; topicKey: string | null; text: string }[];
+    figures: GlanceFigure[];
+};
+export type PlaceView = {
+    recordId: string;
+    name: string;
+    kind: string;
+    display: string;
+    walking: string;
+    stamp: SourceStamp;
+};
+export type CouncilRef = { name: string; code: string | null };
+export type ResultView = {
+    postcode: string;
+    placeName: string | null;
+    sample: boolean;
+    glance: GlanceView;
+    topics: TopicRowView[];
+    notYetCovered: RouteOnlyRow[];
+    gaps: GapLine[];
+    /** True when a gap is not already drawn under its own row (so the "Gaps on this page" list is worth showing). */
+    showGapsSection: boolean;
+    places: PlaceView[];
+    checkInPerson: { topicKey: string; topicName: string; items: string[] }[];
+    howWeGotThis: {
+        widerAreas: string[];
+        lines: { topicKey: string; name: string; stamps: SourceStamp[]; links: Link[] }[];
+    };
+    everySourceUnavailable: boolean;
+    council: CouncilRef | null;
+};
+
+const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+function recordsFor(topic: RegistryTopic, records: AreaRecord[]): AreaRecord[] {
+    const picked = records.filter((record) => {
+        if (!topic.recordTopics.includes(record.topic)) return false;
+        if (topic.recordSubtypes && record.subtype !== undefined) {
+            return topic.recordSubtypes.includes(record.subtype);
+        }
+        return true;
+    });
+    // In the order of the topic's `recordTopics`, so a row's stamps read as the board draws them.
+    return picked.sort(
+        (a, b) => topic.recordTopics.indexOf(a.topic) - topic.recordTopics.indexOf(b.topic),
+    );
+}
+
+const shownTopics = (registry: TopicRegistry) =>
+    registry.topics.filter((topic) => topic.kind !== "route-only");
+
+function topicOf(record: AreaRecord, registry: TopicRegistry): RegistryTopic | undefined {
+    return shownTopics(registry).find((topic) => recordsFor(topic, [record]).length > 0);
+}
+
+function stampsOf(records: AreaRecord[]): SourceStamp[] {
+    const byName = new Map<string, SourceStamp>();
+    for (const record of records) {
+        const stamp = sourceStamp(record);
+        const seen = byName.get(stamp.name);
+        // The same source named twice keeps the one that has a link.
+        if (!seen || (seen.url === null && stamp.url !== null)) byName.set(stamp.name, stamp);
+    }
+    return [...byName.values()];
+}
+
+const GAP_STATUSES: readonly string[] = ["no-record-in-source", "not-covered", "source-failed"];
+const isGap = (record: AreaRecord): boolean => GAP_STATUSES.includes(record.status);
+
+function gapLine(record: AreaRecord, topic: RegistryTopic): GapLine {
+    const heading = record.topic === "flood-risk-postcode" ? "Flood risk by postcode" : topic.name;
+    const base = { recordId: record.id, topicKey: topic.key, heading };
+    if (record.status === "source-failed") {
+        return {
+            ...base,
+            status: "source-failed",
+            label: SOURCE_FAILED.label,
+            reassurance:
+                record.topic === "flood-risk-postcode"
+                    ? `${SOURCE_FAILED.reassurance} ${SOURCE_FAILED.flood}`
+                    : SOURCE_FAILED.reassurance,
+        };
+    }
+    if (record.status === "not-covered") {
+        return {
+            ...base,
+            status: "not-covered",
+            label: "Not covered for this area",
+            reassurance: record.label,
+        };
+    }
+    // "no-record-in-source" quotes the record's own label (design, agent's call 10).
+    return { ...base, status: "no-record-in-source", label: record.label, reassurance: null };
+}
+
+/** A gap drawn under its row (everyday places and the Family view): "Childcare: no record in this source". */
+function inlineGap(
+    record: AreaRecord,
+    topic: RegistryTopic,
+    registry: TopicRegistry,
+): GapLine | null {
+    if (record.topic !== "amenity" || record.subtype === undefined) return null;
+    const subject = subjectName(registry, record.subtype);
+    const words = {
+        "no-record-in-source": "no record in this source",
+        "not-covered": "not covered for this area",
+        "source-failed": "not known right now",
+    } as const;
+    const line = gapLine(record, topic);
+    return { ...line, label: `${subject}: ${words[line.status]}` };
+}
+
+const NOUN: { [topicKey: string]: string } = {
+    "planning-nearby": "Applications",
+    "sold-nearby": "Sales",
+};
+
+function levelOf(topic: RegistryTopic, facts: AreaRecord[]): string | null {
+    if (topic.key === "flood") return "This postcode";
+    if (topic.key === "crime") return null;
+    const first = facts[0];
+    return first ? levelLine(first.level, NOUN[topic.key]) : null;
+}
+
+function officialLink(topic: RegistryTopic): { text: string; url: string | null } {
+    const route = topic.officialRoute;
+    return { text: route ? `${route.label} ↗` : NOT_KNOWN, url: route?.url ?? null };
+}
+
+function outcomeOf(topic: RegistryTopic, result: Found["result"]): TopicRowView["outcome"] {
+    if (!topic.counted) return "uncounted";
+    return result.topics.find((entry) => entry.key === topic.key)?.outcome ?? "not-known";
+}
+
+function rowFor(
+    topic: RegistryTopic,
+    registry: TopicRegistry,
+    records: AreaRecord[],
+    distances: Distances,
+    result: Found["result"],
+): TopicRowView {
+    const own = recordsFor(topic, records);
+    const facts = own.filter(isFact);
+    const outcome = outcomeOf(topic, result);
+    const summary = summarise(topic, facts, distances, registry);
+    const inline = own.filter(isGap).flatMap((record) => {
+        const gap = inlineGap(record, topic, registry);
+        return gap ? [gap] : [];
+    });
+    let lines = summary.lines;
+    if (topic.key === "flood" && outcome !== "found") {
+        lines = [...lines, `Flood risk by postcode: ${SOURCE_FAILED.label}`, SOURCE_FAILED.flood];
+    } else if (lines.length === 0) {
+        if (outcome === "not-known") lines = [SOURCE_FAILED.label];
+        else if (outcome === "not-covered") lines = ["Not covered for this area"];
+        else if (inline.length > 0) lines = [];
+        else if (own.some(isGap)) lines = ["No record in this source"];
+        else lines = [NOT_KNOWN];
+    }
+    const check = CHECK_THIS_IN_TOPIC[topic.key];
+    return {
+        key: topic.key,
+        name: topic.name,
+        outcome,
+        lines,
+        level: levelOf(topic, facts),
+        gaps: inline,
+        checkThis: check
+            ? [
+                  {
+                      id: `${topic.key}-check-this`,
+                      title: check.title,
+                      text: check.text,
+                      link: {
+                          text: FIXED_LINKS[check.link].text,
+                          url: FIXED_LINKS[check.link].url,
+                      },
+                  },
+              ]
+            : [],
+        links: summary.links,
+        stamps: stampsOf(own),
+        note: summary.note,
+    };
+}
+
+const SLOTS: { slot: GlanceFigure["slot"]; pick: (record: AreaRecord) => boolean }[] = [
+    {
+        slot: "bus-stop",
+        pick: (r) => r.topic === "transport-stop" && valuesOf(r).stopType === "bus-stop",
+    },
+    {
+        slot: "rail-station",
+        pick: (r) => r.topic === "transport-stop" && valuesOf(r).stopType === "rail-station",
+    },
+    { slot: "gp-surgery", pick: (r) => r.topic === "amenity" && r.subtype === "gp-surgery" },
+    {
+        slot: "primary-school",
+        pick: (r) => r.topic === "school" && valuesOf(r).phase === "primary",
+    },
+];
+
+const nameOfRecord = (record: AreaRecord): string => {
+    const values = valuesOf(record);
+    const name = values.name ?? values.stopName;
+    return typeof name === "string" && name.trim() !== ""
+        ? plainName(name)
+        : plainName(record.label);
+};
+
+function figuresFor(records: AreaRecord[], distances: Distances): GlanceFigure[] {
+    return SLOTS.map(({ slot, pick }) => {
+        const best = nearest(
+            records.filter((record) => isFact(record) && pick(record)),
+            distances,
+        );
+        if (!best) return { slot, recordId: null, name: null, display: null, stamp: null };
+        return {
+            slot,
+            recordId: best.id,
+            name: nameOfRecord(best),
+            display: distances.get(best.id)?.display ?? null,
+            stamp: sourceStamp(best),
+        };
+    });
+}
+
+const STOP_KINDS: { [type: string]: string } = {
+    "bus-stop": "Bus stop",
+    "rail-station": "Railway station",
+    "tram-stop": "Tram stop",
+};
+
+function kindOf(record: AreaRecord, registry: TopicRegistry): string {
+    if (record.topic === "transport-stop") {
+        const type = valuesOf(record).stopType;
+        return typeof type === "string" ? (STOP_KINDS[type] ?? capital(type)) : "Stop";
+    }
+    if (record.topic === "school") {
+        const phase = valuesOf(record).phase;
+        return typeof phase === "string" ? `${capital(phase)} school` : "School";
+    }
+    return record.subtype
+        ? capital(registry.subtypeNames[record.subtype] ?? record.subtype)
+        : "Place";
+}
+
+function placesFor(
+    records: AreaRecord[],
+    distances: Distances,
+    registry: TopicRegistry,
+): PlaceView[] {
+    const isPlace = (record: AreaRecord) =>
+        isFact(record) && ["transport-stop", "amenity", "school"].includes(record.topic);
+    return records
+        .filter(isPlace)
+        .sort((a, b) => {
+            const [x, y] = [distances.get(a.id), distances.get(b.id)];
+            if (x && y) return compareMetres(x.metres, y.metres);
+            return x ? -1 : y ? 1 : 0;
+        })
+        .map((record) => {
+            const distance = distances.get(record.id);
+            const minutes = distance?.walkingMinutes;
+            return {
+                recordId: record.id,
+                name: nameOfRecord(record),
+                kind: kindOf(record, registry),
+                display: distance?.display ?? NOT_KNOWN,
+                walking:
+                    minutes === undefined ? "Walking time not recorded" : `${minutes} min walk`,
+                stamp: sourceStamp(record),
+            };
+        });
+}
+
+function widerAreas(records: AreaRecord[]): string[] {
+    const names = (kind: string) => [
+        ...new Set(
+            records
+                .filter((record) => record.level.kind === kind && record.level.areaName)
+                .map((record) => plainName(record.level.areaName ?? "")),
+        ),
+    ];
+    return [
+        ...names("neighbourhood"),
+        ...names("local-authority").map((name) =>
+            name.endsWith("Council") ? name : `the ${name} council area`,
+        ),
+    ];
+}
+
+function councilOf(records: AreaRecord[]): CouncilRef | null {
+    const local = records.filter((record) => record.level.kind === "local-authority");
+    const named = local.find((record) => record.level.areaName);
+    if (!named?.level.areaName) return null;
+    const rent = records.find((record) => record.topic === "council-rent");
+    const code = rent ? valuesOf(rent).councilCode : undefined;
+    return {
+        name: named.level.areaName,
+        code: typeof code === "string" && code !== "" ? code : null,
+    };
+}
+
+/** Builds the result view of a found answer. `options.sample` marks a result built from the bundled copies. */
+export function resultView(
+    answer: Found,
+    registry: TopicRegistry,
+    options: { sample: boolean; placeName: string | null },
+): ResultView {
+    const { result, records } = answer;
+    const distances: Distances = new Map(
+        result.distances.map((distance) => [distance.recordId, distance]),
+    );
+    const topics = shownTopics(registry).map((topic) =>
+        rowFor(topic, registry, records, distances, result),
+    );
+    const gaps = records.filter(isGap).flatMap((record) => {
+        const topic = topicOf(record, registry);
+        return topic ? [gapLine(record, topic)] : [];
+    });
+    gaps.sort((a, b) => a.heading.localeCompare(b.heading));
+    const inlineIds = new Set(topics.flatMap((topic) => topic.gaps.map((gap) => gap.recordId)));
+    const routeOnly = registry.topics.filter((topic) => topic.kind === "route-only");
+    const notYetCovered: RouteOnlyRow[] = routeOnly.map((topic) => {
+        const words = ROUTE_ONLY_WORDS[topic.key];
+        return {
+            key: topic.key,
+            name: topic.name,
+            marker: words?.marker ?? "Check this: we haven't checked it",
+            text: words?.text ?? "",
+            officialLink: officialLink(topic),
+            vestagraphLink: topic.vestagraphRoute
+                ? { text: "Check an energy certificate", href: topic.vestagraphRoute }
+                : null,
+        };
+    });
+    const counted = registry.topics.filter((topic) => topic.counted);
+    return {
+        postcode: answer.postcode,
+        placeName: options.placeName,
+        sample: options.sample,
+        glance: {
+            found: result.glance.found,
+            notKnown: result.glance.notKnown,
+            coverageFound: result.glance.coverageFound,
+            coverageTotal: result.glance.coverageTotal,
+            questions: result.glance.questions.map((question) => {
+                const record = records.find((entry) => entry.id === question.recordId);
+                return {
+                    recordId: question.recordId,
+                    topicKey: record ? (topicOf(record, registry)?.key ?? null) : null,
+                    text: question.text,
+                };
+            }),
+            figures: figuresFor(records, distances),
+        },
+        topics,
+        notYetCovered,
+        gaps,
+        showGapsSection: gaps.some((gap) => !inlineIds.has(gap.recordId)),
+        places: placesFor(records, distances, registry),
+        checkInPerson: counted.flatMap((topic) =>
+            topic.checkInPerson
+                ? [{ topicKey: topic.key, topicName: topic.name, items: [...topic.checkInPerson] }]
+                : [],
+        ),
+        howWeGotThis: {
+            widerAreas: widerAreas(records),
+            lines: [
+                ...topics.map((row) => ({
+                    topicKey: row.key,
+                    name: row.name,
+                    stamps: row.stamps,
+                    links: row.checkThis.map((item) => item.link),
+                })),
+                ...notYetCovered.map((row) => ({
+                    topicKey: row.key,
+                    name: row.name,
+                    stamps: [],
+                    links: row.officialLink.url
+                        ? [{ text: row.officialLink.text, url: row.officialLink.url }]
+                        : [],
+                })),
+            ],
+        },
+        everySourceUnavailable:
+            counted.length > 0 &&
+            counted.every((topic) => outcomeOf(topic, result) === "not-known"),
+        council: councilOf(records),
+    };
+}

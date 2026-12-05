@@ -1,0 +1,441 @@
+import pilotTopicsJson from "@/lib/generated/pilot-topics.json";
+import { sampleAnswer } from "./sample-answers";
+import type { Found, TopicRegistry } from "./types";
+import { resultView } from "./view";
+
+const registry = pilotTopicsJson as unknown as TopicRegistry;
+
+function found(postcode: string): Found {
+    const answer = sampleAnswer(postcode);
+    if (answer?.state !== "found") throw new Error(`${postcode} is not found`);
+    return answer;
+}
+const nb1 = () =>
+    resultView(found("NB1 4XY"), registry, { sample: true, placeName: "Northbridge (synthetic)" });
+const nb7 = () =>
+    resultView(found("NB7 1RR"), registry, {
+        sample: true,
+        placeName: "Northbridge Fells (synthetic)",
+    });
+const row = (view: ReturnType<typeof nb1>, key: string) => {
+    const found = view.topics.find((topic) => topic.key === key);
+    if (!found) throw new Error(`no row ${key}`);
+    return found;
+};
+
+// The expected strings below are written from the records in packages/fixtures/data/postcode-area.json and the distances in
+// area-result.json (their `display` strings), not from the code under test.
+
+describe("resultView: At a glance", () => {
+    it("quotes the counts from the answer (NB1 4XY and NB7 1RR)", () => {
+        expect(nb1().glance).toMatchObject({
+            found: 16,
+            notKnown: 0,
+            coverageFound: 16,
+            coverageTotal: 16,
+        });
+        expect(nb1().glance.questions).toHaveLength(1);
+        expect(nb7().glance).toMatchObject({
+            found: 12,
+            notKnown: 3,
+            coverageFound: 12,
+            coverageTotal: 15,
+        });
+        expect(nb7().glance.questions).toHaveLength(11);
+    });
+
+    it("gives each question the topic of its record", () => {
+        expect(nb1().glance.questions[0]).toMatchObject({
+            recordId: "NB1-4XY-AREA-AMENITY-6",
+            topicKey: "everyday-places",
+        });
+    });
+
+    it("picks the four desktop figures from the records AREA-38 names, with their engine display strings", () => {
+        const figures = nb1().glance.figures;
+        expect(figures.map((figure) => [figure.slot, figure.recordId, figure.display])).toEqual([
+            ["bus-stop", "NB1-4XY-AREA-TRANSPORT-STOP-1", "120 m"],
+            ["rail-station", "NB1-4XY-AREA-TRANSPORT-STOP-2", "900 m"],
+            ["gp-surgery", "NB1-4XY-AREA-AMENITY-10", "650 m"],
+            ["primary-school", "NB1-4XY-AREA-SCHOOL-1", "450 m"],
+        ]);
+        expect(figures[0]?.name).toBe("Mill Court bus stop");
+        expect(figures[0]?.stamp?.name).toBe("NaPTAN");
+        expect(figures[3]?.stamp?.name).toBe("Department for Education");
+    });
+
+    it("says Not known for a slot with no record, never a zero (NB7 1RR has no railway station or GP surgery)", () => {
+        const figures = nb7().glance.figures;
+        expect(figures.map((figure) => figure.slot)).toEqual([
+            "bus-stop",
+            "rail-station",
+            "gp-surgery",
+            "primary-school",
+        ]);
+        expect(figures[1]).toMatchObject({
+            recordId: null,
+            name: null,
+            display: null,
+            stamp: null,
+        });
+        expect(figures[2]).toMatchObject({ recordId: null, display: null });
+        expect(figures[0]?.display).toBe("1.5 miles");
+    });
+
+    it("chooses the nearest by exact decimal metres, so 450.5 beats 1300", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        const stops = answer.records.filter((r) => r.id.includes("TRANSPORT-STOP"));
+        const [a, b] = [stops[0], stops[2]]; // two bus stops
+        if (!a || !b) throw new Error("fixture changed");
+        answer.result.distances = answer.result.distances.map((d) =>
+            d.recordId === a.id
+                ? { ...d, metres: 1300, display: "1,300 m" }
+                : d.recordId === b.id
+                  ? { ...d, metres: "450.5", display: "450 m" }
+                  : d,
+        );
+        const figure = resultView(answer, registry, { sample: true, placeName: null }).glance
+            .figures[0];
+        expect(figure?.recordId).toBe(b.id);
+    });
+});
+
+describe("resultView: topics", () => {
+    it("lists every non-route-only topic in registry order, with the Family view uncounted", () => {
+        expect(nb1().topics.map((topic) => topic.key)).toEqual([
+            "getting-around",
+            "everyday-places",
+            "places-of-worship",
+            "schools",
+            "family-view",
+            "planning-nearby",
+            "flood",
+            "crime",
+            "sold-nearby",
+            "broadband",
+            "air-quality",
+            "radon",
+            "council-tax-by-band",
+            "housing-affordability",
+            "deprivation",
+            "transport-connectivity",
+            "green-space",
+        ]);
+        expect(row(nb1(), "family-view").outcome).toBe("uncounted");
+        expect(row(nb1(), "getting-around").outcome).toBe("found");
+    });
+
+    it("has no commute row (AREA-10)", () => {
+        expect(
+            nb1()
+                .topics.map((topic) => topic.name.toLowerCase())
+                .join(" "),
+        ).not.toMatch(/commute/);
+    });
+
+    it("writes each summary line from the records (NB1 4XY)", () => {
+        const v = nb1();
+        const lines = (key: string) => row(v, key).lines;
+        expect(lines("getting-around")).toEqual(["Bus stop 120 m · Railway station 900 m"]);
+        expect(lines("everyday-places")).toEqual([
+            "Pharmacy 250 m · Supermarket 400 m · GP surgery 650 m",
+        ]);
+        expect(row(v, "everyday-places").gaps.map((gap) => gap.label)).toEqual([
+            "Childcare: no record in this source",
+        ]);
+        expect(lines("places-of-worship")).toEqual([
+            "St Anne’s Church 600 m · Quay Street Mosque 950 m · Northbridge Gurdwara 1,300 m",
+        ]);
+        expect(lines("schools")).toEqual(["Primary 450 m · Secondary 1,100 m"]);
+        expect(lines("family-view")).toEqual(["Primary school 450 m · Park 550 m"]);
+        expect(row(v, "family-view").gaps.map((gap) => gap.label)).toEqual([
+            "Childcare: no record in this source",
+        ]);
+        expect(row(v, "family-view").note).toMatch(/^A grouping that reuses childcare/);
+        expect(lines("planning-nearby")).toEqual([
+            "“Replace windows at the block”: granted · 40 m",
+        ]);
+        expect(lines("flood")).toEqual([
+            "Flood warnings change hour by hour, so we don't keep a copy.",
+        ]);
+        expect(lines("crime")).toEqual(["Counts within 1 mile for July and August 2026"]);
+        expect(lines("sold-nearby")).toEqual(["Latest: £184,000 for a leasehold flat, July 2026"]);
+        expect(lines("broadband")).toEqual([
+            "Gigabit-capable broadband available at 86% of all premises (January 2026 snapshot)",
+        ]);
+        expect(lines("air-quality")).toEqual([
+            "Nitrogen dioxide 21.4 µg/m³ · PM2.5 9.8 µg/m³ (yearly averages, 2024)",
+        ]);
+        expect(lines("radon")).toEqual([
+            "Radon potential: Class 2 (synthetic example), 2022 edition",
+        ]);
+        expect(lines("council-tax-by-band")).toEqual([
+            "Band A £1,440 to Band H £4,320 a year (2026-27)",
+        ]);
+        expect(lines("housing-affordability")).toEqual([
+            "Median house price is 8.44 times the median earnings of people who work in the area (2025)",
+        ]);
+        expect(lines("deprivation")).toEqual([
+            "Decile 3 of 10 for overall deprivation (2025), where 1 is the most deprived tenth of neighbourhoods in England: a rank compared with other neighbourhoods, not a measure of this street or home",
+        ]);
+        expect(lines("transport-connectivity")).toEqual([
+            "Decile 8 of 10 on the published connectivity measure (2025)",
+        ]);
+        expect(lines("green-space")).toEqual([
+            "“94% of homes in the area within 300 metres of an accessible green space, as published” (2024)",
+        ]);
+    });
+
+    it("writes the level each fact covers (DA-14)", () => {
+        const v = nb1();
+        expect(row(v, "getting-around").level).toBe("From the postcode centre");
+        expect(row(v, "planning-nearby").level).toBe(
+            "Applications within 500 m of the postcode centre",
+        );
+        expect(row(v, "sold-nearby").level).toBe("Sales within 500 m of the postcode centre");
+        expect(row(v, "flood").level).toBe("This postcode");
+        expect(row(v, "broadband").level).toBe("This postcode");
+        expect(row(v, "radon").level).toBe("The 1 km square around this postcode");
+        expect(row(v, "council-tax-by-band").level).toBe("Council area: Northbridge");
+        expect(row(v, "deprivation").level).toBe("Neighbourhood: Northbridge Central 003");
+    });
+
+    it("stamps each row with the sources of its records, once each", () => {
+        const names = (key: string) => row(nb1(), key).stamps.map((stamp) => stamp.name);
+        expect(names("getting-around")).toEqual(["NaPTAN", "Bus Open Data Service"]);
+        expect(names("schools")).toEqual(["Department for Education", "Ofsted"]);
+        expect(names("family-view")).toEqual(["Department for Education", "OpenStreetMap"]);
+        expect(names("housing-affordability")).toEqual(["Office for National Statistics"]);
+    });
+
+    it("keeps the Check this rows for planning and long-term flood risk (TOPIC-35, TOPIC-36)", () => {
+        const planning = row(nb1(), "planning-nearby").checkThis;
+        expect(planning).toHaveLength(1);
+        expect(planning[0]).toMatchObject({
+            title: "Article 4 directions and tree preservation orders",
+            link: { text: "Find your council's planning team ↗" },
+        });
+        expect(planning[0]?.text).toMatch(/^We haven't checked these\./);
+        const flood = row(nb1(), "flood");
+        expect(flood.checkThis[0]).toMatchObject({
+            title: "Long-term flood risk",
+            link: { text: "Check your long-term flood risk (gov.uk) ↗" },
+        });
+        expect(flood.links.map((link) => link.url)).toEqual([
+            "https://check-for-flooding.service.gov.uk/",
+        ]);
+    });
+
+    it("carries the radon record's own link and caveat", () => {
+        const radon = row(nb1(), "radon");
+        expect(radon.links[0]).toMatchObject({
+            text: "Get a radon report for an address from UKradon (paid) ↗",
+            url: "https://www.ukradon.org/services/address_search",
+        });
+        expect(radon.note).toMatch(/^Indicative, not definitive/);
+    });
+
+    it("never calls the Check this rows a result: they hold no figure, status or count", () => {
+        for (const topic of nb1().topics)
+            for (const item of topic.checkThis) expect(item.text).toMatch(/haven't checked/);
+    });
+});
+
+describe("resultView: Not yet covered here", () => {
+    it("holds the route-only topics with their official links (TOPIC-37, TOPIC-41)", () => {
+        const rows = nb1().notYetCovered;
+        expect(rows.map((r) => r.key)).toEqual([
+            "council-tax-band-home",
+            "energy-certificate-home",
+            "mobile-by-network",
+            "noise",
+            "ground-and-mining",
+        ]);
+        const tax = rows[0];
+        expect(tax).toMatchObject({
+            marker: "Check this: we haven't checked it",
+            text: "The council tax band of an exact address. It sets that home's council tax charge.",
+            officialLink: {
+                text: "Check the council tax band of a home (gov.uk) ↗",
+                url: "https://www.gov.uk/council-tax-bands",
+            },
+        });
+        expect(rows[1]).toMatchObject({
+            vestagraphLink: { text: "Check an energy certificate", href: "/energy-certificate" },
+        });
+        expect(rows[3]?.marker).toBe("Check this for a home");
+        expect(rows[3]?.text).toMatch(/^Road noise is shown as a layer on the map/);
+        expect(rows[2]?.officialLink.text).toBe("Ofcom's coverage checker ↗");
+    });
+});
+
+describe("resultView: gaps (AREA-47, rule 7)", () => {
+    it("lists NB7 1RR's radon, broadband and both affordability gaps without a clean reading", () => {
+        const gaps = nb7().gaps;
+        const radon = gaps.find((gap) => gap.recordId === "NB7-1RR-AREA-RADON-1");
+        expect(radon).toMatchObject({
+            status: "source-failed",
+            label: "Not known right now",
+            reassurance: "We don't hold a current copy of this source.",
+        });
+        expect(
+            gaps.find((gap) => gap.recordId === "NB7-1RR-AREA-BROADBAND-COVERAGE-1")?.label,
+        ).toBe("No broadband coverage figure for this postcode in this source (synthetic)");
+        const aff = gaps
+            .filter((gap) => gap.topicKey === "housing-affordability")
+            .map((gap) => gap.label);
+        expect(aff).toEqual([
+            "No affordability ratio for this area in this source (synthetic)",
+            "No average private rent for this area in this source (synthetic)",
+        ]);
+        const flood = gaps.find((gap) => gap.recordId === "NB7-1RR-AREA-FLOOD-RISK-POSTCODE-1");
+        expect(flood?.reassurance).toBe(
+            "We don't hold a current copy of this source. This is not the same as no flood risk.",
+        );
+    });
+
+    it("says a not-covered record is not covered, quoting its label", () => {
+        const green = nb7().gaps.find((gap) => gap.recordId === "NB7-1RR-AREA-GREEN-SPACE-1");
+        expect(green).toMatchObject({ status: "not-covered", label: "Not covered for this area" });
+        expect(green?.reassurance).toBe(
+            "Accessible Greenspace Standard not covered for this area (synthetic)",
+        );
+    });
+
+    it("shows NB1 4XY's only gap (childcare) inline, with no separate list", () => {
+        expect(nb1().gaps.map((gap) => gap.recordId)).toEqual(["NB1-4XY-AREA-AMENITY-6"]);
+        expect(nb1().showGapsSection).toBe(false);
+        expect(nb7().showGapsSection).toBe(true);
+    });
+
+    it("gives a not-known topic the line Not known right now, never an empty or clean one", () => {
+        const radon = row(nb7(), "radon");
+        expect(radon.outcome).toBe("not-known");
+        expect(radon.lines).toEqual(["Not known right now"]);
+        expect(row(nb7(), "green-space").lines).toEqual(["Not covered for this area"]);
+        expect(row(nb7(), "transport-connectivity").lines).toEqual(["Not known right now"]);
+        expect(row(nb7(), "broadband").lines).toEqual(["No record in this source"]);
+    });
+
+    it("counts a flood row with a failed record as not known but still shows the link row words", () => {
+        const flood = row(nb7(), "flood");
+        expect(flood.outcome).toBe("not-known");
+        expect(flood.lines).toEqual([
+            "Flood warnings change hour by hour, so we don't keep a copy.",
+            "Flood risk by postcode: Not known right now",
+            "This is not the same as no flood risk.",
+        ]);
+    });
+});
+
+describe("resultView: the rest", () => {
+    it("lists check-in-person items per counted topic, never the Family view", () => {
+        const items = nb1().checkInPerson;
+        expect(items.map((entry) => entry.topicKey)).not.toContain("family-view");
+        expect(items.map((entry) => entry.topicKey)[0]).toBe("getting-around");
+        expect(items[0]?.items).toEqual(registry.topics[0]?.checkInPerson);
+        expect(items.map((entry) => entry.topicKey)).not.toContain("council-tax-band-home");
+    });
+
+    it("lists places nearest first, with a walking time only where one is held", () => {
+        const places = nb1().places;
+        expect(places.map((place) => place.name).slice(0, 4)).toEqual([
+            "Mill Court bus stop",
+            "Mill Court pharmacy",
+            "Quay Street bus stop",
+            "Mill Road supermarket",
+        ]);
+        expect(places[0]).toMatchObject({
+            display: "120 m",
+            walking: "2 min walk",
+            kind: "Bus stop",
+        });
+        const gurdwara = places.find((place) => place.name === "Northbridge Gurdwara");
+        expect(gurdwara).toMatchObject({
+            display: "1,300 m",
+            walking: "Walking time not recorded",
+            kind: "Place of worship",
+        });
+    });
+
+    it("describes How we got this from the records", () => {
+        const how = nb1().howWeGotThis;
+        expect(how.widerAreas).toEqual(["Northbridge Central 003", "the Northbridge council area"]);
+        expect(how.lines.map((line) => line.topicKey)).toContain("energy-certificate-home");
+        expect(how.lines.find((line) => line.topicKey === "noise")?.links[0]?.text).toBe(
+            "Government road and rail noise mapping (gov.uk) ↗",
+        );
+        expect(nb7().howWeGotThis.widerAreas).toEqual([
+            "Northbridge Fells 001",
+            "Fellshire Council",
+        ]);
+    });
+
+    it("reads the council from the result's records (open item 2)", () => {
+        expect(nb1().council).toEqual({ name: "Northbridge (synthetic)", code: "E06999001" });
+        expect(nb7().council).toEqual({ name: "Fellshire Council (synthetic)", code: null });
+    });
+
+    it("is not every-source-unavailable for either sample", () => {
+        expect(nb1().everySourceUnavailable).toBe(false);
+        expect(nb7().everySourceUnavailable).toBe(false);
+    });
+
+    it("carries the postcode, place name and sample flag", () => {
+        expect(nb1()).toMatchObject({
+            postcode: "NB1 4XY",
+            placeName: "Northbridge (synthetic)",
+            sample: true,
+        });
+    });
+});
+
+describe("resultView: a real answer that differs from the sample (Review Focus 2)", () => {
+    function without(recordId: string, ...path: string[]): Found {
+        const answer = structuredClone(found("NB1 4XY"));
+        const record = answer.records.find((entry) => entry.id === recordId);
+        if (!record) throw new Error(recordId);
+        let target = record.value as Record<string, unknown>;
+        for (const key of path.slice(0, -1)) target = target[key] as Record<string, unknown>;
+        delete target[path[path.length - 1] as string];
+        return answer;
+    }
+    const lineOf = (answer: Found, key: string) =>
+        row(resultView(answer, registry, { sample: false, placeName: null }), key).lines.join(" ");
+
+    it.each([
+        ["NB1-4XY-AREA-SOLD-PRICE-2", "pricePence", "sold-nearby"],
+        ["NB1-4XY-AREA-BROADBAND-COVERAGE-1", "gigabitCapablePercent", "broadband"],
+        ["NB1-4XY-AREA-AIR-QUALITY-1", "concentration", "air-quality"],
+        ["NB1-4XY-AREA-RADON-1", "classLabel", "radon"],
+        ["NB1-4XY-AREA-AFFORDABILITY-1", "ratio", "housing-affordability"],
+        ["NB1-4XY-AREA-DEPRIVATION-RANK-1", "decile", "deprivation"],
+        ["NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1", "decile", "transport-connectivity"],
+        ["NB1-4XY-AREA-GREEN-SPACE-1", "publishedFigure", "green-space"],
+        ["NB1-4XY-AREA-PLANNING-1", "applicationStatus", "planning-nearby"],
+    ])("%s without %s still renders and says Not known there", (id, field, key) => {
+        const line = lineOf(without(id, field), key);
+        expect(line).toContain("Not known");
+    });
+
+    it("reads a council tax record with no bands as Not known", () => {
+        const answer = without("NB1-4XY-AREA-COUNCIL-TAX-1", "bands");
+        expect(lineOf(answer, "council-tax-by-band")).toContain("Not known");
+    });
+
+    it("reads a crime record with no month as Not known", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records)
+            if (record.topic === "crime") delete (record.value as Record<string, unknown>).month;
+        expect(lineOf(answer, "crime")).toContain("Not known");
+    });
+
+    it("renders a stop with no distance as Not known, not a zero", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        answer.result.distances = answer.result.distances.filter(
+            (d) => !d.recordId.includes("TRANSPORT-STOP"),
+        );
+        expect(lineOf(answer, "getting-around")).toContain("Not known");
+        expect(lineOf(answer, "getting-around")).not.toMatch(/\b0 m\b/);
+    });
+});
