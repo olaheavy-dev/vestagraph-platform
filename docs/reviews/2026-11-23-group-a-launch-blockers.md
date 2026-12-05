@@ -2,6 +2,8 @@
 
 This review checks the eight launch blockers that group A adds ([design](../superpowers/specs/2026-11-19-stage-5b-foundation-design.md), "Launch blockers group A adds"; [0060](../decisions/0060-pilot-foundation-hosting-and-database.md)). It is plan Task 12's last step ([group A plan](../superpowers/plans/2026-11-20-stage-5b-group-a-foundation.md)).
 
+**Update, 30 Nov 2026 (recorded 5 Dec 2026): blocker 4 is closed with the pilot API**: after the cut-over, a postcode request left no trace in Caddy's or the API's logs (the infrastructure repository's #159). Repeat it for the web service when it goes live (#151 there).
+
 **Update, 26 Nov 2026: blockers 2, 3, 5 and 6 are closed, and 4 is closed for the placeholder**, after the London checks below (founder: "Close the blockers first (Recommended)"). Blocker 6 is closed: its check is merged in the infrastructure repository. Blocker 1 waits for the founder's key revocation, 8 for the uptime check's first scheduled run (the check is merged and a run started by hand on `main` passed; the founder's Actions email notifications are on; the DigitalOcean spend alert is set) and Neon's alert, and 7 for group B.
 
 **Result on 23 Nov 2026: no blocker is fully closed yet.** Five are partly closed (1 to 5), two are open (6 and 8), and the Neon restore drill (7) waits for group B. The main reason: on 23 Nov 2026 Vestagraph moved from the Hetzner server to the London server ([0068](../decisions/0068-shared-server-on-digitalocean-london.md)), and several checks were done on Hetzner and not recorded again in London. The real app (#86, #93) must not launch until every blocker below is closed.
