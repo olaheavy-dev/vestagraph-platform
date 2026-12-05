@@ -115,8 +115,8 @@ updates:
           - "major"
 
   - package-ecosystem: "docker"
-    # Reads deploy/api.Dockerfile: dependabot-core matches any file name containing "dockerfile" (checked 22 Nov 2026).
-    # compose.yml needs the separate "docker-compose" ecosystem; it holds only our own :production image, so it is not added.
+    # Reads deploy/api.Dockerfile and deploy/web.Dockerfile: dependabot-core matches any file name containing "dockerfile" (checked 22 Nov 2026).
+    # compose.yml needs the separate "docker-compose" ecosystem; it holds only our own :production images, so it is not added.
     directory: "/deploy"
     schedule:
       interval: "weekly"

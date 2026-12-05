@@ -472,3 +472,54 @@ def test_scan_site_redirect_to_page_already_read_is_ok() -> None:
     }
     result = launch_guard.scan_site(BASE, ["/", "/home"], [DRAFT], _fake(pages), page_limit=200)
     assert result.ok is True
+
+
+# ---- the health path (the web image answers /health/live, #86) ----
+
+
+def test_wait_until_up_custom_health_path_polls_that_path() -> None:
+    calls: list[str] = []
+    fetch = _fake({f"{BASE}/health/live": _UP}, calls)
+    assert launch_guard.wait_until_up(BASE, 1, 0, fetch, "/health/live") is True
+    assert calls[0] == f"{BASE}/health/live"
+
+
+def test_main_health_path_flag_is_used(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    fetch = _fake({f"{BASE}/health/live": _UP, f"{BASE}/": _html("Done.")}, calls)
+    monkeypatch.setattr(launch_guard, "fetch_url", lambda url, timeout_s=10: fetch(url))
+    code = launch_guard.main(
+        [
+            "--base-url",
+            BASE,
+            "--strings",
+            str(_strings_file(tmp_path, [DRAFT])),
+            "--path",
+            "/",
+            "--health-path",
+            "/health/live",
+        ]
+    )
+    assert code == 0
+    assert f"{BASE}/health/live" in calls
+    assert f"{BASE}/healthz" not in calls
+
+
+def test_main_app_never_starts_message_names_the_health_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(launch_guard, "fetch_url", lambda url, timeout_s=10: _fake({})(url))
+    code = launch_guard.main(
+        [
+            "--base-url",
+            BASE,
+            "--strings",
+            str(_strings_file(tmp_path, [DRAFT])),
+            "--start-timeout",
+            "0",
+            "--health-path",
+            "/health/live",
+        ]
+    )
+    assert code == 1
+    assert "The app did not answer /health/live within 0 s." in capsys.readouterr().err

@@ -25,6 +25,13 @@ describe("the security headers", () => {
         },
     );
 
+    it("never let a cache keep the health answer, which the release check reads", async () => {
+        expect((await headersFor("/health/live", "production")).get("cache-control")).toBe(
+            "no-store",
+        );
+        expect((await headersFor("/", "production")).get("cache-control")).toBeNull();
+    });
+
     it("pin HTTPS in production builds only", async () => {
         expect((await headersFor("/", "development")).get("strict-transport-security")).toBeNull();
     });

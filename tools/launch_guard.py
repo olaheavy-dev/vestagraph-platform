@@ -2,7 +2,8 @@
 
 The pilot's pages show unfinished text on purpose (SE-07), such as "To be written before launch
 (SE-02)". The release workflow starts the newly built image on the runner and runs this tool against
-it before the image is pushed. The tool waits for `/healthz`, reads a fixed list of paths and every
+it before the image is pushed. The tool waits for the health path (`/healthz` by default; the web
+image answers `/health/live`), reads a fixed list of paths and every
 same-site page they link to, and exits 1 if any listed draft string is found, or if any page could
 not be read: "could not check" is never a pass. A 404 means "no page here" and is not an error.
 
@@ -228,12 +229,14 @@ def _same_site(page_url: str, href: str) -> str | None:
     return url if (target.scheme, target.netloc) == (page.scheme, page.netloc) else None
 
 
-def wait_until_up(base_url: str, timeout_s: int, interval_s: float, fetch: Fetch) -> bool:
-    """True once `/healthz` answers 200; False if `timeout_s` passes first. Always tries once."""
+def wait_until_up(
+    base_url: str, timeout_s: int, interval_s: float, fetch: Fetch, health_path: str = "/healthz"
+) -> bool:
+    """True once `health_path` answers 200; False if `timeout_s` passes first. Always tries once."""
     deadline = time.monotonic() + timeout_s
     while True:
         try:
-            if fetch(base_url + "/healthz")[0] == 200:
+            if fetch(base_url + health_path)[0] == 200:
                 return True
         except (OSError, http.client.HTTPException):
             pass
@@ -343,6 +346,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--start-timeout", type=int, default=DEFAULT_START_TIMEOUT_S)
     parser.add_argument("--page-timeout", type=int, default=DEFAULT_PAGE_TIMEOUT_S)
     parser.add_argument("--page-limit", type=int, default=DEFAULT_PAGE_LIMIT)
+    parser.add_argument(
+        "--health-path", default="/healthz", help="the path that answers 200 once the app is up"
+    )
     args = parser.parse_args(argv)
 
     strings = load_strings(args.strings)
@@ -351,8 +357,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     def fetch(url: str) -> Response:
         return fetch_url(url, args.page_timeout)
 
-    if not wait_until_up(base_url, args.start_timeout, START_INTERVAL_S, fetch):
-        _say(f"The app did not answer /healthz within {args.start_timeout} s.", sys.stderr)
+    if not wait_until_up(base_url, args.start_timeout, START_INTERVAL_S, fetch, args.health_path):
+        _say(
+            f"The app did not answer {args.health_path} within {args.start_timeout} s.", sys.stderr
+        )
         _say(
             "Launch guard failed (OP-06): the pages could not be read. Nothing was released.",
             sys.stderr,

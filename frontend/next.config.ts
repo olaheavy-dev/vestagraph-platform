@@ -47,7 +47,11 @@ const nextConfig: NextConfig = {
     agentRules: false,
     experimental: { agentFeedback: false },
     async headers() {
-        return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+        return [
+            { source: "/:path*", headers: SECURITY_HEADERS },
+            // The release check reads the commit here: no cache (Cloudflare or Caddy) may keep an old answer.
+            { source: "/health/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+        ];
     },
     // Tailwind v4 through Turbopack's loader, as create-next-app 16.4 sets it up.
     turbopack: {

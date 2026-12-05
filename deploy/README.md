@@ -1,21 +1,44 @@
 # Deploy files
 
-These files run the pilot API (#93), which replaced the placeholder app of the hosting foundation.
+These files run the pilot on the server: the API (#93), which replaced the placeholder app of the hosting foundation, and the web app (#86). Each has its own image and its own release. Design: [the web app's deploy](../docs/superpowers/specs/2026-12-04-web-deploy-design.md).
 
 | File | What it is |
 |---|---|
 | `api.Dockerfile` | Builds the API image in two stages, with the base images pinned by digest. Build from the repository root with `--build-arg VESTAGRAPH_COMMIT=<sha>`. The image runs as user `10001`, listens on port 8080 and holds only the API, its workspace packages (`vestagraph-area`, `vestagraph-engine`) and the fixture data, not the tests or uv. |
-| `compose.yml` | The Compose service `api` for the server. It has one placeholder: `<CADDY_NETWORK>` (the name of the existing reverse-proxy network). The API needs no secret. |
+| `web.Dockerfile` | Builds the web app's image in two stages, with the base image pinned by digest. Build with `frontend/` as the context: `docker build -f deploy/web.Dockerfile --build-arg GIT_COMMIT=<sha> frontend` (`frontend/.dockerignore` sets what is sent). The image runs as user `10001`, listens on port 3000 and holds only Next.js's standalone server, `.next/static` and `public/` (the photos), not the tests, sharp or libvips. |
+| `compose.yml` | The Compose services `api` and `web` for the server. It has one placeholder: `<CADDY_NETWORK>` (the name of the existing reverse-proxy network). Neither service needs a secret. The web app reaches the API at `http://api:8080`. |
+
+## How requests reach them
+
+Caddy, on the server, sends `/api/*` and `/healthz` to `api:8080` and everything else to `web:3000`. So `https://vestagraph.com/healthz` names the API's commit and `https://vestagraph.com/health/live` the web app's. The web app answers `/health/live` with `Cache-Control: no-store`, so no cache can show the release check an old commit.
 
 ## The area check is closed
 
-The image starts with `AREA_CHECK_OPEN` unset, so `POST /api/area-check` answers `503 Not available yet` and does not read the request body. Only the founder turns it on, together with the Privacy notice (decision 0014); it is an environment setting in the server's copy of `compose.yml`, not part of this template.
+The API image starts with `AREA_CHECK_OPEN` unset, so `POST /api/area-check` answers `503 Not available yet` and does not read the request body. Only the founder turns it on, together with the Privacy notice (decision 0014); it is an environment setting in the server's copy of `compose.yml`, not part of this template.
 
-## One image
+## Two releases
 
-The server runs `vestagraph-api-live:production`. Only the approved release job writes that package: after the founder approves, it builds the image from the approved `main` commit and pushes `sha-<commit>` and `production` with a token held by the `production` environment. To roll back, run the Images workflow by hand with an earlier `main` commit; it rebuilds that commit. A by-hand rollback works only for commits from #93 on: older commits have no `deploy/api.Dockerfile`, so the build fails safely and pushes nothing. Before the cut-over finishes, roll back in the infrastructure repository instead (the pilot API spec, "Cut-over"). A merge to `main` starts a release only when it changes the API, area or engine package, the fixture data or schemas, the root `pyproject.toml`, `uv.lock`, `deploy/`, `.dockerignore`, `tools/release_check.py`, the launch guard (`tools/launch_guard.py`, `tools/launch_placeholders.json`) or the Images workflow itself (22 Nov 2026; the launch guard files since 26 Nov 2026; the API paths since #93); a documentation-only merge queues nothing.
+| | API | Web app |
+|---|---|---|
+| Workflow | `.github/workflows/images.yml` | `.github/workflows/images-web.yml` |
+| Live image | `vestagraph-api-live:production` | `vestagraph-web-live:production` |
+| Checked after the push | `/healthz` reports the commit | `/health/live` reports the commit |
+| Launch guard (OP-06) | no (the API serves no pages) | yes, with the smoke check, before the push |
 
-After the approval and the build, and before the push, the **launch guard** (OP-06) starts the new image on the runner and reads its pages. If a page holds a draft string such as "To be written before launch (SE-02)", or a page cannot be read, the release stops and nothing is pushed; the log names each page and string. The fix is to write the missing text, or, for a rollback, to choose a commit without draft text. The guard uses `main`'s copy of its list, so a rollback to a commit with drafts stops too.
+Only the approved release job writes each package: after the founder approves the `production` environment, it builds the image from the approved `main` commit and pushes `sha-<commit>` and `production` with a token held by that environment. Each workflow runs only when its own files change, so a web change never queues an API release, and the reverse; they share only `deploy/compose.yml` and `tools/release_check.py`, which start both. A documentation-only merge queues nothing.
+
+- **API paths:** the API, area and engine packages, the fixture data and schemas, the root `pyproject.toml`, `uv.lock`, `deploy/api.Dockerfile`, `deploy/compose.yml`, `.dockerignore`, `tools/release_check.py` and `images.yml`.
+- **Web paths:** `frontend/` (except `e2e/`, `*.test.ts(x)` and the Vitest set-up), `deploy/web.Dockerfile`, `deploy/compose.yml`, `tools/release_check.py`, the launch guard (`tools/launch_guard.py`, `tools/launch_placeholders.json`), `tools/web_smoke_check.py` and `images-web.yml`.
+
+**Rollback:** run that image's workflow by hand with an earlier `main` commit; it rebuilds that commit. It works for API commits from #93 on and web commits from #86's deploy on: older commits have no Dockerfile, so the build fails safely and pushes nothing.
+
+**The web release's checks.** Every web pull request builds the image and runs `tools/web_smoke_check.py` against it: `/` answers HTML, the first `/_next/static/` file it links answers, the photo `/images/01-terraced-street-800.jpg` answers as an image, and `/health/live` answers `no-store`. (The end-to-end tests copy `public/` and `.next/static` themselves, so only the image shows a missing copy.) In the release, after the approval and the build and before the push, the **launch guard** starts the new image on the runner and reads its pages. If a page holds a draft string such as "To be written before launch (SE-02)", or a page cannot be read, the release stops and nothing is pushed; the log names each page and string. The smoke check then runs with the commit. The fix is to write the missing text, or, for a rollback, to choose a commit without draft text. The release uses `main`'s copies of the guard, its list and the smoke check, so a rollback to a commit with drafts stops too.
+
+**While the pages hold draft text** (4 Dec 2026: the Privacy notice's unwritten parts, Accessibility's contact details, and the stub pages for Check an area, About the data, Use in ChatGPT or Claude, the energy certificate and the chat), every web release stops at the guard. The founder can reject such a release on the approval screen; if approved, it stops before the push.
+
+## Release first, split after
+
+No `vestagraph-web-live:production` image exists until a web release passes the guard, so the server's Caddy keeps its current upstream until then (a split with no web image would answer 502 on every page). The first web release that passes pushes the image and then times out at its last step, the wait for `/health/live`: expected once, as the API's first release did on 29 Nov 2026. The founder's Mac session then adds the `web` service and Caddy's split in the infrastructure repository, checks that Cloudflare does not cache `/health/live`, and checks that `/health/live` reports the commit. After that, the founder locks the new package down in GitHub (public, no repository under Actions access).
 
 ## Where the server copy lives
 
