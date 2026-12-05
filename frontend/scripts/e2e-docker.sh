@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The end-to-end tests with Chromium from Microsoft's Playwright image (`make frontend-e2e` with E2E_DOCKER=1; #476).
-# The agent sandbox sets E2E_DOCKER=1: its proxy refuses the host Playwright's own browser download redirects to
-# (storage.googleapis.com), but allows mcr.microsoft.com. CI does not set it and keeps the downloaded browser.
+# The agent sandbox sets E2E_DOCKER=1 because the sandbox machine lacks Chromium's system libraries (glib, nss, X11),
+# so a browser downloaded onto it cannot run. (Until 5 Dec 2026 its proxy also refused the browser download, which is
+# redirected to storage.googleapis.com; AGENTS.md "Commands" has the detail.) CI does not set it and keeps the
+# downloaded browser.
 #
 # Only the browser runs in the container, as `playwright run-server`; the tests and the standalone Next.js server
 # still run here. playwright.config.ts connects to it when PLAYWRIGHT_BROWSER_SERVER is set, and exposes this
