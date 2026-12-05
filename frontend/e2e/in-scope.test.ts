@@ -3,10 +3,15 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { FEATURE_TITLES, grepFor, IMPLEMENTED, IN_SCOPE } from "./in-scope";
 
-// The two specification files the harness reads in place (playwright.config.ts).
+// The specification files the harness reads in place (playwright.config.ts).
 const FEATURE_FILES = [
     "../../docs/specs/screens/01-landing.feature",
     "../../docs/specs/pilot/public-pages.feature",
+    "../../docs/specs/screens/14-check-an-area.feature",
+    "../../docs/specs/pilot/area-glance.feature",
+    "../../docs/specs/pilot/area-topics.feature",
+    "../../docs/specs/pilot/area-share.feature",
+    "../../docs/specs/pilot/area-display.feature",
 ];
 
 interface Scenario {
@@ -43,7 +48,7 @@ describe("in-scope @ui scenarios", () => {
 
     it.each(IN_SCOPE)("%s exists as an @ui scenario that is not @withdrawn", (id) => {
         const matches = all.filter((scenario) => scenario.id === id);
-        expect(matches, `${id} is not a scenario title in the two files`).toHaveLength(1);
+        expect(matches, `${id} is not a scenario title in the specification files`).toHaveLength(1);
         expect(matches[0]?.tags).toContain("@ui");
         expect(matches[0]?.tags).not.toContain("@withdrawn");
     });
@@ -52,7 +57,7 @@ describe("in-scope @ui scenarios", () => {
         expect(IMPLEMENTED.filter((id) => !IN_SCOPE.includes(id))).toEqual([]);
     });
 
-    it("names both features as the files do", () => {
+    it("names every feature as the files do", () => {
         for (const title of FEATURE_TITLES) {
             const found = FEATURE_FILES.some((file) =>
                 readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8")

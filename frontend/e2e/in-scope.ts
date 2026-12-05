@@ -20,6 +20,22 @@ export const IN_SCOPE: readonly string[] = [
     ...ids("HOW", 1, 14),
     ...ids("PRIV", 1, 21),
     ...ids("A11Y", 1, 9),
+    // Check an area, B1 (#153): the data path and the states of a check.
+    "AREA-03",
+    "AREA-04",
+    "AREA-05",
+    "AREA-06",
+    "AREA-08",
+    "AREA-15",
+    "AREA-19",
+    "AREA-30",
+    "AREA-52",
+    "SHARE-06",
+    "SHARE-07",
+    "DISP-01",
+    "DISP-03",
+    "DISP-05",
+    "DISP-06",
 ];
 
 /**
@@ -47,15 +63,36 @@ export const IMPLEMENTED: readonly string[] = [
     ...ids("HOW", 1, 14),
     ...ids("PRIV", 1, 21),
     ...ids("A11Y", 1, 9),
+    "AREA-03",
+    "AREA-04",
+    "AREA-05",
+    "AREA-06",
+    "AREA-08",
+    "AREA-15",
+    "AREA-19",
+    "AREA-30",
+    "AREA-52",
+    "SHARE-06",
+    "SHARE-07",
+    "DISP-01",
+    "DISP-03",
+    "DISP-05",
+    "DISP-06",
 ];
 
 /**
- * The titles of the two features, as playwright-bdd puts them in a test's full title just before the scenario's
+ * The titles of the features, as playwright-bdd puts them in a test's full title just before the scenario's
  * own title (checked against the feature files by in-scope.test.ts).
  */
 export const FEATURE_TITLES: readonly string[] = [
     "Landing",
     "How it works, Privacy and Accessibility (the pilot's three public pages)",
+    // Check an area (#153): later pull requests add scenario IDs, not titles.
+    "Check an area",
+    "At a glance (the first thing on an area result)",
+    "Topic sheet and panel (one topic of an area result, opened from its row)",
+    "Share a link and Recent postcodes (on an area result, compare and the landing)",
+    "Display settings (theme and text size on the area check)",
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
