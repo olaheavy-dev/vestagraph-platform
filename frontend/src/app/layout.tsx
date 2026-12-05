@@ -3,7 +3,8 @@ import { bricolage, geist, geistMono } from "@/fonts/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-    title: "Vestagraph",
+    // The landing page keeps "Vestagraph"; every other page sets its own title, shown as "Page · Vestagraph".
+    title: { default: "Vestagraph", template: "%s · Vestagraph" },
 };
 
 // Theme and text size are not stored (FE-23, DISP-05), so there is no inline script: the system

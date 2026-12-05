@@ -32,7 +32,7 @@ export function HowItWorks() {
                 <h2 id="how-it-works" className="type-section">
                     How it works
                 </h2>
-                <ol className="grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-3">
+                <ol role="list" className="grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-3">
                     {STEPS.map(({ step, title, text }, index) => (
                         <li key={step} className={`rise ${DELAYS[index]} flex flex-col gap-3`}>
                             <StepArt step={step} />

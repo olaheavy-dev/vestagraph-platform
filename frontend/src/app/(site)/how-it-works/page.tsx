@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ArrowLink } from "@/components/layout/ArrowLink";
 import { InnerPage } from "@/components/layout/InnerPage";
+
+export const metadata: Metadata = { title: "How it works" };
 
 // How it works (HOW-01 to HOW-14, docs/specs/pilot/public-pages.feature). Static text, no figures, no illustration (HOW-11
 // allows at most one; images wait for #174). The section names are the scenarios' (HOW-02); the sentences are the
