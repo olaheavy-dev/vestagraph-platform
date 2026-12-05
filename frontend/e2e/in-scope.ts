@@ -17,6 +17,7 @@ export const IN_SCOPE: readonly string[] = [
     "LAND-19",
     "LAND-25",
     "LAND-26",
+    ...ids("LAND", 22, 24),
     ...ids("HOW", 1, 14),
     ...ids("PRIV", 1, 21),
     ...ids("A11Y", 1, 9),
