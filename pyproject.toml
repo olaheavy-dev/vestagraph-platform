@@ -64,7 +64,6 @@ mypy_path = [
   "packages/vestagraph-generator/src",
   "packages/vestagraph-fixture-validator/src",
   "packages/vestagraph-area/src",
-  "packages/vestagraph-placeholder/src",
   "packages/vestagraph-api/src",
   "packages/specs/tests",
   "tools",
@@ -78,8 +77,6 @@ files = [
   "packages/vestagraph-fixture-validator/tests",
   "packages/vestagraph-area/src",
   "packages/vestagraph-area/tests",
-  "packages/vestagraph-placeholder/src",
-  "packages/vestagraph-placeholder/tests",
   "packages/vestagraph-api/src",
   "packages/vestagraph-api/tests",
   "packages/specs/tests",
@@ -118,7 +115,7 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_placeholder", "vestagraph_api"]
+source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_api"]
 # Report only: no fail_under (decision 0039 section 4).
 
 # The architecture rule (design 2026-11-26, #93), run by `make lint` through `lint-imports`: the API may use the area
