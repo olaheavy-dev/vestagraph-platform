@@ -29,7 +29,7 @@ export function ResultHeader({
             >
                 ← Check another postcode
             </a>
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                 <h2
                     tabIndex={-1}
                     data-state-heading=""

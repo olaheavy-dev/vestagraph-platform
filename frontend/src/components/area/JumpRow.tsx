@@ -19,7 +19,7 @@ export function JumpRow({ view, onJump }: { view: ResultView; onJump: (target: s
                     <li key={item.target}>
                         <a
                             href={`#${item.target}`}
-                            className="text-link inline-flex min-h-11 items-center text-sm font-medium"
+                            className="text-link inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium"
                             onClick={(event) => {
                                 event.preventDefault();
                                 onJump(item.target);
