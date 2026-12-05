@@ -75,7 +75,7 @@ def test_main_not_live_returns_one_with_rollback_message(
     assert code == 1
     assert capsys.readouterr().err.strip() == (
         f"{URL} did not report {COMMIT} within 5 s; "
-        "to roll back, run the Images workflow with an earlier commit"
+        "to roll back, run this image's Images workflow by hand with an earlier commit"
     )
 
 

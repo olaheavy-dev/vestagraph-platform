@@ -1,0 +1,214 @@
+name: Images (web)
+
+# Builds the web app's image (`deploy/web.Dockerfile`, #86) and, after the founder approves the
+# `production` environment, builds it again from the approved commit, runs the launch guard (OP-06)
+# and the smoke check against it, and writes it as the live image (`vestagraph-web-live`) that the
+# server's Watchtower pulls. The API has its own release, images.yml; each runs only on its own paths.
+#   pull_request:      build and smoke-check only (nothing is pushed), when a web or release path changes
+#   push to main:      build, then release (waits for approval), when a web or release path changes
+#   workflow_dispatch: release only, from main, for a re-release or a rollback: it rebuilds the earlier commit
+# Design: docs/superpowers/specs/2026-12-04-web-deploy-design.md. Until the server has the web
+# service and Caddy's split, a release that passes the guard times out at its last step, once
+# (deploy/README.md, "Release first, split after").
+on:
+  pull_request:
+    paths: &image-paths
+      - "frontend/**"
+      # Tests never change the image's output, so a test-only change queues no release.
+      - "!frontend/e2e/**"
+      - "!frontend/**/*.test.ts"
+      - "!frontend/**/*.test.tsx"
+      - "!frontend/vitest.config.ts"
+      - "!frontend/vitest.setup.ts"
+      - "deploy/web.Dockerfile"
+      - "deploy/compose.yml"
+      - "tools/release_check.py"
+      - "tools/launch_guard.py"
+      - "tools/launch_placeholders.json"
+      - "tools/web_smoke_check.py"
+      - ".github/workflows/images-web.yml"
+  push:
+    branches: [main]
+    paths: *image-paths
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Full commit SHA (40 hex characters) on main that is built and becomes production"
+        required: true
+        type: string
+
+# One package, written only by the approved release with the production environment's own token.
+# No job here has `packages: write`.
+permissions: {}
+
+env:
+  LIVE_IMAGE: ghcr.io/olaheavy-dev/vestagraph-web-live
+  # The same limits as the web service in deploy/compose.yml, where they apply on the runner.
+  RUN_FLAGS: --read-only --cap-drop ALL --security-opt no-new-privileges:true --memory 128m --pids-limit 64 -p 127.0.0.1:3000:3000
+
+jobs:
+  build:
+    name: build
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Read-only: this job pushes nothing.
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        env:
+          COMMIT: ${{ github.sha }}
+        run: docker build -f deploy/web.Dockerfile --build-arg "GIT_COMMIT=${COMMIT}" -t "vestagraph-web:build" frontend
+
+      # The end-to-end tests copy public/ and .next/static themselves, so only the image shows a missing copy.
+      - name: Smoke-check the image (pages, style files, photos, health page)
+        run: |
+          trap 'docker rm -f web-smoke > /dev/null 2>&1 || true' EXIT
+          # shellcheck disable=SC2086 # RUN_FLAGS is a list of flags
+          docker run -d --name web-smoke $RUN_FLAGS vestagraph-web:build
+          status=0
+          python3 tools/web_smoke_check.py --base-url http://127.0.0.1:3000 || status=$?
+          if [ "$status" -ne 0 ]; then
+            stop_token="$(openssl rand -hex 16)"
+            echo "::stop-commands::${stop_token}"
+            docker logs web-smoke >&2 || true
+            echo "::${stop_token}::"
+          fi
+          exit "$status"
+
+  wrong-branch:
+    name: manual run must use main
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # No permissions: this job only fails.
+    permissions: {}
+    steps:
+      - name: Fail so the run does not look successful
+        run: |
+          echo "A manual release must run from the main branch. Nothing was released." >&2
+          exit 1
+
+  release:
+    name: release
+    needs: build
+    # On a push this waits for build. On a manual run build is skipped, so release runs alone (main only).
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The founder approves this environment before the job starts.
+    environment: production
+    # A newer web release waits in the queue and replaces an older waiting one (which shows as cancelled).
+    # Its own group, so a web release never replaces a waiting API release or the reverse.
+    concurrency:
+      group: release-production-web
+      cancel-in-progress: false
+    # Read-only on the repository. The live image is written with the environment's own token, not GITHUB_TOKEN.
+    permissions:
+      contents: read
+    env:
+      COMMIT: ${{ inputs.commit || github.sha }}
+    steps:
+      - name: Check the commit is a full SHA
+        run: |
+          if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "The commit must be 40 lowercase hex characters." >&2
+            exit 1
+          fi
+
+      - name: Check out the full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Keep the main branch's own copies of the tools and the guard's list: the commit being released
+      # may be an old one, and a rollback to a commit with draft text must also stop.
+      - name: Keep this run's release check, launch guard and smoke check
+        run: cp tools/release_check.py tools/launch_guard.py tools/launch_placeholders.json tools/web_smoke_check.py "$RUNNER_TEMP/"
+
+      - name: Check the commit is on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$COMMIT" origin/main; then
+            echo "Commit $COMMIT is not on main. Nothing was released." >&2
+            exit 1
+          fi
+          git checkout --detach "$COMMIT"
+
+      - name: Check the release token is set
+        env:
+          RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "The production environment has no secret GHCR_RELEASE_TOKEN. Nothing was released." >&2
+            exit 1
+          fi
+
+      # A commit from before #86's deploy has no deploy/web.Dockerfile: the build fails and nothing is pushed.
+      - name: Build the image from the approved commit
+        run: docker build -f deploy/web.Dockerfile --build-arg "GIT_COMMIT=${COMMIT}" -t "${LIVE_IMAGE}:sha-${COMMIT}" -t "${LIVE_IMAGE}:production" frontend
+
+      # Launch guard (OP-06; design docs/superpowers/specs/2026-11-26-launch-guard-design.md) and the
+      # smoke check: run the new image on the runner and fail, before anything is pushed, while its pages
+      # hold draft text, a page cannot be read, or a photo, style file or the health page is missing.
+      - name: Check the new image (launch guard, OP-06, and smoke check)
+        run: |
+          trap 'docker rm -f launch-guard > /dev/null 2>&1 || true' EXIT
+          # shellcheck disable=SC2086 # RUN_FLAGS is a list of flags
+          docker run -d --name launch-guard $RUN_FLAGS "${LIVE_IMAGE}:sha-${COMMIT}"
+          status=0
+          python3 "$RUNNER_TEMP/launch_guard.py" --base-url http://127.0.0.1:3000 \
+            --strings "$RUNNER_TEMP/launch_placeholders.json" --health-path /health/live || status=$?
+          if [ "$status" -eq 0 ]; then
+            python3 "$RUNNER_TEMP/web_smoke_check.py" --base-url http://127.0.0.1:3000 --commit "$COMMIT" || status=$?
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "The container's own output:" >&2
+            # Stop GitHub reading workflow commands (::error:: and so on) from the image's output.
+            stop_token="$(openssl rand -hex 16)"
+            echo "::stop-commands::${stop_token}"
+            docker logs launch-guard >&2 || true
+            echo "::${stop_token}::"
+          fi
+          exit "$status"
+
+      - name: Log in to GHCR with the release token
+        env:
+          RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$RELEASE_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+
+      - name: Push the live image
+        id: push
+        run: |
+          docker push "${LIVE_IMAGE}:sha-${COMMIT}"
+          docker push "${LIVE_IMAGE}:production"
+          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${LIVE_IMAGE}:sha-${COMMIT}")
+          echo "pushed digest: $digest"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Check the production tag has the pushed digest
+        env:
+          PUSHED_DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          live_digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${LIVE_IMAGE}:production")
+          echo "pushed: $PUSHED_DIGEST"
+          echo "live:   $live_digest"
+          if [ -z "$PUSHED_DIGEST" ] || [ "$PUSHED_DIGEST" != "$live_digest" ]; then
+            echo "The production tag does not hold the pushed image." >&2
+            exit 1
+          fi
+
+      - name: Log out of GHCR
+        if: ${{ always() }}
+        run: docker logout ghcr.io
+
+      - name: Wait for the live health page to report the commit
+        run: python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/health/live --commit "$COMMIT"

@@ -79,7 +79,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     _say(
         f"{args.url} did not report {args.commit} within {args.timeout} s; "
-        "to roll back, run the Images workflow with an earlier commit",
+        "to roll back, run this image's Images workflow by hand with an earlier commit",
         sys.stderr,
     )
     return 1
