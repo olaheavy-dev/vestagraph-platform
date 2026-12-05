@@ -26,8 +26,10 @@ version=$(node -p "require('@playwright/test/package.json').version")
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected @playwright/test version: '${version}'." >&2; exit 1; }
 image="mcr.microsoft.com/playwright:v${version}-noble"
 
-# Not --rm, so an early exit keeps its logs; the trap removes the container whether the tests pass, fail or are
+# Not --rm, so an early exit keeps its logs; the trap removes the container whether the tests pass, fail or are. The dir and pid labels
 # interrupted. The label lets a leftover (after a SIGKILL) be found with: docker ps -a --filter label=vestagraph-e2e
+# (this frontend folder and this script's PID) let `make stop-test-servers` remove only this checkout's containers whose
+# script has died
 container=""
 trap '[ -n "$container" ] && docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 
@@ -38,7 +40,8 @@ fail_server() {
 }
 
 container=$(docker run --detach --init --ipc=host --user pwuser --workdir /home/pwuser \
-    --label vestagraph-e2e=1 --publish 127.0.0.1::3000 "$image" \
+    --label vestagraph-e2e=1 --label "vestagraph-e2e.dir=$(pwd -P)" --label "vestagraph-e2e.pid=$$" \
+    --publish 127.0.0.1::3000 "$image" \
     npx --yes "playwright@${version}" run-server --port 3000 --host 0.0.0.0)
 
 running() { [ "$(docker container inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = "true" ]; }

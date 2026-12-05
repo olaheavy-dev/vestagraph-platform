@@ -103,40 +103,106 @@ def test_protected_pids_contains_own_pid_and_parent() -> None:
     assert os.getppid() in pids
 
 
-def _fake_docker(
-    ps_out: str = "", ps_code: int = 0, rm_calls: list[list[str]] | None = None
-) -> Callable[..., subprocess.CompletedProcess[str]]:
+# A fake `docker`: containers are (id, labels); `ps` applies the --filter label=... itself.
+Container = tuple[str, dict[str, str]]
+THIS_DIR = "/repo/frontend"
 
+
+def _fake_docker(
+    containers: list[Container],
+    rm_calls: list[list[str]] | None = None,
+    ps_code: int = 0,
+    failing: frozenset[str] = frozenset(),
+) -> Callable[..., subprocess.CompletedProcess[str]]:
     def run(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
         if command[:2] == ["docker", "ps"]:
-            assert command == ["docker", "ps", "-aq", "--filter", "label=vestagraph-e2e=1"]
-            return subprocess.CompletedProcess(command, ps_code, ps_out, "")
+            wanted = [command[i + 1] for i, a in enumerate(command) if a == "--filter"]
+            lines = []
+            for cid, labels in containers:
+                if all(
+                    w.removeprefix("label=") in [f"{k}={v}" for k, v in labels.items()]
+                    for w in wanted
+                ):
+                    lines.append(f"{cid} {labels.get('vestagraph-e2e.pid', '')}")
+            return subprocess.CompletedProcess(command, ps_code, "\n".join(lines) + "\n", "")
         if rm_calls is not None:
             rm_calls.append(command)
-        return subprocess.CompletedProcess(command, 0, "", "")
+        code = 1 if command[-1] in failing else 0
+        return subprocess.CompletedProcess(command, code, "", "")
 
     return run
 
 
-def test_remove_e2e_containers_removes_each_labelled_container() -> None:
+def _labels(directory: str = THIS_DIR, pid: int = 4242) -> dict[str, str]:
+    return {
+        "vestagraph-e2e": "1",
+        "vestagraph-e2e.dir": directory,
+        "vestagraph-e2e.pid": str(pid),
+    }
+
+
+def _dead(_pid: int) -> bool:
+    return False
+
+
+def _remove(
+    run: Callable[..., subprocess.CompletedProcess[str]],
+    alive: Callable[[int], bool] = _dead,
+) -> tuple[list[str], list[str]]:
+    return stop_test_servers.remove_e2e_containers(Path(THIS_DIR), run, alive)
+
+
+def test_remove_e2e_containers_leftover_with_dead_pid_is_removed() -> None:
     rm_calls: list[list[str]] = []
-    run = _fake_docker("abc123\ndef456\n", rm_calls=rm_calls)
-    assert stop_test_servers.remove_e2e_containers(run) == ["abc123", "def456"]
-    assert rm_calls == [["docker", "rm", "-f", "abc123", "def456"]]
+    run = _fake_docker([("abc123", _labels()), ("def456", _labels())], rm_calls)
+    assert _remove(run) == (["abc123", "def456"], [])
+    assert rm_calls == [["docker", "rm", "-f", "abc123"], ["docker", "rm", "-f", "def456"]]
+
+
+def test_remove_e2e_containers_other_checkouts_container_is_never_removed() -> None:
+    rm_calls: list[list[str]] = []
+    run = _fake_docker([("other1", _labels("/elsewhere/frontend"))], rm_calls)
+    assert _remove(run) == ([], [])
+    assert rm_calls == []
+
+
+def test_remove_e2e_containers_running_script_is_not_removed() -> None:
+    rm_calls: list[list[str]] = []
+    run = _fake_docker([("live1", _labels(pid=111)), ("old1", _labels(pid=222))], rm_calls)
+    assert _remove(run, alive=lambda pid: pid == 111) == (["old1"], [])
+    assert rm_calls == [["docker", "rm", "-f", "old1"]]
+
+
+def test_remove_e2e_containers_no_pid_label_is_treated_as_a_leftover() -> None:
+    labels = _labels()
+    del labels["vestagraph-e2e.pid"]
+    assert _remove(_fake_docker([("nopid", labels)])) == (["nopid"], [])
 
 
 def test_remove_e2e_containers_none_found_removes_nothing() -> None:
     rm_calls: list[list[str]] = []
-    assert stop_test_servers.remove_e2e_containers(_fake_docker("\n", rm_calls=rm_calls)) == []
+    assert _remove(_fake_docker([], rm_calls)) == ([], [])
     assert rm_calls == []
+
+
+def test_remove_e2e_containers_partial_failure_reports_both_lists() -> None:
+    run = _fake_docker([("good1", _labels()), ("bad1", _labels())], failing=frozenset({"bad1"}))
+    assert _remove(run) == (["good1"], ["bad1"])
 
 
 def test_remove_e2e_containers_docker_missing_is_not_an_error() -> None:
     def run(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
         raise FileNotFoundError
 
-    assert stop_test_servers.remove_e2e_containers(run) == []
+    assert _remove(run) == ([], [])
 
 
 def test_remove_e2e_containers_daemon_not_answering_is_not_an_error() -> None:
-    assert stop_test_servers.remove_e2e_containers(_fake_docker("", ps_code=1)) == []
+    assert _remove(_fake_docker([("a", _labels())], ps_code=1)) == ([], [])
+
+
+def test_pid_is_alive_own_pid_true_and_unused_pid_false() -> None:
+    import os
+
+    assert stop_test_servers.pid_is_alive(os.getpid())
+    assert not stop_test_servers.pid_is_alive(2**22 + 12345)

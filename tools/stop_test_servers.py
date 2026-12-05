@@ -14,13 +14,12 @@ process, and never this script's own parent chain. A "(deleted)" suffix on the d
 because a rebuilt `.next` folder can leave it. A process it may not signal is reported and skipped.
 It prints each PID it stops, or "No leftover test servers.".
 
-It also removes leftover browser containers from `E2E_DOCKER=1` runs, which
-`frontend/scripts/e2e-docker.sh` labels `vestagraph-e2e=1`: `docker ps -aq --filter
-label=vestagraph-e2e=1`, then `docker rm -f`. It prints each removed container id, and does
-nothing, with no error, when Docker is not installed, does not answer or has no such container.
-
-Linux reads /proc. macOS has no /proc, so it falls back to `ps` and `lsof -a -d cwd -p <pid>`: best
-effort, not tested in CI.
+It also removes this checkout's leftover browser containers from `E2E_DOCKER=1` runs.
+`frontend/scripts/e2e-docker.sh` labels each one `vestagraph-e2e=1`, `vestagraph-e2e.dir=<this
+frontend folder>` and `vestagraph-e2e.pid=<the script's PID>`; a container is removed (`docker rm
+-f`) only when its folder is this one and that PID is no longer running, so another checkout's
+container, or one a running test run uses, is never touched. It prints each removed container id,
+and does nothing, with no error, when Docker is not installed, does not answer or has none.
 """
 
 import os
@@ -151,32 +150,65 @@ def stop(pids: list[int]) -> list[int]:
     return stopped
 
 
-E2E_CONTAINER_LABEL = "vestagraph-e2e=1"
+E2E_LABEL = "vestagraph-e2e=1"
+E2E_DIR_LABEL = "vestagraph-e2e.dir"
+E2E_PID_LABEL = "vestagraph-e2e.pid"
+
+
+def pid_is_alive(pid: int) -> bool:
+    """True when a process with this PID exists (/proc on Linux, `os.kill(pid, 0)` elsewhere)."""
+    if Path("/proc/self").exists():
+        return Path(f"/proc/{pid}").exists()
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
 
 
 def remove_e2e_containers(
+    frontend: Path = FRONTEND,
     run: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
-) -> list[str]:
-    """Remove leftover E2E_DOCKER browser containers; return their ids (none without Docker)."""
+    alive: Callable[[int], bool] = pid_is_alive,
+) -> tuple[list[str], list[str]]:
+    """Remove this checkout's leftover E2E_DOCKER browser containers; return (removed, failed).
+
+    Only a container labelled `vestagraph-e2e=1` and `vestagraph-e2e.dir=<this frontend folder>`,
+    whose `vestagraph-e2e.pid` (the `e2e-docker.sh` process) is no longer running, is removed:
+    another checkout's container, or one a running script still uses, is left alone.
+    """
     try:
         listing = run(
-            ["docker", "ps", "-aq", "--filter", f"label={E2E_CONTAINER_LABEL}"],
+            [
+                "docker",
+                "ps",
+                "-a",
+                "--filter",
+                f"label={E2E_LABEL}",
+                "--filter",
+                f"label={E2E_DIR_LABEL}={frontend}",
+                "--format",
+                '{{.ID}} {{.Label "' + E2E_PID_LABEL + '"}}',
+            ],
             capture_output=True,
             text=True,
             check=False,
         )
     except OSError:  # Docker is not installed
-        return []
-    ids = listing.stdout.split() if listing.returncode == 0 else []
-    if not ids:
-        return []
-    removed = run(
-        ["docker", "rm", "-f", *ids],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return ids if removed.returncode == 0 else []
+        return [], []
+    if listing.returncode != 0:
+        return [], []
+    removed: list[str] = []
+    failed: list[str] = []
+    for line in listing.stdout.splitlines():
+        container, _, pid_text = line.strip().partition(" ")
+        if not container or (pid_text.strip().isdigit() and alive(int(pid_text))):
+            continue
+        result = run(["docker", "rm", "-f", container], capture_output=True, text=True, check=False)
+        (removed if result.returncode == 0 else failed).append(container)
+    return removed, failed
 
 
 def main() -> int:
@@ -184,12 +216,14 @@ def main() -> int:
     stopped = stop(select(processes, FRONTEND, protected_pids()))
     for pid in stopped:
         sys.stdout.write(f"Stopped test server {pid}\n")
-    containers = remove_e2e_containers()
-    for container in containers:
+    removed, failed = remove_e2e_containers()
+    for container in removed:
         sys.stdout.write(f"Removed test browser container {container}\n")
-    if not stopped and not containers:
+    for container in failed:
+        sys.stdout.write(f"Could not remove test browser container {container}\n")
+    if not stopped and not removed and not failed:
         sys.stdout.write("No leftover test servers.\n")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
