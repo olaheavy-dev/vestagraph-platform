@@ -38,24 +38,36 @@ export function AreaResult({
     const [open, setOpen] = useState<GlanceListKind | null>(null);
     const listHeading = useRef<HTMLHeadingElement>(null);
     // A list the jump row or a count opened takes focus once it is on the page.
-    const [focusList, setFocusList] = useState(false);
+    const focusWhenShown = useRef(false);
+    function focusList() {
+        listHeading.current?.focus();
+        listHeading.current?.scrollIntoView?.({ block: "nearest" });
+    }
     useEffect(() => {
-        if (focusList && open !== null) {
-            listHeading.current?.focus();
-            listHeading.current?.scrollIntoView?.({ block: "nearest" });
-            setFocusList(false);
+        if (focusWhenShown.current && open !== null) {
+            focusWhenShown.current = false;
+            focusList();
         }
-    }, [focusList, open]);
+    }, [open]);
+
+    function showList(kind: GlanceListKind) {
+        if (open === kind) {
+            focusList();
+            return;
+        }
+        focusWhenShown.current = true;
+        setOpen(kind);
+    }
 
     function openList(kind: GlanceListKind) {
-        setOpen((current) => (current === kind ? null : kind));
-        setFocusList(true);
+        // A count or "Things to check in person →" pressed again closes its list.
+        if (open === kind) setOpen(null);
+        else showList(kind);
     }
 
     function jump(target: string) {
         if (target === "questions" || target === "check") {
-            setOpen(target);
-            setFocusList(true);
+            showList(target);
             return;
         }
         const part = document.getElementById(target);
