@@ -33,72 +33,19 @@
 
 ## D1: the records (founder merge)
 
-Branch `docs/legitimate-interest-assessments`. Files: create `docs/decisions/0069-legitimate-interest-assessments-first-notice.md`; modify `docs/decisions/README.md` (a new line SE-14 and a dated note on SE-02), `docs/planning/status.md`.
+Branch `docs/privacy-and-about-data-plan` (the same branch as this plan). Files: create `docs/decisions/0069-legitimate-interest-assessments-first-notice.md`; modify `docs/decisions/README.md` (a new line SE-14 and a dated note on SE-02), `docs/planning/status.md`.
 
 ### Task 1.1: Check the facts the record cites
 
-- [ ] Re-read, and note the date read, each source the draft below cites: [UK GDPR Article 6](https://www.legislation.gov.uk/eur/2016/679/article/6), [recitals](https://www.legislation.gov.uk/eur/2016/679/introduction) (Recital 49), [ICO: how do we apply legitimate interests in practice?](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/legitimate-interests/how-do-we-apply-legitimate-interests-in-practice/), [ICO: right to object](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-object/), [ICO: what privacy information should we provide?](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/the-right-to-be-informed/what-privacy-information-should-we-provide/), [Cloudflare customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/). All six were read by the planner on 5 Dec 2026 (quotes below). If any has changed, update the draft and tell the founder.
-- [ ] Ask ticket C's builder (or read C's merged code) how the API gets the visitor's IP address for BE-50's limit, since Caddy strips it (infrastructure decision D9). If C has not settled it, keep the draft's wording "held in memory only for the limit's 10 minutes, never logged" and mark the mechanism as C's.
+- [x] Re-read, and note the date read, each source the draft below cites: [UK GDPR Article 6](https://www.legislation.gov.uk/eur/2016/679/article/6), [recitals](https://www.legislation.gov.uk/eur/2016/679/introduction) (Recital 49), [ICO: how do we apply legitimate interests in practice?](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/legitimate-interests/how-do-we-apply-legitimate-interests-in-practice/), [ICO: right to object](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-object/), [ICO: what privacy information should we provide?](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/the-right-to-be-informed/what-privacy-information-should-we-provide/), [Cloudflare customer DPA](https://www.cloudflare.com/cloudflare-customer-dpa/). All six were read by the planner on 5 Dec 2026 (quotes below). If any has changed, update the draft and tell the founder.
+- [x] Report a problem has no per-IP limit: the API never receives the address (infrastructure decision D9), and the limit is parked as #484. The record describes the bot check, the record-exists check and an overall cap that ticket C builds, and holds no IP address for Report a problem.
 
 ### Task 1.2: Write the record
 
-- [ ] Create the file with the text below (copy it, then fix any fact Task 1.1 changed). The status is "Proposed until the founder merges and accepts it".
+- [x] The record is written and committed on this branch (5 Dec 2026): [0069](../../decisions/0069-legitimate-interest-assessments-first-notice.md). Its status is "Proposed until the founder merges and accepts it". The committed file is the source; this plan no longer carries a copy.
 
-````markdown
-# 0069: Legitimate-interest assessments for the first Privacy notice
-
-**ID:** SE-14 (with SE-02, SE-10, SE-13, BE-50, FE-105)  
-**Status:** Proposed until the founder merges and accepts it (a privacy rule table, on the founder-only merge list)  
-**Date:** 2026-12-05  
-**Stage:** 5b (batch 1, WW-33)  
-**Applies, without changing:** [0063](0063-pilot-privacy-and-anonymous-chat-first.md) point 9 ("legitimate interests as the lawful basis for every processing of personal data in the pilot (with a written assessment for each)") and its design's §5 table; [0014](0014-privacy-and-data-protection.md); [0060](0060-pilot-foundation-hosting-and-database.md) (Cloudflare's own logs); [0068](0068-shared-server-on-digitalocean-london.md).  
-**Design:** [`2026-12-05-privacy-notice-and-about-data-design.md`](../superpowers/specs/2026-12-05-privacy-notice-and-about-data-design.md).
-
-## Context
-The founder chose a first Privacy notice that covers only what is live (SE-13, 5 Dec 2026: "Only what's live; add as features open (Recommended)") and "Assessments now, DPIA with the chat (Recommended)". 0063 settled legitimate interests (UK GDPR Article 6(1)(f): "processing is necessary for the purposes of the legitimate interests pursued by the controller or by a third party, except where such interests are overridden by the interests or fundamental rights and freedoms of the data subject which require protection of personal data, in particular where the data subject is a child", [legislation.gov.uk](https://www.legislation.gov.uk/eur/2016/679/article/6), latest revised version, read 5 Dec 2026) as the basis, with a written assessment for each processing. The ICO says "The UK GDPR doesn't require you to do an LIA. But you should do one anyway", in three parts, "the purpose test", "the necessity test" and "the balancing test", and that you should record "the outcome, including all the relevant factors, whether or not they support your conclusion" ([ICO: how do we apply legitimate interests in practice?](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/legitimate-interests/how-do-we-apply-legitimate-interests-in-practice/), read 5 Dec 2026).
-
-This record assesses the processing that is live after batch 1: serving the site, the area check, and Report a problem. The chat, maps, the energy certificate lookup, ChatGPT and Claude calls and the device-storage choices are assessed in their own pull requests (SE-13). The controller is the person named in the Privacy notice (0065).
-
-## Assessment 1: serving the site (Cloudflare, the server, Caddy, the app)
-**Personal data:** the visitor's IP address and browser details (the ICO treats an IP address used to tell visitors apart as personal data, cited in 0014), and the address of the page asked for, which never holds a postcode (the postcode travels after the "#" or in a request body, 0014, 0046).
-- **Purpose:** to deliver the pages and keep the site available and secure: blocking abuse with Cloudflare's rate limit, and keeping the server reachable only through Cloudflare. Recital 49 says processing "to the extent strictly necessary and proportionate" for network and information security "constitutes a legitimate interest of the data controller concerned" ([recitals](https://www.legislation.gov.uk/eur/2016/679/introduction), read 5 Dec 2026).
-- **Necessity:** a page cannot be delivered without the visitor's IP address. Less intrusive choices already made: no access log for Vestagraph in Caddy; Caddy's error entries lose the visitor's address, the requested address and the headers; the app never receives the address (Caddy removes the forwarding headers); Cloudflare's request analytics (about 31 days, with IP addresses) are never exported or copied (0060 choice 8; the founder's infrastructure repository, `wiki/vestagraph-deployment.md`, decisions D4 and D9, read 5 Dec 2026). Cloudflare's rate limit counts requests to `/api/` by IP address at its edge: 60 in 10 seconds, starting values (same page, `cloudflare_ruleset.rate_limit`).
-- **Balance:** visitors expect a website to receive their address to answer them. Nothing is used for adverts, profiling or sale (0063 design, anti-goals). The risk is that two US companies (Cloudflare and DigitalOcean) handle the address. Safeguards: DigitalOcean's DPA relies on the Data Privacy Framework's UK Extension, then a UK addendum, and does not promise to keep data in London (0068); Cloudflare's customer DPA (version 6.4, effective 3 April 2026, read 5 Dec 2026) covers the UK extension to the EU-US Data Privacy Framework and otherwise the EU standard clauses "as amended by" the UK "International Data Transfer Addendum (Version B1.0)" (clause 6.2(b)). The founder confirms that the Cloudflare account is under this DPA.
-- **Keeping:** Cloudflare about 31 days; our own logs hold no IP address or postcode and are overwritten by size (the app's containers: 3 files of 10 MB each, `deploy/compose.yml`); the founder decides at the copy review whether a period in days is set first (design, "Hosting and logs").
-- **Outcome:** legitimate interests apply.
-
-## Assessment 2: the area check
-**Personal data:** the postcode a visitor types, which can hint where someone may move (0014), sent with the request that Cloudflare and the server receive (Assessment 1).
-- **Purpose:** to give the visitor the area result they asked for.
-- **Necessity:** the postcode is the question; the result cannot be found without it. It travels after the "#" and in the body of `POST /api/area-check`, never in the address or a log, and is not stored (0014; SE-12). The sample postcodes and "Try a sample" use data inside the page and send nothing (FE-105).
-- **Balance:** the visitor asks for this; nothing is kept against them, so there is no later use to object to. No special category data is asked for.
-- **Keeping:** none; the postcode is dropped when the answer is sent.
-- **Outcome:** legitimate interests apply.
-
-## Assessment 3: Report a problem
-**Personal data:** the visitor's IP address, held to apply the limit; the ALTCHA proof their browser works out; the report itself (source, topic, a public record ID only where REPORT-21 allows, council or area code, reason), which names no person.
-- **Purpose:** to find facts that may be wrong, out of date or missing, so they can be checked (rule 1); and to stop one actor flooding the counts (the bot check and the limit).
-- **Necessity:** a daily count per fact and reason is the least that shows what needs checking: no free text, no postcode, no time finer than the day, no row per report (FE-74). The bot check runs on our own server, so no outside company sees the visitor (BE-42). The limit, 20 reports per 10 minutes per IP address (BE-50), needs the address only for those 10 minutes, in memory, never logged (0014).
-- **Balance:** the visitor chooses to report; nothing identifying is kept; the counts are never published (REPORT-29). Once counted, the totals are not personal data (0063 design §5).
-- **Keeping:** the IP address for the limit's window, in memory; used proofs in memory until they expire (BE-42); the counts in the API's memory, lost on restart, until the database exists, then 90 days (BE-50, REPORT-28).
-- **Outcome:** legitimate interests apply.
-
-## Privacy requests
-Answering a request sent to privacy@vestagraph.co.uk is on legal obligation (0063 point 9), answered within one month (0063 design §7). The mail service and how long request emails are kept are decided when the founder sets up the mailbox (SE-13); the notice carries a placeholder until then.
-
-## Rights that follow
-Because the basis is legitimate interests, visitors have a qualified right to object; the ICO says the controller can refuse only if it can "demonstrate compelling legitimate grounds for using the information, which override the person's interests" ([ICO: right to object](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-object/), read 5 Dec 2026). Data portability does not arise (0063 design §7). We hold almost nothing that identifies a visitor, so we act on a request when the person gives enough to find their data (UK GDPR Article 11(2), as 0063 point 5 does for chats).
-
-## Decision
-To be completed by the founder: accept the three assessments, confirm the Cloudflare DPA, and choose how our log keeping is stated (by size, or a period set first in the infrastructure repository).
-
-## Consequences
-- The Privacy notice states legitimate interests, and these interests, for the three processing kinds (D2), and the rights wording above.
-- **Revisit when** a feature opens (its pull request adds its own assessment: chat, maps, energy certificates, ChatGPT and Claude, device storage), the database is created (group B: Neon is a new recipient), the API runs more than one copy (0063), or the project starts trading.
-````
-
-- [ ] Add register line SE-14 in `docs/decisions/README.md` beside SE-13: "Legitimate-interest assessments for the first Privacy notice | 5b | Proposed (founder merge) | [0069](0069-…)". Add a dated note to SE-02: "5 Dec 2026: the assessments for what is live after batch 1 are in 0069."
-- [ ] Status file: in "Start of the next session" item 0000, mark D1 open with its pull request number.
+- [x] Add register line SE-14 in `docs/decisions/README.md` beside SE-13: "Legitimate-interest assessments for the first Privacy notice | 5b | Proposed (founder merge) | [0069](0069-…)". Add a dated note to SE-02: "5 Dec 2026: the assessments for what is live after batch 1 are in 0069."
+- [x] Status file: in "Start of the next session" item 0000, mark D1 open with its pull request number.
 - [ ] `make check` (documentation only, so it should pass unchanged); fresh-context review; commit `docs: legitimate-interest assessments for the first Privacy notice (SE-13)`; push; open the pull request with the `pr` skill; request `@codex review`; the founder merges.
 
 ---
@@ -109,7 +56,7 @@ Branch `feat/privacy-notice-live-only`. Files: modify `docs/specs/pilot/public-p
 
 ### Task 2.1: Build the "what is live" checklist (before any wording)
 
-- [ ] From `main` after B and C merged, record yes or no, with the file and line, for each: (a) B's `/area` page has an outbound link that carries the postcode (FE-11) and which sites; (b) C's Recent postcodes is merged (LAND-22 to LAND-24); (c) an area-check or report daily total is counted (FE-05); (d) how C's API gets the IP address for the 20-per-10-minutes limit; (e) what the npm `altcha` widget writes to the device (cookies, `localStorage`, `sessionStorage`) and whether its interaction-signature collector is on: run the page in the e2e browser and read `document.cookie` and storage after a report, and read the widget's documentation for the pinned version; (f) the Caddy log-size drift has been fixed or not (infrastructure page).
+- [ ] From `main` after B and C merged, record yes or no, with the file and line, for each: (a) B's `/area` page has an outbound link that carries the postcode (FE-11) and which sites; (b) C's Recent postcodes is merged (LAND-22 to LAND-24); (c) an area-check or report daily total is counted (FE-05); (d) whether #484 has been decided and built (the per-IP limit), and whether C builds an overall cap and with what value (drop the overall-cap sentence if it builds none); (e) what the npm `altcha` widget writes to the device (cookies, `localStorage`, `sessionStorage`) and whether its interaction-signature collector is on: run the page in the e2e browser and read `document.cookie` and storage after a report, and read the widget's documentation for the pinned version; (f) the Caddy log-size drift has been fixed or not (infrastructure page).
 - [ ] Put the checklist in the pull request description. Each "no" removes the matching sentence or section in Task 2.2.
 
 ### Task 2.2: Change the scenarios (test first: red)
@@ -120,7 +67,7 @@ Branch `feat/privacy-notice-live-only`. Files: modify `docs/specs/pilot/public-p
   - **PRIV-05:** drop the priorities and City Explorer sentences (comment: they return with those features, SE-13); keep the "#" and request-body sentence, "searches are not kept against you", and "IP addresses are dropped or anonymised before logs are written"; the anonymous counts sentence only if 2.1(c); the lawful basis and retention point to "Checking an area" (PRIV-22) instead of a placeholder.
   - **PRIV-07:** BE-50's memory-only counts, lost on restart until the database exists, then 90 days; lawful basis: not personal data once counted, and receiving the report on legitimate interests (0069 assessment 3); no placeholder.
   - **PRIV-08:** ALTCHA for Report a problem (BE-42, BE-50), checked on our own server, used proofs in memory until they expire; "sets no cookies and stores nothing on your device" only if 2.1(e) confirms it; the chat's sentences move out (comment: return with the chat).
-  - **PRIV-09:** Cloudflare's edge limit on the API by IP address (60 in 10 seconds, starting values) and, for Report a problem, the bot check and the overall cap (0069; its per-IP limit waits for #484 and is not described); the client-key, energy and ChatGPT sentences move out.
+  - **PRIV-09:** Cloudflare's edge limit on the API by IP address (60 in 10 seconds, starting values) and, for Report a problem, the bot check and the overall cap that ticket C builds (#484; 0069; dropped if C builds none; its per-IP limit waits for #484 and is not described); the client-key, energy and ChatGPT sentences move out.
   - **PRIV-10:** if 2.1(a), names exactly the built links' sites and drops the full-list placeholder; else the scenario is kept for later.
   - **PRIV-14:** the other rights are written: access, erasure, restriction and objection (0069), answered within one month (0063 design §7); case by case (Article 11(2)); withdrawing consent only if 2.1(b) (turning the setting off); the ICO complaint link unchanged. The "Kept chat" sentence moves to PRIV-13 for later.
   - **PRIV-15:** "Links to other sites" (if kept) links "About the data"; the ChatGPT link moves out with its section.
