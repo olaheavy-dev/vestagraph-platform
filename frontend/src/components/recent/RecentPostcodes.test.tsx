@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { RECENT_KEY, type StorageLike } from "@/lib/recent-postcodes";
 import { RecentPostcodes } from "./RecentPostcodes";
@@ -124,5 +124,70 @@ describe("RecentPostcodes", () => {
         render(<Panel storage={storage} />);
         fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
         expect(screen.getByText("You can still check postcodes.")).toBeInTheDocument();
+    });
+
+    it("moves focus to the panel heading after Turn on, Clear and Turn off, so it is never lost", () => {
+        const { storage } = fake();
+        render(<Panel storage={storage} />);
+        const heading = screen.getByRole("heading", { name: "Remember postcodes on this device" });
+        fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+        expect(heading).toHaveFocus();
+        (document.activeElement as HTMLElement).blur();
+        fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+        expect(heading).toHaveFocus();
+    });
+
+    it("moves focus to the heading after Clear", () => {
+        const { storage } = fake(body([{ postcode: "NB7 1RR", addedOn: "2026-12-04" }]));
+        render(<Panel storage={storage} />);
+        fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+        expect(
+            screen.getByRole("heading", { name: "Remember postcodes on this device" }),
+        ).toHaveFocus();
+    });
+
+    it("describes the heading by the state lines, so focus landing on it reads the new state", () => {
+        const { storage } = fake();
+        render(<Panel storage={storage} />);
+        const heading = screen.getByRole("heading", { name: "Remember postcodes on this device" });
+        expect(heading).toHaveAccessibleDescription("Nothing is kept while this is off.");
+        fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+        expect(heading).toHaveAccessibleDescription(
+            "On. Postcodes are kept until you clear them, at most 12 months, and only on this device. Nothing is kept yet. Postcodes you check from now on are listed here.",
+        );
+    });
+
+    it("describes the heading as Cleared after Clear", () => {
+        const { storage } = fake(body([{ postcode: "NB7 1RR", addedOn: "2026-12-04" }]));
+        render(<Panel storage={storage} />);
+        fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+        expect(
+            screen.getByRole("heading", { name: "Remember postcodes on this device" }),
+        ).toHaveAccessibleDescription(
+            "Cleared. The list of postcodes is deleted from this device. Still on, with nothing kept.",
+        );
+    });
+
+    it("Clear in a stale tab does not turn the setting back on (RECENT-09)", () => {
+        const { storage, data } = fake(body([{ postcode: "NB7 1RR", addedOn: "2026-12-04" }]));
+        render(<Panel storage={storage} />);
+        data.delete(RECENT_KEY); // another tab turned it off; this tab has not heard yet
+        fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+        expect(data.has(RECENT_KEY)).toBe(false);
+        expect(screen.getByText("Nothing is kept while this is off.")).toBeInTheDocument();
+    });
+
+    it("refreshes when another tab changes the list (the storage event)", () => {
+        const { storage, data } = fake(body([{ postcode: "NB7 1RR", addedOn: "2026-12-04" }]));
+        render(<Panel storage={storage} />);
+        expect(
+            screen.getByRole("link", { name: "Open the result for NB7 1RR" }),
+        ).toBeInTheDocument();
+        data.delete(RECENT_KEY);
+        act(() => {
+            window.dispatchEvent(new StorageEvent("storage", { key: RECENT_KEY }));
+        });
+        expect(screen.getByText("Nothing is kept while this is off.")).toBeInTheDocument();
+        expect(screen.queryByRole("link")).toBeNull();
     });
 });

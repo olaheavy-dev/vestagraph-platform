@@ -110,13 +110,23 @@ describe("AreaCheck with Recent postcodes", () => {
         );
     });
 
-    it("shows the panel under the form on a state that has one (RECENT-02)", async () => {
+    it("puts the panel straight under the form on a state that has one (RECENT-02)", async () => {
         render(<AreaCheck registry={registry} samples={samples} />);
-        const form = screen.getByLabelText("Postcode");
-        const panel = await screen.findByRole("heading", {
+        const form = screen.getByLabelText("Postcode").closest("form");
+        const panel = await screen.findByRole("region", {
             name: "Remember postcodes on this device",
         });
-        expect(form.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(form?.nextElementSibling).toBe(panel);
+    });
+
+    it("puts the panel straight under the form after a not found answer too", async () => {
+        checkPostcode.mockResolvedValue(outcome({ state: "notFound" }));
+        window.location.hash = "#postcode=NB9%209ZZ";
+        render(<AreaCheck registry={registry} samples={samples} />);
+        await screen.findAllByText("We couldn't find that postcode");
+        const form = screen.getByLabelText("Postcode").closest("form");
+        const panel = screen.getByRole("region", { name: "Remember postcodes on this device" });
+        expect(form?.nextElementSibling).toBe(panel);
     });
 
     it("opens a listed postcode on the same page when the address fragment changes (RECENT-06)", async () => {

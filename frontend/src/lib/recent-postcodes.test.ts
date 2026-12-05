@@ -71,6 +71,18 @@ describe("readRecent", () => {
         expect(data.get(RECENT_KEY)).toBe(value);
     });
 
+    it("keeps one copy of a repeated postcode and at most five entries", () => {
+        const six = ["NB1 4XY", "NB2 1AA", "NB3 1AA", "NB4 1AA", "NB5 1AA", "NB6 1AA"];
+        const repeated = [
+            { postcode: "NB1 4XY", addedOn: TODAY },
+            ...six.map((postcode) => ({ postcode, addedOn: TODAY })),
+        ];
+        const state = readRecent(fake(body(repeated)).storage, TODAY);
+        expect(state.kind === "on" && state.entries.map((e) => e.postcode)).toEqual(
+            six.slice(0, 5),
+        );
+    });
+
     it("reads a list that is on", () => {
         const entries = [{ postcode: "NB7 1RR", addedOn: "2026-12-01" }];
         expect(readRecent(fake(body(entries)).storage, TODAY)).toEqual({ kind: "on", entries });
@@ -138,8 +150,28 @@ describe("turnOn, turnOff, clearRecent", () => {
 
     it("clearRecent leaves the key with no entries (RECENT-08)", () => {
         const { storage, data } = fake(body([{ postcode: "NB1 4XY", addedOn: "2026-12-01" }]));
-        expect(clearRecent(storage)).toEqual({ kind: "on", entries: [] });
+        expect(clearRecent(storage, TODAY)).toEqual({ kind: "on", entries: [] });
         expect(stored(data)).toEqual({ version: 1, entries: [] });
+    });
+
+    it("clearRecent in a stale tab does not bring the setting back after another tab turned it off (RECENT-09)", () => {
+        const { storage, data, spies } = fake();
+        expect(clearRecent(storage, TODAY)).toEqual({ kind: "off" });
+        expect(data.has(RECENT_KEY)).toBe(false);
+        expect(spies.setItem).not.toHaveBeenCalled();
+    });
+
+    it("clearRecent that cannot write removes the list and reads as off, as a reload would", () => {
+        const removeItem = vi.fn();
+        const storage = () => ({
+            getItem: () => body([{ postcode: "NB1 4XY", addedOn: TODAY }]),
+            setItem: () => {
+                throw new DOMException("full", "QuotaExceededError");
+            },
+            removeItem,
+        });
+        expect(clearRecent(storage, TODAY)).toEqual({ kind: "off" });
+        expect(removeItem).toHaveBeenCalledWith(RECENT_KEY);
     });
 
     it("turnOff removes the key (RECENT-09)", () => {
@@ -206,14 +238,17 @@ describe("addRecent", () => {
         expect(state.kind === "on" && state.entries[0]?.postcode).toBe("NB1 4XY");
     });
 
-    it("is unavailable when the write throws", () => {
+    it("keeps the list and the setting when the write throws, and removes nothing (a full disk must not turn the setting off)", () => {
+        const removeItem = vi.fn();
+        const kept = [{ postcode: "NB7 1RR", addedOn: TODAY }];
         const storage = () => ({
-            getItem: () => body([]),
+            getItem: () => body(kept),
             setItem: () => {
-                throw new Error("full");
+                throw new DOMException("full", "QuotaExceededError");
             },
-            removeItem: vi.fn(),
+            removeItem,
         });
-        expect(addRecent(storage, "NB1 4XY", TODAY)).toEqual({ kind: "unavailable" });
+        expect(addRecent(storage, "NB1 4XY", TODAY)).toEqual({ kind: "on", entries: kept });
+        expect(removeItem).not.toHaveBeenCalled();
     });
 });

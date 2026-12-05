@@ -6,6 +6,7 @@ import {
     clearRecent,
     localToday,
     readRecent,
+    RECENT_KEY,
     turnOff as storeTurnOff,
     turnOn as storeTurnOn,
     type RecentState,
@@ -42,15 +43,28 @@ function createStore(options: Options) {
     return {
         subscribe(listener: () => void) {
             listeners.add(listener);
-            return () => void listeners.delete(listener);
+            // Another tab changed the list or the setting: read it again (the `storage` event fires in the other tabs only).
+            const onStorage = (event: StorageEvent) => {
+                if (event.key !== null && event.key !== RECENT_KEY) return;
+                set(readRecent(storage, today()));
+            };
+            window.addEventListener("storage", onStorage);
+            return () => {
+                listeners.delete(listener);
+                window.removeEventListener("storage", onStorage);
+            };
         },
         getSnapshot(): Snapshot {
+            // The first read can drop entries past 12 months from a list that exists (RECENT-14): the one write a page load may make.
             snapshot ??= { state: readRecent(storage, today()), cleared: false };
             return snapshot;
         },
         turnOn: () => set(storeTurnOn(storage)),
         turnOff: () => set(storeTurnOff(storage)),
-        clear: () => set(clearRecent(storage), true),
+        clear: () => {
+            const next = clearRecent(storage, today());
+            set(next, next.kind === "on");
+        },
         add: (postcode: string) => set(addRecent(storage, postcode, today())),
     };
 }

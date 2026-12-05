@@ -152,6 +152,15 @@ export function AreaCheck({
         />
     );
 
+    // The panel sits straight under the form (RECENT-02); a found result has no form, so it comes last there.
+    const panel = <RecentPostcodes recent={recent} />;
+    const formWithPanel = (
+        <>
+            {form}
+            {panel}
+        </>
+    );
+
     return (
         <div className="flex flex-col gap-5">
             <p role="status" className="sr-only">
@@ -159,10 +168,9 @@ export function AreaCheck({
             </p>
             {ready ? (
                 <div ref={body} className="flex flex-col gap-5">
-                    {renderState(state, { registry, online, retry, form })}
+                    {renderState(state, { registry, online, retry, form: formWithPanel, panel })}
                 </div>
             ) : null}
-            <RecentPostcodes recent={recent} />
         </div>
     );
 }
@@ -174,9 +182,10 @@ function renderState(
         online: boolean;
         retry: () => void;
         form: React.ReactNode;
+        panel: React.ReactNode;
     },
 ) {
-    const { registry, online, retry, form } = parts;
+    const { registry, online, retry, form, panel } = parts;
     switch (state.kind) {
         case "idle":
         case "invalid":
@@ -290,6 +299,7 @@ function renderState(
                             </li>
                         ))}
                     </ul>
+                    {panel}
                 </>
             );
     }

@@ -44,9 +44,10 @@ function parse(raw: string): RecentEntry[] | null {
         const { postcode, addedOn } = entry as { postcode?: unknown; addedOn?: unknown };
         if (typeof postcode !== "string" || !isCompletePostcode(postcode)) return null;
         if (typeof addedOn !== "string" || !DATE.test(addedOn)) return null;
-        kept.push({ postcode, addedOn });
+        // A hand-edited or damaged value cannot show a postcode twice or more than five.
+        if (!kept.some((entry) => entry.postcode === postcode)) kept.push({ postcode, addedOn });
     }
-    return kept;
+    return kept.slice(0, MAX_RECENT);
 }
 
 const serialise = (entries: readonly RecentEntry[]) => JSON.stringify({ version: 1, entries });
@@ -58,33 +59,26 @@ function read(store: StorageLike, today: string): RecentState {
     if (parsed === null) return { kind: "off" };
     const since = keptSince(today);
     const entries = parsed.filter((entry) => entry.addedOn >= since);
-    if (entries.length !== parsed.length) store.setItem(RECENT_KEY, serialise(entries));
-    return { kind: "on", entries };
-}
-
-function write(store: StorageLike, entries: readonly RecentEntry[]): RecentState {
-    const text = serialise(entries);
-    store.setItem(RECENT_KEY, text);
-    if (store.getItem(RECENT_KEY) !== text) {
-        store.removeItem(RECENT_KEY);
-        return { kind: "unavailable" };
+    // The one write a read can make: dropping entries past the 12 months from a list that already exists (RECENT-14). A browser that
+    // will not take it still reads fine, so a failure here is ignored.
+    if (entries.length !== parsed.length) {
+        try {
+            store.setItem(RECENT_KEY, serialise(entries));
+        } catch {
+            // The older entries are still dropped from what is shown.
+        }
     }
     return { kind: "on", entries };
 }
 
-function guarded(
-    storage: () => StorageLike,
-    work: (store: StorageLike) => RecentState,
-): RecentState {
+/** Writes the list and reads it back. False when the browser would not keep it; the caller decides what that means. */
+function tryWrite(store: StorageLike, entries: readonly RecentEntry[]): boolean {
     try {
-        return work(storage());
+        const text = serialise(entries);
+        store.setItem(RECENT_KEY, text);
+        return store.getItem(RECENT_KEY) === text;
     } catch {
-        try {
-            storage().removeItem(RECENT_KEY);
-        } catch {
-            // Storage is not reachable at all: nothing was kept.
-        }
-        return { kind: "unavailable" };
+        return false;
     }
 }
 
@@ -97,7 +91,14 @@ export function readRecent(storage: () => StorageLike, today: string): RecentSta
 }
 
 export function turnOn(storage: () => StorageLike): RecentState {
-    return guarded(storage, (store) => write(store, []));
+    try {
+        const store = storage();
+        if (tryWrite(store, [])) return { kind: "on", entries: [] };
+        store.removeItem(RECENT_KEY);
+    } catch {
+        // Storage is not reachable at all: nothing was kept.
+    }
+    return { kind: "unavailable" };
 }
 
 export function turnOff(storage: () => StorageLike): RecentState {
@@ -109,17 +110,35 @@ export function turnOff(storage: () => StorageLike): RecentState {
     }
 }
 
-export function clearRecent(storage: () => StorageLike): RecentState {
-    return guarded(storage, (store) => write(store, []));
+/**
+ * Deletes the list but keeps the setting on. It reads the current state first and writes only when the setting is on: in a tab that
+ * has not heard that another tab turned it off, "Clear" must not create the key again (that would turn it on without consent,
+ * RECENT-09, decision 0014). A Clear the browser will not write deletes the key, so the result matches what a reload would read.
+ */
+export function clearRecent(storage: () => StorageLike, today: string): RecentState {
+    try {
+        const store = storage();
+        const state = read(store, today);
+        if (state.kind !== "on") return state;
+        if (tryWrite(store, [])) return { kind: "on", entries: [] };
+        store.removeItem(RECENT_KEY);
+        return { kind: "off" };
+    } catch {
+        return { kind: "unavailable" };
+    }
 }
 
-/** Adds a postcode, newest first, once, at most MAX_RECENT. Writes nothing while the setting is off (RECENT-01). */
+/**
+ * Adds a postcode, newest first, once, at most MAX_RECENT. Writes nothing while the setting is off (RECENT-01). If the browser will
+ * not keep the new list (a full disk), the earlier list and the setting stay as they were; only this postcode is not kept.
+ */
 export function addRecent(
     storage: () => StorageLike,
     postcode: string,
     today: string,
 ): RecentState {
-    return guarded(storage, (store) => {
+    try {
+        const store = storage();
         const state = read(store, today);
         if (state.kind !== "on") return state;
         const tidy = normalisePostcode(postcode);
@@ -131,6 +150,8 @@ export function addRecent(
             { postcode: tidy, addedOn: today },
             ...state.entries.filter((entry) => entry.postcode !== tidy),
         ].slice(0, MAX_RECENT);
-        return write(store, entries);
-    });
+        return tryWrite(store, entries) ? { kind: "on", entries } : state;
+    } catch {
+        return { kind: "unavailable" };
+    }
 }
