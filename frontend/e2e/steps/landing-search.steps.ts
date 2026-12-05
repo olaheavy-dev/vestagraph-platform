@@ -8,7 +8,7 @@ const BOX = "Postcode, town or city";
 const DESKTOP_MIN = 768;
 
 // Requests made after the postcode was typed, per page, for the "never in a request" check (Review Focus 1 and 2).
-const requestsAfterTyping = new WeakMap<Page, Request[]>();
+export const requestsAfterTyping = new WeakMap<Page, Request[]>();
 
 Given("the user is not signed in", async () => {
     // The pilot has no sign-in, so a visitor is never signed in; nothing to set up.
@@ -84,10 +84,12 @@ Then(
 );
 
 // LAND-03
+// The same step serves Check an area (AREA-03, AREA-15): there the field is labelled "Postcode".
 When("the user checks a complete postcode", async ({ page }) => {
     const seen: Request[] = [];
     requestsAfterTyping.set(page, seen);
-    const field = page.getByLabel(BOX, { exact: true });
+    const onArea = new URL(page.url()).pathname === "/area";
+    const field = page.getByLabel(onArea ? "Postcode" : BOX, { exact: true });
     // Listen before typing, so a request sent while the text is typed is caught too; the page itself was loaded already.
     page.on("request", (request) => seen.push(request));
     await field.fill(" nb1  4xy ");
@@ -102,7 +104,7 @@ Then(
         expect(url.pathname).toBe("/area");
         expect(url.hash).toBe("#postcode=NB1%204XY");
         expect(url.search).toBe("");
-        await expect(page.getByText("NB1 4XY")).toBeVisible();
+        await expect(page.getByText("NB1 4XY", { exact: true })).toBeVisible();
         // The fragment never reaches a server: no request after typing holds the postcode, in either case.
         // The URL, the body and every header (the Referer among them) are checked. headers() is what the browser sent so far (the
         // Referer is among them); allHeaders() waits for the response's extra information and can stall on a request still in flight.
@@ -114,8 +116,10 @@ Then(
 );
 
 // LAND-04
+// LAND-04 chooses a link; DISP-01 chooses the header's "Display" button (named "Display: theme and text size").
 When(/^the user chooses "([^"]+)"$/, async ({ page }, name: string) => {
-    await page.getByRole("link", { name, exact: true }).click();
+    if (name === "Display") await page.getByRole("button", { name: /^Display/ }).click();
+    else await page.getByRole("link", { name, exact: true }).click();
 });
 
 Then(

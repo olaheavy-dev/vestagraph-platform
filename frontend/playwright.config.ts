@@ -17,6 +17,12 @@ const BROWSER_SERVER = process.env.PLAYWRIGHT_BROWSER_SERVER;
 const FEATURES = [
     "../docs/specs/screens/01-landing.feature",
     "../docs/specs/pilot/public-pages.feature",
+    // Check an area (#153).
+    "../docs/specs/screens/14-check-an-area.feature",
+    "../docs/specs/pilot/area-glance.feature",
+    "../docs/specs/pilot/area-topics.feature",
+    "../docs/specs/pilot/area-share.feature",
+    "../docs/specs/pilot/area-display.feature",
 ];
 
 // Light and dark, at a phone's and a desktop's width.
