@@ -26,7 +26,7 @@ restore:
 	uv sync --locked --all-packages
 	@command -v pnpm >/dev/null || { echo "pnpm is missing: install pnpm 12 (https://pnpm.io/installation) and Node from .node-version"; exit 1; }
 	$(FRONTEND) install --frozen-lockfile
-	@if [ "$$E2E_DOCKER" = "1" ]; then echo "E2E_DOCKER=1: not downloading Chromium; the e2e tests use Playwright's Docker image."; elif [ -n "$$PLAYWRIGHT_CHROMIUM_EXECUTABLE" ]; then echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE is set: not downloading Chromium."; else $(FRONTEND) exec playwright install --only-shell chromium; fi
+	@if [ "$$E2E_DOCKER" = "1" ]; then echo "E2E_DOCKER=1: not downloading Chromium; the e2e tests use Playwright's Docker image."; else $(FRONTEND) exec playwright install --only-shell chromium; fi
 
 # OPTIONAL, not part of `check` (register line BE-23): a pip-format export of uv.lock, kept as the fallback in case dependency
 # review stops reading uv.lock. The 9 Nov 2026 proof (PRs #50, #51) showed it reads uv.lock directly;

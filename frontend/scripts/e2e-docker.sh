@@ -8,6 +8,10 @@
 # machine's loopback addresses to the browser, so it reaches the test server on 127.0.0.1.
 # Docs: https://playwright.dev/docs/docker (Remote connection) and
 # https://playwright.dev/docs/api/class-testoptions#test-options-connect-options
+#
+# Security: the browser server has no authentication, so it is published on this machine's loopback only; inside the
+# container it listens on all addresses, as Playwright's documented command does. The image is pinned by tag (the
+# installed @playwright/test version), not by digest: a local, opt-in path that CI never uses.
 # Arguments go to `playwright test`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,30 +20,40 @@ command -v docker >/dev/null || { echo "E2E_DOCKER=1 needs Docker, and docker is
 docker info >/dev/null 2>&1 || { echo "E2E_DOCKER=1 needs Docker, and the Docker daemon is not answering." >&2; exit 1; }
 
 # The server's version must match the installed @playwright/test, so the image tag follows it.
-version=$(pnpm exec playwright --version | awk '{print $2}')
+version=$(node -p "require('@playwright/test/package.json').version")
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected @playwright/test version: '${version}'." >&2; exit 1; }
 image="mcr.microsoft.com/playwright:v${version}-noble"
 
-container=$(docker run --detach --rm --init --ipc=host --user pwuser --workdir /home/pwuser \
-    --publish 127.0.0.1::3000 "$image" \
-    npx --yes "playwright@${version}" run-server --port 3000 --host 0.0.0.0)
-# Stops the container whether the tests pass, fail or are interrupted.
-trap 'docker stop --time 1 "$container" >/dev/null 2>&1 || true' EXIT
+# Not --rm, so an early exit keeps its logs; the trap removes the container whether the tests pass, fail or are
+# interrupted. The label lets a leftover (after a SIGKILL) be found with: docker ps -a --filter label=vestagraph-e2e
+container=""
+trap '[ -n "$container" ] && docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 
-port=$(docker port "$container" 3000/tcp | head -n 1 | sed 's/.*://')
+fail_server() {
+    echo "$1" >&2
+    docker logs "$container" 2>&1 | tail -20 >&2 || true
+    exit 1
+}
+
+container=$(docker run --detach --init --ipc=host --user pwuser --workdir /home/pwuser \
+    --label vestagraph-e2e=1 --publish 127.0.0.1::3000 "$image" \
+    npx --yes "playwright@${version}" run-server --port 3000 --host 0.0.0.0)
+
+running() { [ "$(docker container inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = "true" ]; }
+
+port=$(docker port "$container" 3000/tcp 2>/dev/null | head -n 1 | sed 's/.*://') || true
+[ -n "$port" ] || fail_server "The Playwright browser server in ${image} exited before it was ready."
+
 ready=""
 for _ in $(seq 180); do
-    if curl -fs -o /dev/null "http://127.0.0.1:${port}/"; then
+    if curl -fs -m 2 -o /dev/null "http://127.0.0.1:${port}/"; then
         ready=1
         break
     fi
-    docker container inspect "$container" >/dev/null 2>&1 || break
+    running || fail_server "The Playwright browser server in ${image} exited before it was ready."
     sleep 1
 done
-if [ -z "$ready" ]; then
-    echo "The Playwright browser server in ${image} did not start within 180 seconds." >&2
-    docker logs "$container" 2>&1 | tail -20 >&2 || true
-    exit 1
-fi
+[ -n "$ready" ] || fail_server "The Playwright browser server in ${image} did not answer within 180 seconds."
 
 pnpm exec bddgen
 PLAYWRIGHT_BROWSER_SERVER="ws://127.0.0.1:${port}/" pnpm exec playwright test "$@"
