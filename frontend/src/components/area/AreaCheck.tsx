@@ -7,6 +7,8 @@ import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { PostcodeForm } from "./PostcodeForm";
 import { ResultHeader } from "./ResultHeader";
 import { StateNotice } from "./StateNotice";
+import { RecentPostcodes } from "@/components/recent/RecentPostcodes";
+import { useRecentPostcodes } from "@/components/recent/useRecentPostcodes";
 import { TopicSkeletons } from "./TopicSkeletons";
 import { useAreaCheck, type CheckState } from "./useAreaCheck";
 import { useOnline } from "./useOnline";
@@ -105,7 +107,11 @@ export function AreaCheck({
         () => false,
     );
     const fragment = readFragment(hash);
-    const { state, retry } = useAreaCheck(fragment, samples, onFound);
+    const recent = useRecentPostcodes();
+    const { state, retry } = useAreaCheck(fragment, samples, (postcode) => {
+        recent.add(postcode);
+        onFound?.(postcode);
+    });
     const online = useOnline();
     // The message belongs to the fragment it was typed on: a new fragment clears it.
     const [typedInvalidAt, setTypedInvalidAt] = useState<string | null>(null);
@@ -156,6 +162,7 @@ export function AreaCheck({
                     {renderState(state, { registry, online, retry, form })}
                 </div>
             ) : null}
+            <RecentPostcodes recent={recent} />
         </div>
     );
 }

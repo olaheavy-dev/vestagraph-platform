@@ -12,7 +12,8 @@ export function RecentPostcodes({ recent }: { recent: RecentPostcodesApi }) {
     const { state, cleared } = recent;
     if (state === null) return null;
     return (
-        <section
+        <div
+            role="region"
             aria-labelledby="recent-postcodes-title"
             className="surface-card flex max-w-[540px] flex-col gap-2 p-4"
         >
@@ -94,6 +95,6 @@ export function RecentPostcodes({ recent }: { recent: RecentPostcodesApi }) {
                     </div>
                 </>
             )}
-        </section>
+        </div>
     );
 }

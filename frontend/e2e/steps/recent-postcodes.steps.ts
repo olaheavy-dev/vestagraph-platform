@@ -1,5 +1,6 @@
 import { expect, type Page, type Request } from "@playwright/test";
 import { Given, Then, When } from "../support/fixtures";
+import { sampleUnknownPostcode } from "../support/area-answers";
 
 // Recent postcodes on the landing (LAND-22 to LAND-24; the behaviour is RECENT-01 to RECENT-14). Each Given sets the browser up with an
 // init script, which runs before the page's own scripts on every load of the page.
@@ -170,4 +171,99 @@ Then("the postcode search works exactly as before", async ({ page }) => {
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await page.waitForURL(/\/area#postcode=NB1%204XY$/, { waitUntil: "commit" });
     expect(errors.get(page) ?? []).toEqual([]);
+});
+
+// RECENT-06 and RECENT-07: the list on the result page. The Givens seed the list once per tab (sessionStorage remembers it), so a later
+// "Turn off" or a reload does not bring the seeded list back.
+const SEED_ONCE = ({ key, postcodes }: { key: string; postcodes: string[] }) => {
+    if (window.sessionStorage.getItem("recent-seeded") !== null) return;
+    window.sessionStorage.setItem("recent-seeded", "1");
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    window.localStorage.setItem(
+        key,
+        JSON.stringify({
+            version: 1,
+            entries: postcodes.map((postcode) => ({ postcode, addedOn: today })),
+        }),
+    );
+};
+
+const storedPostcodes = (page: Page) =>
+    page.evaluate((key) => {
+        const raw = window.localStorage.getItem(key);
+        if (raw === null) return null;
+        return (JSON.parse(raw) as { entries: { postcode: string }[] }).entries.map(
+            (entry) => entry.postcode,
+        );
+    }, KEY);
+
+Given(/^the setting is on and "([^"]+)" is on the list$/, async ({ page }, postcode: string) => {
+    watch(page);
+    await page.addInitScript(SEED_ONCE, { key: KEY, postcodes: [postcode] });
+});
+
+Given("the setting is on", async ({ page }) => {
+    watch(page);
+    await page.addInitScript(SEED_ONCE, { key: KEY, postcodes: [] });
+});
+
+When(/^the visitor chooses "([^"]+)"$/, async ({ page }, postcode: string) => {
+    // From a result page, so the listed link changes the address fragment while the page stays loaded.
+    await page.goto("/area#sample");
+    await expect(page.getByRole("heading", { level: 2, name: "NB1 4XY" })).toBeVisible();
+    await page.getByRole("link", { name: `Open the result for ${postcode}` }).click();
+});
+
+Then(
+    /^the result for "([^"]+)" opens as a typed search would \(SHARE-06\), with the postcode after the "#" only$/,
+    async ({ page }, postcode: string) => {
+        await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+        await expect(page).toHaveURL(new RegExp(`/area#postcode=${encodeURIComponent(postcode)}$`));
+        expect(new URL(page.url()).search).toBe("");
+    },
+);
+
+Then("the list is read from the browser, not asked of a server", async ({ page, areaApi }) => {
+    const sent = requests.get(page) ?? [];
+    expect(sent.filter((request) => new URL(request.url()).pathname.startsWith("/api"))).toEqual(
+        [],
+    );
+    expect(areaApi.calls).toEqual([]);
+});
+
+When(
+    /^the visitor checks "([^"]+)" and opens a shared link holding another postcode$/,
+    async ({ page }, postcode: string) => {
+        await page.goto(`/area#postcode=${encodeURIComponent(postcode)}`);
+        await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+        // A shared link is a fresh page load with the fragment, not a change on the same page.
+        await page.goto("about:blank");
+        await page.goto("/area#postcode=NB7%201RR");
+        await expect(page.getByRole("heading", { level: 2, name: "NB7 1RR" })).toBeVisible();
+    },
+);
+
+Then(
+    /^each postcode is added once, newest first, and a postcode that is not found or outside England is not added \(agent's call, open to the founder: a postcode with no result is not worth opening again\)$/,
+    async ({ page, areaApi }) => {
+        await expect.poll(() => storedPostcodes(page)).toEqual(["NB7 1RR", "NB1 4XY"]);
+        // A postcode the sample data lists as unknown is not found: the list does not change.
+        await page.goto("about:blank");
+        await page.goto(`/area#postcode=${encodeURIComponent(sampleUnknownPostcode())}`);
+        await expect(page.getByText("We couldn't find that postcode").first()).toBeVisible();
+        expect(await storedPostcodes(page)).toEqual(["NB7 1RR", "NB1 4XY"]);
+        expect(areaApi.calls).toEqual([]);
+    },
+);
+
+Then(/^with the setting off none of these is kept \(RECENT-01\)$/, async ({ page }) => {
+    // Turn it off (the list and the key are deleted), then open a result again: nothing comes back.
+    await page.getByRole("button", { name: "Turn off", exact: true }).click();
+    expect(await storedPostcodes(page)).toBeNull();
+    await page.goto("about:blank");
+    await page.goto("/area#postcode=NB7%201RR");
+    await expect(page.getByRole("heading", { level: 2, name: "NB7 1RR" })).toBeVisible();
+    expect(await storedPostcodes(page)).toBeNull();
 });

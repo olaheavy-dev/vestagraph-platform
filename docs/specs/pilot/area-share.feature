@@ -110,9 +110,10 @@ Feature: Share a link and Recent postcodes (on an area result, compare and the l
     And the list is read from the browser, not asked of a server
 
   @ui
-  Scenario: RECENT-07 postcodes checked, entered on compare or opened from a shared link are added while it is on
+  Scenario: RECENT-07 postcodes checked or opened from a shared link are added while it is on
+    # 5 Dec 2026 (ticket C1): the part of this scenario that enters postcodes on compare waits for the compare ticket (there is no compare page yet), so it is not in the steps below; the title and the Given keep the ID.
     Given the setting is on
-    When the visitor checks "NB1 4XY", compares "NB1 4XY" with "NB7 1RR" and opens a shared link holding another postcode
+    When the visitor checks "NB1 4XY" and opens a shared link holding another postcode
     Then each postcode is added once, newest first, and a postcode that is not found or outside England is not added (agent's call, open to the founder: a postcode with no result is not worth opening again)
     And with the setting off none of these is kept (RECENT-01)
 

@@ -124,6 +124,9 @@ export function addRecent(
         if (state.kind !== "on") return state;
         const tidy = normalisePostcode(postcode);
         if (!isCompletePostcode(tidy)) return state;
+        // A repeat of the top postcode on the same day changes nothing (onFound may fire again on a retry or Back).
+        const top = state.entries[0];
+        if (top?.postcode === tidy && top.addedOn === today) return state;
         const entries = [
             { postcode: tidy, addedOn: today },
             ...state.entries.filter((entry) => entry.postcode !== tidy),

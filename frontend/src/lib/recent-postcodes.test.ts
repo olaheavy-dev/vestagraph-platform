@@ -193,6 +193,13 @@ describe("addRecent", () => {
         ]);
     });
 
+    it("does not write again for a postcode already at the top on the same day (RECENT-07)", () => {
+        const { storage, spies } = fake(body([{ postcode: "NB1 4XY", addedOn: TODAY }]));
+        const state = addRecent(storage, "NB1 4XY", TODAY);
+        expect(state).toEqual({ kind: "on", entries: [{ postcode: "NB1 4XY", addedOn: TODAY }] });
+        expect(spies.setItem).not.toHaveBeenCalled();
+    });
+
     it("normalises the postcode before keeping it", () => {
         const { storage } = fake(body([]));
         const state = addRecent(storage, "nb1  4xy", TODAY);
