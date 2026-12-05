@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Placeholder } from "@/components/Placeholder";
 import { PLACEHOLDERS } from "@/lib/placeholders";
 import { ArrowLink } from "@/components/layout/ArrowLink";
 import { InnerPage } from "@/components/layout/InnerPage";
+
+export const metadata: Metadata = { title: "Privacy notice" };
 
 // Privacy notice (PRIV-01 to PRIV-21, docs/specs/pilot/public-pages.feature). Static text, no figures. Every sentence is the
 // scenarios' "it says" clause in plain wording, approved in copy review 3. The board's touches are added (founder, 30 Nov 2026,
