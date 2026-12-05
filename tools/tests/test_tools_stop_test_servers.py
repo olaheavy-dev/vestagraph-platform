@@ -1,5 +1,7 @@
 """Tests for tools/stop_test_servers.py: which processes it may stop (register line WW-27)."""
 
+import subprocess
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -99,3 +101,42 @@ def test_protected_pids_contains_own_pid_and_parent() -> None:
     pids = stop_test_servers.protected_pids()
     assert os.getpid() in pids
     assert os.getppid() in pids
+
+
+def _fake_docker(
+    ps_out: str = "", ps_code: int = 0, rm_calls: list[list[str]] | None = None
+) -> Callable[..., subprocess.CompletedProcess[str]]:
+
+    def run(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        if command[:2] == ["docker", "ps"]:
+            assert command == ["docker", "ps", "-aq", "--filter", "label=vestagraph-e2e=1"]
+            return subprocess.CompletedProcess(command, ps_code, ps_out, "")
+        if rm_calls is not None:
+            rm_calls.append(command)
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    return run
+
+
+def test_remove_e2e_containers_removes_each_labelled_container() -> None:
+    rm_calls: list[list[str]] = []
+    run = _fake_docker("abc123\ndef456\n", rm_calls=rm_calls)
+    assert stop_test_servers.remove_e2e_containers(run) == ["abc123", "def456"]
+    assert rm_calls == [["docker", "rm", "-f", "abc123", "def456"]]
+
+
+def test_remove_e2e_containers_none_found_removes_nothing() -> None:
+    rm_calls: list[list[str]] = []
+    assert stop_test_servers.remove_e2e_containers(_fake_docker("\n", rm_calls=rm_calls)) == []
+    assert rm_calls == []
+
+
+def test_remove_e2e_containers_docker_missing_is_not_an_error() -> None:
+    def run(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        raise FileNotFoundError
+
+    assert stop_test_servers.remove_e2e_containers(run) == []
+
+
+def test_remove_e2e_containers_daemon_not_answering_is_not_an_error() -> None:
+    assert stop_test_servers.remove_e2e_containers(_fake_docker("", ps_code=1)) == []
