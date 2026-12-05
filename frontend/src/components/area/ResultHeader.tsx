@@ -1,11 +1,13 @@
 import type { Found } from "@/lib/area/types";
+import { ShareButton } from "./ShareButton";
 
 const NATION_NAMES: { [nation in Found["nation"]]: string } = { england: "England" };
 
 /**
- * The header of a found result (B1 version): the postcode, the place line (the answer's nation, and the made-up town of a sample) and,
- * for a sample, the "Sample data: a made-up town" label (LAND-04, FE-46, FE-105), with the way back to the form. The postcode keeps
- * to one line and takes focus when the result appears. B2 adds Share and the desktop place header.
+ * The header of a found result: the way back to the form, the postcode with Share beside it (SHARE-01), the place line (the answer's
+ * nation, and the made-up town of a sample) and, for a sample, the "Sample data: a made-up town" label (LAND-04, FE-46, FE-105). The
+ * postcode keeps to one line and takes focus when the result appears. There is no map and no Compare, Set priorities, Ask about this
+ * area or Print this batch (FE-105).
  */
 export function ResultHeader({
     postcode,
@@ -27,13 +29,16 @@ export function ResultHeader({
             >
                 ← Check another postcode
             </a>
-            <h2
-                tabIndex={-1}
-                data-state-heading=""
-                className="type-section whitespace-nowrap outline-none"
-            >
-                {postcode}
-            </h2>
+            <div className="flex items-start justify-between gap-3">
+                <h2
+                    tabIndex={-1}
+                    data-state-heading=""
+                    className="type-section whitespace-nowrap outline-none"
+                >
+                    {postcode}
+                </h2>
+                <ShareButton postcode={postcode} />
+            </div>
             <p className="type-body">
                 {placeName === null ? nationName : `${placeName} · ${nationName}`}
             </p>

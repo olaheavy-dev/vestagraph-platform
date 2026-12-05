@@ -1,0 +1,442 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import pilotTopics from "@/lib/generated/pilot-topics.json";
+import { sampleAnswer } from "@/lib/area/sample-answers";
+import type { Found, TopicRegistry } from "@/lib/area/types";
+import { resultView } from "@/lib/area/view";
+import { everySourceFailed } from "../../../e2e/support/every-source-failed";
+import { AreaResult } from "./AreaResult";
+
+const registry = pilotTopics as unknown as TopicRegistry;
+const STATUS_WORDS = /\b(cached|old|unavailable|fallback|live|stale|updated)\b/i;
+
+function foundAnswer(postcode: string): Found {
+    const answer = sampleAnswer(postcode);
+    if (answer?.state !== "found") throw new Error(`${postcode} is not found`);
+    return answer;
+}
+// The topic rows only (each row also holds lists of its own, so a plain "listitem" query would count them too).
+const topicRows = () =>
+    Array.from(
+        screen.getByRole("region", { name: "Topics" }).querySelector("ul")?.children ?? [],
+    ) as HTMLElement[];
+
+function draw(answer: Found, options: { phone?: boolean; sample?: boolean } = {}) {
+    // useIsPhone reads (min-width: 48rem): a stub that never matches is a phone, none at all is a desktop.
+    if (options.phone) {
+        window.matchMedia = ((query: string) => ({
+            matches: false,
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+        })) as unknown as typeof window.matchMedia;
+    } else {
+        // @ts-expect-error jsdom has no matchMedia: the desktop layout
+        delete window.matchMedia;
+    }
+    const view = resultView(answer, registry, {
+        sample: options.sample ?? true,
+        placeName: "Northbridge (synthetic)",
+    });
+    return render(<AreaResult view={view} nation="england" />);
+}
+
+describe("AreaResult: At a glance", () => {
+    afterEach(() => {
+        // @ts-expect-error back to jsdom's default
+        delete window.matchMedia;
+    });
+
+    it("quotes NB7 1RR's counts and coverage line from the answer, on desktop (AREA-40)", () => {
+        draw(foundAnswer("NB7 1RR"));
+        const glance = screen.getByRole("region", { name: "At a glance" });
+        expect(within(glance).getByRole("button", { name: /12 found/ })).toBeInTheDocument();
+        expect(
+            within(glance).getByRole("button", { name: /Not known: 3 topics/ }),
+        ).toBeInTheDocument();
+        expect(
+            within(glance).getByRole("button", { name: /Questions to ask: 11/ }),
+        ).toBeInTheDocument();
+        expect(glance).toHaveTextContent(
+            "12 of 15 topics returned facts. Topics we don't cover yet are listed at the end, with official links.",
+        );
+        // "Things to check in person" shows no count (FE-41).
+        expect(
+            within(glance).getByRole("button", { name: /Things to check in person/ }),
+        ).toBeInTheDocument();
+    });
+
+    it("says None to list for a zero count and gives it no link (GLANCE-10)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const glance = screen.getByRole("region", { name: "At a glance" });
+        expect(glance).toHaveTextContent("Not known: 0 topics. None to list");
+        expect(within(glance).queryByRole("button", { name: /Not known/ })).toBeNull();
+        expect(within(glance).queryByRole("link", { name: /Not known/ })).toBeNull();
+    });
+
+    it("says None to list for a zero count on a phone too, with no link", () => {
+        draw(foundAnswer("NB1 4XY"), { phone: true });
+        const glance = screen.getByRole("region", { name: "At a glance" });
+        expect(glance).toHaveTextContent("None to list");
+        expect(
+            within(glance)
+                .getAllByRole("button")
+                .map((b) => b.textContent),
+        ).toEqual(["See them →", "See them →", "Things to check in person →"]);
+    });
+
+    it("shows the four desktop figures with name, level and source stamp from the records (AREA-39)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const glance = screen.getByRole("region", { name: "At a glance" });
+        const items = within(glance).getAllByRole("listitem");
+        expect(items).toHaveLength(4);
+        expect(items[0]).toHaveTextContent(
+            "Nearest bus stop120 mMill Court bus stopFrom the postcode centreNaPTAN",
+        );
+        expect(items[1]).toHaveTextContent("900 m");
+        expect(items[2]).toHaveTextContent("650 mMill Lane medical centre");
+        expect(items[3]).toHaveTextContent("450 mMillbrook Primary School");
+        expect(
+            within(items[0] as HTMLElement).getByRole("link", {
+                name: "NaPTAN, opens the official source",
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it("says Not known for a slot with no record, never a zero", () => {
+        draw(foundAnswer("NB7 1RR"));
+        const items = within(screen.getByRole("region", { name: "At a glance" })).getAllByRole(
+            "listitem",
+        );
+        expect(items[1]).toHaveTextContent("Railway stationNot known");
+        expect(items[1]?.textContent).not.toMatch(/\b0\b/);
+    });
+});
+
+describe("AreaResult: the lists a count opens", () => {
+    afterEach(() => {
+        // @ts-expect-error back to jsdom's default
+        delete window.matchMedia;
+    });
+
+    it("shows the registry's reviewed list per counted topic, without the Family view (GLANCE-08)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        fireEvent.click(screen.getByRole("button", { name: /Things to check in person/ }));
+        const list = screen.getByRole("region", { name: "Things to check in person" });
+        for (const topic of registry.topics.filter((entry) => entry.counted)) {
+            expect(within(list).getByRole("heading", { name: topic.name })).toBeInTheDocument();
+            for (const item of topic.checkInPerson ?? []) expect(list).toHaveTextContent(item);
+        }
+        expect(within(list).queryByRole("heading", { name: "Family view" })).toBeNull();
+        expect(within(list).queryByRole("heading", { name: "Noise" })).toBeNull();
+        expect(list.contains(document.activeElement)).toBe(true);
+    });
+
+    it("closes with Close", () => {
+        draw(foundAnswer("NB1 4XY"));
+        fireEvent.click(screen.getByRole("button", { name: /Questions to ask: 1/ }));
+        expect(screen.getByRole("region", { name: "Questions to ask" })).toHaveTextContent(
+            "Which childcare provider",
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        expect(screen.queryByRole("region", { name: "Questions to ask" })).toBeNull();
+    });
+});
+
+describe("AreaResult: the jump row (AREA-41)", () => {
+    afterEach(() => {
+        // @ts-expect-error back to jsdom's default
+        delete window.matchMedia;
+    });
+
+    it("lists Questions to ask and Check in person first, every topic in registry order, then Not yet covered here", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const nav = screen.getByRole("navigation", { name: "Jump to" });
+        const labels = within(nav)
+            .getAllByRole("link")
+            .map((link) => link.textContent);
+        const topicNames = registry.topics
+            .filter((topic) => topic.kind !== "route-only")
+            .map((topic) => topic.name);
+        expect(labels).toEqual([
+            "Questions to ask",
+            "Check in person",
+            ...topicNames,
+            "Not yet covered here",
+        ]);
+        expect(topicNames).toContain("Family view");
+    });
+
+    it("moves focus to the topic's heading when one is chosen", () => {
+        draw(foundAnswer("NB1 4XY"));
+        Element.prototype.scrollIntoView = vi.fn();
+        fireEvent.click(
+            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
+                name: "Schools",
+            }),
+        );
+        expect(document.activeElement?.textContent).toBe("Schools");
+        expect(document.activeElement?.closest("li")?.id).toBe("topic-schools");
+    });
+
+    it("moves focus to the Not yet covered here heading", () => {
+        draw(foundAnswer("NB1 4XY"));
+        Element.prototype.scrollIntoView = vi.fn();
+        fireEvent.click(
+            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
+                name: "Not yet covered here",
+            }),
+        );
+        expect(document.activeElement).toBe(
+            screen.getByRole("heading", { name: "Not yet covered here" }),
+        );
+    });
+
+    it("is not drawn on a phone", () => {
+        draw(foundAnswer("NB1 4XY"), { phone: true });
+        expect(screen.queryByRole("navigation", { name: "Jump to" })).toBeNull();
+    });
+});
+
+describe("AreaResult: rows, stamps and links", () => {
+    it("draws every shown topic as a row in registry order, with no commute row", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const rows = topicRows();
+        const headings = rows.map(
+            (row) => within(row).getByRole("heading", { level: 3 }).textContent,
+        );
+        expect(headings).toEqual(
+            registry.topics
+                .filter((topic) => topic.kind !== "route-only")
+                .map((topic) => topic.name),
+        );
+        expect(screen.queryByText(/commute/i)).toBeNull();
+    });
+
+    it("makes every stamp a link with an arrow, or plain text when there is no page, with no status word or date", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const topics = screen.getByRole("region", { name: "Topics" });
+        const links = within(topics).getAllByRole("link", { name: /opens the official source/ });
+        expect(links.length).toBeGreaterThan(10);
+        for (const link of links) {
+            expect(link).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
+            expect(link).toHaveAttribute("rel", expect.stringContaining("noreferrer"));
+            expect(link.textContent).toMatch(/↗$/);
+            expect(link.textContent).not.toMatch(STATUS_WORDS);
+            expect(link.textContent).not.toMatch(/\d{4}/);
+        }
+        // Ofcom has no recorded page: its name shows with no link and no arrow.
+        const ofcom = within(topics).getByText("Ofcom");
+        expect(ofcom.closest("a")).toBeNull();
+        expect(ofcom.parentElement?.textContent).not.toContain("↗");
+    });
+
+    it("gives every outbound link noreferrer and a new tab", () => {
+        const { container } = draw(foundAnswer("NB1 4XY"));
+        const outbound = [...container.querySelectorAll<HTMLAnchorElement>("a[href^='http']")];
+        expect(outbound.length).toBeGreaterThan(10);
+        for (const link of outbound) {
+            expect(link.rel, link.href).toContain("noreferrer");
+            expect(link.target).toBe("_blank");
+        }
+    });
+
+    it("carries the postcode only in the Google Maps link, which says Google will see it (AREA-18)", () => {
+        const { container } = draw(foundAnswer("NB1 4XY"));
+        const withPostcode = [...container.querySelectorAll<HTMLAnchorElement>("a[href]")].filter(
+            (a) => /NB1(%20|\+| )4XY/i.test(a.href),
+        );
+        expect(withPostcode.map((a) => a.textContent)).toEqual(["Open in Google Maps ↗"]);
+        expect(screen.getByText("Google will see this postcode")).toBeInTheDocument();
+        expect(screen.queryByText(/Satellite/)).toBeNull();
+    });
+
+    it("shows the flood link row first and the long-term row after it, with no status (AREA-14, AREA-21)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const row = document.getElementById("topic-flood") as HTMLElement;
+        expect(row).toHaveTextContent(
+            "Flood warnings change hour by hour, so we don't keep a copy.",
+        );
+        const links = within(row)
+            .getAllByRole("link")
+            .map((link) => link.textContent);
+        expect(links.indexOf("Check GOV.UK flood warnings ↗")).toBeGreaterThanOrEqual(0);
+        expect(links.indexOf("Check GOV.UK flood warnings ↗")).toBeLessThan(
+            links.indexOf("Check your long-term flood risk (gov.uk) ↗"),
+        );
+        expect(
+            within(row).getByRole("link", { name: "Check GOV.UK flood warnings ↗" }),
+        ).toHaveAttribute("href", "https://check-for-flooding.service.gov.uk/");
+        expect(row.textContent).not.toMatch(/\b(clear|safe|live|no warnings)\b/i);
+    });
+});
+
+describe("AreaResult: Not yet covered here (TOPIC-12, TOPIC-37, TOPIC-41)", () => {
+    it("lists the route-only topics with their official links and no facts", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const section = screen.getByRole("region", { name: "Not yet covered here" });
+        expect(section).toHaveTextContent(
+            "We haven't checked these for this postcode. Each one says what it is and links to the official place to check.",
+        );
+        expect(
+            within(section)
+                .getAllByRole("heading", { level: 3 })
+                .map((h) => h.textContent),
+        ).toEqual([
+            "Council tax band of a home",
+            "Energy certificate of a home",
+            "Mobile by network",
+            "Noise",
+            "Ground and mining",
+        ]);
+        expect(
+            within(section).getByRole("link", { name: "Check an energy certificate" }),
+        ).toHaveAttribute("href", "/energy-certificate");
+        expect(
+            within(section).getByRole("link", { name: "Find an energy certificate (gov.uk) ↗" }),
+        ).toBeInTheDocument();
+        expect(
+            within(section).getByRole("link", { name: "Ofcom's coverage checker ↗" }),
+        ).toBeInTheDocument();
+        expect(within(section).getAllByText("Check this: we haven't checked it")).toHaveLength(4);
+        expect(within(section).getByText("Check this for a home")).toBeInTheDocument();
+        expect(section.textContent).not.toMatch(/\b(safe|verified|approved|clear)\b/i);
+        // No figure, count or status for the postcode on the topics that hold none (the noise sentence names its 2021 model year).
+        for (const name of [
+            "Council tax band of a home",
+            "Energy certificate of a home",
+            "Mobile by network",
+            "Ground and mining",
+        ]) {
+            expect(
+                within(section).getByRole("heading", { name }).closest("li")?.textContent,
+            ).not.toMatch(/\d/);
+        }
+    });
+
+    it("never sends the postcode to the energy certificate page", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const link = screen.getByRole("link", { name: "Check an energy certificate" });
+        expect(link.getAttribute("href")).toBe("/energy-certificate");
+    });
+});
+
+describe("AreaResult: gaps (AREA-07, AREA-47)", () => {
+    it("lists NB7 1RR's gaps in their own words and keeps the rest", () => {
+        draw(foundAnswer("NB7 1RR"));
+        const gaps = screen.getByRole("region", { name: "Gaps on this page" });
+        expect(gaps).toHaveTextContent(
+            "RadonNot known right nowWe don't hold a current copy of this source.",
+        );
+        expect(gaps).toHaveTextContent(
+            "No broadband coverage figure for this postcode in this source",
+        );
+        expect(within(gaps).getAllByText("Housing affordability")).toHaveLength(2);
+        expect(gaps).toHaveTextContent("No affordability ratio for this area in this source");
+        expect(gaps).toHaveTextContent("No average private rent for this area in this source");
+        expect(gaps).toHaveTextContent("This is not the same as no flood risk.");
+        // The other topics still show.
+        expect(screen.getByRole("heading", { name: "Schools" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Try again/ })).toBeNull();
+    });
+
+    it("has no Gaps on this page when the only gap is drawn under its row", () => {
+        draw(foundAnswer("NB1 4XY"));
+        expect(screen.queryByRole("region", { name: "Gaps on this page" })).toBeNull();
+        expect(document.getElementById("topic-everyday-places")).toHaveTextContent(
+            "Childcare: no record in this source",
+        );
+    });
+});
+
+describe("AreaResult: every source unavailable (AREA-31, AREA-34)", () => {
+    it("keeps every row, each saying Not known right now, with one line to About the data and no Try again", () => {
+        draw(everySourceFailed(foundAnswer("NB7 1RR"), "NB2 2AA"), { sample: false });
+        expect(screen.getByText("We can't reach our stored copies right now")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "About the data" })).toHaveAttribute(
+            "href",
+            "/about-the-data",
+        );
+        expect(screen.queryByRole("button", { name: /Try again/i })).toBeNull();
+        const rows = topicRows();
+        expect(rows).toHaveLength(
+            registry.topics.filter((topic) => topic.kind !== "route-only").length,
+        );
+        for (const topic of registry.topics.filter((entry) => entry.counted)) {
+            expect(document.getElementById(`topic-${topic.key}`), topic.key).toHaveTextContent(
+                "Not known right now",
+            );
+        }
+        expect(screen.getByRole("region", { name: "At a glance" })).toHaveTextContent(
+            "0 of 15 topics returned facts",
+        );
+    });
+
+    it("shows no notice for the samples", () => {
+        draw(foundAnswer("NB7 1RR"));
+        expect(screen.queryByText("We can't reach our stored copies right now")).toBeNull();
+    });
+});
+
+describe("AreaResult: How we got this, Coming next and the right column", () => {
+    it("ends with How we got this: the note, a line per topic and the About the data link (AREA-27)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const how = screen.getByRole("region", { name: "How we got this" });
+        expect(how).toHaveTextContent("Distances are straight-line from the centre of NB1 4XY.");
+        expect(how).toHaveTextContent(
+            "named under each fact: Northbridge Central 003 and the Northbridge council area.",
+        );
+        expect(how).toHaveTextContent("The 1 km square around the postcode is the area for radon.");
+        expect(how).toHaveTextContent("Sample data: every place is a made-up example.");
+        expect(within(how).getAllByRole("listitem").length).toBeGreaterThanOrEqual(
+            registry.topics.length,
+        );
+        expect(within(how).getByRole("link", { name: /About the data →/ })).toHaveAttribute(
+            "href",
+            "/about-the-data",
+        );
+        expect(
+            within(how).getByRole("link", {
+                name: "Government road and rail noise mapping (gov.uk) ↗",
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it("says nothing about sample data for a real answer", () => {
+        draw(foundAnswer("NB1 4XY"), { sample: false });
+        expect(screen.getByRole("region", { name: "How we got this" })).not.toHaveTextContent(
+            "Sample data",
+        );
+    });
+
+    it("describes saving a home only in Coming next, with no button, link or field (AREA-11)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const panel = screen.getByRole("region", { name: "Coming next · not available yet" });
+        expect(within(panel).queryAllByRole("button")).toHaveLength(0);
+        expect(within(panel).queryAllByRole("link")).toHaveLength(0);
+        expect(within(panel).queryAllByRole("textbox")).toHaveLength(0);
+        expect(panel).toHaveTextContent(/saving a home/i);
+    });
+
+    it("lists places nearest first with distances from the engine and a walking time only where held", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const column = screen.getByRole("complementary", { name: "Places near this postcode" });
+        const items = within(column).getAllByRole("listitem");
+        expect(items[0]).toHaveTextContent("Mill Court bus stopBus stop · 120 m · 2 min walk");
+        expect(within(column).getByText("Northbridge Gurdwara").closest("li")).toHaveTextContent(
+            "1,300 m · Walking time not recorded",
+        );
+    });
+
+    it("offers no Compare, Set priorities, Ask about this area, Print or map (FE-105)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        for (const name of [
+            /Compare/,
+            /Set priorities/,
+            /Ask about this area/,
+            /\bPrint\b/,
+            /City Explorer/,
+        ]) {
+            expect(screen.queryByText(name)).toBeNull();
+        }
+    });
+});

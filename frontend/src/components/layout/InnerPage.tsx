@@ -29,6 +29,7 @@ export function InnerPage({
                 {back ? (
                     <Link
                         href="/"
+                        data-back-link=""
                         className="text-link inline-flex min-h-11 items-center self-start text-base font-medium md:text-[1.0625rem]"
                     >
                         ← Back to Vestagraph

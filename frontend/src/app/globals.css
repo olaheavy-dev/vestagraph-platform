@@ -316,6 +316,12 @@
         }
     }
 
+    /* A found Check an area result has its own way back ("← Check another postcode"), so the page's "← Back to Vestagraph" does not stack
+       above it (B1 visual review). The result marks itself with data-area-found. */
+    .inner-page:has([data-area-found]) [data-back-link] {
+        display: none;
+    }
+
     /* An inner page: a centred 720 px column, 32 px between parts, a divider above every section (board HW-1 to HW-4). */
     .inner-page > section {
         display: flex;
