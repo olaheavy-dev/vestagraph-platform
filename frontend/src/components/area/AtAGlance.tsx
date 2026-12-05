@@ -37,7 +37,9 @@ function Count({
         <div className="flex flex-col gap-0.5 rounded-(--border-radius-md) border border-(--color-divider) bg-(--color-bg-primary) p-3">
             <span className="text-secondary text-sm">{label}</span>
             <span className="flex items-baseline gap-1.5">
-                <span className="font-display text-3xl font-semibold tabular-nums">{count}</span>
+                <span className="font-display text-[1.75rem] font-semibold tabular-nums">
+                    {count}
+                </span>
                 {unit ? <span className="text-secondary text-sm">{unit}</span> : null}
             </span>
             {count === 0 ? (
@@ -90,11 +92,14 @@ export function AtAGlance({ view, open, onOpen }: Props) {
         <section
             id="at-a-glance"
             aria-labelledby="glance-heading"
-            className="surface-card flex flex-col gap-3 p-4"
+            className={`surface-card flex flex-col gap-3 ${phone ? "p-4" : "px-6 pt-5 pb-4"}`}
         >
-            <h2 id="glance-heading" tabIndex={-1} className="type-section outline-none">
-                At a glance
-            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 id="glance-heading" tabIndex={-1} className="type-section outline-none">
+                    At a glance
+                </h2>
+                {phone ? null : coverage}
+            </div>
             {phone ? (
                 <>
                     <div className="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-2">
@@ -132,8 +137,7 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                 </>
             ) : (
                 <>
-                    {coverage}
-                    <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                    <p className="text-secondary m-0 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
                         <CountLine
                             kind="found"
                             text={`${glance.found} found`}
@@ -161,14 +165,12 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                         {glance.figures.map((figure) => (
                             <li
                                 key={figure.slot}
-                                className="flex flex-col gap-0.5 rounded-(--border-radius-md) border border-(--color-divider) bg-(--color-bg-primary) p-3"
+                                className="flex flex-col gap-0.5 rounded-(--border-radius-md) border border-(--color-divider) bg-(--color-bg-primary) px-3.5 pt-3.5 pb-1"
                             >
                                 <span className="text-secondary text-sm">
                                     {SLOT_LABELS[figure.slot]}
                                 </span>
-                                <span className="font-display text-3xl font-semibold tabular-nums">
-                                    {figure.display ?? NOT_KNOWN}
-                                </span>
+                                <BigFigure display={figure.display} />
                                 {figure.name === null ? null : (
                                     <span className="text-sm font-medium">{figure.name}</span>
                                 )}
@@ -186,6 +188,23 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                 </>
             )}
         </section>
+    );
+}
+
+/** The engine's display distance as the board draws it: the number large and its unit ("m", "miles") small. Text only, nothing made. */
+function BigFigure({ display }: { display: string | null }) {
+    const parts = /^(.+) (m|miles)$/.exec(display ?? "");
+    return (
+        <span className="font-display text-[2.5rem] leading-[1.1] font-semibold tabular-nums">
+            {parts ? (
+                <>
+                    {parts[1]}{" "}
+                    <span className="text-secondary text-lg font-medium">{parts[2]}</span>
+                </>
+            ) : (
+                (display ?? NOT_KNOWN)
+            )}
+        </span>
     );
 }
 

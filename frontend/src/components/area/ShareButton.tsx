@@ -54,7 +54,7 @@ export function ShareButton({ postcode }: { postcode: string }) {
             <button
                 type="button"
                 onClick={() => void share()}
-                className="btn-quiet min-w-32 flex-none border-[1.5px] border-(--color-accent-primary) font-semibold"
+                className="btn-quiet min-w-32 flex-none border-[1.5px] border-(--color-accent-primary) px-4 text-base font-semibold"
             >
                 {state === "copied" ? "Link copied" : "Share"}
             </button>

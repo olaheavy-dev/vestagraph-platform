@@ -12,6 +12,8 @@ const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/privacy", status: 200, shell: true },
     { path: "/accessibility", status: 200, shell: true },
     { path: "/area", status: 200, shell: true },
+    // The result of the sample postcode (B2): axe, contrast and the 44 px targets run on the real layout; no request is made.
+    { path: "/area#sample", status: 200, shell: true },
     { path: "/about-the-data", status: 200, shell: true },
     { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },
     { path: "/chat", status: 200, shell: true },

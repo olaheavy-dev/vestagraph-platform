@@ -14,13 +14,17 @@ export function SourceStampLink({ stamp }: { stamp: SourceStamp }) {
     );
     if (stamp.url === null) {
         return (
-            <span className="text-secondary inline-flex min-h-11 items-center gap-1 text-xs font-medium">
+            <span
+                data-stamp=""
+                className="text-secondary inline-flex min-h-11 items-center gap-1 text-xs font-medium"
+            >
                 {body}
             </span>
         );
     }
     return (
         <a
+            data-stamp=""
             href={stamp.url}
             target="_blank"
             rel="noreferrer"
