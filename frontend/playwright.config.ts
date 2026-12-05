@@ -4,8 +4,10 @@ import { grepFor, IMPLEMENTED } from "./e2e/in-scope";
 
 const CI = Boolean(process.env.CI);
 const PORT = Number(process.env.E2E_PORT ?? 3100);
-// Local only: a sandbox that cannot download Playwright's Chromium points this at its own Chromium. CI never sets it.
-const CHROMIUM = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+// Set by scripts/e2e-docker.sh (`make frontend-e2e` with E2E_DOCKER=1, the agent sandbox; #476): Chromium runs in
+// Microsoft's Playwright image and the tests connect to it. "<loopback>" lets that browser reach the test server on
+// this machine's 127.0.0.1 (https://playwright.dev/docs/api/class-browsertype#browser-type-connect). CI never sets it.
+const BROWSER_SERVER = process.env.PLAYWRIGHT_BROWSER_SERVER;
 
 // The `@ui` scenarios of docs/specs, run with playwright-bdd against the production build (`next build`, then
 // the standalone server). The specification files are read in place and never edited. `make frontend-e2e` runs `bddgen` first,
@@ -32,7 +34,7 @@ export default defineConfig({
     use: {
         baseURL: `http://127.0.0.1:${PORT}`,
         trace: "retain-on-failure",
-        launchOptions: CHROMIUM ? { executablePath: CHROMIUM, args: ["--no-sandbox"] } : undefined,
+        connectOptions: BROWSER_SERVER ? { wsEndpoint: BROWSER_SERVER, exposeNetwork: "<loopback>" } : undefined,
     },
     projects: [
         ...VARIANTS.map(({ theme, width }) => ({

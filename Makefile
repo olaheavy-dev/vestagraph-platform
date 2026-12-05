@@ -26,7 +26,7 @@ restore:
 	uv sync --locked --all-packages
 	@command -v pnpm >/dev/null || { echo "pnpm is missing: install pnpm 12 (https://pnpm.io/installation) and Node from .node-version"; exit 1; }
 	$(FRONTEND) install --frozen-lockfile
-	@if [ -z "$$PLAYWRIGHT_CHROMIUM_EXECUTABLE" ]; then $(FRONTEND) exec playwright install --only-shell chromium; else echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE is set: not downloading Chromium."; fi
+	@if [ "$$E2E_DOCKER" = "1" ]; then echo "E2E_DOCKER=1: not downloading Chromium; the e2e tests use Playwright's Docker image."; elif [ -n "$$PLAYWRIGHT_CHROMIUM_EXECUTABLE" ]; then echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE is set: not downloading Chromium."; else $(FRONTEND) exec playwright install --only-shell chromium; fi
 
 # OPTIONAL, not part of `check` (register line BE-23): a pip-format export of uv.lock, kept as the fallback in case dependency
 # review stops reading uv.lock. The 9 Nov 2026 proof (PRs #50, #51) showed it reads uv.lock directly;
@@ -78,10 +78,11 @@ test: build
 
 # The in-scope @ui scenarios of docs/specs (playwright-bdd, frontend/e2e/in-scope.ts) and the plain Playwright tests, with axe, in four
 # projects (light and dark at 390 and 1440 px). `bddgen` writes the test files into frontend/.features-gen first; Playwright's web
-# server then runs `next build` and the standalone server, so this needs no earlier `make build`. No Docker and no screenshot
-# comparison here (pixels differ by machine; web app shell plan).
+# server then runs `next build` and the standalone server, so this needs no earlier `make build`. No screenshot comparison
+# here (pixels differ by machine; web app shell plan). With E2E_DOCKER=1 (set in the agent sandbox, never in CI) the browser
+# is Chromium from Playwright's Docker image (frontend/scripts/e2e-docker.sh, #476); otherwise the one `restore` downloads.
 frontend-e2e:
-	$(FRONTEND) e2e
+	@if [ "$$E2E_DOCKER" = "1" ]; then cd frontend && ./scripts/e2e-docker.sh; else $(FRONTEND) e2e; fi
 
 # Fails on leftover merge-conflict markers in tracked or untracked (not ignored) files (#372).
 conflict-check: restore
