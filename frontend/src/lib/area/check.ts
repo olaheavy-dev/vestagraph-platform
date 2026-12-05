@@ -33,14 +33,14 @@ export async function checkPostcode(
     { samples, signal, client = api, loadSamples = () => import("./sample-answers") }: Options,
 ): Promise<CheckOutcome> {
     if (samples.postcodes.includes(postcode)) {
-        const module = await loadSamples();
-        const answer = module.sampleAnswer(postcode);
+        const loaded = await loadSamples();
+        const answer = loaded.sampleAnswer(postcode);
         if (answer) {
             return {
                 kind: "answer",
                 answer,
                 sample: true,
-                placeName: module.samplePlaceName(postcode),
+                placeName: loaded.samplePlaceName(postcode),
             };
         }
     }

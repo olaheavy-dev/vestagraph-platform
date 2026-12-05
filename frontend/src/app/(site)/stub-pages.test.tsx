@@ -2,14 +2,12 @@ import { render, screen } from "@testing-library/react";
 import { PLACEHOLDERS } from "@/lib/placeholders";
 import AboutTheData from "./about-the-data/page";
 import UseInChatgptOrClaude from "./use-in-chatgpt-or-claude/page";
-import Area from "./area/page";
 import Chat from "./chat/page";
 import EnergyCertificate from "./energy-certificate/page";
 
 describe.each([
     ["About the data", AboutTheData],
     ["Use in ChatGPT or Claude", UseInChatgptOrClaude],
-    ["Check an area", Area],
     ["Ask about an area in the chat", Chat],
     ["Check an energy certificate", EnergyCertificate],
 ])("stub page %s", (title, Page) => {
