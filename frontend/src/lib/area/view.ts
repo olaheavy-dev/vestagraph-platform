@@ -487,7 +487,10 @@ export function resultView(
                     name: row.name,
                     stamps: row.stamps,
                     links: row.checkThis.map((item) => item.link),
-                    limits: limitsFor(shownTopics(registry).find((t) => t.key === row.key), records),
+                    limits: limitsFor(
+                        shownTopics(registry).find((t) => t.key === row.key),
+                        records,
+                    ),
                 })),
                 ...notYetCovered.map((row) => ({
                     topicKey: row.key,

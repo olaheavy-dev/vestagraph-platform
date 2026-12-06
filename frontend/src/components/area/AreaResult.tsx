@@ -20,20 +20,24 @@ import { TopicList } from "./TopicRow";
 /**
  * The found result (B2): the header with Share, At a glance, the jump row (desktop), one row per topic, the gaps, the topics we only
  * link to, the links that carry the postcode, How we got this and Coming next, with the places in a right column on a wide screen.
- * It draws a `ResultView`; every figure in it was quoted or selected by tested code. B3 passes `onOpenTopic` and `detail`; until then
- * rows are not buttons.
+ * It draws a `ResultView`; every figure in it was quoted or selected by tested code. B3: `onOpenTopic` makes each topic row (and each
+ * item of a count's list) open its topic; `detail` is the desktop panel that takes the right column's place, and `sheet` is the phone's
+ * bottom sheet. Without `onOpenTopic` the rows are not buttons.
  */
 export function AreaResult({
     view,
     nation,
     onOpenTopic,
     detail,
+    sheet,
     afterHeader,
 }: {
     view: ResultView;
     nation: Found["nation"];
-    onOpenTopic?: (key: string) => void;
+    onOpenTopic?: (key: string, opener: HTMLElement) => void;
     detail?: ReactNode;
+    /** The open topic as a bottom sheet (a phone, or a window too narrow for the right column). */
+    sheet?: ReactNode;
     /** Drawn right after the header (Recent postcodes, C1). */
     afterHeader?: ReactNode;
 }) {
@@ -99,6 +103,7 @@ export function AreaResult({
                         view={view}
                         onClose={() => setOpen(null)}
                         onJump={jump}
+                        {...(onOpenTopic ? { onOpenTopic } : {})}
                     />
                 )}
                 {phone ? null : <JumpRow view={view} onJump={jump} />}
@@ -116,6 +121,7 @@ export function AreaResult({
                     </div>
                 </div>
             </div>
+            {sheet}
         </div>
     );
 }

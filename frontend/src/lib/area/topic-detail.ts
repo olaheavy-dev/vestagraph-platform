@@ -71,7 +71,9 @@ const count = (value: unknown): string | undefined =>
 const orNotKnown = (value: string | undefined): string => value ?? NOT_KNOWN;
 const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 const list = (value: unknown): Values[] =>
-    Array.isArray(value) ? (value.filter((entry) => typeof entry === "object" && entry !== null) as Values[]) : [];
+    Array.isArray(value)
+        ? (value.filter((entry) => typeof entry === "object" && entry !== null) as Values[])
+        : [];
 
 /** A year or an edition: a number is shown as it is, never with a thousands comma. */
 const figure = (value: unknown): string | undefined =>
@@ -275,11 +277,13 @@ export function topicDetail(
                     ),
                 ]);
             case "bus-departures":
-                return group.filter((record) => !used.has(record.id)).map((record) =>
-                    nested(record, undefined, {
-                        lines: [tidy(record.label)],
-                    }),
-                );
+                return group
+                    .filter((record) => !used.has(record.id))
+                    .map((record) =>
+                        nested(record, undefined, {
+                            lines: [tidy(record.label)],
+                        }),
+                    );
             case "school":
                 return schoolFacts(group);
             case "school-inspection":
@@ -307,7 +311,10 @@ export function topicDetail(
                         const pence = values.pricePence;
                         const date = text(values.saleDate);
                         const tenure = text(values.tenure);
-                        const home = [tenure ? capital(tenure) : undefined, text(values.propertyType)]
+                        const home = [
+                            tenure ? capital(tenure) : undefined,
+                            text(values.propertyType),
+                        ]
                             .filter((word) => word !== undefined)
                             .join(" ");
                         const distance = distances.get(record.id)?.display;
@@ -399,7 +406,10 @@ export function topicDetail(
                     return base(record, {
                         rows: [
                             { label: "Standard", value: orNotKnown(text(values.standardName)) },
-                            { label: "Published figure", value: orNotKnown(text(values.publishedFigure)) },
+                            {
+                                label: "Published figure",
+                                value: orNotKnown(text(values.publishedFigure)),
+                            },
                             { label: "Edition", value: orNotKnown(text(values.edition)) },
                         ],
                     });
@@ -471,7 +481,10 @@ export function topicDetail(
                                 label: "Premises counted",
                                 value: premises ? capital(premises) : NOT_KNOWN,
                             },
-                            { label: "Snapshot", value: snapshot ? monthYear(snapshot) : NOT_KNOWN },
+                            {
+                                label: "Snapshot",
+                                value: snapshot ? monthYear(snapshot) : NOT_KNOWN,
+                            },
                         ],
                         limit: record.doesNotEstablish,
                     });
@@ -481,7 +494,10 @@ export function topicDetail(
                     const values = valuesOf(record);
                     return base(record, {
                         rows: [
-                            { label: "Radon potential", value: orNotKnown(text(values.classLabel)) },
+                            {
+                                label: "Radon potential",
+                                value: orNotKnown(text(values.classLabel)),
+                            },
                             { label: "Edition", value: orNotKnown(text(values.edition)) },
                         ],
                         limit: record.doesNotEstablish,

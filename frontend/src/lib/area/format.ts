@@ -79,7 +79,9 @@ export function plain(value: string): string {
  * "Sample data" label already says the figures are made up; a real answer carries none of these tags. Any other text is kept as written.
  */
 export function tidy(value: string): string {
-    return value.replace(/\s*\((synthetic|synthetic example|to confirm from the download)\)/g, "").trim();
+    return value
+        .replace(/\s*\((synthetic|synthetic example|to confirm from the download)\)/g, "")
+        .trim();
 }
 
 /** A recorded area name without the sample data's " (synthetic)" tag, which the "Sample data" label already says. */

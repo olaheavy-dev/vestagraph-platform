@@ -220,9 +220,7 @@ describe("topicDetail: Flood (TOPIC-08, TOPIC-17, TOPIC-18, TOPIC-25, TOPIC-50)"
 describe("topicDetail: Getting around (TOPIC-44)", () => {
     it("lists the stops nearest first, each bus stop's routes under it", () => {
         const detail = nb1("getting-around");
-        expect(detail.headline).toEqual([
-            "Bus stop 120 m · Railway station 900 m",
-        ]);
+        expect(detail.headline).toEqual(["Bus stop 120 m · Railway station 900 m"]);
         expect(ids(detail)).toEqual([
             "NB1-4XY-AREA-TRANSPORT-STOP-1",
             "NB1-4XY-AREA-BUS-DEPARTURES-1",

@@ -409,9 +409,9 @@ describe("resultView: the rest", () => {
         ]);
         // Other topics, and a topic with no recorded fact, add none.
         expect(limits("schools")).toEqual([]);
-        expect(
-            nb7().howWeGotThis.lines.find((line) => line.topicKey === "flood")?.limits,
-        ).toEqual([]);
+        expect(nb7().howWeGotThis.lines.find((line) => line.topicKey === "flood")?.limits).toEqual(
+            [],
+        );
     });
 
     it("reads the council from the result's records (open item 2)", () => {

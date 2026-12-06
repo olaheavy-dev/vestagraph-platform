@@ -8,9 +8,7 @@ describe("tidy", () => {
     });
     it("leaves other text as written", () => {
         expect(tidy("Rivers and sea")).toBe("Rivers and sea");
-        expect(tidy("Application (synthetic test text)")).toBe(
-            "Application (synthetic test text)",
-        );
+        expect(tidy("Application (synthetic test text)")).toBe("Application (synthetic test text)");
     });
 });
 
