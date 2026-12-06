@@ -573,10 +573,10 @@ Then(/^it names no company and no postal address \(none is decided\)$/, async ({
 const COLLECT = "What we collect and what we never collect";
 
 Then(
-    /^it says that what you type, a postcode or a place name, is only used to show your result, .+$/,
+    /^it says that the postcode you type is only used to show your result, .+$/,
     async ({ page }) => {
         await expectSentences(page, COLLECT, [
-            "What you type, a postcode or a place name, is only used to show your result.",
+            "The postcode you type is only used to show your result.",
             "It travels in the part of the link after the “#” or in the body of a request, never in a query string or an address that reaches a log.",
         ]);
     },
@@ -596,10 +596,10 @@ Then(
 );
 
 Then(
-    /^it says IP addresses are dropped or anonymised before logs are written \(0014\)$/,
+    /^it says IP addresses are dropped or anonymised before our own logs are written \(0014; .+\), so Cloudflare's own records are not claimed to be covered$/,
     async ({ page }) => {
         await expectSentences(page, COLLECT, [
-            "IP addresses are dropped or anonymised before logs are written.",
+            "IP addresses are dropped or anonymised before our own logs are written.",
         ]);
     },
 );
@@ -1050,11 +1050,28 @@ Then(
 );
 
 Then(
-    /^"Your rights" says you can ask for a copy of the data we hold about you, .+ within one month \(0069, rights that follow; 0063 design section 7\)$/,
+    /^"Your rights" says you can ask for a copy of the data we hold about you, to have it corrected or erased, .+ \(Article 13\(2\)\(b\); Article 12\(3\); 0069, rights that follow; 0063 design section 7\)$/,
     async ({ page }) => {
         await expectSentences(page, "Your rights", [
-            "You can ask for a copy of the data we hold about you, to have it erased, to have its use restricted, or to object to its use. We answer within one month.",
+            "You can ask for a copy of the data we hold about you, to have it corrected or erased, or to have its use restricted. We answer without undue delay and at the latest within one month. If a request is complex, the law may let us take longer, and we would tell you.",
         ]);
+    },
+);
+
+Then(
+    /^the right to object is in a paragraph of its own, led by "([^"]+)", apart from the other rights, .+ \(Article 21\(4\); .+\)$/,
+    async ({ page }, lead: string) => {
+        // Article 21(4): presented clearly and separately from any other information. The lead opens a paragraph that holds only this right.
+        const paragraph = privSection(page, "Your rights")
+            .locator("p", { has: page.locator("strong", { hasText: lead }) })
+            .first();
+        await expect(paragraph.locator("strong")).toHaveText(lead);
+        const text = ((await paragraph.innerText()) as string).replace(/\s+/g, " ");
+        expect(text).toBe(
+            `${lead} You can object to our use of your data, because we use it on legitimate interests. We will stop unless we can show compelling legitimate grounds that override your interests, rights and freedoms, or the use is for legal claims. To object, email privacy@vestagraph.co.uk.`,
+        );
+        // The other rights are not in that paragraph.
+        expect(text).not.toMatch(/erased|restricted|copy of the data/);
     },
 );
 
@@ -1068,9 +1085,18 @@ Then(
 );
 
 Then(
+    /^it says we do not use your data for profiling \(0069 assessment 1: .+\)$/,
+    async ({ page }) => {
+        await expectSentences(page, "Your rights", ["We do not use your data for profiling."]);
+    },
+);
+
+Then(
     /^it says you have the right to complain to the ICO and links "([^"]+)" to (https:\S+) \(founder copy review.*\)$/,
     async ({ page }, label: string, url: string) => {
-        await expectSentences(page, "Your rights", ["You have the right to complain to the ICO."]);
+        await expectSentences(page, "Your rights", [
+            "You have the right to complain to the ICO, using",
+        ]);
         await expect(
             privSection(page, "Your rights").getByRole("link", { name: label, exact: true }),
         ).toHaveAttribute("href", url);
@@ -1235,10 +1261,10 @@ When(
 );
 
 Then(
-    /^it names Cloudflare as the proxy for every request: .+ \(0046 note; 0060; 0069 assessment 1; Cloudflare customer DPA version 6\.4\)$/,
+    /^it opens with a line that the services below take part when you visit, .+ and it names Cloudflare as the proxy for every request: .+ \(0046 note; 0060; 0069 assessment 1; Cloudflare customer DPA version 6\.4\)$/,
     async ({ page }) => {
         await expectSentences(page, HOSTING, [
-            "These services handle your IP address and browser details when you visit:",
+            "These services take part when you visit:",
             "Cloudflare proxies every request to Vestagraph. It keeps its own request analytics, which hold IP addresses and no postcodes, for about 31 days. We never export or copy them. Cloudflare is a US company. Its customer data processing agreement relies on the UK extension to the EU-US Data Privacy Framework and, for UK data otherwise, on the EU standard clauses with the ICO’s UK Addendum.",
         ]);
     },
@@ -1276,7 +1302,7 @@ Then(
     async ({ page }) => {
         await expectSentences(page, HOSTING, [
             "Why, and on what basis. To deliver the pages and keep the site available and secure. This is on legitimate interests.",
-            "How long it is kept. Cloudflare keeps its analytics for about 31 days. Our app’s containers keep their logs by size, not by date: 3 files of 10 MB each, and the oldest lines are overwritten. Those logs hold no IP address or postcode.",
+            "How long it is kept. Cloudflare keeps its analytics for about 31 days. Our app’s containers keep their logs by size, not by date: 3 files of 10 MB each, and the oldest lines are overwritten. Those logs hold no IP address or postcode. Caddy’s own error log holds no IP address, web address or headers and has no size limit yet.",
         ]);
         await expect(privSection(page, HOSTING).locator("[data-placeholder]")).toHaveCount(0);
     },
@@ -1313,11 +1339,22 @@ Then(
 );
 
 Then(
-    /^it says a link you share keeps the postcode after the "#", which your browser does not send to a server \(SHARE-04, SHARE-05\)$/,
+    /^it says that when you open or copy the address of a result, the postcode is after the "#", which your browser does not send to a server \(SHARE-06: .+\)$/,
     async ({ page }) => {
         await expectSentences(page, AREA, [
-            "A link you share keeps the postcode after the “#”, which your browser does not send to a server.",
+            "When you open or copy the address of a result, the postcode is after the “#”, which your browser does not send to a server.",
         ]);
+    },
+);
+
+Then(
+    /^it says you do not have to type a postcode, and can try the sample postcodes instead \(Article 13\(2\)\(e\); FE-105\); .+$/,
+    async ({ page }) => {
+        await expectSentences(page, AREA, [
+            "You do not have to type a postcode: you can try the sample postcodes instead.",
+        ]);
+        // No statutory or contractual requirement is stated: no record decides one.
+        expect(await sectionText(page, AREA)).not.toMatch(/required|requirement|obliged|contract/i);
     },
 );
 
@@ -1397,6 +1434,9 @@ Then(
         const text = await sectionText(page, HOSTING);
         expect(text).toContain("about 31 days");
         expect(text).toContain("by size, not by date: 3 files of 10 MB each");
+        expect(text).toContain(
+            "Caddy’s own error log holds no IP address, web address or headers and has no size limit yet.",
+        );
         // Only the decided periods are named (rule 1): about 31 days, and the 3 files of 10 MB.
         const periods = [
             ...text.matchAll(/\b\d+[- ](?:days?|years?|months?|weeks?|hours?)\b/gi),

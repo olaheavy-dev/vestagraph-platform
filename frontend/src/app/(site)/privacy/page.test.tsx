@@ -47,6 +47,7 @@ describe("Privacy notice page", () => {
             ["Rate limits", ["Why, and on what basis.", "How long we keep it."]],
             ["Hosting and security", ["Why, and on what basis.", "How long it is kept."]],
             ["Contact", ["Why, and on what basis."]],
+            ["Your rights", ["Your right to object."]],
         ] as const) {
             const region = screen.getByRole("region", { name });
             const found = Array.from(region.querySelectorAll("p > strong")).map(
@@ -69,6 +70,7 @@ describe("Privacy notice page", () => {
         ].map((match) => match[0].toLowerCase());
         expect(bases.sort()).toEqual([
             "legal obligation",
+            "legitimate interests",
             "legitimate interests",
             "legitimate interests",
             "legitimate interests",
@@ -104,7 +106,7 @@ describe("Privacy notice page", () => {
             .closest("[data-placeholder-box]")!
             .querySelector("[data-placeholder-label]")!;
         expect(label.textContent).toBe(
-            "Placeholder · the mail service that receives privacy@ email",
+            "Placeholder · the mail service that receives privacy@ email and how long request emails are kept",
         );
         expect(screen.getByRole("region", { name: "Contact" }).contains(boxes[0]!)).toBe(true);
         // The string is on the page twice: in the box and in the intro line (PRIV-01), which goes when the mailbox is set up.
@@ -125,5 +127,32 @@ describe("Privacy notice page", () => {
             "href",
             "https://ico.org.uk/make-a-complaint/",
         );
+    });
+
+    it("page_rendered_listsRectificationAmongTheRights_Art13_2b", () => {
+        render(<Privacy />);
+        expect(screen.getByRole("region", { name: "Your rights" })).toHaveTextContent(
+            "to have it corrected or erased, or to have its use restricted",
+        );
+    });
+
+    it("page_rendered_putsTheRightToObjectInItsOwnParagraph_Art21_4", () => {
+        render(<Privacy />);
+        const region = screen.getByRole("region", { name: "Your rights" });
+        const lead = Array.from(region.querySelectorAll("p > strong")).find(
+            (strong) => strong.textContent === "Your right to object.",
+        )!;
+        const paragraph = lead.parentElement!;
+        expect(paragraph.firstElementChild).toBe(lead);
+        expect(paragraph.textContent).toContain("legitimate interests");
+        expect(paragraph.textContent).not.toMatch(/erased|restricted|copy of the data/);
+    });
+
+    it("page_rendered_sayThatOnlyOurOwnLogsDropTheAddress_P2_3", () => {
+        render(<Privacy />);
+        const text = document.body.textContent ?? "";
+        expect(text).toContain("before our own logs are written");
+        expect(text).not.toContain("a place name");
+        expect(text).toContain("Caddy’s own error log holds no IP address, web address or headers");
     });
 });

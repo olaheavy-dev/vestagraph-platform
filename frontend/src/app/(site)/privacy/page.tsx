@@ -69,16 +69,16 @@ export default function Privacy() {
 
             <Section title="What we collect and what we never collect">
                 <p>
-                    What you type, a postcode or a place name, is only used to show your result. It
-                    travels in the part of the link after the “#” or in the body of a request, never
-                    in a query string or an address that reaches a log.
+                    The postcode you type is only used to show your result. It travels in the part
+                    of the link after the “#” or in the body of a request, never in a query string
+                    or an address that reaches a log.
                 </p>
                 <p>Searches are not kept against you.</p>
                 <p>
                     When you visit, Cloudflare and our server receive your IP address and browser
                     details. “Hosting and security” says what each keeps.
                 </p>
-                <p>IP addresses are dropped or anonymised before logs are written.</p>
+                <p>IP addresses are dropped or anonymised before our own logs are written.</p>
                 <p>
                     Why we handle each thing, on what basis and for how long is in “Checking an
                     area”, “Rate limits” and “Hosting and security”.
@@ -96,9 +96,10 @@ export default function Privacy() {
                     inside the page and send nothing.
                 </p>
                 <p>
-                    A link you share keeps the postcode after the “#”, which your browser does not
-                    send to a server.
+                    When you open or copy the address of a result, the postcode is after the “#”,
+                    which your browser does not send to a server.
                 </p>
+                <p>You do not have to type a postcode: you can try the sample postcodes instead.</p>
                 <p>
                     <strong>Why, and on what basis.</strong> To give you the result you asked for.
                     This is on legitimate interests.
@@ -126,7 +127,7 @@ export default function Privacy() {
             </Section>
 
             <Section title="Hosting and security">
-                <p>These services handle your IP address and browser details when you visit:</p>
+                <p>These services take part when you visit:</p>
                 <ul className="flex list-disc flex-col gap-1.5 pl-[22px]">
                     <li>
                         Cloudflare proxies every request to Vestagraph. It keeps its own request
@@ -159,24 +160,35 @@ export default function Privacy() {
                     <strong>How long it is kept.</strong> Cloudflare keeps its analytics for about
                     31 days. Our app’s containers keep their logs by size, not by date: 3 files of
                     10 MB each, and the oldest lines are overwritten. Those logs hold no IP address
-                    or postcode.
+                    or postcode. Caddy’s own error log holds no IP address, web address or headers
+                    and has no size limit yet.
                 </p>
             </Section>
 
             <Section title="Your rights">
                 <p>
-                    You can ask for a copy of the data we hold about you, to have it erased, to have
-                    its use restricted, or to object to its use. We answer within one month.
+                    You can ask for a copy of the data we hold about you, to have it corrected or
+                    erased, or to have its use restricted. We answer without undue delay and at the
+                    latest within one month. If a request is complex, the law may let us take
+                    longer, and we would tell you.
+                </p>
+                <p>
+                    <strong>Your right to object.</strong> You can object to our use of your data,
+                    because we use it on legitimate interests. We will stop unless we can show
+                    compelling legitimate grounds that override your interests, rights and freedoms,
+                    or the use is for legal claims. To object, email <Email />.
                 </p>
                 <p>
                     We hold almost nothing that identifies you, so we act on a request when you give
                     enough to find your data.
                 </p>
+                <p>We do not use your data for profiling.</p>
                 <p>
-                    You have the right to complain to the ICO.{" "}
+                    You have the right to complain to the ICO, using{" "}
                     <a href={ICO} className={LINK}>
                         the ICO&apos;s complaint page
                     </a>
+                    .
                 </p>
             </Section>
 
@@ -188,7 +200,7 @@ export default function Privacy() {
                     <strong>Why, and on what basis.</strong> Answering a privacy request is on legal
                     obligation.
                 </p>
-                <Legal covers="the mail service that receives privacy@ email" />
+                <Legal covers="the mail service that receives privacy@ email and how long request emails are kept" />
             </Section>
         </InnerPage>
     );
