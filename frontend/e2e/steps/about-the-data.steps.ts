@@ -53,7 +53,9 @@ const topicsWith = (key: string) => {
 };
 
 const rowNamed = (page: Page, name: string): Locator =>
-    page.locator("details").filter({ has: page.locator("summary", { hasText: name }) });
+    page
+        .locator("details")
+        .filter({ has: page.getByRole("heading", { level: 2, name, exact: true }) });
 
 const MONTHS = [
     "January",
