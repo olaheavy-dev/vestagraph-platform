@@ -1060,9 +1060,7 @@ Given(
         await open(page, postcode);
     },
 );
-When(/^the visitor chooses "Share"$/, async ({ page }) => {
-    await shareButton(page).click();
-});
+// "When the visitor chooses "Share"" is handled by the shared step in recent-postcodes.steps.ts (one step, one definition).
 Then(
     /^the page says "Couldn't copy\. Here's the link to copy yourself" with the link shown in a field and selected$/,
     async ({ page }) => {

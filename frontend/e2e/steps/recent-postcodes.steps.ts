@@ -228,6 +228,11 @@ const panelOf = (page: Page) =>
 const POSTCODE_TEXT = /^NB\d [0-9][A-Z]{2}$/;
 
 When(/^the visitor chooses "([^"]+)"$/, async ({ page }, text: string) => {
+    if (text === "Share") {
+        // SHARE-03: the result header's Share control (area-result.steps.ts).
+        await page.getByRole("button", { name: /^(Share|Link copied)$/ }).click();
+        return;
+    }
     if (POSTCODE_TEXT.test(text)) {
         // A listed postcode, chosen from a result page, so the link changes the address fragment while the page stays loaded.
         await page.goto("/area#sample");
