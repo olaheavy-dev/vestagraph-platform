@@ -2,6 +2,7 @@ import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import pilotTopics from "@/lib/generated/pilot-topics.json";
 import type { CheckOutcome } from "@/lib/area/check";
+import { sampleAnswer } from "@/lib/area/sample-answers";
 import type { SampleSet, TopicRegistry } from "@/lib/area/types";
 import { AreaCheck } from "./AreaCheck";
 
@@ -42,6 +43,13 @@ describe("AreaCheck", () => {
     });
     afterEach(() => {
         window.location.hash = "";
+    });
+
+    it("shows the result of #postcode=NB1%204XY opened directly", async () => {
+        setHash("#postcode=NB1%204XY");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        expect(await screen.findByRole("heading", { name: "NB1 4XY" })).toBeInTheDocument();
+        expect(screen.getByText("Sample data: a made-up town")).toBeInTheDocument();
     });
 
     it("shows only the form when there is no fragment", () => {
@@ -244,7 +252,7 @@ describe("AreaCheck focus, status line and layout", () => {
         setHash("#sample");
         render(<AreaCheck registry={registry} samples={samples} />);
         await waitFor(() => expect(document.activeElement?.textContent).toBe("NB1 4XY"));
-        expect(document.activeElement?.tagName).toBe("H2");
+        expect(document.activeElement?.tagName).toBe("H1");
     });
 
     it("moves focus on from a Try again button that goes away", async () => {
@@ -282,7 +290,8 @@ describe("AreaCheck focus, status line and layout", () => {
         setHash("#sample");
         render(<AreaCheck registry={registry} samples={samples} />);
         await waitFor(() =>
-            expect(screen.getByRole("status")).toHaveTextContent("Result for NB1 4XY"),
+            // The page's status line is the first; the Share button keeps its own for "Link copied".
+            expect(screen.getAllByRole("status")[0]).toHaveTextContent("Result for NB1 4XY"),
         );
     });
 
@@ -310,15 +319,9 @@ describe("AreaCheck focus, status line and layout", () => {
     });
 
     it("shows the nation of the answer in the header", async () => {
-        checkPostcode.mockResolvedValue(
-            answer({
-                state: "found",
-                postcode: "NB2 2AA",
-                nation: "england",
-                result: {},
-                records: [],
-            }),
-        );
+        const sample = sampleAnswer("NB1 4XY");
+        if (sample?.state !== "found") throw new Error("NB1 4XY is not found");
+        checkPostcode.mockResolvedValue(answer({ ...sample, postcode: "NB2 2AA" }));
         setHash("#postcode=NB2%202AA");
         render(<AreaCheck registry={registry} samples={samples} />);
         expect(await screen.findByText("England")).toBeInTheDocument();

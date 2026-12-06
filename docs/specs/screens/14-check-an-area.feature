@@ -237,6 +237,7 @@ Feature: Check an area
 
   # Added 14 Nov 2026 (FE-33): the stamp on a fact.
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
+  # Dated note, 6 Dec 2026 (FE-107; founder, prompt window: "Sample label, no link (Recommended)"): until the licence register (DA-05, group B) records each real source, a stamp shows the sample record's own source label and no official link or "↗", so made-up figures are never presented as coming from a real dataset (rule 1). The scenario's link and "↗" come back with the register.
   @ui
   Scenario: AREA-26 a fact's source stamp is the source's icon, name and link only
     Given the user is on Check an area and has checked a postcode

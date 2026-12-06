@@ -7,7 +7,7 @@ import type { FoundAnswer } from "./area-api";
 type SampleFile = {
     postcodes: { postcode: string; nation: string; role?: string }[];
     unknownPostcodes: string[];
-    area: { postcode: string }[];
+    area: { id: string; postcode: string; source: { label: string } }[];
 };
 type ResultFile = { postcodes: { postcode: string }[] };
 
@@ -49,3 +49,34 @@ export function foundAnswerFor(postcode: string): FoundAnswer {
 
 /** A complete (FE-90) synthetic postcode that is in no fixture: an `NB` postcode that is not one of the samples. */
 export const NON_SAMPLE_POSTCODE = "NB2 2AA";
+
+type RegistryTopic = {
+    key: string;
+    name: string;
+    kind: string;
+    counted: boolean;
+    checkInPerson?: string[];
+    officialRoute?: { label: string; url?: string };
+};
+/** The topic registry (pilot-topics.json) as the page gets it. */
+export const topicRegistry = () => read<{ topics: RegistryTopic[] }>("pilot-topics").topics;
+
+type ResultEntry = {
+    postcode: string;
+    glance: {
+        found: number;
+        notKnown: number;
+        coverageFound: number;
+        coverageTotal: number;
+        questions: { recordId: string; text: string }[];
+    };
+    distances: { recordId: string; metres: number | string; display: string }[];
+};
+/** One sample postcode's engine output (area-result.json): the counts, questions and display distances the page quotes. */
+export const areaResultFor = (postcode: string): ResultEntry => {
+    const entry = read<{ postcodes: ResultEntry[] }>("area-result").postcodes.find(
+        (e) => e.postcode === postcode,
+    );
+    if (!entry) throw new Error(`No area result for ${postcode}`);
+    return entry;
+};
