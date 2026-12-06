@@ -37,6 +37,11 @@ export function HowWeGotThis({ view }: { view: ResultView }) {
                     <li key={line.topicKey} className="flex flex-col py-1">
                         <span className="text-sm font-medium">{line.name}</span>
                         <StampList stamps={line.stamps} />
+                        {line.limits.map((limit) => (
+                            <span key={limit} className="text-secondary text-sm">
+                                {limit}
+                            </span>
+                        ))}
                         {line.links.map((link) => (
                             <OutboundLink
                                 key={link.url}

@@ -91,7 +91,14 @@ export type ResultView = {
     checkInPerson: { topicKey: string; topicName: string; items: string[] }[];
     howWeGotThis: {
         widerAreas: string[];
-        lines: { topicKey: string; name: string; stamps: SourceStamp[]; links: Link[] }[];
+        lines: {
+            topicKey: string;
+            name: string;
+            stamps: SourceStamp[];
+            links: Link[];
+            /** The records' own limits, for the topics whose specifications put the limit here and not in the topic (FE-34). */
+            limits: string[];
+        }[];
     };
     everySourceUnavailable: boolean;
     council: CouncilRef | null;
@@ -99,7 +106,8 @@ export type ResultView = {
 
 const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
-function recordsFor(topic: RegistryTopic, records: AreaRecord[]): AreaRecord[] {
+/** The records that belong to a topic, in the order of the topic's `recordTopics`. */
+export function recordsFor(topic: RegistryTopic, records: AreaRecord[]): AreaRecord[] {
     const picked = records.filter((record) => {
         if (!topic.recordTopics.includes(record.topic)) return false;
         if (topic.recordSubtypes && record.subtype !== undefined) {
@@ -390,6 +398,24 @@ function councilOf(records: AreaRecord[]): CouncilRef | null {
     };
 }
 
+// The record topics whose limit the specifications put in "How we got this", not under the fact (TOPIC-44, TOPIC-50, TOPIC-52, TOPIC-54).
+const LIMIT_IN_HOW_WE_GOT_THIS: readonly string[] = [
+    "bus-departures",
+    "flood-risk-postcode",
+    "council-tax",
+    "air-quality",
+    "transport-connectivity",
+];
+
+/** Each such record's own limit once, for a record that holds a fact (a gap's limit is about the gap). */
+function limitsFor(topic: RegistryTopic | undefined, records: AreaRecord[]): string[] {
+    if (!topic) return [];
+    const limits = recordsFor(topic, records)
+        .filter((record) => isFact(record) && LIMIT_IN_HOW_WE_GOT_THIS.includes(record.topic))
+        .map((record) => record.doesNotEstablish);
+    return [...new Set(limits)];
+}
+
 /** Builds the result view of a found answer. `options.sample` marks a result built from the bundled copies. */
 export function resultView(
     answer: Found,
@@ -461,11 +487,13 @@ export function resultView(
                     name: row.name,
                     stamps: row.stamps,
                     links: row.checkThis.map((item) => item.link),
+                    limits: limitsFor(shownTopics(registry).find((t) => t.key === row.key), records),
                 })),
                 ...notYetCovered.map((row) => ({
                     topicKey: row.key,
                     name: row.name,
                     stamps: [],
+                    limits: [],
                     links: row.officialLink.url
                         ? [{ text: row.officialLink.text, url: row.officialLink.url }]
                         : [],

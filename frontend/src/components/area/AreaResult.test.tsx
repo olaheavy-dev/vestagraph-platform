@@ -395,6 +395,22 @@ describe("AreaResult: How we got this, Coming next and the right column", () => 
         ).toBeInTheDocument();
     });
 
+    it("holds the limits the specifications put here: buses, flood counts, council tax, air quality and connectivity (TOPIC-44, TOPIC-50, TOPIC-52, TOPIC-54)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const how = screen.getByRole("region", { name: "How we got this" });
+        expect(how).toHaveTextContent("Departure times do not establish that a bus runs on time");
+        expect(how).toHaveTextContent(
+            "Published counts of properties per likelihood category are not a property-level result",
+        );
+        expect(how).toHaveTextContent(
+            "Charges by band for the whole council. They do not establish which band any one home is in",
+        );
+        expect(how).toHaveTextContent("A yearly average for an area.");
+        expect(how).toHaveTextContent("A published position for an area.");
+        // Not the limits of other topics.
+        expect(how).not.toHaveTextContent("Counts of recorded incidents by category and month");
+    });
+
     it("says nothing about sample data for a real answer", () => {
         draw(foundAnswer("NB1 4XY"), { sample: false });
         expect(screen.getByRole("region", { name: "How we got this" })).not.toHaveTextContent(
