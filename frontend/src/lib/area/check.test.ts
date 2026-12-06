@@ -140,7 +140,7 @@ describe("checkPostcode", () => {
             [
                 "a glance with no questions",
                 (a: Record<string, unknown>) =>
-                    delete (a.result as Record<string, Record<string, unknown>>).glance.questions,
+                    delete (a.result as { glance: Record<string, unknown> }).glance.questions,
             ],
         ])("reads %s as could not load", async (_name, damage) => {
             const answer = structuredClone(await okFound()) as unknown as Record<string, unknown>;
