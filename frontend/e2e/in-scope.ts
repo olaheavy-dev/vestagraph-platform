@@ -72,6 +72,8 @@ export const IN_SCOPE: readonly string[] = [
     "TOPIC-38",
     "TOPIC-39",
     "TOPIC-41",
+    // About the data (D3): ABOUT-01 to ABOUT-09 cover the page; AREA-25 and AREA-49 stay out (they never run, and AREA-25 cannot pass as written).
+    ...ids("ABOUT", 1, 9),
 ];
 
 /**
@@ -148,6 +150,7 @@ export const IMPLEMENTED: readonly string[] = [
     "TOPIC-38",
     "TOPIC-39",
     "TOPIC-41",
+    ...ids("ABOUT", 1, 9),
 ];
 
 /**
@@ -163,6 +166,7 @@ export const FEATURE_TITLES: readonly string[] = [
     "Topic sheet and panel (one topic of an area result, opened from its row)",
     "Share a link and Recent postcodes (on an area result, compare and the landing)",
     "Display settings (theme and text size on the area check)",
+    "About the data (batch 1: the sample data's sources)",
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

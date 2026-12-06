@@ -233,6 +233,7 @@ Feature: Check an area
     And a source we hold no current copy of says "We hold no current copy" instead of a date
     And each row opens to that topic's method, what it can't tell you and its coverage, and "How At a glance is counted" and "How priorities are checked" are rows at the top
     # Changed 16 Nov 2026 (design pass): the rows now include the new sources, AREA-44.
+    # Changed 6 Dec 2026 (FE-106, batch 1): the official link is shown when recorded; until the licence register (DA-05) exists, each source says "Link not recorded yet" (ABOUT-04 in `pilot/about-the-data.feature`, which builds the page from the sample data's sources). The topic icons wait for the area result's icon set (ticket B); the energy certificate and "How" rows are omitted until their features ship (ABOUT-07); "We hold no current copy" does not show because no sample source lacks a copy.
 
   # Added 14 Nov 2026 (FE-33): the stamp on a fact.
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
@@ -398,6 +399,7 @@ Feature: Check an area
 
   # Added 16 Nov 2026 (Task 6b "As drawn", FE-33 dates only). Dates come from `postcode-area.json` and `map-layers.json`.
   # About the data's source label pattern and the short source name "BGS and UKHSA" were proposed wording, approved by the founder on 18 Nov 2026 (FE-69, "Approve as written (Recommended)").
+  # Changed 6 Dec 2026 (FE-105, FE-106): the map layers (Noise's layer, the 2021 date) join About the data when the map ships; until then the page lists only the topics that have sample records (ABOUT-02, ABOUT-07).
   @ui
   Scenario: AREA-44 About the data lists the design pass's new sources with dates only
     Given the user is on Check an area and has opened About the data
