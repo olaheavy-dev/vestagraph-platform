@@ -28,11 +28,14 @@ export function AreaResult({
     nation,
     onOpenTopic,
     detail,
+    afterHeader,
 }: {
     view: ResultView;
     nation: Found["nation"];
     onOpenTopic?: (key: string) => void;
     detail?: ReactNode;
+    /** Drawn right after the header (Recent postcodes, C1). */
+    afterHeader?: ReactNode;
 }) {
     const phone = useIsPhone();
     const [open, setOpen] = useState<GlanceListKind | null>(null);
@@ -85,6 +88,7 @@ export function AreaResult({
                     placeName={view.placeName}
                     sample={view.sample}
                 />
+                {afterHeader}
                 {view.everySourceUnavailable ? <EveryUnavailableNotice /> : null}
                 <AtAGlance view={view} open={open} onOpen={(kind) => openList(kind)} />
                 {open === null ? null : (

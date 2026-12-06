@@ -32,6 +32,30 @@ for (const { path, status, shell } of PAGES) {
     });
 }
 
+// Recent postcodes with the setting on and a list (RECENT-13, the dark twin): the landing passes the page checks with the panel's list shown.
+test("/ with Recent postcodes on and a list passes the page checks", async ({
+    page,
+    theme,
+    width,
+}) => {
+    await page.addInitScript(() => {
+        if (window.localStorage.getItem("vestagraph.recent-postcodes") !== null) return;
+        const today = new Date();
+        const pad = (n: number) => String(n).padStart(2, "0");
+        const addedOn = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+        window.localStorage.setItem(
+            "vestagraph.recent-postcodes",
+            JSON.stringify({
+                version: 1,
+                entries: ["NB7 1RR", "NB1 4XY"].map((postcode) => ({ postcode, addedOn })),
+            }),
+        );
+    });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Open the result for NB7 1RR" })).toBeVisible();
+    await checkPage(page, { theme, width, shell: true });
+});
+
 // S-2: the landing's content is 1152 px wide and centred (it stays 1152 above 1280 px); an inner page is a centred 720 px
 // column, so its h1 starts 48 px inside it (x = 408 at 1440) and 16 px from the edge on a phone. The header's brand link is
 // named "Vestagraph home" (founder, 30 Nov 2026).

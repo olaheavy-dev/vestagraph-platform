@@ -8,6 +8,8 @@ import { resultView } from "@/lib/area/view";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
 import { StateNotice } from "./StateNotice";
+import { RecentPostcodes } from "@/components/recent/RecentPostcodes";
+import { useRecentPostcodes } from "@/components/recent/useRecentPostcodes";
 import { TopicSkeletons } from "./TopicSkeletons";
 import { useAreaCheck, type CheckState } from "./useAreaCheck";
 import { useOnline } from "./useOnline";
@@ -105,7 +107,11 @@ export function AreaCheck({
         () => false,
     );
     const fragment = readFragment(hash);
-    const { state, retry } = useAreaCheck(fragment, samples, onFound);
+    const recent = useRecentPostcodes();
+    const { state, retry } = useAreaCheck(fragment, samples, (postcode) => {
+        recent.add(postcode);
+        onFound?.(postcode);
+    });
     const online = useOnline();
     // The message belongs to the fragment it was typed on: a new fragment clears it.
     const [typedInvalidAt, setTypedInvalidAt] = useState<string | null>(null);
@@ -146,6 +152,15 @@ export function AreaCheck({
         />
     );
 
+    // The panel sits straight under the form (RECENT-02); a found result has no form, so it sits under the header and its "Check another postcode" link.
+    const panel = <RecentPostcodes recent={recent} />;
+    const formWithPanel = (
+        <>
+            {form}
+            {panel}
+        </>
+    );
+
     return (
         <div className="flex flex-col gap-5">
             <p role="status" className="sr-only">
@@ -153,7 +168,7 @@ export function AreaCheck({
             </p>
             {ready ? (
                 <div ref={body} className="flex flex-col gap-5">
-                    {renderState(state, { registry, online, retry, form })}
+                    {renderState(state, { registry, online, retry, form: formWithPanel, panel })}
                 </div>
             ) : null}
         </div>
@@ -167,9 +182,10 @@ function renderState(
         online: boolean;
         retry: () => void;
         form: React.ReactNode;
+        panel: React.ReactNode;
     },
 ) {
-    const { registry, online, retry, form } = parts;
+    const { registry, online, retry, form, panel } = parts;
     switch (state.kind) {
         case "idle":
         case "invalid":
@@ -270,7 +286,7 @@ function renderState(
             return (
                 <>
                     {online ? null : <OfflineNotice retry={retry} focusTarget={false} />}
-                    <FoundResult state={state} registry={registry} />
+                    <FoundResult state={state} registry={registry} panel={panel} />
                 </>
             );
     }
@@ -279,9 +295,11 @@ function renderState(
 function FoundResult({
     state,
     registry,
+    panel,
 }: {
     state: Extract<CheckState, { kind: "found" }>;
     registry: TopicRegistry;
+    panel: React.ReactNode;
 }) {
     // The view is built once per answer: drawing again (offline, a hash change for a topic) does not rebuild it.
     const view = useMemo(
@@ -292,7 +310,8 @@ function FoundResult({
             }),
         [state.answer, registry, state.sample, state.placeName],
     );
-    return <AreaResult view={view} nation={state.answer.nation} />;
+    // Recent postcodes sits right under the header and its "Check another postcode" link (agent's call, C1).
+    return <AreaResult view={view} nation={state.answer.nation} afterHeader={panel} />;
 }
 
 function OfflineNotice({ retry, focusTarget }: { retry: () => void; focusTarget: boolean }) {
