@@ -18,18 +18,14 @@ const SECTION_NAMES = [
 ];
 
 const PRIVACY = "/privacy";
+// The live sections (SE-13). The sections kept for later (Remembering things on your device, Report a problem counts, The bot
+// check, Links to other sites, Maps, Using Vestagraph in ChatGPT or Claude, Energy certificate numbers, The chat) return with
+// their features: each feature's pull request adds its name here, its count in PLACEHOLDERS_PER_SECTION and its scenarios in in-scope.ts.
 const PRIV_SECTION_NAMES = [
     "Who we are",
     "What we collect and what we never collect",
-    "Remembering things on your device",
-    "Report a problem counts",
-    "The bot check",
+    "Checking an area",
     "Rate limits",
-    "Links to other sites",
-    "Maps",
-    "Using Vestagraph in ChatGPT or Claude",
-    "Energy certificate numbers",
-    "The chat",
     "Hosting and security",
     "Your rights",
     "Contact",
@@ -418,7 +414,7 @@ Then(
     },
 );
 
-// ---- Privacy notice (PRIV-01 to PRIV-21) ----
+// ---- Privacy notice (PRIV-01 to PRIV-25; the live scenarios are those in in-scope.ts, SE-13) ----
 // The decision 0065 file list keeps the controller's name out of this file: the name is read from the scenario's own text.
 
 const privSection = (page: Page, name: string): Locator => section(page, name);
@@ -449,21 +445,15 @@ async function expectBoxes(page: Page, name: string, text: string, labels: reado
     }
 }
 
+// One placeholder is left in the notice: the mail service that receives privacy@ email, in "Contact" (PRIV-24, SE-13).
 const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
     "Who we are": 0,
-    "What we collect and what we never collect": 1,
-    "Remembering things on your device": 1,
-    "Report a problem counts": 1,
-    "The bot check": 2,
-    "Rate limits": 1,
-    "Links to other sites": 1,
-    Maps: 1,
-    "Using Vestagraph in ChatGPT or Claude": 1,
-    "Energy certificate numbers": 1,
-    "The chat": 0,
-    "Hosting and security": 1,
-    "Your rights": 1,
-    Contact: 0,
+    "What we collect and what we never collect": 0,
+    "Checking an area": 0,
+    "Rate limits": 0,
+    "Hosting and security": 0,
+    "Your rights": 0,
+    Contact: 1,
 };
 
 Given('the user has opened "Privacy notice"', async ({ page }) => {
@@ -493,8 +483,8 @@ Then(
 Then(
     "the headings are proposed wording; the topics and their order are the design's",
     async ({ page }) => {
-        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(14);
-        await expect(page.getByRole("main").getByRole("region")).toHaveCount(14);
+        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(7);
+        await expect(page.getByRole("main").getByRole("region")).toHaveCount(7);
     },
 );
 
@@ -592,32 +582,15 @@ Then(
     },
 );
 
-Then(
-    /^it says searches are not kept against you, and we keep only anonymous counts, for example the number of checks per day \(0014\)$/,
-    async ({ page }) => {
-        await expectSentences(page, COLLECT, [
-            "Searches are not kept against you. We keep only anonymous counts, for example the number of checks per day.",
-        ]);
-    },
-);
+Then(/^it says searches are not kept against you \(0014\)$/, async ({ page }) => {
+    await expectSentences(page, COLLECT, ["Searches are not kept against you."]);
+});
 
 Then(
-    /^it says the limits you set in priorities are sent in the body of a request to work out the comparison, are not kept and are not logged \(0053\)$/,
-    async ({ page }) => {
+    /^it says that when you visit, Cloudflare and our server receive your IP address and browser details, and points to "([^"]+)" \(0069 assessment 1\)$/,
+    async ({ page }, hosting: string) => {
         await expectSentences(page, COLLECT, [
-            "The limits you set in priorities are sent in the body of a request to work out the comparison. They are not kept and are not logged.",
-        ]);
-    },
-);
-
-Then(
-    /^it names the City Explorer inputs: .+ \(CITY-101, CITY-59, CITY-103; 0055\)$/,
-    async ({ page }) => {
-        await expectSentences(page, COLLECT, [
-            "The City Explorer inputs are the place name or postcode you type, your budget, the council tax band you pick, and the deposit, mortgage rate and term in the rent or buy section.",
-            "None of them is stored or written to a server, application, hosting or tracing log.",
-            "Analytics never records a form field.",
-            "The amounts travel only in the request body, never in the address or its query string, and are not in a share link or a printout.",
+            `When you visit, Cloudflare and our server receive your IP address and browser details. “${hosting}” says what each keeps.`,
         ]);
     },
 );
@@ -632,11 +605,12 @@ Then(
 );
 
 Then(
-    /^the lawful basis and the retention wording each read exactly "([^"]+)"$/,
-    async ({ page }, text: string) => {
-        await expectBoxes(page, COLLECT, text, [
-            "Placeholder · lawful basis and retention wording",
+    /^it points to "([^"]+)", "([^"]+)" and "([^"]+)" for why, on what basis and for how long \(PRIV-22\), with no placeholder$/,
+    async ({ page }, a: string, b: string, c: string) => {
+        await expectSentences(page, COLLECT, [
+            `Why we handle each thing, on what basis and for how long is in “${a}”, “${b}” and “${c}”.`,
         ]);
+        await expect(privSection(page, COLLECT).locator("[data-placeholder]")).toHaveCount(0);
     },
 );
 
@@ -704,18 +678,20 @@ Then(
     async ({ page }) => {
         await expectSentences(page, REPORT, [
             "The postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored.",
-            "The counts are kept 90 days.",
+            "Until our database exists, the counts are kept only in the server’s memory and are lost when it restarts. Once stored, they are kept 90 days.",
             "They are used only by us to see what needs checking and are never published.",
         ]);
     },
 );
 
 Then(
-    /^the lawful basis and the retention wording around the 90 days read exactly "([^"]+)"$/,
-    async ({ page }, text: string) => {
-        await expectBoxes(page, REPORT, text, [
-            "Placeholder · lawful basis and retention wording around the 90 days",
+    /^it says the counts are not personal data once counted, and that receiving the report is on legitimate interests \(0069 assessment 3\), with no placeholder$/,
+    async ({ page }) => {
+        await expectSentences(page, REPORT, [
+            "Counts are not personal data once they are counted.",
+            "Receiving a report is on legitimate interests.",
         ]);
+        await expect(privSection(page, REPORT).locator("[data-placeholder]")).toHaveCount(0);
     },
 );
 
@@ -768,29 +744,35 @@ Then(
 const RATE = "Rate limits";
 
 Then(
-    /^it says that to stop one visitor copying the whole dataset, .+ \(DA-35; 0014\)$/,
+    /^it says Cloudflare limits how many requests one IP address can send to our API, 60 requests in 10 seconds, .+$/,
     async ({ page }) => {
         await expectSentences(page, RATE, [
-            "To stop one visitor copying the whole dataset, we count requests to the website per anonymised client key, kept briefly and never written to a log.",
-            "The energy certificate lookup is counted by IP address, held in memory only.",
+            "Cloudflare limits how many requests one IP address can send to our API: 60 requests in 10 seconds. These are starting values and may change.",
         ]);
     },
 );
 
+Then(/^it says an IP address can be personal data \(0014\)$/, async ({ page }) => {
+    await expectSentences(page, RATE, ["An IP address can be personal data."]);
+});
+
 Then(
-    /^it says calls from ChatGPT or Claude are limited by an overall cap and a cap for each app, not for each person \(0057, 0051\)$/,
+    /^it says why and on what basis \(to block abuse and keep the site available and secure; .+\) and for how long \(we keep no count ourselves; .+\), with no placeholder$/,
     async ({ page }) => {
         await expectSentences(page, RATE, [
-            "Calls from ChatGPT or Claude are limited by an overall cap and a cap for each app, not for each person.",
+            "Why, and on what basis. To block abuse and keep the site available and secure. This is on legitimate interests.",
+            "How long we keep it. We keep no count ourselves. Cloudflare’s own records are described in “Hosting and security”.",
         ]);
+        await expect(privSection(page, RATE).locator("[data-placeholder]")).toHaveCount(0);
     },
 );
 
 Then(
-    /^it says an IP address can be personal data, and the lawful basis reads exactly "([^"]+)"$/,
-    async ({ page }, text: string) => {
-        await expectSentences(page, RATE, ["An IP address can be personal data."]);
-        await expectBoxes(page, RATE, text, ["Placeholder · lawful basis"]);
+    /^it describes no limit for the chat, ChatGPT or Claude, the energy certificate lookup or Report a problem \(SE-13\)$/,
+    async ({ page }) => {
+        expect(await sectionText(page, RATE)).not.toMatch(
+            /chat|ChatGPT|Claude|energy|certificate|report/i,
+        );
     },
 );
 
@@ -1068,20 +1050,19 @@ Then(
 );
 
 Then(
-    /^"Your rights" says you can withdraw your consent at any time: .+ to have kept words deleted$/,
+    /^"Your rights" says you can ask for a copy of the data we hold about you, .+ within one month \(0069, rights that follow; 0063 design section 7\)$/,
     async ({ page }) => {
         await expectSentences(page, "Your rights", [
-            "You can withdraw your consent at any time: stop using the chat, and email",
-            "to have kept words deleted.",
+            "You can ask for a copy of the data we hold about you, to have it erased, to have its use restricted, or to object to its use. We answer within one month.",
         ]);
     },
 );
 
 Then(
-    /^it says we find a kept chat case by case: if you give enough to find it, we act on it .+$/,
+    /^it says we hold almost nothing that identifies you, so we act on a request when you give enough to find your data .+$/,
     async ({ page }) => {
         await expectSentences(page, "Your rights", [
-            "We find a kept chat case by case: if you give enough to find it, we act on it.",
+            "We hold almost nothing that identifies you, so we act on a request when you give enough to find your data.",
         ]);
     },
 );
@@ -1097,34 +1078,22 @@ Then(
 );
 
 Then(
-    /^the other rights wording, such as access, deletion and objection, reads exactly "([^"]+)" until it is written$/,
-    async ({ page }, text: string) => {
-        await expectBoxes(page, "Your rights", text, [
-            "Placeholder · other rights wording, such as access, deletion and objection",
-        ]);
+    /^it has no placeholder for the other rights and does not mention withdrawing consent, because nothing in the notice is on consent$/,
+    async ({ page }) => {
+        await expect(privSection(page, "Your rights").locator("[data-placeholder]")).toHaveCount(0);
+        expect(await sectionText(page, "Your rights")).not.toMatch(/consent|withdraw/i);
     },
 );
 
 // PRIV-15
-Then(
-    /^the sections on ChatGPT or Claude and on links to other sites link "([^"]+)" \(HOWTO-16, HOWTO-17\) and "([^"]+)", and "([^"]+)" is in the footer of every page$/,
-    async ({ page }, hostPage: string, data: string, notice: string) => {
-        // The scenario's When chose "← Back to Vestagraph", so the privacy page is opened again here.
-        await page.goto(PRIVACY);
+Then(/^"([^"]+)" is in the footer of every page \(LAND-25\)$/, async ({ page }, notice: string) => {
+    for (const path of ["/", PRIVACY]) {
+        await page.goto(path);
         await expect(
-            privSection(page, HOSTS).getByRole("link", { name: hostPage, exact: true }),
-        ).toHaveAttribute("href", "/use-in-chatgpt-or-claude");
-        await expect(
-            privSection(page, LINKS).getByRole("link", { name: data, exact: true }),
-        ).toHaveAttribute("href", "/about-the-data");
-        for (const path of ["/", PRIVACY]) {
-            await page.goto(path);
-            await expect(
-                page.getByRole("contentinfo").getByRole("link", { name: notice, exact: true }),
-            ).toHaveAttribute("href", PRIVACY);
-        }
-    },
-);
+            page.getByRole("contentinfo").getByRole("link", { name: notice, exact: true }),
+        ).toHaveAttribute("href", PRIVACY);
+    }
+});
 
 // PRIV-16
 Given(
@@ -1252,26 +1221,194 @@ Then(/^it says that if the map cannot load, the facts still show \(MAP-27\)$/, a
 });
 
 // PRIV-19
+const HOSTING = "Hosting and security";
+
 When(
-    /^the user reads "Hosting and security", which sits after "The chat" \(PRIV-02\)$/,
+    /^the user reads "Hosting and security", which sits after "Rate limits" \(PRIV-02\)$/,
     async ({ page }) => {
         const names = await page
             .getByRole("main")
             .getByRole("heading", { level: 2 })
             .allInnerTexts();
-        expect(names.indexOf("Hosting and security")).toBe(names.indexOf("The chat") + 1);
+        expect(names.indexOf(HOSTING)).toBe(names.indexOf("Rate limits") + 1);
     },
 );
 
 Then(
-    /^it reads exactly "([^"]+)", shown as a placeholder \(PRIV-03\), and names no host, security service or retention .+$/,
-    async ({ page }, text: string) => {
-        await expectBoxes(page, "Hosting and security", text, [
-            "Placeholder · hosting and security services",
+    /^it names Cloudflare as the proxy for every request: .+ \(0046 note; 0060; 0069 assessment 1; Cloudflare customer DPA version 6\.4\)$/,
+    async ({ page }) => {
+        await expectSentences(page, HOSTING, [
+            "These services handle your IP address and browser details when you visit:",
+            "Cloudflare proxies every request to Vestagraph. It keeps its own request analytics, which hold IP addresses and no postcodes, for about 31 days. We never export or copy them. Cloudflare is a US company. Its customer data processing agreement relies on the UK extension to the EU-US Data Privacy Framework and, for UK data otherwise, on the EU standard clauses with the ICO’s UK Addendum.",
         ]);
-        expect(await sectionText(page, "Hosting and security")).toBe(
-            `Hosting and security PLACEHOLDER · HOSTING AND SECURITY SERVICES ${text}`,
+    },
+);
+
+Then(
+    /^it names DigitalOcean as the runner of our server in London, .+ \(0068\)$/,
+    async ({ page }) => {
+        await expectSentences(page, HOSTING, [
+            "DigitalOcean runs our server in London. It is a US company. Its data processing agreement relies on the Data Privacy Framework’s UK Extension, then a UK addendum. It does not promise to keep data in London.",
+        ]);
+    },
+);
+
+Then(
+    /^it names Caddy, the web server in front of the app, which keeps no access log for Vestagraph .+ \(infrastructure decision D4\)$/,
+    async ({ page }) => {
+        await expectSentences(page, HOSTING, [
+            "Caddy, the web server in front of our app, keeps no access log for Vestagraph. Your IP address, the web address you asked for and the request headers are removed from its error entries.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the app never receives the IP address, because Caddy removes it first, .+ \(infrastructure decision D9; 0014\)$/,
+    async ({ page }) => {
+        await expectSentences(page, HOSTING, [
+            "Our app never receives your IP address, because Caddy removes it first. Its logs hold no postcode and no IP address.",
+        ]);
+    },
+);
+
+Then(
+    /^it says why and on what basis \(to deliver the pages and keep the site available and secure; .+\) and for how long \(Cloudflare about 31 days; .+\), with no placeholder$/,
+    async ({ page }) => {
+        await expectSentences(page, HOSTING, [
+            "Why, and on what basis. To deliver the pages and keep the site available and secure. This is on legitimate interests.",
+            "How long it is kept. Cloudflare keeps its analytics for about 31 days. Our app’s containers keep their logs by size, not by date: 3 files of 10 MB each, and the oldest lines are overwritten. Those logs hold no IP address or postcode.",
+        ]);
+        await expect(privSection(page, HOSTING).locator("[data-placeholder]")).toHaveCount(0);
+    },
+);
+
+Then(
+    /^it names no Neon, no chat service and no service that is not live \(SE-13\)$/,
+    async ({ page }) => {
+        expect(await sectionText(page, HOSTING)).not.toMatch(
+            /Neon|LangSmith|Anthropic|OpenFreeMap|chat/i,
         );
+    },
+);
+
+// PRIV-22 to PRIV-25 (SE-13, decision 0069)
+const AREA = "Checking an area";
+
+Then(
+    /^it says the postcode you type travels after the "#" of the link and in the body of the request our server answers, .+ \(0014; 0069 assessment 2\)$/,
+    async ({ page }) => {
+        await expectSentences(page, AREA, [
+            "When you check an area, the postcode you type travels after the “#” of the link and in the body of the request our server answers. It is used only to give you the result, and it is never stored or logged.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the sample postcodes \((.+)\) and "([^"]+)" use data inside the page and send nothing \(FE-105\)$/,
+    async ({ page }, postcodes: string, trySample: string) => {
+        await expectSentences(page, AREA, [
+            `The sample postcodes (${postcodes}) and “${trySample}” use data inside the page and send nothing.`,
+        ]);
+    },
+);
+
+Then(
+    /^it says a link you share keeps the postcode after the "#", which your browser does not send to a server \(SHARE-04, SHARE-05\)$/,
+    async ({ page }) => {
+        await expectSentences(page, AREA, [
+            "A link you share keeps the postcode after the “#”, which your browser does not send to a server.",
+        ]);
+    },
+);
+
+// PRIV-23 to PRIV-25 read several sections at once.
+When(/^the user reads "([^"]+)", (".+)$/, async ({ page }, first: string, rest: string) => {
+    const names = [first, ...[...rest.matchAll(/"([^"]+)"/g)].map((match) => match[1] as string)];
+    for (const name of names) await expect(privSection(page, name)).toBeVisible();
+});
+
+Then(
+    /^each has a "([^"]+)" line naming its purpose and its lawful basis \(Article 13\(1\)\(c\)\): .+$/,
+    async ({ page }, lead: string) => {
+        const expected: Record<string, string> = {
+            "Checking an area": `${lead} To give you the result you asked for. This is on legitimate interests.`,
+            "Rate limits": `${lead} To block abuse and keep the site available and secure. This is on legitimate interests.`,
+            "Hosting and security": `${lead} To deliver the pages and keep the site available and secure. This is on legitimate interests.`,
+            Contact: `${lead} Answering a privacy request is on legal obligation.`,
+        };
+        for (const [name, sentence] of Object.entries(expected))
+            await expectSentences(page, name, [sentence]);
+    },
+);
+
+Then(/^no basis is stated that 0069 or 0063 does not decide \(rule 1\)$/, async ({ page }) => {
+    // Only the bases the two records decide appear, and only inside the four sections that carry a "Why" line.
+    const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+    const bases = [
+        ...text.matchAll(
+            /legitimate interests|legal obligation|consent|contract|public task|vital interests/gi,
+        ),
+    ].map((match) => match[0].toLowerCase());
+    expect(bases.length).toBeGreaterThan(0);
+    for (const basis of bases) expect(basis).toMatch(/^(?:legitimate interests|legal obligation)$/);
+});
+
+// PRIV-24
+Then(/^it gives (\S+@\S+) \(PRIV-14\)$/, async ({ page }, email: string) => {
+    await expect(
+        privSection(page, "Contact").getByRole("link", { name: email, exact: true }),
+    ).toHaveAttribute("href", `mailto:${email}`);
+});
+
+Then(
+    /^the sentence on the mail service that receives it reads exactly "([^"]+)" in a box labelled "([^"]+)" \(SE-13\)$/,
+    async ({ page }, text: string, label: string) => {
+        await expectBoxes(page, "Contact", text, [label]);
+    },
+);
+
+Then(/^no other section of the notice has a placeholder \(PRIV-03\)$/, async ({ page }) => {
+    await expect(page.getByRole("main").locator("[data-placeholder]")).toHaveCount(1);
+    await expect(privSection(page, "Contact").locator("[data-placeholder]")).toHaveCount(1);
+});
+
+// PRIV-25
+Then(
+    /^"Checking an area" says nothing is kept, because the postcode is dropped when the answer is sent \(0069 assessment 2\)$/,
+    async ({ page }) => {
+        await expectSentences(page, AREA, [
+            "How long we keep it. We do not keep it: the postcode is dropped when the answer is sent.",
+        ]);
+    },
+);
+
+Then(
+    /^"Rate limits" says we keep no count ourselves, and points to "Hosting and security" for Cloudflare's own records$/,
+    async ({ page }) => {
+        await expectSentences(page, RATE, [
+            "We keep no count ourselves. Cloudflare’s own records are described in “Hosting and security”.",
+        ]);
+    },
+);
+
+Then(
+    /^"Hosting and security" gives Cloudflare's about 31 days and says our app containers' logs are overwritten by size, not by date, .+$/,
+    async ({ page }) => {
+        const text = await sectionText(page, HOSTING);
+        expect(text).toContain("about 31 days");
+        expect(text).toContain("by size, not by date: 3 files of 10 MB each");
+        // Only the decided periods are named (rule 1): about 31 days, and the 3 files of 10 MB.
+        const periods = [
+            ...text.matchAll(/\b\d+[- ](?:days?|years?|months?|weeks?|hours?)\b/gi),
+        ].map((match) => match[0]);
+        for (const period of periods) expect(period).toBe("31 days");
+    },
+);
+
+Then(
+    /^the keeping period of request emails is in the placeholder in "Contact" until the mailbox is set up \(PRIV-24\)$/,
+    async ({ page }) => {
+        await expect(privSection(page, "Contact").locator("[data-placeholder]")).toHaveCount(1);
     },
 );
 
