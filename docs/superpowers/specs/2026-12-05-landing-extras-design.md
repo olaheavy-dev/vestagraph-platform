@@ -20,7 +20,7 @@ flowchart LR
         R -- "renderFactAction(fact)" --> RP["ReportProblem<br/>(choices, bot check)"]
     end
     RP -- "1. GET /api/report-problem/challenge" --> API
-    RP -- "2. POST /api/report-problem<br/>{source, topic, recordId, council, reason, altcha}" --> CF["Cloudflare<br/>20 per 10 min per IP<br/>(infra rule)"] --> API["API (FastAPI)<br/>bot check, record check,<br/>overall cap, counts in memory"]
+    RP -- "2. POST /api/report-problem<br/>{source, topic, recordId, council, reason, altcha}" --> CF["Cloudflare<br/>existing /api/ rule:<br/>60 per 10 s per IP"] --> API["API (FastAPI)<br/>bot check, record check,<br/>overall cap, counts in memory"]
 ```
 
 The postcode list never leaves the browser. A report never holds the postcode.
@@ -30,7 +30,7 @@ The postcode list never leaves the browser. A report never holds the postcode.
 - **Batch and process (WW-33, 5 Dec 2026):** "We will plan tickets in bulk you will ask for clarifications and any approvals before hand then you just go on and work"; copy review "One batch at the end (Recommended)"; undecided items "Park it, carry on (Recommended)"; merging "Yes, per the rules (Recommended)".
 - **Report a problem in batch 1 (BE-50, 5 Dec 2026):** "Build now, counts in memory" (over the agent's recommendation to park it until group B). By that option's wording the founder also approved the npm `altcha` widget; the Python `altcha` package is already approved (BE-42: "ALTCHA, self-hosted (Recommended)"). The pull request that adds the npm package is a founder merge.
 - **The check that a reported fact was shown (REPORT-31, BE-50):** "Record exists in our data (Recommended)", over signed fact keys: the server accepts a report only when its source, topic, record and council exist together in its own data.
-- **The per-IP limit (#484, 5 Dec 2026):** "Cloudflare rule (Recommended)". The limit BE-50 approved, **20 reports per 10 minutes per IP address**, is a Cloudflare rate-limiting rule on the Report a problem path, an infrastructure-repository change the founder merges. The API never sees the IP address (infrastructure decision D9) and keeps an overall cap as defence in depth.
+- **The per-IP limit (#484):** two decisions, in order. **5 Dec 2026:** "Cloudflare rule (Recommended)": a Cloudflare rule of 20 reports per 10 minutes per IP address on `POST /api/report-problem`, as an infrastructure service request. **6 Dec 2026 (revised, prompt window):** "Free: existing rule + bot check (Recommended)", over the Cloudflare Pro plan and a hashed address in the app. Reason: Cloudflare's free plan allows 1 rate-limiting rule with a 10-second period ([Cloudflare rate limiting rules](https://developers.cloudflare.com/waf/rate-limiting-rules/), read 6 Dec 2026), and that rule is already used for `/api/` (60 requests per 10 seconds per IP), which already covers `/api/report-problem`. So there is no new Cloudflare rule, and #484 is closed. Per-person limiting is that existing edge rule plus the ALTCHA bot check on every report. The API never sees the IP address (infrastructure decision D9) and keeps an overall cap (60 an hour, `REPORT_PROBLEM_LIMIT`) as defence in depth.
 - **Recent postcodes (SE-08, 19 Nov 2026):** "12 months, like councils (Recommended)": entries older than 12 months are dropped.
 - **Report a problem's reasons and places (FE-74, 19 Nov 2026):** "Pick a reason (Recommended)" and "Also City Explorer".
 - **Search labels (FE-37):** the built box reads "Postcode, town or city" with the button "Search"; these override the board's older "Postcode" and "Check".
@@ -47,7 +47,7 @@ The postcode list never leaves the browser. A report never holds the postcode.
 - Compare (RECENT-07's compare part, REPORT-02), City Explorer (REPORT-03, REPORT-04, REPORT-23's figure counts on a page), the chat (REPORT-05, REPORT-08), the ChatGPT and Claude widget (REPORT-09), the energy certificate page (REPORT-07; still a stub). Each comes with its own ticket.
 - A database for the counts (group B, Neon). Until then the counts are lost on a restart (BE-50).
 - A page or route that shows the counts (REPORT-29: internal only; an authenticated read-out comes with the database).
-- A per-IP limit inside the API (#484: Cloudflare enforces it).
+- A per-IP limit inside the API (#484: the existing Cloudflare `/api/` rule and the bot check cover it).
 - Writing the Privacy notice sections (ticket D2).
 
 **Anti-goals:** nothing written to the device before "Turn on"; no postcode, IP address, time of day, free text or client key in a report or a count; no Recent postcode in any request, log, error report or analytics event; no "verified", "checked" or "fixed" wording after a report.
@@ -81,7 +81,7 @@ Dependabot may propose 3.8.0 after 9 Dec 2026; it is a minor bump of a non-`0.x`
 
 ### C2, Report a problem
 
-**The API: two routes under `/api/report-problem`.** The Cloudflare rule matches this exact path.
+**The API: two routes under `/api/report-problem`.** The paths are fixed; no special Cloudflare rule matches them now (the existing rule covers all of `/api/`).
 
 | Route | Answer |
 |---|---|
@@ -107,7 +107,7 @@ The request body, and nothing else (REPORT-20):
 
 ## The agent's calls (open to the founder)
 
-1. **The overall cap: 60 reports per rolling hour for the whole site**, as settings `REPORT_PROBLEM_LIMIT=60` and `REPORT_PROBLEM_WINDOW_SECONDS=3600`. Why: a pilot with little traffic should see a few reports a day. 60 an hour is three times what one visitor may send in 10 minutes at Cloudflare. It limits how far one actor who gets past the Cloudflare rule (many addresses) can skew a day's counts (at most 1,440 a day) and keeps the used-proof store small. The cost: an attacker who solves proofs can block honest reports for up to an hour; they see "Couldn't send. Try again." This trade is acceptable for internal signals (REPORT-29).
+1. **The overall cap: 60 reports per rolling hour for the whole site**, as settings `REPORT_PROBLEM_LIMIT=60` and `REPORT_PROBLEM_WINDOW_SECONDS=3600`. Why: a pilot with little traffic should see a few reports a day. The existing edge rule (60 requests per 10 seconds per IP) is far looser than this cap, so the cap is the real ceiling. It limits how far one actor who gets past the edge rule and the bot check (many addresses) can skew a day's counts (at most 1,440 a day) and keeps the used-proof store small. The cost: an attacker who solves proofs can block honest reports for up to an hour; they see "Couldn't send. Try again." This trade is acceptable for internal signals (REPORT-29).
 2. **A closed switch, `REPORT_PROBLEM_OPEN`, off by default**, like `AREA_CHECK_OPEN`. Both routes answer 503 while it is off or while the secret `ALTCHA_HMAC_SECRET` is unset. The founder turns it on together with the Privacy notice's Report a problem section (D2). Until then the link shows and a report reads "Couldn't send. Try again.".
 3. **One table from record topic to source key**, as data: `packages/fixtures/reference/record-sources.json` with its schema `record-sources.schema.json` (each record topic in `postcode-area.schema.json` maps to one key of the counts schema's `source` list). The API reads it; `make frontend-generate` copies it into the web app (a fifth data copy). One source of truth means the web app and the API cannot disagree.
 4. **`council: null` is accepted**, and an area count may then leave out `localAuthority`. NB7 1RR (Fellshire) has no council code in our data, and REPORT-11's gap scenario runs on it. Without this, every report on that postcode would fail. This changes `problem-report-counts.schema.json` (`localAuthority` no longer required on `areaCount`; a fact count still requires it). The server uses the same rule as B's `FactContext.council`: the council code of the postcode's council-rent record, otherwise none.
@@ -141,17 +141,17 @@ The request body, and nothing else (REPORT-20):
 ## Specification changes in C2
 
 - REPORT-31: replace "values it served on that page" with the founder's choice: the source, topic, record ID and council must exist together in the API's own data (BE-50).
-- REPORT-19: the per-IP limit is a Cloudflare rule (20 in 10 minutes, #484); the API adds an overall cap; the answer reads as a failure.
+- REPORT-19: the per-person limit is the existing `/api/` edge rule plus the bot check (#484, revised 6 Dec 2026); the API adds an overall cap; a 429 reads as a failure.
 - REPORT-20: `council` may be `null` (agent's call 4).
 
 ## Privacy notice and assessments
 
 - **C1** needs the notice's "Remembering things on your device" section (PRIV-06, SE-08) and the device-storage consent described. **C2** needs its "Report a problem counts", "The bot check" and "Rate limits" sections (PRIV-07 to PRIV-09). **Ticket D2 adds both**, after B and C merge (SE-13: only what is live).
-- Decision 0069 (D1, draft) says the per-IP limit is "not in place". C2 updates that note: the limit is a Cloudflare rule (#484) once the infrastructure change is live, and the overall cap is 60 an hour. If D1 has not merged when C2 is built, the note goes to D1's branch instead.
+- Decision 0069 (D1, draft) says the per-IP limit is "not in place". C2 updates that note: the per-IP limit for reports is the existing `/api/` edge rule (60 per 10 seconds per IP), not a new rule (#484, revised 6 Dec 2026), with the ALTCHA bot check on every report, and the overall cap is 60 an hour. If D1 has not merged when C2 is built, the note goes to D1's branch instead.
 
 ## Dependencies for going live (not for merging)
 
-1. **Infrastructure service request** (`olaheavy-dev/infra`, "Service request" template): a Cloudflare rate-limiting rule, `POST` to the path `/api/report-problem` exactly, 20 requests per 10 minutes per IP, answer 429; and the secret `ALTCHA_HMAC_SECRET` (32 or more random bytes) in the API container's environment. The GET challenge route stays under the existing `/api/` rule (60 in 10 seconds).
+1. **Infrastructure service request** (`olaheavy-dev/infra`, "Service request" template): the secret `ALTCHA_HMAC_SECRET` (32 or more random bytes) in the API container's environment, tracked as #185 in that repository. The Cloudflare rate-limiting rule item is withdrawn (#484, 6 Dec 2026): both routes stay under the existing `/api/` rule (60 in 10 seconds).
 2. D2's notice sections published; then the founder sets `REPORT_PROBLEM_OPEN=true`.
 
 ## Words for the end-of-batch copy review
