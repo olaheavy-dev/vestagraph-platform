@@ -17,11 +17,15 @@ const TITLES: { [kind in GlanceListKind]: string } = {
  */
 export const GlanceList = forwardRef<
     HTMLHeadingElement,
-    { kind: GlanceListKind; view: ResultView; onClose: () => void }
->(function GlanceList({ kind, view, onClose }, ref) {
-    const notKnown = view.topics.filter(
-        (row) => row.outcome === "not-known" || row.outcome === "not-covered",
-    );
+    {
+        kind: GlanceListKind;
+        view: ResultView;
+        onClose: () => void;
+        onJump: (target: string) => void;
+    }
+>(function GlanceList({ kind, view, onClose, onJump }, ref) {
+    // Only the topics the count counts (the engine counts "not-known" alone); a not-covered topic is still shown in its own row.
+    const notKnown = view.topics.filter((row) => row.outcome === "not-known");
     const found = view.topics.filter((row) => row.outcome === "found");
     return (
         <section
@@ -47,7 +51,14 @@ export const GlanceList = forwardRef<
                                 {question.topicKey === null ? (
                                     question.text
                                 ) : (
-                                    <a href={`#topic-${question.topicKey}`} className="text-link">
+                                    <a
+                                        href={`#topic-${question.topicKey}`}
+                                        className="text-link"
+                                        onClick={(event) => {
+                                            event.preventDefault();
+                                            onJump(`topic-${question.topicKey}`);
+                                        }}
+                                    >
                                         {question.text}
                                     </a>
                                 )}
@@ -77,7 +88,14 @@ export const GlanceList = forwardRef<
                 <ul role="list" className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
                     {(kind === "found" ? found : notKnown).map((row) => (
                         <li key={row.key}>
-                            <a href={`#topic-${row.key}`} className="text-link">
+                            <a
+                                href={`#topic-${row.key}`}
+                                className="text-link"
+                                onClick={(event) => {
+                                    event.preventDefault();
+                                    onJump(`topic-${row.key}`);
+                                }}
+                            >
                                 {row.name}
                             </a>
                         </li>

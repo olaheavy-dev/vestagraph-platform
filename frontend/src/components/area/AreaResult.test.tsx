@@ -561,4 +561,35 @@ describe("AreaResult: wording and layout details", () => {
         expect(gaps.length).toBe(2);
         for (const gap of gaps) expect(gap.className).toMatch(/rounded-full/);
     });
+
+    it("follows a topic link in a count's list without changing the address, and focuses the topic heading", () => {
+        window.history.replaceState(null, "", "/area#postcode=NB7%201RR");
+        Element.prototype.scrollIntoView = vi.fn();
+        draw(foundAnswer("NB7 1RR"));
+        fireEvent.click(screen.getByRole("button", { name: /12 found/ }));
+        const list = screen.getByRole("region", { name: "Topics with facts" });
+        fireEvent.click(within(list).getByRole("link", { name: "Schools" }));
+        expect(window.location.hash).toBe("#postcode=NB7%201RR");
+        expect(document.activeElement?.textContent).toBe("Schools");
+        fireEvent.click(screen.getByRole("button", { name: /Questions to ask: 11/ }));
+        const questions = screen.getByRole("region", { name: "Questions to ask" });
+        fireEvent.click(within(questions).getAllByRole("link")[0] as HTMLElement);
+        expect(window.location.hash).toBe("#postcode=NB7%201RR");
+        window.history.replaceState(null, "", "/");
+    });
+
+    it("lists as many Not known topics as the count says (not-covered topics stay in their rows)", () => {
+        draw(foundAnswer("NB7 1RR"));
+        expect(screen.getByRole("button", { name: /Not known: 3 topics/ })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: /Not known: 3 topics/ }));
+        const list = screen.getByRole("region", { name: "Topics not known" });
+        expect(
+            within(list)
+                .getAllByRole("link")
+                .map((link) => link.textContent),
+        ).toEqual(["Flood", "Radon", "Transport connectivity"]);
+        expect(document.getElementById("topic-green-space")).toHaveTextContent(
+            "Not covered for this area",
+        );
+    });
 });

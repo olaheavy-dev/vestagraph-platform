@@ -98,6 +98,7 @@ export function AreaResult({
                         kind={open}
                         view={view}
                         onClose={() => setOpen(null)}
+                        onJump={jump}
                     />
                 )}
                 {phone ? null : <JumpRow view={view} onJump={jump} />}

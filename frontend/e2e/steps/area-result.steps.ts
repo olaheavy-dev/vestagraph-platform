@@ -640,6 +640,18 @@ Then(
         await expect(list.getByRole("heading", { name: "Family view" })).toHaveCount(0);
     },
 );
+// Following a topic link in a count's list keeps the result and the address (the fragment holds the postcode).
+async function followATopicFromTheList(page: Page) {
+    await open(page, NB1);
+    await glance(page).getByRole("button", { name: /found/ }).first().click();
+    await region(page, "Topics with facts")
+        .getByRole("link", { name: "Schools", exact: true })
+        .click();
+    await expect(page).toHaveURL(/#postcode=NB1%204XY$/);
+    await expect(page.getByRole("heading", { level: 1, name: NB1 })).toBeVisible();
+    await expect(page.locator("#topic-schools [data-jump-heading]")).toBeFocused();
+}
+
 Then("the list is the same for every postcode and is not written by AI", async ({ page }) => {
     const first = await region(page, "Things to check in person").innerText();
     await open(page, NB7);
@@ -647,6 +659,7 @@ Then("the list is the same for every postcode and is not written by AI", async (
         .getByRole("button", { name: /Things to check in person/ })
         .click();
     expect(await region(page, "Things to check in person").innerText()).toBe(first);
+    await followATopicFromTheList(page);
 });
 
 Then("the tiles stack into one column with no sideways scroll", async ({ page }) => {
