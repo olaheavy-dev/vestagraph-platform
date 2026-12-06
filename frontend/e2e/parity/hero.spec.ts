@@ -128,7 +128,7 @@ test("L-3: the field is at least 56 px with radius 16; Search has the gradient a
 test("L-5: the England line comes last in the text column, at 14 px", async ({ page }) => {
     const line = page.getByText(/^England only for now/);
     // The Landing board ends the column with the England line. LAND-22 and the RecentPostcodes board (newer) put the "Remember postcodes
-    // on this device" panel straight under that line, so the line is the last of the hero's own parts and only that panel may follow it.
+    // on this device" panel straight under that line, so the line is the last of the hero's own parts and only that panel (or its reserved space, before hydration) may follow it.
     expect(
         await line.evaluate((el) => {
             const after = [...el.parentElement!.children].slice(
@@ -136,8 +136,9 @@ test("L-5: the England line comes last in the text column, at 14 px", async ({ p
             );
             return after.every(
                 (node) =>
-                    node.getAttribute("role") === "region" &&
-                    node.getAttribute("aria-labelledby") === "recent-postcodes-title",
+                    node.hasAttribute("data-recent-space") ||
+                    (node.getAttribute("role") === "region" &&
+                        node.getAttribute("aria-labelledby") === "recent-postcodes-title"),
             );
         }),
     ).toBe(true);

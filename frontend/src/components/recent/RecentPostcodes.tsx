@@ -13,7 +13,7 @@ const CONSENT =
     "This keeps a short list of the postcodes you check, so you can open them again. It is a short browsing history. It stays in this browser and is never sent to us. Anyone using this device can see it. It is kept until you clear it, at most 12 months. Turning this off clears it.";
 
 const ACTION = "btn-quiet";
-const RESERVED = "min-h-[13.5rem] md:min-h-[9rem]";
+const RESERVED = "min-h-[11.9rem] md:min-h-[9rem]";
 const LINE = "m-0 text-sm text-(--color-text-secondary)";
 
 export function RecentPostcodes({ recent }: { recent: RecentPostcodesApi }) {
