@@ -28,8 +28,8 @@ test.describe("the area result", () => {
         expect(await px(page, row, "padding-left")).toBe(16);
         expect(await px(page, `${row} h3`, "font-size")).toBe(16);
         expect(await style(page, `${row} h3`, "font-weight")).toBe("500");
-        expect(await px(page, `${row} > p`, "font-size")).toBe(14);
-        expect(await px(page, `${row} > p.text-xs`, "font-size")).toBe(12);
+        expect(await px(page, `${row} p`, "font-size")).toBe(14);
+        expect(await px(page, `${row} p.text-xs`, "font-size")).toBe(12);
     });
 
     test("a source stamp: 12 px at 500, a target at least 44 px tall", async ({ page }) => {
