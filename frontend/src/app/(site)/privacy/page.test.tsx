@@ -14,6 +14,7 @@ describe("Privacy notice page", () => {
             "Checking an area",
             "Remembering things on your device",
             "Rate limits",
+            "Links to other sites",
             "Hosting and security",
             "Your rights",
             "Contact",
@@ -142,6 +143,19 @@ describe("Privacy notice page", () => {
         expect(region).toHaveTextContent("“Turn off” deletes the list and the setting");
         expect(region).toHaveTextContent("PECR");
         expect(region.textContent).not.toMatch(/cookie|council|priorit/i);
+    });
+
+    it("page_rendered_namesTheGoogleMapsLinkAsTheOneLinkThatCarriesThePostcode_PRIV10", () => {
+        render(<Privacy />);
+        const region = screen.getByRole("region", { name: "Links to other sites" });
+        expect(region).toHaveTextContent("“Open in Google Maps”");
+        expect(region).toHaveTextContent("Google will see this postcode");
+        expect(region).toHaveTextContent("Nothing is sent until you choose the link");
+        expect(region).toHaveTextContent("no referrer");
+        expect(region.textContent).not.toMatch(/satellite|for example/i);
+        const link = within(region).getByRole("link", { name: "About the data" });
+        expect(link).toHaveAttribute("href", "/about-the-data");
+        expect(link.className).toContain("arrow-link");
     });
 
     it("page_rendered_listsRectificationAmongTheRights_Art13_2b", () => {

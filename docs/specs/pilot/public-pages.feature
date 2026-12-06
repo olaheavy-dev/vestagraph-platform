@@ -137,12 +137,12 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then the page "/privacy" opens with the heading "Privacy notice"
     And a line under it says the notice is unfinished and that the parts marked "To be written before launch (SE-02)" are not yet written (proposed wording)
 
-  # Changed 5 Dec 2026 (SE-13): only what is live. "Remembering things on your device" (PRIV-06) joined after "Checking an area" on 6 Dec 2026, when Recent postcodes (RECENT-01 to RECENT-14) merged (C1, #495); "Report a problem counts" (PRIV-07) and "The bot check" (PRIV-08) join before "Rate limits" when Report a problem (BE-50) is live; "Links to other sites" (PRIV-10) joins after "Rate limits" when a link carries the postcode (FE-11). Each of those pull requests changes this list.
+  # Changed 5 Dec 2026 (SE-13): only what is live. "Remembering things on your device" (PRIV-06) joined after "Checking an area" on 6 Dec 2026, when Recent postcodes (RECENT-01 to RECENT-14) merged (C1, #495); "Report a problem counts" (PRIV-07) and "The bot check" (PRIV-08) join before "Rate limits" when Report a problem (BE-50) is live; "Links to other sites" (PRIV-10) joined after "Rate limits" on 6 Dec 2026, when the result's "Open in Google Maps" link (B2, #497) put the postcode in Google's address. Each of those pull requests changes this list.
   @ui
   Scenario: PRIV-02 the sections are those of what is live (SE-13), in this order, with "Hosting and security" (PRIV-19) after "Rate limits"
     Given the user has opened "Privacy notice"
     When the user reads the page from the top
-    Then the section headings are, in this order: "Who we are", "What we collect and what we never collect", "Checking an area", "Remembering things on your device", "Rate limits", "Hosting and security", "Your rights" and "Contact"
+    Then the section headings are, in this order: "Who we are", "What we collect and what we never collect", "Checking an area", "Remembering things on your device", "Rate limits", "Links to other sites", "Hosting and security", "Your rights" and "Contact"
     And the headings are proposed wording; the topics and their order are the design's
 
   # SE-07: "The page never shows a placeholder as finished text."
@@ -216,16 +216,15 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And it says why and on what basis (to block abuse and keep the site available and secure; legitimate interests, 0069 assessment 1) and for how long (we keep no count ourselves; Cloudflare's own records are in "Hosting and security"), with no placeholder
     And it describes no limit for the chat, ChatGPT or Claude, the energy certificate lookup or Report a problem (SE-13)
 
-  # FE-11: each outbound link names its destination and says when it carries the postcode; nothing is sent until the click.
-  # Kept for when a link that carries the postcode (FE-11) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
+  # FE-11, AREA-18, B2 (#497): written 6 Dec 2026 from the code: frontend/src/lib/area/fixed-links.ts (FIXED_LINKS.googleMaps puts the encoded postcode in Google's "search" address) and frontend/src/components/area/OutboundLink.tsx (target="_blank", rel="noopener noreferrer"), checked against every link on the result (OutboundLinks, TopicRow, NotYetCovered, HowWeGotThis, CheckThisRow): all other links are fixed addresses with no postcode (GOV.UK, Ofcom, UKradon, council planning). There is no satellite link (design, agent's call 9), so none is described. The plan's Task 2.1(a) is "yes": one link carries the postcode.
   @ui
-  Scenario: PRIV-10 "Links to other sites" says which links carry the postcode and that nothing is sent until you click
+  Scenario: PRIV-10 "Links to other sites" says which link carries the postcode, that nothing is sent until you choose it, and that no referrer goes
     Given the user has opened "Privacy notice"
     When the user reads "Links to other sites"
-    Then it says some links in an area check carry the postcode to another site, that each link says so before you click, and that nothing is sent until you click (FE-11; 0014)
-    And it names the sites that receive the postcode when a link is clicked, as the area check's links do (AREA-18), including Google Maps and its satellite view, "Google will see this postcode" (FE-11), and the page does not say "for example", as if Google were the only one
-    And the full list of sites that receive the postcode is a placeholder reading "To be written before launch (SE-02)" until the build fixes which links carry the postcode (FE-11 lets any site that accepts it)
-    And it says the links open with no referrer (`rel="noreferrer"`) and never pass through our logs
+    Then it says one link on a result carries the postcode to another site, "Open in Google Maps", that Google will see this postcode, and that nothing is sent until you choose the link (FE-11, AREA-18; FIXED_LINKS.googleMaps)
+    And it says the other links on a result, such as those to GOV.UK, Ofcom and UKradon, open another site and carry no postcode, and that site sees your visit once you follow the link
+    And it says every link opens in a new tab with no referrer, that the other site's own privacy notice applies to what it receives, and that the links never pass through our logs (OutboundLink.tsx; 0014)
+    And it links "About the data" (PRIV-15) and names no satellite link, because none is built
 
   # 0056 decision 2 and 0057: the host's own terms; what hosts send; anonymous totals; the record is Proposed.
   # Kept for when the ChatGPT and Claude connection (0056, 0057) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
@@ -284,8 +283,8 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Given the user has opened "Privacy notice"
     When the user chooses "← Back to Vestagraph"
     Then the landing page opens
-    # Changed 5 Dec 2026 (SE-13): the links to "Use in ChatGPT or Claude" (HOWTO-16, HOWTO-17) and "About the data" return with the sections that hold them.
-    And "Privacy notice" is in the footer of every page (LAND-25)
+    # Changed 5 Dec 2026 (SE-13): the link to "Use in ChatGPT or Claude" (HOWTO-16, HOWTO-17) returns with its section; "About the data" (built, D3) is linked from "Links to other sites" (PRIV-10) since 6 Dec 2026.
+    And the section on links to other sites links "About the data", and "Privacy notice" is in the footer of every page (LAND-25)
 
   @ui
   Scenario: PRIV-16 the page works by keyboard, with 44 px targets, on a phone and on desktop

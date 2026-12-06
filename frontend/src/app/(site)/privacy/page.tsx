@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Placeholder } from "@/components/Placeholder";
 import { PLACEHOLDERS } from "@/lib/placeholders";
+import { ArrowLink } from "@/components/layout/ArrowLink";
 import { InnerPage } from "@/components/layout/InnerPage";
 
 export const metadata: Metadata = { title: "Privacy notice" };
 
 // Privacy notice (PRIV-01 to PRIV-25, docs/specs/pilot/public-pages.feature). Static text, no figures. It covers only what is live
-// (SE-13, decision 0069): Who we are, what we collect, Checking an area, Rate limits, Hosting and security, Your rights and Contact.
+// (SE-13, decision 0069): Who we are, what we collect, Checking an area, Rate limits, Links to other sites, Hosting and security, Your rights and Contact.
 // The "Remember councils" and "Remember these" choices (PRIV-06's later parts), Report a problem counts and the bot check (PRIV-07,
-// PRIV-08), links that carry the postcode (PRIV-10), Maps (PRIV-18), ChatGPT and Claude (PRIV-11), energy certificate numbers
+// PRIV-08), Maps (PRIV-18), ChatGPT and Claude (PRIV-11), energy certificate numbers
 // (PRIV-12) and the chat (PRIV-13, PRIV-20, PRIV-21) return, each in the pull request that opens that feature, with their
 // scenarios put back into e2e/in-scope.ts. Each live section ends with "Why, and on what basis" and how long (Article 13(1)(c) and
 // 13(2)(a)). The board's touches stay (founder, 30 Nov 2026, W6-2): run-in leads, the "Placeholder · <what it covers>" labels inside
@@ -147,6 +148,24 @@ export default function Privacy() {
                     <strong>How long we keep it.</strong> We keep no count ourselves. Cloudflare’s
                     own records are described in “Hosting and security”.
                 </p>
+            </Section>
+
+            <Section title="Links to other sites">
+                <p>
+                    One link on a result carries your postcode to another site: “Open in Google
+                    Maps”. Google will see this postcode. Nothing is sent until you choose the link.
+                </p>
+                <p>
+                    The other links on a result, such as those to GOV.UK, Ofcom and UKradon, open
+                    another site and carry no postcode. That site sees your visit once you follow
+                    the link.
+                </p>
+                <p>
+                    Every link opens in a new tab with no referrer, so the other site is not told
+                    which page you came from. The other site’s own privacy notice applies to what it
+                    receives. The links never pass through our logs.
+                </p>
+                <ArrowLink href="/about-the-data">About the data</ArrowLink>
             </Section>
 
             <Section title="Hosting and security">

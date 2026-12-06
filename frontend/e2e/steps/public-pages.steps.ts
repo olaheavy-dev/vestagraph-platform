@@ -27,6 +27,7 @@ const PRIV_SECTION_NAMES = [
     "Checking an area",
     "Remembering things on your device",
     "Rate limits",
+    "Links to other sites",
     "Hosting and security",
     "Your rights",
     "Contact",
@@ -453,6 +454,7 @@ const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
     "Checking an area": 0,
     "Remembering things on your device": 0,
     "Rate limits": 0,
+    "Links to other sites": 0,
     "Hosting and security": 0,
     "Your rights": 0,
     Contact: 1,
@@ -485,8 +487,8 @@ Then(
 Then(
     "the headings are proposed wording; the topics and their order are the design's",
     async ({ page }) => {
-        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(8);
-        await expect(page.getByRole("main").getByRole("region")).toHaveCount(8);
+        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(9);
+        await expect(page.getByRole("main").getByRole("region")).toHaveCount(9);
     },
 );
 
@@ -784,39 +786,39 @@ Then(
 const LINKS = "Links to other sites";
 
 Then(
-    /^it says some links in an area check carry the postcode to another site, .+ \(FE-11; 0014\)$/,
+    /^it says one link on a result carries the postcode to another site, "([^"]+)", that Google will see this postcode, and that nothing is sent until you choose the link .+$/,
+    async ({ page }, link: string) => {
+        await expectSentences(page, LINKS, [
+            `One link on a result carries your postcode to another site: “${link}”. Google will see this postcode. Nothing is sent until you choose the link.`,
+        ]);
+    },
+);
+
+Then(
+    /^it says the other links on a result, such as those to GOV\.UK, Ofcom and UKradon, open another site and carry no postcode, .+$/,
     async ({ page }) => {
         await expectSentences(page, LINKS, [
-            "Some links in an area check carry the postcode to another site. Each link says so before you click, and nothing is sent until you click.",
+            "The other links on a result, such as those to GOV.UK, Ofcom and UKradon, open another site and carry no postcode. That site sees your visit once you follow the link.",
         ]);
     },
 );
 
 Then(
-    /^it names the sites that receive the postcode when a link is clicked, as the area check's links do \(AREA-18\), including Google Maps and its satellite view, "([^"]+)" \(FE-11\), .+$/,
-    async ({ page }, google: string) => {
-        await expectSentences(page, LINKS, [
-            `The area check’s links send the postcode to the sites they name, including Google Maps and its satellite view (“${google}”).`,
-        ]);
-        expect(await sectionText(page, LINKS)).not.toMatch(/for example/i);
-    },
-);
-
-Then(
-    /^the full list of sites that receive the postcode is a placeholder reading "([^"]+)" until .+$/,
-    async ({ page }, text: string) => {
-        await expectBoxes(page, LINKS, text, [
-            "Placeholder · full list of sites that receive the postcode",
-        ]);
-    },
-);
-
-Then(
-    /^it says the links open with no referrer \(`rel="noreferrer"`\) and never pass through our logs$/,
+    /^it says every link opens in a new tab with no referrer, that the other site's own privacy notice applies .+$/,
     async ({ page }) => {
         await expectSentences(page, LINKS, [
-            'The links open with no referrer (rel="noreferrer") and never pass through our logs.',
+            "Every link opens in a new tab with no referrer, so the other site is not told which page you came from. The other site’s own privacy notice applies to what it receives. The links never pass through our logs.",
         ]);
+    },
+);
+
+Then(
+    /^it links "([^"]+)" \(PRIV-15\) and names no satellite link, because none is built$/,
+    async ({ page }, name: string) => {
+        await expect(
+            privSection(page, LINKS).getByRole("link", { name, exact: true }),
+        ).toHaveAttribute("href", "/about-the-data");
+        expect(await sectionText(page, LINKS)).not.toMatch(/satellite/i);
     },
 );
 
@@ -1121,14 +1123,22 @@ Then(/^it has no placeholder for the other rights$/, async ({ page }) => {
 });
 
 // PRIV-15
-Then(/^"([^"]+)" is in the footer of every page \(LAND-25\)$/, async ({ page }, notice: string) => {
-    for (const path of ["/", PRIVACY]) {
-        await page.goto(path);
+Then(
+    /^the section on links to other sites links "([^"]+)", and "([^"]+)" is in the footer of every page \(LAND-25\)$/,
+    async ({ page }, data: string, notice: string) => {
+        // The scenario's When chose "← Back to Vestagraph", so the privacy page is opened again here.
+        await page.goto(PRIVACY);
         await expect(
-            page.getByRole("contentinfo").getByRole("link", { name: notice, exact: true }),
-        ).toHaveAttribute("href", PRIVACY);
-    }
-});
+            privSection(page, LINKS).getByRole("link", { name: data, exact: true }),
+        ).toHaveAttribute("href", "/about-the-data");
+        for (const path of ["/", PRIVACY]) {
+            await page.goto(path);
+            await expect(
+                page.getByRole("contentinfo").getByRole("link", { name: notice, exact: true }),
+            ).toHaveAttribute("href", PRIVACY);
+        }
+    },
+);
 
 // PRIV-16
 Given(
