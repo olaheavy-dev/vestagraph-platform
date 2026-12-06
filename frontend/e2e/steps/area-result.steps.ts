@@ -3,6 +3,7 @@ import { Given, Then, When } from "../support/fixtures";
 import {
     areaResultFor,
     NON_SAMPLE_POSTCODE,
+    sampleData,
     sampleFoundPostcode,
     topicRegistry,
 } from "../support/area-answers";
@@ -402,23 +403,18 @@ Then(
         const stamps = page.locator("#topics [data-stamp]");
         const count = await stamps.count();
         expect(count).toBeGreaterThan(15);
-        let unlinked = 0;
         for (let i = 0; i < count; i++) {
             const stamp = stamps.nth(i);
             const text = ((await stamp.textContent()) ?? "").trim();
             expect(await stamp.locator("svg").count(), text).toBe(1);
             expect(text, text).not.toMatch(STATUS_WORDS);
             expect(text, text).not.toMatch(/\d{4}|\d{1,2}\/\d{1,2}/);
-            if ((await stamp.evaluate((el) => el.tagName)) === "A") {
-                expect(text).toMatch(/\S ↗$|\S↗$/);
-                expect(await stamp.getAttribute("href")).toMatch(/^https:\/\//);
-            } else {
-                // A source with no official page recorded (rule 1): its name, with no link and no arrow.
-                unlinked++;
-                expect(text).not.toContain("↗");
-            }
+            // FE-107 (founder, 6 Dec 2026): the sample's own label, with no link and no arrow, until the licence register records each source.
+            expect(await stamp.evaluate((el) => el.tagName), text).toBe("SPAN");
+            expect(text).toMatch(/^Synthetic sample, shaped like /);
+            expect(text).not.toContain("↗");
         }
-        expect(unlinked).toBeLessThan(count / 2);
+        await expect(page.locator("#topics [data-stamp] a")).toHaveCount(0);
     },
 );
 
@@ -485,19 +481,23 @@ Then(
     async ({ page }) => {
         const items = glance(page).getByRole("listitem");
         await expect(items).toHaveCount(4);
+        const labelOf = (id: string) =>
+            sampleData().area.find((record) => record.id === `NB1-4XY-AREA-${id}`)?.source.label;
         const expected = [
-            ["Mill Court bus stop", "NaPTAN"],
-            ["Northbridge Central station", "NaPTAN"],
-            ["Mill Lane medical centre", "OpenStreetMap"],
-            ["Millbrook Primary School", "Department for Education"],
+            ["Mill Court bus stop", "TRANSPORT-STOP-1"],
+            ["Northbridge Central station", "TRANSPORT-STOP-2"],
+            ["Mill Lane medical centre", "AMENITY-10"],
+            ["Millbrook Primary School", "SCHOOL-1"],
         ];
-        for (const [i, [name, source]] of expected.entries()) {
+        for (const [i, [name, id]] of expected.entries()) {
             await expect(items.nth(i)).toContainText(name!);
             await expect(items.nth(i)).toContainText("From the postcode centre");
             const stamp = items.nth(i).locator("[data-stamp]");
-            await expect(stamp).toContainText(source!);
-            await expect(stamp).toContainText("↗");
+            // FE-107: the record's own source label, with an icon and no link or arrow.
+            await expect(stamp).toContainText(labelOf(id!)!);
+            await expect(stamp).not.toContainText("↗");
             await expect(stamp.locator("svg")).toHaveCount(1);
+            await expect(items.nth(i).getByRole("link")).toHaveCount(0);
         }
     },
 );

@@ -5,65 +5,36 @@ import { FIXED_LINKS } from "./fixed-links";
 import { sourceStamp } from "./sources";
 
 const records = (postcodeAreaJson as unknown as PostcodeArea).area as unknown as AreaRecord[];
-const STATUS_WORDS = /\b(cached|old|unavailable|fallback|live|stale|updated|checked)\b/i;
 
-describe("sourceStamp", () => {
-    it("gives every source label in the bundled sample data a stamp with a name", () => {
-        const labels = new Set(records.map((record) => record.source.label));
-        expect(labels.size).toBeGreaterThan(10);
+describe("sourceStamp (founder, 6 Dec 2026, FE-107: the sample's own label, no official link)", () => {
+    it("names every record's source by its own label, verbatim", () => {
         for (const record of records) {
-            const stamp = sourceStamp(record);
-            expect(stamp.name, record.source.label).not.toBe("");
-            expect(stamp.name, record.source.label).not.toMatch(/^Synthetic/);
+            expect(sourceStamp(record).name).toBe(record.source.label);
+        }
+        expect(new Set(records.map((record) => sourceStamp(record).name)).size).toBeGreaterThan(10);
+    });
+
+    it("never names a real dataset on its own beside made-up figures (rule 1)", () => {
+        for (const record of records) {
+            expect(sourceStamp(record).name, record.id).toMatch(/^Synthetic sample, shaped like /);
         }
     });
 
-    it("holds no status word and no date in a name", () => {
-        for (const record of records) {
-            const { name } = sourceStamp(record);
-            expect(name).not.toMatch(STATUS_WORDS);
-            expect(name).not.toMatch(/\d{4}/);
-        }
+    it("holds no link: a stamp is a name and an icon", () => {
+        for (const record of records) expect("url" in sourceStamp(record)).toBe(false);
     });
 
-    it("has a url that is null or https", () => {
-        for (const record of records) {
-            const { url } = sourceStamp(record);
-            expect(url === null || url.startsWith("https://"), String(url)).toBe(true);
-        }
+    it("holds an icon for every topic", () => {
+        for (const record of records)
+            expect(sourceStamp(record).icon, record.topic).toMatch(/^(source-|document)/);
     });
 
-    it("names the sources as the boards draw them", () => {
-        const nameOf = (topic: string) => {
-            const record = records.find((entry) => entry.topic === topic);
-            if (!record) throw new Error(topic);
-            return sourceStamp(record).name;
-        };
-        expect(nameOf("transport-stop")).toBe("NaPTAN");
-        expect(nameOf("bus-departures")).toBe("Bus Open Data Service");
-        expect(nameOf("amenity")).toBe("OpenStreetMap");
-        expect(nameOf("school")).toBe("Department for Education");
-        expect(nameOf("school-inspection")).toBe("Ofsted");
-        expect(nameOf("planning")).toBe("Planning Data");
-        expect(nameOf("flood-risk-postcode")).toBe("Environment Agency");
-        expect(nameOf("crime")).toBe("police.uk");
-        expect(nameOf("sold-price")).toBe("HM Land Registry");
-        expect(nameOf("broadband-coverage")).toBe("Ofcom");
-        expect(nameOf("air-quality")).toBe("Defra");
-        expect(nameOf("radon")).toBe("BGS and UKHSA");
-        expect(nameOf("council-tax")).toBe("MHCLG");
-        expect(nameOf("deprivation-rank")).toBe("MHCLG");
-        expect(nameOf("affordability")).toBe("Office for National Statistics");
-        expect(nameOf("transport-connectivity")).toBe("Department for Transport");
-        expect(nameOf("green-space")).toBe("Natural England");
-    });
-
-    it("shows an unknown source by its own label, with no link and no invented name", () => {
+    it("quotes a real record's label as it is", () => {
         const record = {
             ...(records[0] as AreaRecord),
             source: { ...(records[0] as AreaRecord).source, label: "Some other register" },
         };
-        expect(sourceStamp(record)).toMatchObject({ name: "Some other register", url: null });
+        expect(sourceStamp(record).name).toBe("Some other register");
     });
 });
 

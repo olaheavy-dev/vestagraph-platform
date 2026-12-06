@@ -60,8 +60,10 @@ describe("resultView: At a glance", () => {
             ["primary-school", "NB1-4XY-AREA-SCHOOL-1", "450 m"],
         ]);
         expect(figures[0]?.name).toBe("Mill Court bus stop");
-        expect(figures[0]?.stamp?.name).toBe("NaPTAN");
-        expect(figures[3]?.stamp?.name).toBe("Department for Education");
+        expect(figures[0]?.stamp?.name).toBe("Synthetic sample, shaped like the NaPTAN stop data");
+        expect(figures[3]?.stamp?.name).toBe(
+            "Synthetic sample, shaped like the Get Information about Schools register",
+        );
     });
 
     it("says Not known for a slot with no record, never a zero (NB7 1RR has no railway station or GP surgery)", () => {
@@ -202,10 +204,24 @@ describe("resultView: topics", () => {
 
     it("stamps each row with the sources of its records, once each", () => {
         const names = (key: string) => row(nb1(), key).stamps.map((stamp) => stamp.name);
-        expect(names("getting-around")).toEqual(["NaPTAN", "Bus Open Data Service"]);
-        expect(names("schools")).toEqual(["Department for Education", "Ofsted"]);
-        expect(names("family-view")).toEqual(["Department for Education", "OpenStreetMap"]);
-        expect(names("housing-affordability")).toEqual(["Office for National Statistics"]);
+        expect(names("getting-around")).toEqual([
+            "Synthetic sample, shaped like the NaPTAN stop data",
+            "Synthetic sample, shaped like the Bus Open Data Service timetable data",
+        ]);
+        expect(names("schools")).toEqual([
+            "Synthetic sample, shaped like the Get Information about Schools register",
+            "Synthetic sample, shaped like the Ofsted inspection outcomes data",
+            "Synthetic sample, shaped like the council school admissions statistics",
+        ]);
+        expect(names("family-view")).toEqual([
+            "Synthetic sample, shaped like the Get Information about Schools register",
+            "Synthetic sample, shaped like an OpenStreetMap extract",
+            "Synthetic sample, shaped like the council school admissions statistics",
+        ]);
+        expect(names("housing-affordability")).toEqual([
+            "Synthetic sample, shaped like the ONS house price to workplace-based earnings ratio",
+            "Synthetic sample, shaped like the ONS Price Index of Private Rents",
+        ]);
     });
 
     it("keeps the Check this rows for planning and long-term flood risk (TOPIC-35, TOPIC-36)", () => {

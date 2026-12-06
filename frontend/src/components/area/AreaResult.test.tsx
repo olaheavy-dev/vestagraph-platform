@@ -7,7 +7,6 @@ import { everySourceFailed } from "../../../e2e/support/every-source-failed";
 import { AreaResult } from "./AreaResult";
 
 const registry = pilotTopics as unknown as TopicRegistry;
-const STATUS_WORDS = /\b(cached|old|unavailable|fallback|live|stale|updated)\b/i;
 
 function foundAnswer(postcode: string): Found {
     const answer = sampleAnswer(postcode);
@@ -90,16 +89,13 @@ describe("AreaResult: At a glance", () => {
         const items = within(glance).getAllByRole("listitem");
         expect(items).toHaveLength(4);
         expect(items[0]).toHaveTextContent(
-            "Nearest bus stop120 mMill Court bus stopFrom the postcode centreNaPTAN",
+            "Nearest bus stop120 mMill Court bus stopFrom the postcode centreSynthetic sample, shaped like the NaPTAN stop data",
         );
         expect(items[1]).toHaveTextContent("900 m");
         expect(items[2]).toHaveTextContent("650 mMill Lane medical centre");
         expect(items[3]).toHaveTextContent("450 mMillbrook Primary School");
-        expect(
-            within(items[0] as HTMLElement).getByRole("link", {
-                name: "NaPTAN, opens the official source",
-            }),
-        ).toBeInTheDocument();
+        // A source stamp is the sample's own label with its icon, and no link (FE-107).
+        expect(within(items[0] as HTMLElement).queryByRole("link")).toBeNull();
     });
 
     it("says Not known for a slot with no record, never a zero", () => {
@@ -212,28 +208,26 @@ describe("AreaResult: rows, stamps and links", () => {
         expect(screen.queryByText(/commute/i)).toBeNull();
     });
 
-    it("makes every stamp a link with an arrow, or plain text when there is no page, with no status word or date", () => {
-        draw(foundAnswer("NB1 4XY"));
-        const topics = screen.getByRole("region", { name: "Topics" });
-        const links = within(topics).getAllByRole("link", { name: /opens the official source/ });
-        expect(links.length).toBeGreaterThan(10);
-        for (const link of links) {
-            expect(link).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
-            expect(link).toHaveAttribute("rel", "noopener noreferrer");
-            expect(link.textContent).toMatch(/↗$/);
-            expect(link.textContent).not.toMatch(STATUS_WORDS);
-            expect(link.textContent).not.toMatch(/\d{4}/);
+    it("shows every stamp as the sample's own label with an icon: no link, no arrow, no real dataset name alone (FE-107)", () => {
+        const { container } = draw(foundAnswer("NB1 4XY"));
+        const stamps = [...container.querySelectorAll("[data-stamp]")];
+        expect(stamps.length).toBeGreaterThan(15);
+        for (const stamp of stamps) {
+            expect(stamp.tagName).toBe("SPAN");
+            expect(stamp.textContent).toMatch(/^Synthetic sample, shaped like /);
+            expect(stamp.textContent).not.toContain("↗");
+            expect(stamp.querySelectorAll("svg")).toHaveLength(1);
+            expect(stamp.closest("a")).toBeNull();
         }
-        // Ofcom has no recorded page: its name shows with no link and no arrow.
-        const ofcom = within(topics).getByText("Ofcom");
-        expect(ofcom.closest("a")).toBeNull();
-        expect(ofcom.parentElement?.textContent).not.toContain("↗");
+        expect(screen.queryAllByRole("link", { name: /opens the official source/ })).toHaveLength(
+            0,
+        );
     });
 
     it("gives every outbound link noreferrer and a new tab", () => {
         const { container } = draw(foundAnswer("NB1 4XY"));
         const outbound = [...container.querySelectorAll<HTMLAnchorElement>("a[href^='http']")];
-        expect(outbound.length).toBeGreaterThan(10);
+        expect(outbound.length).toBeGreaterThan(5);
         for (const link of outbound) {
             expect(link.rel, link.href).toBe("noopener noreferrer");
             expect(link.target).toBe("_blank");

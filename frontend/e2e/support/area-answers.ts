@@ -7,7 +7,7 @@ import type { FoundAnswer } from "./area-api";
 type SampleFile = {
     postcodes: { postcode: string; nation: string; role?: string }[];
     unknownPostcodes: string[];
-    area: { postcode: string }[];
+    area: { id: string; postcode: string; source: { label: string } }[];
 };
 type ResultFile = { postcodes: { postcode: string }[] };
 

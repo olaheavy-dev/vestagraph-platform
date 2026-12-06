@@ -122,9 +122,8 @@ function stampsOf(records: AreaRecord[]): SourceStamp[] {
     const byName = new Map<string, SourceStamp>();
     for (const record of records) {
         const stamp = sourceStamp(record);
-        const seen = byName.get(stamp.name);
-        // The same source named twice keeps the one that has a link.
-        if (!seen || (seen.url === null && stamp.url !== null)) byName.set(stamp.name, stamp);
+        // The same source named twice shows once.
+        if (!byName.has(stamp.name)) byName.set(stamp.name, stamp);
     }
     return [...byName.values()];
 }
