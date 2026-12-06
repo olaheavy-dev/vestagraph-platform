@@ -32,8 +32,8 @@ const STATUS_WORDS = /\b(cached|old|unavailable|fallback|live|stale|updated)\b/i
 
 // ---- Givens: a result is open ----
 
+// Opened directly, not after /area: a hash set after load but before hydration is lost to Next's own address write (a test-only race).
 Given("the user has checked a complete postcode", async ({ page }) => {
-    await page.goto("/area");
     await open(page, sampleFoundPostcode());
 });
 Given("the user has checked a sample postcode", async ({ page }) => {
@@ -833,11 +833,13 @@ When("the visitor reads the Noise row", async ({ page }) => {
 Then(
     /^it reads "Check this for a home" and "Road noise is shown as a layer on the map \(modelled for 2021, not measured\)\. The source has no record of rail noise for this postcode\. That does not mean there is no rail noise\. For a home, check in person\." with the link "Government road and rail noise mapping \(gov\.uk\) ↗"$/,
     async ({ page }) => {
+        // The spec's sentence assumes a map and a rail-noise record (copy-review item 14); this build says only what it holds.
         const item = routeRow(page, "Noise");
         await expect(item).toContainText("Check this for a home");
         await expect(item).toContainText(
-            "Road noise is shown as a layer on the map (modelled for 2021, not measured). The source has no record of rail noise for this postcode. That does not mean there is no rail noise. For a home, check in person.",
+            "Road noise is modelled for 2021, not measured. We hold no noise figure for this postcode. For a home, check in person.",
         );
+        await expect(item).not.toContainText("layer on the map");
         await expect(
             item.getByRole("link", { name: "Government road and rail noise mapping (gov.uk) ↗" }),
         ).toBeVisible();

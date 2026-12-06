@@ -264,7 +264,9 @@ describe("resultView: Not yet covered here", () => {
             vestagraphLink: { text: "Check an energy certificate", href: "/energy-certificate" },
         });
         expect(rows[3]?.marker).toBe("Check this for a home");
-        expect(rows[3]?.text).toMatch(/^Road noise is shown as a layer on the map/);
+        expect(rows[3]?.text).toBe(
+            "Road noise is modelled for 2021, not measured. We hold no noise figure for this postcode. For a home, check in person.",
+        );
         expect(rows[2]?.officialLink.text).toBe("Ofcom's coverage checker ↗");
     });
 });

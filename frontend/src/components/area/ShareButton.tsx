@@ -58,14 +58,17 @@ export function ShareButton({ postcode }: { postcode: string }) {
             >
                 {state === "copied" ? "Link copied" : "Share"}
             </button>
-            <span role="status" className="sr-only">
-                {state === "copied" ? "Link copied" : ""}
-            </span>
-            {state === "failed" ? (
-                <div className="flex w-full flex-col gap-1">
+            {/* Always on the page, so a screen reader announces what appears in it: "Link copied" or why the copy failed. */}
+            <div role="status" className={state === "failed" ? "w-full" : "sr-only"}>
+                {state === "copied" ? "Link copied" : null}
+                {state === "failed" ? (
                     <p className="m-0 text-sm">
                         Couldn&apos;t copy. Here&apos;s the link to copy yourself
                     </p>
+                ) : null}
+            </div>
+            {state === "failed" ? (
+                <div className="flex w-full flex-col gap-1">
                     <label className="flex flex-col gap-1 text-sm font-medium">
                         Link
                         <input

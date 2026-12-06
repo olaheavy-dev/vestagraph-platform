@@ -59,6 +59,10 @@ describe("ShareButton", () => {
         expect(
             screen.getByText("Couldn't copy. Here's the link to copy yourself"),
         ).toBeInTheDocument();
+        // Announced to a screen reader too: the message sits inside the polite status region.
+        expect(screen.getByRole("status")).toHaveTextContent(
+            "Couldn't copy. Here's the link to copy yourself",
+        );
         const field = screen.getByLabelText("Link") as HTMLInputElement;
         expect(field.readOnly).toBe(true);
         expect(field.value).toBe(`${window.location.origin}/area#postcode=NB1%204XY`);

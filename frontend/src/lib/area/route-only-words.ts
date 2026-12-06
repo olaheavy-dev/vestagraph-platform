@@ -19,9 +19,11 @@ export const ROUTE_ONLY_WORDS: { [topicKey: string]: { marker: string; text: str
         marker: CHECK_THIS,
         text: "How strong each network's mobile signal is at an address. It matters if you rely on calls or mobile data at home.",
     },
+    // TOPIC-38's sentence says road noise is "shown as a layer on the map" and names rail noise; this batch has no map (FE-105) and the
+    // answer holds no noise record, so neither claim is made here (rules 1 and 7). The spec's wording goes to the founder (copy-review item 14).
     noise: {
         marker: CHECK_THIS_FOR_A_HOME,
-        text: "Road noise is shown as a layer on the map (modelled for 2021, not measured). The source has no record of rail noise for this postcode. That does not mean there is no rail noise. For a home, check in person.",
+        text: "Road noise is modelled for 2021, not measured. We hold no noise figure for this postcode. For a home, check in person.",
     },
     "ground-and-mining": {
         marker: CHECK_THIS,

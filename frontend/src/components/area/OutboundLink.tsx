@@ -11,7 +11,7 @@ export function OutboundLink({
     className?: string;
 }) {
     return (
-        <a href={href} target="_blank" rel="noreferrer" className={className}>
+        <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
             {children}
         </a>
     );

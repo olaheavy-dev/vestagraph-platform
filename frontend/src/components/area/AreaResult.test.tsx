@@ -219,7 +219,7 @@ describe("AreaResult: rows, stamps and links", () => {
         expect(links.length).toBeGreaterThan(10);
         for (const link of links) {
             expect(link).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
-            expect(link).toHaveAttribute("rel", expect.stringContaining("noreferrer"));
+            expect(link).toHaveAttribute("rel", "noopener noreferrer");
             expect(link.textContent).toMatch(/↗$/);
             expect(link.textContent).not.toMatch(STATUS_WORDS);
             expect(link.textContent).not.toMatch(/\d{4}/);
@@ -235,7 +235,7 @@ describe("AreaResult: rows, stamps and links", () => {
         const outbound = [...container.querySelectorAll<HTMLAnchorElement>("a[href^='http']")];
         expect(outbound.length).toBeGreaterThan(10);
         for (const link of outbound) {
-            expect(link.rel, link.href).toContain("noreferrer");
+            expect(link.rel, link.href).toBe("noopener noreferrer");
             expect(link.target).toBe("_blank");
         }
     });
@@ -465,5 +465,55 @@ describe("AreaResult: How we got this, Coming next and the right column", () => 
         ]) {
             expect(screen.queryByText(name)).toBeNull();
         }
+    });
+});
+
+describe("AreaResult: wording and layout details", () => {
+    afterEach(() => {
+        // @ts-expect-error back to jsdom's default
+        delete window.matchMedia;
+    });
+
+    it("says topic, not topics, for a count of one", () => {
+        const answer = structuredClone(foundAnswer("NB1 4XY"));
+        answer.result.glance.notKnown = 1;
+        draw(answer);
+        expect(screen.getByRole("button", { name: /Not known: 1 topic$/ })).toBeInTheDocument();
+        expect(screen.queryByText(/1 topics/)).toBeNull();
+    });
+
+    it("says topics for a count of three on a phone tile too", () => {
+        draw(foundAnswer("NB7 1RR"), { phone: true });
+        expect(screen.getByRole("region", { name: "At a glance" })).toHaveTextContent(
+            "Not known3topics",
+        );
+        const answer = structuredClone(foundAnswer("NB7 1RR"));
+        answer.result.glance.notKnown = 1;
+        document.body.innerHTML = "";
+        draw(answer, { phone: true });
+        expect(screen.getByRole("region", { name: "At a glance" })).toHaveTextContent(
+            "Not known1topic",
+        );
+        expect(screen.getByRole("region", { name: "At a glance" })).not.toHaveTextContent(
+            "1 topics",
+        );
+    });
+
+    it("keeps the places list in the wide layout's right column only (the phone board draws none)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const column = screen.getByRole("complementary", { name: "Places near this postcode" });
+        expect(column.parentElement?.className).toMatch(/hidden/);
+    });
+
+    it("says the Noise row has no map layer and makes no claim about rail noise (rule 1)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const noise = screen.getByRole("heading", { name: "Noise" }).closest("li");
+        expect(noise).toHaveTextContent("Check this for a home");
+        // The official link's own name (it says "road and rail noise mapping") is not the row's claim.
+        const claim = (noise?.textContent ?? "").replace(
+            /Government road and rail noise mapping \(gov\.uk\) ↗/,
+            "",
+        );
+        expect(claim).not.toMatch(/map|rail noise/i);
     });
 });

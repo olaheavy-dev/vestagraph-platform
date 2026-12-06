@@ -27,7 +27,7 @@ export function SourceStampLink({ stamp }: { stamp: SourceStamp }) {
             data-stamp=""
             href={stamp.url}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             aria-label={`${stamp.name}, opens the official source`}
             className="text-secondary inline-flex min-h-11 items-center gap-1 text-xs font-medium no-underline hover:underline"
         >

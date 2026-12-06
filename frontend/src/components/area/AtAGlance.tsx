@@ -13,6 +13,8 @@ const SLOT_LABELS = {
     "primary-school": "Primary school",
 } as const;
 
+const topicsWord = (count: number): string => (count === 1 ? "topic" : "topics");
+
 type Props = {
     view: ResultView;
     open: GlanceListKind | null;
@@ -107,7 +109,7 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                             kind="found"
                             label="Found"
                             count={glance.found}
-                            unit="topics"
+                            unit={topicsWord(glance.found)}
                             open={open}
                             onOpen={onOpen}
                         />
@@ -115,7 +117,7 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                             kind="not-known"
                             label="Not known"
                             count={glance.notKnown}
-                            unit="topics"
+                            unit={topicsWord(glance.notKnown)}
                             open={open}
                             onOpen={onOpen}
                         />
@@ -147,7 +149,7 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                         />
                         <CountLine
                             kind="not-known"
-                            text={`Not known: ${glance.notKnown} topics`}
+                            text={`Not known: ${glance.notKnown} ${topicsWord(glance.notKnown)}`}
                             count={glance.notKnown}
                             open={open}
                             onOpen={onOpen}

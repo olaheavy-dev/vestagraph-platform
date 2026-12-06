@@ -45,6 +45,13 @@ describe("AreaCheck", () => {
         window.location.hash = "";
     });
 
+    it("shows the result of #postcode=NB1%204XY opened directly", async () => {
+        setHash("#postcode=NB1%204XY");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        expect(await screen.findByRole("heading", { name: "NB1 4XY" })).toBeInTheDocument();
+        expect(screen.getByText("Sample data: a made-up town")).toBeInTheDocument();
+    });
+
     it("shows only the form when there is no fragment", () => {
         render(<AreaCheck registry={registry} samples={samples} />);
         expect(screen.getByLabelText("Postcode")).toBeInTheDocument();
