@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { fragmentFor, readFragment } from "@/lib/area/fragment";
 import type { NotCovered, SampleSet, TopicRegistry } from "@/lib/area/types";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
+import { resultView } from "@/lib/area/view";
+import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
-import { ResultHeader } from "./ResultHeader";
 import { StateNotice } from "./StateNotice";
 import { RecentPostcodes } from "@/components/recent/RecentPostcodes";
 import { useRecentPostcodes } from "@/components/recent/useRecentPostcodes";
@@ -81,8 +82,7 @@ function statusLine(state: CheckState, online: boolean): string {
  * Check an area (part of #153). The fragment is read in the browser only, so the postcode never reaches our server's page request
  * (decisions 0014 and 0046). A sample postcode is answered from the bundled copies with no request; any other postcode is checked
  * with the API. One state is shown at a time, and when the state changes focus moves to its heading (or the "Checking" line), so a
- * keyboard user is never left on a control that went away. B1 draws the found result as its header and the topic names; B2
- * replaces that with the result layout.
+ * keyboard user is never left on a control that went away. The found result is the B2 layout (`AreaResult`).
  */
 export function AreaCheck({
     registry,
@@ -286,24 +286,32 @@ function renderState(
             return (
                 <>
                     {online ? null : <OfflineNotice retry={retry} focusTarget={false} />}
-                    <ResultHeader
-                        postcode={state.postcode}
-                        nation={state.answer.nation}
-                        placeName={state.placeName}
-                        sample={state.sample}
-                    />
-                    {/* Recent postcodes sits right under the header and its "Check another postcode" link (agent's call, C1). */}
-                    {panel}
-                    <ul role="list" className="m-0 flex list-none flex-col gap-2 p-0">
-                        {registry.topics.map((topic) => (
-                            <li key={topic.key} className="type-body">
-                                {topic.name}
-                            </li>
-                        ))}
-                    </ul>
+                    <FoundResult state={state} registry={registry} panel={panel} />
                 </>
             );
     }
+}
+
+function FoundResult({
+    state,
+    registry,
+    panel,
+}: {
+    state: Extract<CheckState, { kind: "found" }>;
+    registry: TopicRegistry;
+    panel: React.ReactNode;
+}) {
+    // The view is built once per answer: drawing again (offline, a hash change for a topic) does not rebuild it.
+    const view = useMemo(
+        () =>
+            resultView(state.answer, registry, {
+                sample: state.sample,
+                placeName: state.placeName,
+            }),
+        [state.answer, registry, state.sample, state.placeName],
+    );
+    // Recent postcodes sits right under the header and its "Check another postcode" link (agent's call, C1).
+    return <AreaResult view={view} nation={state.answer.nation} afterHeader={panel} />;
 }
 
 function OfflineNotice({ retry, focusTarget }: { retry: () => void; focusTarget: boolean }) {

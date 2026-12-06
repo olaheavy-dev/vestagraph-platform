@@ -104,7 +104,9 @@ Then(
         expect(url.pathname).toBe("/area");
         expect(url.hash).toBe("#postcode=NB1%204XY");
         expect(url.search).toBe("");
-        await expect(page.getByText("NB1 4XY", { exact: true })).toBeVisible();
+        await expect(
+            page.locator("main header").getByText("NB1 4XY", { exact: true }),
+        ).toBeVisible();
         // The fragment never reaches a server: no request after typing holds the postcode, in either case.
         // The URL, the body and every header (the Referer among them) are checked. headers() is what the browser sent so far (the
         // Referer is among them); allHeaders() waits for the response's extra information and can stall on a request still in flight.
@@ -127,6 +129,6 @@ Then(
     async ({ page }, label: string) => {
         await expect(page).toHaveURL(/\/area#sample$/);
         // The label reads "Sample data: a made-up town" (FE-46, AREA-37), so the words are matched inside it.
-        await expect(page.getByText(label)).toBeVisible();
+        await expect(page.locator("main header").getByText(label)).toBeVisible();
     },
 );
