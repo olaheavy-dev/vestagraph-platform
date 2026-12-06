@@ -12,13 +12,15 @@ describe("aboutTheData", () => {
     it("gives getting-around the NaPTAN-shaped and the BODS-shaped sources, each dated 2026-10-23", () => {
         // Records NB1-4XY-AREA-TRANSPORT-STOP-1 and the NB1-4XY bus-departures records.
         expect(row("getting-around").name).toBe("Getting around");
-        expect(row("getting-around").sources.map((source) => [source.label, source.dates])).toEqual([
-            ["Synthetic sample, shaped like the NaPTAN stop data", ["2026-10-23"]],
+        expect(row("getting-around").sources.map((source) => [source.label, source.dates])).toEqual(
             [
-                "Synthetic sample, shaped like the Bus Open Data Service timetable data",
-                ["2026-10-23"],
+                ["Synthetic sample, shaped like the NaPTAN stop data", ["2026-10-23"]],
+                [
+                    "Synthetic sample, shaped like the Bus Open Data Service timetable data",
+                    ["2026-10-23"],
+                ],
             ],
-        ]);
+        );
     });
 
     it("gives schools an Ofsted-shaped source dated 2025-01 and 2026-10-23, oldest first", () => {

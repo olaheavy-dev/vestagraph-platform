@@ -83,24 +83,21 @@ Given('the user has opened "About the data"', async ({ page }) => {
 });
 
 // ABOUT-01
-Then(
-    /^the page shows the label "([^"]+)" under its heading$/,
-    async ({ page }, label: string) => {
-        const heading = page.getByRole("heading", { level: 1 });
-        const intro = heading.locator("xpath=following-sibling::p[1]");
-        await expect(intro).toBeVisible();
-        // The label comes after the heading and its intro line, before the first topic row.
-        const labelBox = page.getByText(label, { exact: true });
-        await expect(labelBox).toBeVisible();
-        const [h, l, first] = await Promise.all([
-            heading.boundingBox(),
-            labelBox.boundingBox(),
-            page.locator("details").first().boundingBox(),
-        ]);
-        expect(l!.y).toBeGreaterThan(h!.y);
-        expect(l!.y).toBeLessThan(first!.y);
-    },
-);
+Then(/^the page shows the label "([^"]+)" under its heading$/, async ({ page }, label: string) => {
+    const heading = page.getByRole("heading", { level: 1 });
+    const intro = heading.locator("xpath=following-sibling::p[1]");
+    await expect(intro).toBeVisible();
+    // The label comes after the heading and its intro line, before the first topic row.
+    const labelBox = page.getByText(label, { exact: true });
+    await expect(labelBox).toBeVisible();
+    const [h, l, first] = await Promise.all([
+        heading.boundingBox(),
+        labelBox.boundingBox(),
+        page.locator("details").first().boundingBox(),
+    ]);
+    expect(l!.y).toBeGreaterThan(h!.y);
+    expect(l!.y).toBeLessThan(first!.y);
+});
 
 Then(
     /^the label says the sources and dates are those of the made-up sample town \(proposed wording: "([^"]+)"\)$/,
@@ -324,9 +321,9 @@ Then(
         // The phone layout, widened: at 1440 px the inner column is 720 px wide; at 390 px it fills the width less its side gutters.
         if (width >= 768) expect(box.width).toBe(720);
         else expect(box.width).toBeLessThanOrEqual(width - 32);
-        const rows = await page.locator("details").evaluateAll((all) =>
-            all.map((el) => el.getBoundingClientRect().x),
-        );
+        const rows = await page
+            .locator("details")
+            .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().x));
         expect(new Set(rows.map(Math.round)).size).toBe(1);
         expect(
             await page.evaluate(
@@ -349,10 +346,7 @@ Then("the dark theme keeps WCAG 2.2 AA contrast", async ({ page, theme, width })
 });
 
 // ABOUT-09
-Then(
-    /^the page shows no placeholder box and no draft marker \(OP-06\)$/,
-    async ({ page }) => {
-        await expect(page.locator("[data-placeholder-box], [data-placeholder]")).toHaveCount(0);
-        await expect(page.getByText(/^Placeholder/)).toHaveCount(0);
-    },
-);
+Then(/^the page shows no placeholder box and no draft marker \(OP-06\)$/, async ({ page }) => {
+    await expect(page.locator("[data-placeholder-box], [data-placeholder]")).toHaveCount(0);
+    await expect(page.getByText(/^Placeholder/)).toHaveCount(0);
+});

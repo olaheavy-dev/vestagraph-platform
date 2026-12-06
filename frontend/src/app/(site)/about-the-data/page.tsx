@@ -32,7 +32,7 @@ function recordedOrNot(fact: Recorded<string>, notRecorded: string) {
 function Source({ source }: { source: SourceFacts }) {
     return (
         <li className="flex flex-col py-1">
-            <span className="text-(--color-text-primary) font-medium">{source.label}</span>
+            <span className="font-medium text-(--color-text-primary)">{source.label}</span>
             <span>{recordedOrNot(source.link, NOT_RECORDED.link)}</span>
             <span>{recordedOrNot(source.licence, NOT_RECORDED.licence)}</span>
             <span>{recordedOrNot(source.attribution, NOT_RECORDED.attribution)}</span>
@@ -53,7 +53,7 @@ function Quoted({
     if (items.length === 0) return null;
     return (
         <div className="flex flex-col gap-1">
-            <h3 className="text-(--color-text-primary) text-sm font-medium">{title}</h3>
+            <h3 className="text-sm font-medium text-(--color-text-primary)">{title}</h3>
             {items.map((item) => (
                 <p key={item} data-never-statement={denies ? "" : undefined}>
                     {item}
@@ -68,10 +68,10 @@ function Topic({ row }: { row: TopicRow }) {
         <details className="group border-t border-(--color-divider)">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
                 <span className="flex flex-col">
-                    <span className="text-(--color-text-primary) text-base font-medium">
+                    <span className="text-base font-medium text-(--color-text-primary)">
                         {row.name}
                     </span>
-                    <span className="text-(--color-text-secondary) text-xs">
+                    <span className="text-xs text-(--color-text-secondary)">
                         Data from {formatDataFrom(row.dates)}
                     </span>
                 </span>
@@ -82,7 +82,7 @@ function Topic({ row }: { row: TopicRow }) {
             </summary>
             <div className="flex flex-col gap-4 pt-1 pb-5">
                 <div className="flex flex-col gap-1">
-                    <h3 className="text-(--color-text-primary) text-sm font-medium">
+                    <h3 className="text-sm font-medium text-(--color-text-primary)">
                         {row.sources.length === 1 ? "Source" : "Sources"}
                     </h3>
                     <ul className="flex flex-col">
@@ -112,7 +112,7 @@ export default function AboutTheData() {
             intro="Where each fact comes from, the date of the data we hold, how we use it and what it can’t tell you. The same for every postcode."
         >
             <div className="flex flex-col gap-1 rounded-lg border border-(--color-border-secondary) bg-(--color-bg-secondary) px-4 py-3">
-                <p className="text-(--color-text-primary) text-sm font-medium">Sample data</p>
+                <p className="text-sm font-medium text-(--color-text-primary)">Sample data</p>
                 <p>
                     The sources and dates below are those of the sample data, a made-up town. They
                     are not a record of the real datasets.
