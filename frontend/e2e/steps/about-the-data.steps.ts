@@ -111,9 +111,7 @@ Then(
     /^there is one row for each topic in "pilot-topics\.json" that has a record in "postcode-area\.json", in the file's order$/,
     async ({ page }) => {
         const names = expectedTopics().map((entry) => entry.topic.name);
-        const shown = await page
-            .locator("details > summary > span:first-child > span:first-child")
-            .allTextContents();
+        const shown = await page.locator("details > summary h2").allTextContents();
         expect(shown).toEqual(names);
     },
 );
@@ -320,7 +318,12 @@ Then(
         const box = (await column.boundingBox())!;
         // The phone layout, widened: at 1440 px the inner column is 720 px wide; at 390 px it fills the width less its side gutters.
         if (width >= 768) expect(box.width).toBe(720);
-        else expect(box.width).toBeLessThanOrEqual(width - 32);
+        else {
+            // The column's box fills the phone's width; its text keeps a gutter of at least 16 px (S-2).
+            expect(box.width).toBeLessThanOrEqual(width);
+            const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+            expect(h1.x).toBeGreaterThanOrEqual(16);
+        }
         const rows = await page
             .locator("details")
             .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().x));
