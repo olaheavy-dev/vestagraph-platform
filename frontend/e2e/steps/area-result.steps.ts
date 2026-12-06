@@ -651,9 +651,11 @@ async function followATopicFromTheList(page: Page) {
     await region(page, "Topics with facts")
         .getByRole("link", { name: "Schools", exact: true })
         .click();
-    await expect(page).toHaveURL(/#postcode=NB1%204XY$/);
-    await expect(page.getByRole("heading", { level: 1, name: NB1 })).toBeVisible();
-    await expect(page.locator("#topic-schools [data-jump-heading]")).toBeFocused();
+    // B3: an item opens its topic (GLANCE-07). The result stays, the fragment keeps the postcode and adds the topic.
+    await expect(page).toHaveURL(/#postcode=NB1%204XY&topic=schools$/);
+    // (A phone's sheet hides the page behind it from the accessibility tree, so the heading is found by its tag.)
+    await expect(page.locator("h1", { hasText: NB1 })).toBeVisible();
+    await expect(page.locator('[data-topic-detail="schools"]')).toBeVisible();
 }
 
 Then("the list is the same for every postcode and is not written by AI", async ({ page }) => {

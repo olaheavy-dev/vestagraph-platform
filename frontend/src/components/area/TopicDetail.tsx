@@ -92,7 +92,7 @@ export function TopicDetail({
                         aria-label={gap.heading}
                         className="flex flex-col gap-1 rounded-(--border-radius-md) bg-(--color-bg-tertiary) p-3"
                     >
-                        <h3 className="m-0 text-xs font-semibold tracking-wide uppercase">
+                        <h3 className="m-0 text-xs font-semibold tracking-[0.04em] uppercase">
                             {gap.heading}
                         </h3>
                         <p className="m-0 text-sm font-medium">{gap.label}</p>
@@ -117,7 +117,7 @@ export function TopicDetail({
                     </ul>
                 )}
                 <section className="flex flex-col gap-1">
-                    <h3 className="m-0 text-xs font-semibold tracking-wide uppercase">
+                    <h3 className="m-0 text-xs font-semibold tracking-[0.04em] uppercase">
                         What to do next
                     </h3>
                     <ul role="list" className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
@@ -130,7 +130,7 @@ export function TopicDetail({
                     </ul>
                 </section>
                 <section className="flex flex-col gap-1">
-                    <h3 className="m-0 text-xs font-semibold tracking-wide uppercase">
+                    <h3 className="m-0 text-xs font-semibold tracking-[0.04em] uppercase">
                         Explain this
                     </h3>
                     <p className="m-0 text-sm">
