@@ -427,6 +427,33 @@ describe("AreaResult: How we got this, Coming next and the right column", () => 
         );
     });
 
+    it("lists places in rising distance, whatever order the records come in", () => {
+        const answer = structuredClone(foundAnswer("NB1 4XY"));
+        answer.records.reverse();
+        draw(answer);
+        const column = screen.getByRole("complementary", { name: "Places near this postcode" });
+        const metres = within(column)
+            .getAllByRole("listitem")
+            .map((item) =>
+                Number((/· ([\d,]+) m ·/.exec(item.textContent ?? "") ?? [])[1]?.replace(",", "")),
+            );
+        expect(metres.length).toBeGreaterThan(8);
+        expect(metres.every((value) => Number.isFinite(value))).toBe(true);
+        expect(metres).toEqual([...metres].sort((a, b) => a - b));
+    });
+
+    it("says which area each fact covers under its row (DA-14)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const level = (key: string) => document.getElementById(`topic-${key}`)?.textContent ?? "";
+        expect(level("getting-around")).toContain("From the postcode centre");
+        expect(level("planning-nearby")).toContain(
+            "Applications within 500 m of the postcode centre",
+        );
+        expect(level("radon")).toContain("The 1 km square around this postcode");
+        expect(level("council-tax-by-band")).toContain("Council area: Northbridge");
+        expect(level("deprivation")).toContain("Neighbourhood: Northbridge Central 003");
+    });
+
     it("offers no Compare, Set priorities, Ask about this area, Print or map (FE-105)", () => {
         draw(foundAnswer("NB1 4XY"));
         for (const name of [
