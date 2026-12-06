@@ -85,7 +85,7 @@ function Topic({ row }: { row: TopicRow }) {
                     <h3 className="text-sm font-medium text-(--color-text-primary)">
                         {row.sources.length === 1 ? "Source" : "Sources"}
                     </h3>
-                    <ul className="flex flex-col">
+                    <ul role="list" className="flex flex-col">
                         {row.sources.map((source) => (
                             <Source key={source.label} source={source} />
                         ))}
