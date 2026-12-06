@@ -43,6 +43,11 @@ const search = (page: Page) => page.getByRole("button", { name: "Search", exact:
 
 test.beforeEach(async ({ page }) => {
     await page.goto("/");
+    // The Recent postcodes panel is drawn only once the page has hydrated (LAND-22), so its arrival is the signal that the page is
+    // interactive and its layout is final: the checks below measure, press keys and click only after it.
+    await expect(
+        page.getByRole("region", { name: "Remember postcodes on this device" }),
+    ).toBeVisible();
 });
 
 test("LW-1: the headline is the founder's wording", async ({ page }) => {
