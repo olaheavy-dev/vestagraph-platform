@@ -403,12 +403,14 @@ Then(
         const stamps = page.locator("#topics [data-stamp]");
         const count = await stamps.count();
         expect(count).toBeGreaterThan(15);
+        const labels = sampleData().area.map((record) => record.source.label);
         for (let i = 0; i < count; i++) {
             const stamp = stamps.nth(i);
             const text = ((await stamp.textContent()) ?? "").trim();
             expect(await stamp.locator("svg").count(), text).toBe(1);
             expect(text, text).not.toMatch(STATUS_WORDS);
-            expect(text, text).not.toMatch(/\d{4}|\d{1,2}\/\d{1,2}/);
+            // Nothing beyond a record's own label: no status word and no date of ours (a dataset's own edition, "2025", is part of the label).
+            expect(labels, text).toContain(text);
             // FE-107 (founder, 6 Dec 2026): the sample's own label, with no link and no arrow, until the licence register records each source.
             expect(await stamp.evaluate((el) => el.tagName), text).toBe("SPAN");
             expect(text).toMatch(/^Synthetic sample, shaped like /);
