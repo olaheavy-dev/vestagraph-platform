@@ -26,8 +26,12 @@ function Panel({ storage }: { storage: () => StorageLike }) {
 }
 
 describe("RecentPostcodes", () => {
-    it("draws nothing on the server, so the panel cannot flash or mismatch (Review Focus 2)", () => {
-        expect(renderToString(<LandingRecentPostcodes />)).toBe("");
+    it("reserves the panel's off-state space on the server and draws no controls, so the page does not jump when it appears (Review Focus 2)", () => {
+        const html = renderToString(<LandingRecentPostcodes />);
+        expect(html).toContain("data-recent-space");
+        expect(html).toMatch(/min-h-/);
+        expect(html).not.toMatch(/<(button|a|h2|ul)\b/);
+        expect(html).not.toContain("Remember postcodes");
     });
 
     it("is off by default, names its consent and writes nothing (LAND-22, RECENT-01, RECENT-02)", () => {

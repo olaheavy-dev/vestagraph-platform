@@ -13,6 +13,7 @@ const CONSENT =
     "This keeps a short list of the postcodes you check, so you can open them again. It is a short browsing history. It stays in this browser and is never sent to us. Anyone using this device can see it. It is kept until you clear it, at most 12 months. Turning this off clears it.";
 
 const ACTION = "btn-quiet";
+const RESERVED = "min-h-[13.5rem] md:min-h-[9rem]";
 const LINE = "m-0 text-sm text-(--color-text-secondary)";
 
 export function RecentPostcodes({ recent }: { recent: RecentPostcodesApi }) {
@@ -27,7 +28,12 @@ export function RecentPostcodes({ recent }: { recent: RecentPostcodesApi }) {
         headingRef.current?.focus();
     }, [state, cleared]);
 
-    if (state === null) return null;
+    // Before the browser has read its storage nothing is drawn, but the off state's space is kept (it is what most visitors will see), so
+    // the content below does not jump when the panel appears. A visitor who turned it on still sees a smaller shift: the list's height
+    // is not known on the server. The height is checked against the real off-state panel in e2e/parity/hero.spec.ts.
+    if (state === null) {
+        return <div aria-hidden="true" data-recent-space="" className={RESERVED} />;
+    }
     const act = (action: () => void) => () => {
         moveFocus.current = true;
         action();

@@ -148,6 +148,25 @@ test("L-5: the England line comes last in the text column, at 14 px", async ({ p
     expect((await line.boundingBox())!.y).toBeGreaterThan(energy.y + energy.height - 1);
 });
 
+// The space the server reserves for the Recent postcodes panel (before the browser has read its storage) matches the off-state panel,
+// so the map below does not jump when the panel appears (LAND-22). Measured with scripts off, which shows the page as the server sent it.
+test("LAND-22: the space reserved for Recent postcodes matches the off-state panel to 4 px", async ({
+    page,
+    browser,
+}) => {
+    const size = page.viewportSize()!;
+    const bare = await browser.newContext({ javaScriptEnabled: false, viewport: size });
+    const server = await bare.newPage();
+    await server.goto(new URL("/", page.url()).href);
+    const reserved = (await server.locator("[data-recent-space]").boundingBox())!.height;
+    await bare.close();
+    const region = page.getByRole("region", { name: "Remember postcodes on this device" });
+    const drawn = (await region.boundingBox())!.height;
+    expect(Math.abs(reserved - drawn), `reserved ${reserved}, drawn ${drawn}`).toBeLessThanOrEqual(
+        4,
+    );
+});
+
 test("L-6: the subline is 18 px in the secondary colour and at most 520 px wide (16 px on a phone)", async ({
     page,
 }) => {
