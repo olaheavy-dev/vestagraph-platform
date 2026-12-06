@@ -36,6 +36,10 @@ export const IN_SCOPE: readonly string[] = [
     "DISP-03",
     "DISP-05",
     "DISP-06",
+    // About the data (D3): ABOUT-01 to ABOUT-09 are its own scenarios; AREA-25 and AREA-49 describe the general page it builds.
+    ...ids("ABOUT", 1, 9),
+    "AREA-25",
+    "AREA-49",
 ];
 
 /**
@@ -93,6 +97,7 @@ export const FEATURE_TITLES: readonly string[] = [
     "Topic sheet and panel (one topic of an area result, opened from its row)",
     "Share a link and Recent postcodes (on an area result, compare and the landing)",
     "Display settings (theme and text size on the area check)",
+    "About the data (batch 1: the sample data's sources)",
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
