@@ -32,7 +32,7 @@ function recordedOrNot(fact: Recorded<string>, notRecorded: string) {
 function Source({ source }: { source: SourceFacts }) {
     return (
         <li className="flex flex-col py-1">
-            <span className="font-medium text-(--color-text-primary)">{source.label}</span>
+            <span className="text-sm font-medium text-(--color-text-primary)">{source.label}</span>
             <span>{recordedOrNot(source.link, NOT_RECORDED.link)}</span>
             <span>{recordedOrNot(source.licence, NOT_RECORDED.licence)}</span>
             <span>{recordedOrNot(source.attribution, NOT_RECORDED.attribution)}</span>
@@ -40,23 +40,28 @@ function Source({ source }: { source: SourceFacts }) {
     );
 }
 
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 function Quoted({
     title,
     items,
     denies = false,
+    display = (item) => item,
 }: {
     title: string;
     items: readonly string[];
     /** A limit sentence may name a word to deny it ("not … safe"), so it is a never-statement (ABOUT-06). */
     denies?: boolean;
+    /** Display only: the record's own words, never reworded. */
+    display?: (item: string) => string;
 }) {
     if (items.length === 0) return null;
     return (
         <div className="flex flex-col gap-1">
-            <h3 className="text-sm font-medium text-(--color-text-primary)">{title}</h3>
+            <h3 className="text-base font-medium text-(--color-text-primary)">{title}</h3>
             {items.map((item) => (
                 <p key={item} data-never-statement={denies ? "" : undefined}>
-                    {item}
+                    {display(item)}
                 </p>
             ))}
         </div>
@@ -66,23 +71,38 @@ function Quoted({
 function Topic({ row }: { row: TopicRow }) {
     return (
         <details className="group border-t border-(--color-divider)">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                <span className="flex flex-col">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
+                <div className="flex flex-col">
                     <h2 className="text-base font-medium text-(--color-text-primary)">
                         {row.name}
                     </h2>
                     <span className="text-xs text-(--color-text-secondary)">
                         Data from {formatDataFrom(row.dates)}
                     </span>
-                </span>
-                <span aria-hidden="true" className="text-(--color-text-link)">
-                    <span className="group-open:hidden">+</span>
-                    <span className="hidden group-open:inline">−</span>
-                </span>
+                    {row.sources.map((source) => (
+                        <span key={source.label} className="text-xs text-(--color-text-secondary)">
+                            {source.label}
+                        </span>
+                    ))}
+                </div>
+                <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="flex-none text-(--color-text-link) group-open:rotate-180"
+                >
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
             </summary>
-            <div className="flex flex-col gap-4 pt-1 pb-5">
+            <div className="flex flex-col gap-4 px-3 pt-3 pb-5">
                 <div className="flex flex-col gap-1">
-                    <h3 className="text-sm font-medium text-(--color-text-primary)">
+                    <h3 className="text-base font-medium text-(--color-text-primary)">
                         {row.sources.length === 1 ? "Source" : "Sources"}
                     </h3>
                     <ul role="list" className="flex flex-col">
@@ -93,7 +113,7 @@ function Topic({ row }: { row: TopicRow }) {
                 </div>
                 <Quoted title="What it can’t tell you" items={row.doesNotEstablish} denies />
                 <Quoted title="Coverage" items={row.coverage} />
-                <Quoted title="Method" items={row.methods} />
+                <Quoted title="Method" items={row.methods} display={capitalise} />
                 {row.links.map((link) => (
                     <ArrowLink key={`${link.url} ${link.text}`} href={link.url} external>
                         {link.text}

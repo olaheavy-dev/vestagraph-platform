@@ -22,6 +22,9 @@ describe("About the data page", () => {
         render(<AboutTheData />);
         const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
         expect(names).toEqual(aboutTheData().map((row) => row.name));
+        // Valid HTML: a heading inside a summary sits in a div, not a span.
+        for (const h2 of document.querySelectorAll("summary h2"))
+            expect(h2.parentElement?.tagName).toBe("DIV");
     });
 
     it("page_rendered_hasOneClosedDisclosureForEachTopicWithSampleRecords", () => {
@@ -47,8 +50,14 @@ describe("About the data page", () => {
     it("page_rendered_showsTheRecordedLabelAndWhatItCannotTell", () => {
         render(<AboutTheData />);
         const row = screen.getByText("Getting around").closest("details") as HTMLElement;
+        // The label shows in the closed row (under the date, as on the board) and again in the open row's source list.
         expect(
-            within(row).getByText("Synthetic sample, shaped like the NaPTAN stop data"),
+            within(row).getAllByText("Synthetic sample, shaped like the NaPTAN stop data"),
+        ).toHaveLength(2);
+        expect(
+            within(row.querySelector("summary") as HTMLElement).getByText(
+                "Synthetic sample, shaped like the NaPTAN stop data",
+            ),
         ).toBeInTheDocument();
         expect(within(row).getByText("What it can’t tell you")).toBeInTheDocument();
         expect(
@@ -58,6 +67,11 @@ describe("About the data page", () => {
         ).toBeInTheDocument();
         expect(within(row).getByText("Coverage")).toBeInTheDocument();
         expect(within(row).getByText("Method")).toBeInTheDocument();
+        // The record's own words, with only the first letter capitalised for display.
+        expect(
+            within(row).getByText("Straight-line from the postcode centre, synthetic"),
+        ).toBeInTheDocument();
+        expect(within(row).getByText("Routing over paths, synthetic")).toBeInTheDocument();
     });
 
     it("page_rendered_showsARecordsOwnLinkAsAnExternalLink", () => {

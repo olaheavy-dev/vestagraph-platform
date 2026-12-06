@@ -162,7 +162,8 @@ Then(
         const row = rowNamed(page, "Getting around");
         for (const label of labels) {
             expect(label).toMatch(/^Synthetic sample, shaped like /);
-            await expect(row.getByText(label, { exact: true })).toBeVisible();
+            // Each label shows in the closed row too, so look in the open source list.
+            await expect(row.locator("ul").getByText(label, { exact: true })).toBeVisible();
         }
     },
 );
@@ -224,8 +225,11 @@ Then(
             ),
         );
         expect(methods.length).toBeGreaterThan(0);
+        // The record's own words, first letter capitalised for display only.
         for (const method of new Set(methods))
-            await expect(row.getByText(method, { exact: true })).toBeVisible();
+            await expect(
+                row.getByText(method.charAt(0).toUpperCase() + method.slice(1), { exact: true }),
+            ).toBeVisible();
     },
 );
 
