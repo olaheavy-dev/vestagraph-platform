@@ -43,6 +43,11 @@ const search = (page: Page) => page.getByRole("button", { name: "Search", exact:
 
 test.beforeEach(async ({ page }) => {
     await page.goto("/");
+    // The Recent postcodes panel is drawn only once the page has hydrated (LAND-22), so its arrival is the signal that the page is
+    // interactive and its layout is final: the checks below measure, press keys and click only after it.
+    await expect(
+        page.getByRole("region", { name: "Remember postcodes on this device" }),
+    ).toBeVisible();
 });
 
 test("LW-1: the headline is the founder's wording", async ({ page }) => {
@@ -127,12 +132,45 @@ test("L-3: the field is at least 56 px with radius 16; Search has the gradient a
 
 test("L-5: the England line comes last in the text column, at 14 px", async ({ page }) => {
     const line = page.getByText(/^England only for now/);
-    expect(await line.evaluate((el) => el.parentElement!.lastElementChild === el)).toBe(true);
+    // The Landing board ends the column with the England line. LAND-22 and the RecentPostcodes board (newer) put the "Remember postcodes
+    // on this device" panel straight under that line, so the line is the last of the hero's own parts and only that panel (or its reserved space, before hydration) may follow it.
+    expect(
+        await line.evaluate((el) => {
+            const after = [...el.parentElement!.children].slice(
+                [...el.parentElement!.children].indexOf(el) + 1,
+            );
+            return after.every(
+                (node) =>
+                    node.hasAttribute("data-recent-space") ||
+                    (node.getAttribute("role") === "region" &&
+                        node.getAttribute("aria-labelledby") === "recent-postcodes-title"),
+            );
+        }),
+    ).toBe(true);
     expect(await line.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(14);
     const energy = (await page
         .getByRole("link", { name: "Check an energy certificate" })
         .boundingBox())!;
     expect((await line.boundingBox())!.y).toBeGreaterThan(energy.y + energy.height - 1);
+});
+
+// The space the server reserves for the Recent postcodes panel (before the browser has read its storage) matches the off-state panel,
+// so the map below does not jump when the panel appears (LAND-22). Measured with scripts off, which shows the page as the server sent it.
+test("LAND-22: the space reserved for Recent postcodes matches the off-state panel to 1 px", async ({
+    page,
+    browser,
+}) => {
+    const size = page.viewportSize()!;
+    const bare = await browser.newContext({ javaScriptEnabled: false, viewport: size });
+    const server = await bare.newPage();
+    await server.goto(new URL("/", page.url()).href);
+    const reserved = (await server.locator("[data-recent-space]").boundingBox())!.height;
+    await bare.close();
+    const region = page.getByRole("region", { name: "Remember postcodes on this device" });
+    const drawn = (await region.boundingBox())!.height;
+    expect(Math.abs(reserved - drawn), `reserved ${reserved}, drawn ${drawn}`).toBeLessThanOrEqual(
+        1,
+    );
 });
 
 test("L-6: the subline is 18 px in the secondary colour and at most 520 px wide (16 px on a phone)", async ({
@@ -196,6 +234,9 @@ test("Review Focus 4: a focused pin shows its tooltip; Escape hides it; hovering
     page,
 }) => {
     const pin = page.getByRole("link", { name: "Mill Road supermarket", exact: true });
+    // On a phone the Recent postcodes panel (LAND-22) pushes the map below the first screen. Scrolling it into view first keeps this check
+    // about the tooltip; focusing a pin that is off screen scrolls the page in the same step.
+    await pin.scrollIntoViewIfNeeded();
     await page.keyboard.press("Tab"); // keyboard modality, so focus opens the tooltip
     await pin.focus();
     const tip = page.getByRole("tooltip");
