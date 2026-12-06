@@ -234,6 +234,9 @@ test("Review Focus 4: a focused pin shows its tooltip; Escape hides it; hovering
     page,
 }) => {
     const pin = page.getByRole("link", { name: "Mill Road supermarket", exact: true });
+    // On a phone the Recent postcodes panel (LAND-22) pushes the map below the first screen. Scrolling it into view first keeps this check
+    // about the tooltip; focusing a pin that is off screen scrolls the page in the same step.
+    await pin.scrollIntoViewIfNeeded();
     await page.keyboard.press("Tab"); // keyboard modality, so focus opens the tooltip
     await pin.focus();
     const tip = page.getByRole("tooltip");
