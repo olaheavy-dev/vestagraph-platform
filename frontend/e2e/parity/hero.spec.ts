@@ -151,7 +151,7 @@ test("L-5: the England line comes last in the text column, at 14 px", async ({ p
 
 // The space the server reserves for the Recent postcodes panel (before the browser has read its storage) matches the off-state panel,
 // so the map below does not jump when the panel appears (LAND-22). Measured with scripts off, which shows the page as the server sent it.
-test("LAND-22: the space reserved for Recent postcodes matches the off-state panel to 4 px", async ({
+test("LAND-22: the space reserved for Recent postcodes matches the off-state panel to 1 px", async ({
     page,
     browser,
 }) => {
@@ -164,7 +164,7 @@ test("LAND-22: the space reserved for Recent postcodes matches the off-state pan
     const region = page.getByRole("region", { name: "Remember postcodes on this device" });
     const drawn = (await region.boundingBox())!.height;
     expect(Math.abs(reserved - drawn), `reserved ${reserved}, drawn ${drawn}`).toBeLessThanOrEqual(
-        4,
+        1,
     );
 });
 
