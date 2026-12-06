@@ -6,6 +6,7 @@ import { LandingRecentPostcodes } from "./LandingRecentPostcodes";
 import { useRecentPostcodes } from "./useRecentPostcodes";
 
 const TODAY = "2026-12-05";
+const heading = () => screen.getByRole("heading", { name: "Remember postcodes on this device" });
 const body = (entries: { postcode: string; addedOn: string }[]) =>
     JSON.stringify({ version: 1, entries });
 
@@ -126,15 +127,14 @@ describe("RecentPostcodes", () => {
         expect(screen.getByText("You can still check postcodes.")).toBeInTheDocument();
     });
 
-    it("moves focus to the panel heading after Turn on, Clear and Turn off, so it is never lost", () => {
+    it("moves focus to the panel heading after Turn on and Turn off, so it is never lost", () => {
         const { storage } = fake();
         render(<Panel storage={storage} />);
-        const heading = screen.getByRole("heading", { name: "Remember postcodes on this device" });
         fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
-        expect(heading).toHaveFocus();
+        expect(heading()).toHaveFocus();
         (document.activeElement as HTMLElement).blur();
         fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
-        expect(heading).toHaveFocus();
+        expect(heading()).toHaveFocus();
     });
 
     it("moves focus to the heading after Clear", () => {
@@ -149,10 +149,9 @@ describe("RecentPostcodes", () => {
     it("describes the heading by the state lines, so focus landing on it reads the new state", () => {
         const { storage } = fake();
         render(<Panel storage={storage} />);
-        const heading = screen.getByRole("heading", { name: "Remember postcodes on this device" });
-        expect(heading).toHaveAccessibleDescription("Nothing is kept while this is off.");
+        expect(heading()).toHaveAccessibleDescription("Nothing is kept while this is off.");
         fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
-        expect(heading).toHaveAccessibleDescription(
+        expect(heading()).toHaveAccessibleDescription(
             "On. Postcodes are kept until you clear them, at most 12 months, and only on this device. Nothing is kept yet. Postcodes you check from now on are listed here.",
         );
     });
@@ -189,5 +188,38 @@ describe("RecentPostcodes", () => {
         });
         expect(screen.getByText("Nothing is kept while this is off.")).toBeInTheDocument();
         expect(screen.queryByRole("link")).toBeNull();
+    });
+
+    it("keeps the board's shape: the Turn on control in the heading's row, the consent text below it, a divider above (RECENT-02)", () => {
+        const { storage } = fake();
+        render(<Panel storage={storage} />);
+        const heading = screen.getByRole("heading", { name: "Remember postcodes on this device" });
+        const button = screen.getByRole("button", { name: "Turn on" });
+        const consent = screen.getByText(/It stays in this browser and is never sent to us/);
+        const row = button.parentElement!;
+        expect(row.contains(heading)).toBe(true);
+        expect(row.contains(consent)).toBe(false);
+        expect(
+            consent.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_PRECEDING,
+        ).toBeTruthy();
+        const region = screen.getByRole("region", { name: "Remember postcodes on this device" });
+        expect(region.className).toMatch(/border-t/);
+        expect(region.className).not.toMatch(/surface-card/);
+    });
+
+    it("shows an On badge beside the heading once on, and not while off", () => {
+        const { storage } = fake();
+        render(<Panel storage={storage} />);
+        expect(heading().parentElement).not.toHaveTextContent(/On$/);
+        fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+        expect(heading().parentElement).toHaveTextContent(/On$/);
+        expect(heading()).toHaveAccessibleName("Remember postcodes on this device");
+    });
+
+    it("leaves the heading its focus ring, since focus lands on it after an action", () => {
+        const { storage } = fake();
+        render(<Panel storage={storage} />);
+        const heading = screen.getByRole("heading", { name: "Remember postcodes on this device" });
+        expect(heading.className).not.toMatch(/outline-none/);
     });
 });

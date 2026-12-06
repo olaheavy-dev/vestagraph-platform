@@ -17,14 +17,14 @@ const LINE = "m-0 text-sm text-(--color-text-secondary)";
 
 export function RecentPostcodes({ recent }: { recent: RecentPostcodesApi }) {
     const { state, cleared } = recent;
-    const heading = useRef<HTMLHeadingElement>(null);
+    const headingRef = useRef<HTMLHeadingElement>(null);
     const moveFocus = useRef(false);
 
     // After an action's new state is drawn, focus goes to the heading (not on first load or a change from another tab).
     useEffect(() => {
         if (!moveFocus.current) return;
         moveFocus.current = false;
-        heading.current?.focus();
+        headingRef.current?.focus();
     }, [state, cleared]);
 
     if (state === null) return null;
@@ -32,73 +32,102 @@ export function RecentPostcodes({ recent }: { recent: RecentPostcodesApi }) {
         moveFocus.current = true;
         action();
     };
+    const on = state.kind === "on";
+    // The board's shape (RecentPostcodes): a divider above, the heading and the state line on the left, the one Turn on control on the
+    // right while it is off; once on, an "On" badge by the heading, the list as rows, and Clear and Turn off below. The row wraps
+    // the control under the text when the line is too narrow (larger text, 320 px).
+    const stateLines = (
+        <div id="recent-postcodes-state" className="flex flex-col gap-0.5">
+            {state.kind === "off" && <p className={LINE}>Nothing is kept while this is off.</p>}
+            {state.kind === "unavailable" && (
+                <>
+                    <p className={LINE}>
+                        This can’t be turned on here: your browser isn’t allowing Vestagraph to keep
+                        anything on this device.
+                    </p>
+                    <p className={LINE}>You can still check postcodes.</p>
+                </>
+            )}
+            {on && cleared && (
+                <>
+                    <p className={LINE}>
+                        Cleared. The list of postcodes is deleted from this device.
+                    </p>
+                    <p className={LINE}>Still on, with nothing kept.</p>
+                </>
+            )}
+            {on && !cleared && (
+                <>
+                    <p className={LINE}>
+                        On. Postcodes are kept until you clear them, at most 12 months, and only on
+                        this device.
+                    </p>
+                    {state.entries.length === 0 && (
+                        <p className={LINE}>
+                            Nothing is kept yet. Postcodes you check from now on are listed here.
+                        </p>
+                    )}
+                </>
+            )}
+        </div>
+    );
+    const heading = (
+        <div className="flex items-center gap-2">
+            <h2
+                id="recent-postcodes-title"
+                ref={headingRef}
+                tabIndex={-1}
+                aria-describedby="recent-postcodes-state"
+                className="m-0 text-base font-medium"
+            >
+                Remember postcodes on this device
+            </h2>
+            {on && (
+                <span
+                    aria-hidden="true"
+                    className="inline-block rounded-full bg-(--color-bg-tint-sage) px-2 py-0.5 text-xs font-medium text-(--color-accent-primary)"
+                >
+                    On
+                </span>
+            )}
+        </div>
+    );
     return (
         <div
             role="region"
             aria-labelledby="recent-postcodes-title"
-            className="surface-card flex max-w-[540px] flex-col gap-2 p-4"
+            className="flex max-w-[540px] flex-col gap-2 border-t border-(--color-divider) pt-3"
         >
-            <h2
-                id="recent-postcodes-title"
-                ref={heading}
-                tabIndex={-1}
-                aria-describedby="recent-postcodes-state"
-                className="m-0 text-base font-semibold outline-none"
-            >
-                Remember postcodes on this device
-            </h2>
-            <div id="recent-postcodes-state" className="flex flex-col gap-2">
-                {state.kind === "off" && <p className={LINE}>Nothing is kept while this is off.</p>}
-                {state.kind === "unavailable" && (
-                    <>
-                        <p className={LINE}>
-                            This can’t be turned on here: your browser isn’t allowing Vestagraph to
-                            keep anything on this device.
-                        </p>
-                        <p className={LINE}>You can still check postcodes.</p>
-                    </>
-                )}
-                {state.kind === "on" && cleared && (
-                    <>
-                        <p className={LINE}>
-                            Cleared. The list of postcodes is deleted from this device.
-                        </p>
-                        <p className={LINE}>Still on, with nothing kept.</p>
-                    </>
-                )}
-                {state.kind === "on" && !cleared && (
-                    <>
-                        <p className={LINE}>
-                            On. Postcodes are kept until you clear them, at most 12 months, and only
-                            on this device.
-                        </p>
-                        {state.entries.length === 0 && (
-                            <p className={LINE}>
-                                Nothing is kept yet. Postcodes you check from now on are listed
-                                here.
-                            </p>
-                        )}
-                    </>
-                )}
-            </div>
-            {state.kind === "off" && (
+            {state.kind === "off" ? (
                 <>
-                    <p className={LINE}>{CONSENT}</p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                        <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
+                            {heading}
+                            {stateLines}
+                        </div>
                         <button type="button" className={ACTION} onClick={act(recent.turnOn)}>
                             Turn on
                         </button>
                     </div>
+                    <p className={LINE}>{CONSENT}</p>
+                </>
+            ) : (
+                <>
+                    {heading}
+                    {stateLines}
                 </>
             )}
-            {state.kind === "on" && (
+            {on && (
                 <>
                     {state.entries.length > 0 && (
-                        <ul role="list" className="m-0 flex list-none flex-col gap-1 p-0">
+                        <ul role="list" className="m-0 list-none p-0">
                             {state.entries.map((entry) => (
-                                <li key={entry.postcode}>
+                                <li
+                                    key={entry.postcode}
+                                    className="border-t border-(--color-divider)"
+                                >
                                     <a
-                                        className="arrow-link"
+                                        className="text-link flex min-h-11 items-center justify-between px-1 text-base font-medium after:text-(--color-text-tertiary) after:content-['›']"
                                         href={`/area#postcode=${encodeURIComponent(entry.postcode)}`}
                                         aria-label={`Open the result for ${entry.postcode}`}
                                     >

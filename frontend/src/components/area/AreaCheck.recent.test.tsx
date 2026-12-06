@@ -101,13 +101,21 @@ describe("AreaCheck with Recent postcodes", () => {
         window.location.hash = "#sample";
         render(<AreaCheck registry={registry} samples={samples} />);
         await screen.findByText("Sample data: a made-up town");
-        expect(
-            screen.getByRole("heading", { name: "Remember postcodes on this device" }),
-        ).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Open the result for NB7 1RR" })).toHaveAttribute(
             "href",
             "/area#postcode=NB7%201RR",
         );
+    });
+
+    it("puts the panel straight under the result header and its Check another postcode link, above the topics (RECENT-02)", async () => {
+        window.location.hash = "#sample";
+        render(<AreaCheck registry={registry} samples={samples} />);
+        await screen.findByText("Sample data: a made-up town");
+        const header = screen
+            .getByRole("link", { name: "← Check another postcode" })
+            .closest("header");
+        const panel = screen.getByRole("region", { name: "Remember postcodes on this device" });
+        expect(header?.nextElementSibling).toBe(panel);
     });
 
     it("puts the panel straight under the form on a state that has one (RECENT-02)", async () => {

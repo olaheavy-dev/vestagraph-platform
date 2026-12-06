@@ -117,6 +117,8 @@ The request body, and nothing else (REPORT-20):
 8. **The bot check runs headless** through `altcha/lib` rather than the `<altcha-widget>` element. The check is invisible by design (REPORT-13), and the default widget bundle starts workers from `blob:` URLs, which the web app's CSP blocks. This is the same approved npm package, used through its documented `altcha/lib` entry.
 9. **Recent postcodes stores the day, not the time** (`addedOn`), which is all the 12-month rule needs.
 10. **C1 is one pull request,** started before B1 merges (its storage and panel touch no B file) and opened after B1 merges (it wires `onFound` and the result form).
+11. **On a found result the panel sits under the "Check another postcode" link** (the AreaResult board shows a link, not a form; the RecentPostcodes board draws a form). On the states that have the postcode form (idle, loading, not found, not covered, closed, could not load) it sits straight under the form. For the founder's copy and look review.
+12. **The panel follows the RecentPostcodes board's shape:** a divider above; the heading and state line on the left and "Turn on" on the right while off (the row wraps the control under the text when the line is too narrow); once on, an "On" badge by the heading, the list as 44 px rows and "Clear" and "Turn off" below. The state is told to screen readers by describing the heading, not by a live region (the area page keeps exactly one).
 
 ## What's left to the builder
 

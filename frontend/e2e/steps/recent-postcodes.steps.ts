@@ -668,8 +668,13 @@ When("the visitor works through the setting and the list by keyboard", async ({ 
     await tabTo(page, "link");
     await tabTo(page, "Clear");
     await page.keyboard.press("Enter");
-    // Focus moves to the panel's heading, so the next Tab reaches the next control.
+    // Focus moves to the panel's heading, so the next Tab reaches the next control, and the heading shows the focus ring.
     await expect(panelOf(page).getByRole("heading")).toBeFocused();
+    const ring = await page.locator(":focus").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+    });
+    expect(ring, "the heading's focus ring").toBe(true);
     await tabTo(page, "Turn off");
     await page.keyboard.press("Enter");
     await expect(panelOf(page).getByRole("heading")).toBeFocused();

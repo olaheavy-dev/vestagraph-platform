@@ -152,7 +152,7 @@ export function AreaCheck({
         />
     );
 
-    // The panel sits straight under the form (RECENT-02); a found result has no form, so it comes last there.
+    // The panel sits straight under the form (RECENT-02); a found result has no form, so it sits under the header and its "Check another postcode" link.
     const panel = <RecentPostcodes recent={recent} />;
     const formWithPanel = (
         <>
@@ -292,6 +292,8 @@ function renderState(
                         placeName={state.placeName}
                         sample={state.sample}
                     />
+                    {/* Recent postcodes sits right under the header and its "Check another postcode" link (agent's call, C1). */}
+                    {panel}
                     <ul role="list" className="m-0 flex list-none flex-col gap-2 p-0">
                         {registry.topics.map((topic) => (
                             <li key={topic.key} className="type-body">
@@ -299,7 +301,6 @@ function renderState(
                             </li>
                         ))}
                     </ul>
-                    {panel}
                 </>
             );
     }
