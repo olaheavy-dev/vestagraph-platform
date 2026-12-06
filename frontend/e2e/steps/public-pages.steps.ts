@@ -1407,7 +1407,7 @@ Then(/^it gives (\S+@\S+) \(PRIV-14\)$/, async ({ page }, email: string) => {
 });
 
 Then(
-    /^the sentence on the mail service that receives it reads exactly "([^"]+)" in a box labelled "([^"]+)" \(SE-13\)$/,
+    /^the sentence on the mail service that receives it and how long request emails are kept reads exactly "([^"]+)" in a box labelled "([^"]+)" \(SE-13, PRIV-25\)$/,
     async ({ page }, text: string, label: string) => {
         await expectBoxes(page, "Contact", text, [label]);
     },
