@@ -75,7 +75,8 @@ export function AreaResult({
         }
         const part = document.getElementById(target);
         const heading = part?.querySelector<HTMLElement>("[data-jump-heading]") ?? part;
-        heading?.scrollIntoView?.({ block: "start" });
+        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+        heading?.scrollIntoView?.({ block: "start", behavior: reduced ? "auto" : "smooth" });
         heading?.focus();
     }
 

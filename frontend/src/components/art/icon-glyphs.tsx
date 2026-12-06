@@ -28,6 +28,9 @@ export const ICON_NAMES = [
     "chevron-right",
     "external",
     "document",
+    "upload",
+    "check",
+    "info",
     "source-stop",
     "source-map",
     "source-education",
@@ -217,6 +220,22 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
     external: () => (
         <>
             <path d="M7.2 16.8L16.8 7.2M9.6 7.2h7.2v7.2" />
+        </>
+    ),
+    upload: () => (
+        <>
+            <path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5" />
+        </>
+    ),
+    check: () => (
+        <>
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </>
+    ),
+    info: () => (
+        <>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v6M12 7.5v.01" />
         </>
     ),
     document: () => (

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Icon } from "@/components/art/Icon";
 import type { PlaceView } from "@/lib/area/view";
 import { SourceStampLink } from "./SourceStampLink";
 
@@ -22,13 +23,22 @@ export function RightColumn({ places, detail }: { places: PlaceView[]; detail?: 
                 {places.map((place) => (
                     <li
                         key={place.recordId}
-                        className="flex flex-col py-2 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
+                        className="flex items-start gap-3 py-2 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
                     >
-                        <span className="text-sm font-medium">{place.name}</span>
-                        <span className="text-secondary text-xs">
-                            {place.kind} · {place.display} · {place.walking}
+                        <span
+                            data-tile=""
+                            aria-hidden="true"
+                            className="flex size-9 flex-none items-center justify-center rounded-(--border-radius-md) bg-(--color-bg-tertiary) text-(--color-accent-primary)"
+                        >
+                            <Icon name={place.icon} size={18} />
                         </span>
-                        <SourceStampLink stamp={place.stamp} />
+                        <div className="flex min-w-0 flex-1 flex-col">
+                            <span className="text-sm font-medium">{place.name}</span>
+                            <span className="text-secondary text-xs">
+                                {place.kind} · {place.display} · {place.walking}
+                            </span>
+                            <SourceStampLink stamp={place.stamp} />
+                        </div>
                     </li>
                 ))}
             </ul>

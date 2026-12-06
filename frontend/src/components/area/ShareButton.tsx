@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Icon } from "@/components/art/Icon";
 import { shareUrl } from "@/lib/area/fragment";
 
 // The share sheet's title: it never holds the postcode (copy-review item 6; SHARE-05). The link carries the postcode after "#" only.
@@ -15,15 +17,22 @@ type ShareState = "idle" | "copied" | "failed";
  * fixed so nothing moves. A refused copy shows the link in a selected, read-only field. The link holds the postcode after "#" and no
  * topic or other setting, and nothing is stored or logged to make it.
  */
-export function ShareButton({ postcode }: { postcode: string }) {
+export function ShareButton({
+    postcode,
+    failureSlot,
+}: {
+    postcode: string;
+    /** Where a refused copy is drawn (the header's full-width line); inline under the button when there is none. */
+    failureSlot?: HTMLElement | null;
+}) {
     const [state, setState] = useState<ShareState>("idle");
     const [link, setLink] = useState("");
-    const field = useRef<HTMLInputElement>(null);
+    const fieldRef = useRef<HTMLInputElement>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
     useEffect(() => () => clearTimeout(timer.current), []);
     useEffect(() => {
-        if (state === "failed") field.current?.select();
+        if (state === "failed") fieldRef.current?.select();
     }, [state]);
 
     async function share() {
@@ -49,38 +58,57 @@ export function ShareButton({ postcode }: { postcode: string }) {
         }
     }
 
+    const message = (
+        <p className="m-0 flex items-start gap-2 text-sm">
+            <Icon name="info" size={18} />
+            <span>Couldn&apos;t copy. Here&apos;s the link to copy yourself</span>
+        </p>
+    );
+    const field = (
+        <label className="flex w-full flex-col gap-1 text-sm font-medium">
+            Link
+            <input
+                ref={fieldRef}
+                readOnly
+                value={link}
+                className="field min-h-11 text-sm"
+                onFocus={(e) => e.currentTarget.select()}
+            />
+        </label>
+    );
+    // The refused copy: the message and the link in a field, in the error colours (ShareStates, state 4).
+    const failure = (
+        <div
+            data-share-error=""
+            className="flex w-full flex-col gap-2 rounded-(--border-radius-md) border border-(--color-status-error) bg-(--color-status-error-bg) p-3"
+        >
+            {message}
+            {failureSlot ? field : null}
+        </div>
+    );
+
     return (
         <div className="flex flex-col items-end gap-2">
             <button
                 type="button"
                 onClick={() => void share()}
-                className="btn-quiet min-w-32 flex-none border-[1.5px] border-(--color-accent-primary) px-4 text-base font-semibold"
+                className={`btn-quiet min-w-32 flex-none border-[1.5px] border-(--color-accent-primary) px-4 text-base font-semibold ${state === "copied" ? "bg-(--color-status-success-bg)" : ""}`}
             >
+                <Icon name={state === "copied" ? "check" : "upload"} size={18} />
                 {state === "copied" ? "Link copied" : "Share"}
             </button>
             {/* Always on the page, so a screen reader announces what appears in it: "Link copied" or why the copy failed. */}
-            <div role="status" className={state === "failed" ? "w-full" : "sr-only"}>
-                {state === "copied" ? "Link copied" : null}
-                {state === "failed" ? (
-                    <p className="m-0 text-sm">
-                        Couldn&apos;t copy. Here&apos;s the link to copy yourself
-                    </p>
-                ) : null}
-            </div>
-            {state === "failed" ? (
-                <div className="flex w-full flex-col gap-1">
-                    <label className="flex flex-col gap-1 text-sm font-medium">
-                        Link
-                        <input
-                            ref={field}
-                            readOnly
-                            value={link}
-                            className="field min-h-11 text-sm"
-                            onFocus={(e) => e.currentTarget.select()}
-                        />
-                    </label>
+            {failureSlot ? (
+                <span role="status" className="sr-only">
+                    {state === "copied" ? "Link copied" : ""}
+                </span>
+            ) : (
+                <div role="status" className={state === "failed" ? "w-full" : "sr-only"}>
+                    {state === "copied" ? "Link copied" : null}
+                    {state === "failed" ? failure : null}
                 </div>
-            ) : null}
+            )}
+            {state === "failed" ? (failureSlot ? createPortal(failure, failureSlot) : field) : null}
         </div>
     );
 }

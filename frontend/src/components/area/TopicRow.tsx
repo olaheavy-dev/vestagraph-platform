@@ -1,55 +1,81 @@
+import { Icon } from "@/components/art/Icon";
+import { TOPIC_ICONS } from "@/lib/area/topic-icons";
 import type { TopicRowView } from "@/lib/area/view";
 import { CheckThisRow } from "./CheckThisRow";
 import { OutboundLink } from "./OutboundLink";
 import { StampList } from "./SourceStampLink";
 
 /**
- * One topic's summary row (AreaResult board): its name, the summary lines quoted from the records, the area each fact covers, any gap
- * under it, the sentence that says what the figure does not show, its links, the "Check this" rows and its source stamps. The name is
- * the row's heading, so the jump row can move focus to it. `onOpen` is for the topic details (B3); until then a row is not a button.
+ * One topic's summary row (AreaResult board): an icon tile, its name, the summary lines quoted from the records, the area each fact
+ * covers, any gap under it (a pill), the sentence that says what the figure does not show, its links, the "Check this" rows and its source
+ * stamps. The name is the row's heading, so the jump row can move focus to it. `onOpen` is for the topic details (B3): until then a row is
+ * not a button and draws no chevron (a chevron on a row that does nothing would mislead).
  */
 export function TopicRow({ row, onOpen }: { row: TopicRowView; onOpen?: (key: string) => void }) {
     return (
         <li
             id={`topic-${row.key}`}
-            className="flex flex-col gap-1 px-4 py-3 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
+            className="flex items-start gap-3 px-4 py-3 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
         >
-            <h3 className="m-0 text-base font-medium">
-                <span tabIndex={-1} data-jump-heading="" className="outline-none">
-                    {onOpen ? (
-                        <button
-                            type="button"
-                            className="text-link font-medium"
-                            onClick={() => onOpen(row.key)}
+            <span
+                data-tile=""
+                aria-hidden="true"
+                className="flex size-9 flex-none items-center justify-center rounded-(--border-radius-md) bg-(--color-bg-tertiary) text-(--color-accent-primary)"
+            >
+                <Icon name={TOPIC_ICONS[row.key] ?? "document"} size={18} />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <h3 className="m-0 text-base font-medium">
+                    <span tabIndex={-1} data-jump-heading="" className="outline-none">
+                        {onOpen ? (
+                            <button
+                                type="button"
+                                className="text-link font-medium"
+                                onClick={() => onOpen(row.key)}
+                            >
+                                {row.name}
+                            </button>
+                        ) : (
+                            row.name
+                        )}
+                    </span>
+                </h3>
+                {row.lines.map((line) => (
+                    <p key={line} className="m-0 text-sm leading-snug">
+                        {line}
+                    </p>
+                ))}
+                {row.level === null ? null : (
+                    <p className="text-secondary m-0 text-xs">{row.level}</p>
+                )}
+                {row.gaps.map((gap) => (
+                    <p key={gap.recordId} className="m-0">
+                        <span
+                            data-gap-pill=""
+                            className="inline-block rounded-full bg-(--color-bg-tertiary) px-2 py-0.5 text-xs font-medium"
                         >
-                            {row.name}
-                        </button>
-                    ) : (
-                        row.name
-                    )}
+                            {gap.label}
+                        </span>
+                    </p>
+                ))}
+                {row.note === null ? null : (
+                    <p className="text-secondary m-0 text-sm">{row.note}</p>
+                )}
+                {row.links.map((link) => (
+                    <OutboundLink key={link.url} href={link.url}>
+                        {link.text}
+                    </OutboundLink>
+                ))}
+                {row.checkThis.map((item) => (
+                    <CheckThisRow key={item.id} item={item} />
+                ))}
+                <StampList stamps={row.stamps} />
+            </div>
+            {onOpen ? (
+                <span aria-hidden="true" className="text-secondary mt-2 flex-none">
+                    <Icon name="chevron-right" size={18} />
                 </span>
-            </h3>
-            {row.lines.map((line) => (
-                <p key={line} className="m-0 text-sm leading-snug">
-                    {line}
-                </p>
-            ))}
-            {row.level === null ? null : <p className="text-secondary m-0 text-xs">{row.level}</p>}
-            {row.gaps.map((gap) => (
-                <p key={gap.recordId} className="m-0 text-sm font-medium">
-                    {gap.label}
-                </p>
-            ))}
-            {row.note === null ? null : <p className="text-secondary m-0 text-sm">{row.note}</p>}
-            {row.links.map((link) => (
-                <OutboundLink key={link.url} href={link.url}>
-                    {link.text}
-                </OutboundLink>
-            ))}
-            {row.checkThis.map((item) => (
-                <CheckThisRow key={item.id} item={item} />
-            ))}
-            <StampList stamps={row.stamps} />
+            ) : null}
         </li>
     );
 }

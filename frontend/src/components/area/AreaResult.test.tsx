@@ -510,4 +510,55 @@ describe("AreaResult: wording and layout details", () => {
         );
         expect(claim).not.toMatch(/map|rail noise/i);
     });
+
+    it("ties 'Google will see this postcode' to its link (aria-describedby)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const link = screen.getByRole("link", { name: "Open in Google Maps ↗" });
+        const note = document.getElementById(link.getAttribute("aria-describedby") ?? "");
+        expect(note).toHaveTextContent("Google will see this postcode");
+        expect(link).toHaveAccessibleDescription("Google will see this postcode");
+    });
+
+    it("scrolls a jump to the top of the viewport and respects reduced motion", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const scroll = vi.fn();
+        Element.prototype.scrollIntoView = scroll;
+        window.matchMedia = ((query: string) => ({
+            matches: query.includes("prefers-reduced-motion"),
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+        })) as unknown as typeof window.matchMedia;
+        fireEvent.click(
+            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
+                name: "Schools",
+            }),
+        );
+        expect(scroll).toHaveBeenCalledWith({ block: "start", behavior: "auto" });
+        scroll.mockClear();
+        window.matchMedia = ((query: string) => ({
+            matches: false,
+            media: query,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+        })) as unknown as typeof window.matchMedia;
+        fireEvent.click(
+            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
+                name: "Schools",
+            }),
+        );
+        expect(scroll).toHaveBeenCalledWith({ block: "start", behavior: "smooth" });
+    });
+
+    it("draws an icon tile for each topic row and for each place, and the gap as a pill", () => {
+        draw(foundAnswer("NB1 4XY"));
+        expect(document.querySelectorAll("#topics > ul > li > [data-tile] svg").length).toBe(17);
+        const places = screen.getByRole("complementary", { name: "Places near this postcode" });
+        expect(places.querySelectorAll("li [data-tile] svg").length).toBeGreaterThan(8);
+        const gaps = screen.getAllByText("Childcare: no record in this source", {
+            selector: "[data-gap-pill]",
+        });
+        expect(gaps.length).toBe(2);
+        for (const gap of gaps) expect(gap.className).toMatch(/rounded-full/);
+    });
 });

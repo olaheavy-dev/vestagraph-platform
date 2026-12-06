@@ -61,13 +61,17 @@ function Count({
     );
 }
 
-function CheckInPerson({ open, onOpen }: Pick<Props, "open" | "onOpen">) {
+function CheckInPerson({
+    open,
+    onOpen,
+    small = false,
+}: Pick<Props, "open" | "onOpen"> & { small?: boolean }) {
     return (
         <button
             type="button"
             aria-expanded={open === "check"}
             aria-controls="glance-list"
-            className="text-link min-h-11 self-start text-left text-base font-medium"
+            className={`text-link min-h-11 self-start text-left font-medium ${small ? "text-sm" : "text-base"}`}
             onClick={() => onOpen("check")}
         >
             Things to check in person<span aria-hidden="true"> →</span>
@@ -161,9 +165,12 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                             open={open}
                             onOpen={onOpen}
                         />
-                        <CheckInPerson open={open} onOpen={onOpen} />
+                        <CheckInPerson open={open} onOpen={onOpen} small />
                     </p>
-                    <ul role="list" className="m-0 grid list-none grid-cols-4 gap-3 p-0">
+                    <ul
+                        role="list"
+                        className="m-0 grid list-none grid-cols-2 gap-3 p-0 @[64rem]:grid-cols-4"
+                    >
                         {glance.figures.map((figure) => (
                             <li
                                 key={figure.slot}

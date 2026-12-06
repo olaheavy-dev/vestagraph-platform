@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/art/Icon";
 import { CHECK_THIS_IN_TOPIC, ROUTE_ONLY_WORDS, SOURCE_FAILED } from "./route-only-words";
 import { FIXED_LINKS } from "./fixed-links";
 import { compareMetres, levelLine, NOT_KNOWN, plainName } from "./format";
@@ -70,6 +71,7 @@ export type PlaceView = {
     recordId: string;
     name: string;
     kind: string;
+    icon: IconName;
     display: string;
     walking: string;
     stamp: SourceStamp;
@@ -309,6 +311,27 @@ function kindOf(record: AreaRecord, registry: TopicRegistry): string {
         : "Place";
 }
 
+const AMENITY_ICONS: { [subtype: string]: IconName } = {
+    supermarket: "shop",
+    shop: "shop",
+    park: "park",
+    pharmacy: "pharmacy",
+    "gp-surgery": "health",
+    hospital: "health",
+    clinic: "health",
+    dentist: "health",
+    "police-station": "police",
+    "place-of-worship": "worship",
+    childcare: "school",
+};
+
+function iconOf(record: AreaRecord): IconName {
+    if (record.topic === "school") return "school";
+    if (record.topic === "transport-stop")
+        return valuesOf(record).stopType === "rail-station" ? "rail" : "bus";
+    return (record.subtype && AMENITY_ICONS[record.subtype]) || "shop";
+}
+
 function placesFor(
     records: AreaRecord[],
     distances: Distances,
@@ -330,6 +353,7 @@ function placesFor(
                 recordId: record.id,
                 name: nameOfRecord(record),
                 kind: kindOf(record, registry),
+                icon: iconOf(record),
                 display: distance?.display ?? NOT_KNOWN,
                 walking:
                     minutes === undefined ? "Walking time not recorded" : `${minutes} min walk`,

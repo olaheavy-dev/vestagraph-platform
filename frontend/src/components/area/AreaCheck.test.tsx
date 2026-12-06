@@ -252,7 +252,7 @@ describe("AreaCheck focus, status line and layout", () => {
         setHash("#sample");
         render(<AreaCheck registry={registry} samples={samples} />);
         await waitFor(() => expect(document.activeElement?.textContent).toBe("NB1 4XY"));
-        expect(document.activeElement?.tagName).toBe("H2");
+        expect(document.activeElement?.tagName).toBe("H1");
     });
 
     it("moves focus on from a Try again button that goes away", async () => {

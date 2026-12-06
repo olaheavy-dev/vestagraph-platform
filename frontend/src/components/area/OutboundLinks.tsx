@@ -9,10 +9,15 @@ import { OutboundLink } from "./OutboundLink";
 export function OutboundLinks({ postcode }: { postcode: string }) {
     return (
         <p className="m-0 flex flex-wrap items-center gap-x-4">
-            <OutboundLink href={FIXED_LINKS.googleMaps(postcode)}>
+            <OutboundLink
+                href={FIXED_LINKS.googleMaps(postcode)}
+                describedBy="google-sees-postcode"
+            >
                 Open in Google Maps ↗
             </OutboundLink>
-            <span className="text-secondary text-sm">Google will see this postcode</span>
+            <span id="google-sees-postcode" className="text-secondary text-sm">
+                Google will see this postcode
+            </span>
         </p>
     );
 }

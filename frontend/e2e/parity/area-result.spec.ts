@@ -17,7 +17,7 @@ const px = async (page: Page, selector: string, property: string) =>
 test.describe("the area result", () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("/area#sample");
-        await expect(page.getByRole("heading", { level: 2, name: "NB1 4XY" })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
     });
 
     test("a topic row: 12 px by 16 px padding, a 16 px name at 500, 14 px summary, 12 px level", async ({
@@ -58,7 +58,7 @@ test.describe("the area result", () => {
         });
         expect(css).toEqual({ pad: "16px", border: "1px", size: "16px", weight: "600" });
         const heading = (await page
-            .getByRole("heading", { level: 2, name: "NB1 4XY" })
+            .getByRole("heading", { level: 1, name: "NB1 4XY" })
             .boundingBox())!;
         expect(box.x).toBeGreaterThan(heading.x + heading.width);
         // The same row: their tops are close.

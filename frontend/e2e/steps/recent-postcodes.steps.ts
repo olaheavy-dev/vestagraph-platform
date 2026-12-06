@@ -236,7 +236,7 @@ When(/^the visitor chooses "([^"]+)"$/, async ({ page }, text: string) => {
     if (POSTCODE_TEXT.test(text)) {
         // A listed postcode, chosen from a result page, so the link changes the address fragment while the page stays loaded.
         await page.goto("/area#sample");
-        await expect(page.getByRole("heading", { level: 2, name: "NB1 4XY" })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
         await page.getByRole("link", { name: `Open the result for ${text}` }).click();
         return;
     }
@@ -247,7 +247,7 @@ When(/^the visitor chooses "([^"]+)"$/, async ({ page }, text: string) => {
 Then(
     /^the result for "([^"]+)" opens as a typed search would \(SHARE-06\), with the postcode after the "#" only$/,
     async ({ page }, postcode: string) => {
-        await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
         await expect(page).toHaveURL(new RegExp(`/area#postcode=${encodeURIComponent(postcode)}$`));
         expect(new URL(page.url()).search).toBe("");
     },
@@ -265,11 +265,11 @@ When(
     /^the visitor checks "([^"]+)" and opens a shared link holding another postcode$/,
     async ({ page }, postcode: string) => {
         await page.goto(`/area#postcode=${encodeURIComponent(postcode)}`);
-        await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
         // A shared link is a fresh page load with the fragment, not a change on the same page.
         await page.goto("about:blank");
         await page.goto("/area#postcode=NB7%201RR");
-        await expect(page.getByRole("heading", { level: 2, name: "NB7 1RR" })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: "NB7 1RR" })).toBeVisible();
     },
 );
 
@@ -292,7 +292,7 @@ Then(/^with the setting off none of these is kept \(RECENT-01\)$/, async ({ page
     expect(await storedPostcodes(page)).toBeNull();
     await page.goto("about:blank");
     await page.goto("/area#postcode=NB7%201RR");
-    await expect(page.getByRole("heading", { level: 2, name: "NB7 1RR" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "NB7 1RR" })).toBeVisible();
     expect(await storedPostcodes(page)).toBeNull();
 });
 
@@ -326,7 +326,7 @@ When(
         for (const postcode of [first, second]) {
             await page.goto("about:blank");
             await page.goto(`/area#postcode=${encodeURIComponent(postcode)}`);
-            await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+            await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
         }
     },
 );
@@ -402,7 +402,7 @@ Then("the search still works exactly as before", async ({ page }) => {
     await page.goto("/area");
     await page.getByLabel("Postcode", { exact: true }).fill("NB7 1RR");
     await page.getByLabel("Postcode", { exact: true }).press("Enter");
-    await expect(page.getByRole("heading", { level: 2, name: "NB7 1RR" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "NB7 1RR" })).toBeVisible();
 });
 
 // RECENT-04
@@ -437,7 +437,7 @@ async function checkOne(page: Page, areaApi: AreaApi, postcode: string) {
     areaApi.answer(200, foundAnswerFor(postcode));
     await page.goto("about:blank");
     await page.goto(`/area#postcode=${encodeURIComponent(postcode)}`);
-    await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
     await expect.poll(() => storedPostcodes(page)).toContain(postcode);
 }
 
@@ -551,7 +551,7 @@ Then(
 When("the visitor checks another postcode", async ({ page, areaApi }) => {
     areaApi.answer(200, foundAnswerFor(NON_SAMPLE_POSTCODE));
     await page.goto(`/area#postcode=${encodeURIComponent(NON_SAMPLE_POSTCODE)}`);
-    await expect(page.getByRole("heading", { level: 2, name: NON_SAMPLE_POSTCODE })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: NON_SAMPLE_POSTCODE })).toBeVisible();
     await expect(panelOf(page).getByRole("list")).toBeVisible();
 });
 

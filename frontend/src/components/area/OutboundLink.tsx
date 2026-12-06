@@ -5,13 +5,21 @@ export function OutboundLink({
     href,
     children,
     className = "text-link inline-flex min-h-11 items-center font-medium",
+    describedBy,
 }: {
     href: string;
     children: ReactNode;
     className?: string;
+    describedBy?: string;
 }) {
     return (
-        <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={className}
+            aria-describedby={describedBy}
+        >
             {children}
         </a>
     );

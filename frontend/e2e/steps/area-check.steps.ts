@@ -105,7 +105,7 @@ Then("each topic shows a loading skeleton, and no topic shows as empty", async (
         await expect(shown(page, `Loading ${topic.name}`)).toHaveCount(1);
     }
     // No topic is drawn as an empty row, and no result is shown yet.
-    await expect(page.getByRole("heading", { level: 2, name: NON_SAMPLE_POSTCODE })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: NON_SAMPLE_POSTCODE })).toHaveCount(0);
 });
 
 // AREA-08. The WALES-1 home's postcode is not complete under FE-90 (design, agent's call 1), so the answer is a typed "not covered"
@@ -152,7 +152,7 @@ Then(
         page.on("request", (request) => seen.push(request.url()));
         await type(page, NON_SAMPLE_POSTCODE);
         await expect(
-            page.getByRole("heading", { level: 2, name: NON_SAMPLE_POSTCODE }),
+            page.getByRole("heading", { level: 1, name: NON_SAMPLE_POSTCODE }),
         ).toBeVisible();
         expect(areaApi.calls).toHaveLength(1);
         const [call] = areaApi.calls;
@@ -262,7 +262,7 @@ When("the page has loaded", async ({ page }) => {
 Then(
     /^the result for "([^"]+)" is shown as if typed, with the same loading, not found and not covered states as a typed search \(AREA-05, AREA-06, AREA-08\)$/,
     async ({ page }, postcode: string) => {
-        await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
     },
 );
 
@@ -284,7 +284,7 @@ Then(
 Then(
     /^the result for "([^"]+)" is shown, as if the postcode had been typed with that case and spacing$/,
     async ({ page }, postcode: string) => {
-        await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
     },
 );
 

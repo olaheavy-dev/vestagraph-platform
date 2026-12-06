@@ -84,4 +84,15 @@ describe("ShareButton", () => {
         const button = screen.getByRole("button", { name: "Share" });
         expect(button.className).toMatch(/min-w-/);
     });
+
+    it("draws the upload icon on Share and a check icon on a tinted Link copied", async () => {
+        setNavigator({ clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+        render(<ShareButton postcode="NB1 4XY" />);
+        const share = screen.getByRole("button", { name: "Share" });
+        expect(share.querySelector("svg[data-icon='upload']")).not.toBeNull();
+        await act(async () => fireEvent.click(share));
+        const copied = screen.getByRole("button", { name: "Link copied" });
+        expect(copied.querySelector("svg[data-icon='check']")).not.toBeNull();
+        expect(copied.className).toMatch(/status-success/);
+    });
 });

@@ -316,9 +316,9 @@
         }
     }
 
-    /* A found Check an area result has its own way back ("← Check another postcode"), so the page's "← Back to Vestagraph" does not stack
-       above it (B1 visual review). The result marks itself with data-area-found. */
-    .inner-page:has([data-area-found]) [data-back-link] {
+    /* A found Check an area result leads with its own header (the postcode as the page's h1, "← Check another postcode" and Share), so
+       the page's "← Back to Vestagraph", title and lead are hidden while it shows. The result marks itself with data-area-found. */
+    .inner-page:has([data-area-found]) [data-page-head] {
         display: none;
     }
 

@@ -21,7 +21,7 @@ const DESKTOP = { width: 1440, height: 900 };
 
 const open = async (page: Page, postcode: string) => {
     await page.goto(`/area#postcode=${encodeURIComponent(postcode)}`);
-    await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
 };
 const registry = () => topicRegistry();
 const shownTopics = () => registry().filter((topic) => topic.kind !== "route-only");
@@ -433,7 +433,7 @@ When(
         await field.fill(NON_SAMPLE_POSTCODE);
         await field.press("Enter");
         await expect(
-            page.getByRole("heading", { level: 2, name: NON_SAMPLE_POSTCODE }),
+            page.getByRole("heading", { level: 1, name: NON_SAMPLE_POSTCODE }),
         ).toBeVisible();
     },
 );
@@ -1019,7 +1019,7 @@ let positionsBefore: Record<string, { x: number; y: number }> = {};
 const controlsOutsideShare = (page: Page) => ({
     back: page.getByRole("link", { name: "← Check another postcode" }),
     display: page.getByRole("button", { name: /^Display/ }),
-    heading: page.getByRole("heading", { level: 2, name: NB1 }),
+    heading: page.getByRole("heading", { level: 1, name: NB1 }),
 });
 Then(
     /^the link is copied and the control says "Link copied", announced to a screen reader$/,
@@ -1092,7 +1092,7 @@ Given(
             Object.defineProperty(navigator, "share", { configurable: true, value: undefined }),
         );
         await page.goto(`/area${"#postcode=" + encodeURIComponent(postcode)}&topic=flood`);
-        await expect(page.getByRole("heading", { level: 2, name: postcode })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
         await page.getByRole("button", { name: /^Display/ }).click();
         const panel = page.getByRole("dialog", { name: "Display" });
         await panel
@@ -1156,7 +1156,7 @@ Then(
         const sent: string[] = [];
         page.on("request", (request) => sent.push(request.url()));
         await page.reload();
-        await expect(page.getByRole("heading", { level: 2, name: NB1 })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: NB1 })).toBeVisible();
         for (const url of sent) expect(decodeURIComponent(url), url).not.toMatch(/NB1\s?4XY/i);
     },
 );
