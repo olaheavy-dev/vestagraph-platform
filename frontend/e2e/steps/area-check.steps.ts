@@ -39,7 +39,10 @@ Then(
         await expect(page).toHaveURL(/\/area#postcode=NB1%204XY$/);
         const url = new URL(page.url());
         expect(url.search).toBe("");
-        await expect(shown(page, "NB1 4XY", { exact: true })).toBeVisible();
+        // In the result header: "How we got this" repeats the postcode further down.
+        await expect(
+            page.locator("main header").getByText("NB1 4XY", { exact: true }),
+        ).toBeVisible();
     },
 );
 
@@ -188,7 +191,9 @@ Then(
 Given("the user has checked a complete postcode and the results are shown", async ({ page }) => {
     await page.goto("/area");
     await type(page, sampleFoundPostcode());
-    await expect(shown(page, "Sample data: a made-up town")).toBeVisible();
+    await expect(
+        page.locator("main header").getByText("Sample data: a made-up town"),
+    ).toBeVisible();
 });
 
 const shownBeforeOffline = new WeakMap<Page, string>();
