@@ -7,6 +7,8 @@ import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { PostcodeForm } from "./PostcodeForm";
 import { ResultHeader } from "./ResultHeader";
 import { StateNotice } from "./StateNotice";
+import { RecentPostcodes } from "@/components/recent/RecentPostcodes";
+import { useRecentPostcodes } from "@/components/recent/useRecentPostcodes";
 import { TopicSkeletons } from "./TopicSkeletons";
 import { useAreaCheck, type CheckState } from "./useAreaCheck";
 import { useOnline } from "./useOnline";
@@ -105,7 +107,11 @@ export function AreaCheck({
         () => false,
     );
     const fragment = readFragment(hash);
-    const { state, retry } = useAreaCheck(fragment, samples, onFound);
+    const recent = useRecentPostcodes();
+    const { state, retry } = useAreaCheck(fragment, samples, (postcode) => {
+        recent.add(postcode);
+        onFound?.(postcode);
+    });
     const online = useOnline();
     // The message belongs to the fragment it was typed on: a new fragment clears it.
     const [typedInvalidAt, setTypedInvalidAt] = useState<string | null>(null);
@@ -146,6 +152,15 @@ export function AreaCheck({
         />
     );
 
+    // The panel sits straight under the form (RECENT-02); a found result has no form, so it sits under the header and its "Check another postcode" link.
+    const panel = <RecentPostcodes recent={recent} />;
+    const formWithPanel = (
+        <>
+            {form}
+            {panel}
+        </>
+    );
+
     return (
         <div className="flex flex-col gap-5">
             <p role="status" className="sr-only">
@@ -153,7 +168,7 @@ export function AreaCheck({
             </p>
             {ready ? (
                 <div ref={body} className="flex flex-col gap-5">
-                    {renderState(state, { registry, online, retry, form })}
+                    {renderState(state, { registry, online, retry, form: formWithPanel, panel })}
                 </div>
             ) : null}
         </div>
@@ -167,9 +182,10 @@ function renderState(
         online: boolean;
         retry: () => void;
         form: React.ReactNode;
+        panel: React.ReactNode;
     },
 ) {
-    const { registry, online, retry, form } = parts;
+    const { registry, online, retry, form, panel } = parts;
     switch (state.kind) {
         case "idle":
         case "invalid":
@@ -276,6 +292,8 @@ function renderState(
                         placeName={state.placeName}
                         sample={state.sample}
                     />
+                    {/* Recent postcodes sits right under the header and its "Check another postcode" link (agent's call, C1). */}
+                    {panel}
                     <ul role="list" className="m-0 flex list-none flex-col gap-2 p-0">
                         {registry.topics.map((topic) => (
                             <li key={topic.key} className="type-body">
