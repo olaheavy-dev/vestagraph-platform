@@ -148,6 +148,7 @@ Then(/^none of them reads as zero, none or a clean result \(rule 7\)$/, async ({
 
 // "When the user checks a complete postcode" is the landing step (landing-search.steps.ts): on /area it types NB1 4XY in the field.
 Then("the topic summary has no commute row", async ({ page }) => {
+    await expect(page.locator("#topics")).toBeVisible();
     const names = await page.locator("#topics h3").allTextContents();
     expect(names).toEqual(shownTopics().map((topic) => topic.name));
     expect(names.join(" ")).not.toMatch(/commute/i);
