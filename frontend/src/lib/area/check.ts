@@ -18,6 +18,33 @@ const CLOSED_TITLE = "Not available yet";
 
 const KNOWN_STATES = ["found", "notFound", "notCovered"];
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Whether an answer has the shape the result page reads: a known state and, for a found answer, the postcode, the records and the
+ * result's glance, topics and distances. An answer that does not is read as "could not load" rather than drawn (a half-empty result
+ * would break the page, or show a gap as a clean result).
+ */
+function hasKnownShape(data: unknown): boolean {
+    if (!isObject(data) || !KNOWN_STATES.includes(String(data.state))) return false;
+    if (data.state !== "found") return true;
+    const { result } = data;
+    if (typeof data.postcode !== "string" || !Array.isArray(data.records) || !isObject(result))
+        return false;
+    const { glance } = result;
+    return (
+        isObject(glance) &&
+        Array.isArray(glance.questions) &&
+        Array.isArray(glance.checkInPerson) &&
+        ["found", "notKnown", "coverageFound", "coverageTotal"].every(
+            (key) => typeof glance[key] === "number",
+        ) &&
+        Array.isArray(result.topics) &&
+        Array.isArray(result.distances)
+    );
+}
+
 function isAbort(error: unknown): boolean {
     return error instanceof Error && error.name === "AbortError";
 }
@@ -50,7 +77,7 @@ export async function checkPostcode(
             signal,
         });
         if (signal.aborted) throw new DOMException("The check was cancelled.", "AbortError");
-        if (data !== undefined && KNOWN_STATES.includes((data as { state: string }).state)) {
+        if (data !== undefined && hasKnownShape(data)) {
             return { kind: "answer", answer: data, sample: false, placeName: null };
         }
         const title = (error as { title?: unknown } | undefined)?.title;

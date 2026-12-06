@@ -1,4 +1,5 @@
 import { checkPostcode } from "./check";
+import { sampleAnswer } from "./sample-answers";
 import type { AreaAnswer, SampleSet } from "./types";
 
 const samples: SampleSet = { postcodes: ["NB1 4XY", "NB7 1RR", "NB9 9ZZ"], default: "NB1 4XY" };
@@ -49,7 +50,7 @@ describe("checkPostcode", () => {
     });
 
     it.each([
-        ["found", { state: "found" }],
+        ["found", sampleAnswer("NB1 4XY")],
         ["notFound", { state: "notFound" }],
         ["notCovered", { state: "notCovered", nation: "wales" }],
     ])("gives a %s answer from the API with sample false", async (_name, data) => {
@@ -99,5 +100,52 @@ describe("checkPostcode", () => {
                 client: client(abort),
             }),
         ).rejects.toMatchObject({ name: "AbortError" });
+    });
+
+    describe("a found answer of the wrong shape (the contract's own arrays and strings are missing)", () => {
+        const okFound = async () => {
+            const { sampleAnswer } = await import("./sample-answers");
+            return sampleAnswer("NB1 4XY") as AreaAnswer & { state: "found" };
+        };
+        const outcomeFor = async (data: unknown) =>
+            checkPostcode("NB2 2AA", {
+                samples,
+                signal: signal(),
+                client: client({ data: data as AreaAnswer, response: { status: 200 } }),
+            });
+
+        it("reads a well-formed found answer as an answer", async () => {
+            expect((await outcomeFor(await okFound())).kind).toBe("answer");
+        });
+
+        it.each([
+            ["no result", (a: Record<string, unknown>) => delete a.result],
+            ["no records", (a: Record<string, unknown>) => delete a.records],
+            ["records that are not a list", (a: Record<string, unknown>) => (a.records = "x")],
+            ["an empty result", (a: Record<string, unknown>) => (a.result = {})],
+            ["no postcode", (a: Record<string, unknown>) => delete a.postcode],
+            [
+                "no distances",
+                (a: Record<string, unknown>) =>
+                    delete (a.result as Record<string, unknown>).distances,
+            ],
+            [
+                "no topics",
+                (a: Record<string, unknown>) => delete (a.result as Record<string, unknown>).topics,
+            ],
+            [
+                "no glance",
+                (a: Record<string, unknown>) => delete (a.result as Record<string, unknown>).glance,
+            ],
+            [
+                "a glance with no questions",
+                (a: Record<string, unknown>) =>
+                    delete (a.result as Record<string, Record<string, unknown>>).glance.questions,
+            ],
+        ])("reads %s as could not load", async (_name, damage) => {
+            const answer = structuredClone(await okFound()) as unknown as Record<string, unknown>;
+            damage(answer);
+            expect(await outcomeFor(answer)).toEqual({ kind: "couldNotLoad" });
+        });
     });
 });

@@ -33,6 +33,7 @@ const STATUS_WORDS = /\b(cached|old|unavailable|fallback|live|stale|updated)\b/i
 // ---- Givens: a result is open ----
 
 Given("the user has checked a complete postcode", async ({ page }) => {
+    await page.goto("/area");
     await open(page, sampleFoundPostcode());
 });
 Given("the user has checked a sample postcode", async ({ page }) => {
