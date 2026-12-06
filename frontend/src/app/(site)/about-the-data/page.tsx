@@ -1,15 +1,128 @@
 import type { Metadata } from "next";
-import { Placeholder } from "@/components/Placeholder";
-import { PLACEHOLDERS } from "@/lib/placeholders";
+import { ArrowLink } from "@/components/layout/ArrowLink";
 import { InnerPage } from "@/components/layout/InnerPage";
+import {
+    aboutTheData,
+    formatDataFrom,
+    type Recorded,
+    type SourceFacts,
+    type TopicRow,
+} from "@/lib/about-data";
 
 export const metadata: Metadata = { title: "About the data" };
 
-// A draft stub until the page is built (#86).
-export default function AboutTheData() {
+// About the data (ABOUT-01 to ABOUT-09, docs/specs/pilot/about-the-data.feature; register line FE-106). The rows are built from the sample data's
+// own sources and dates by `about-data.ts`, so nothing here names a real dataset, link or licence (rule 1). Look follows the AboutData board's
+// phone layout (a topic row with its "Data from" line, opening to its sources and limits), reused at desktop width inside the 720 px inner column
+// until a desktop board exists (#352). Differences from the board, for the copy review: the sources show the fixtures' own labels ("Synthetic
+// sample, shaped like …"), only topics with sample records have a row, and the topic icons wait for the area result's icon set.
+// Proposed wording: the "Sample data" sentence and the three "… not recorded yet" lines.
+
+const NOT_RECORDED = {
+    link: "Link not recorded yet",
+    licence: "Licence not recorded yet",
+    attribution: "Attribution not recorded yet",
+} as const;
+
+/** A recorded value, or the plain "not recorded yet" line. A recorded link is shown as text here: this page only ever shows a link a record carries. */
+function recordedOrNot(fact: Recorded<string>, notRecorded: string) {
+    return fact.kind === "recorded" ? fact.value : notRecorded;
+}
+
+function Source({ source }: { source: SourceFacts }) {
     return (
-        <InnerPage title="About the data">
-            <Placeholder text={PLACEHOLDERS.pageNotBuilt} label="Placeholder · Page" />
+        <li className="flex flex-col py-1">
+            <span className="text-(--color-text-primary) font-medium">{source.label}</span>
+            <span>{recordedOrNot(source.link, NOT_RECORDED.link)}</span>
+            <span>{recordedOrNot(source.licence, NOT_RECORDED.licence)}</span>
+            <span>{recordedOrNot(source.attribution, NOT_RECORDED.attribution)}</span>
+        </li>
+    );
+}
+
+function Quoted({
+    title,
+    items,
+    denies = false,
+}: {
+    title: string;
+    items: readonly string[];
+    /** A limit sentence may name a word to deny it ("not … safe"), so it is a never-statement (ABOUT-06). */
+    denies?: boolean;
+}) {
+    if (items.length === 0) return null;
+    return (
+        <div className="flex flex-col gap-1">
+            <h3 className="text-(--color-text-primary) text-sm font-medium">{title}</h3>
+            {items.map((item) => (
+                <p key={item} data-never-statement={denies ? "" : undefined}>
+                    {item}
+                </p>
+            ))}
+        </div>
+    );
+}
+
+function Topic({ row }: { row: TopicRow }) {
+    return (
+        <details className="group border-t border-(--color-divider)">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                <span className="flex flex-col">
+                    <span className="text-(--color-text-primary) text-base font-medium">
+                        {row.name}
+                    </span>
+                    <span className="text-(--color-text-secondary) text-xs">
+                        Data from {formatDataFrom(row.dates)}
+                    </span>
+                </span>
+                <span aria-hidden="true" className="text-(--color-text-link)">
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
+                </span>
+            </summary>
+            <div className="flex flex-col gap-4 pt-1 pb-5">
+                <div className="flex flex-col gap-1">
+                    <h3 className="text-(--color-text-primary) text-sm font-medium">
+                        {row.sources.length === 1 ? "Source" : "Sources"}
+                    </h3>
+                    <ul className="flex flex-col">
+                        {row.sources.map((source) => (
+                            <Source key={source.label} source={source} />
+                        ))}
+                    </ul>
+                </div>
+                <Quoted title="What it can’t tell you" items={row.doesNotEstablish} denies />
+                <Quoted title="Coverage" items={row.coverage} />
+                <Quoted title="Method" items={row.methods} />
+                {row.links.map((link) => (
+                    <ArrowLink key={link.url} href={link.url} external>
+                        {link.text}
+                    </ArrowLink>
+                ))}
+            </div>
+        </details>
+    );
+}
+
+export default function AboutTheData() {
+    const rows = aboutTheData();
+    return (
+        <InnerPage
+            title="About the data"
+            intro="Where each fact comes from, the date of the data we hold, how we use it and what it can’t tell you. The same for every postcode."
+        >
+            <div className="flex flex-col gap-1 rounded-lg border border-(--color-border-secondary) bg-(--color-bg-secondary) px-4 py-3">
+                <p className="text-(--color-text-primary) text-sm font-medium">Sample data</p>
+                <p>
+                    The sources and dates below are those of the sample data, a made-up town. They
+                    are not a record of the real datasets.
+                </p>
+            </div>
+            <div className="flex flex-col border-b border-(--color-divider)">
+                {rows.map((row) => (
+                    <Topic key={row.key} row={row} />
+                ))}
+            </div>
         </InnerPage>
     );
 }

@@ -33,21 +33,21 @@ Feature: About the data (batch 1: the sample data's sources)
   @ui
   Scenario: ABOUT-03 each source shows the label its record carries
     Given the user has opened "About the data"
-    When the user opens "Getting around"
+    When the user opens the "Getting around" row
     Then it lists each source as "Synthetic sample, shaped like …", quoted from the records
     And no source is named only by the real dataset's short name
 
   @ui
   Scenario: ABOUT-04 a source with no recorded link, licence or attribution says so
     Given the user has opened "About the data"
-    When the user opens "Getting around"
+    When the user opens the "Getting around" row
     Then each source says "Link not recorded yet", "Licence not recorded yet" and "Attribution not recorded yet"
     And no licence name and no link to an official dataset page is shown for a source
 
   @ui
   Scenario: ABOUT-05 a row opens by keyboard to what it can't tell you, its coverage and its method
     Given the user has opened "About the data"
-    When the user opens "Getting around" with the keyboard
+    When the user opens the "Getting around" row with the keyboard
     Then it shows "What it can't tell you" and "Coverage", quoted from the records
     And it shows "Method" with the distance and walking methods quoted from the records
     And a row whose record carries a link shows that link, "Radon" showing the record's own link
@@ -56,7 +56,7 @@ Feature: About the data (batch 1: the sample data's sources)
   Scenario: ABOUT-06 the page uses no status word and no verdict word
     Given the user has opened "About the data"
     Then the page shows none of "Cached", "Fallback", "Old", "Unavailable" or "Live"
-    And it shows none of "verified", "safe" or "approved"
+    And it shows none of "verified", "safe" or "approved", except inside a record's own "What it can't tell you" sentence that denies the word (the green space record says it does not establish that a space is "open, safe, clean or pleasant")
 
   @ui
   Scenario: ABOUT-07 sources that no live feature uses are not listed
@@ -67,7 +67,7 @@ Feature: About the data (batch 1: the sample data's sources)
   @ui
   Scenario: ABOUT-08 the page works by keyboard, at phone and desktop widths, in light and dark
     Given the user has opened "About the data"
-    When the user uses only the keyboard
+    When the user works through About the data by keyboard
     Then every row can be reached and opened, and each target is at least 44 px high
     And the page is one column at 390 px and the same column widened at 1440 px, with no sideways scroll
     And the dark theme keeps WCAG 2.2 AA contrast

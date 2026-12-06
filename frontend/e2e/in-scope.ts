@@ -82,6 +82,7 @@ export const IMPLEMENTED: readonly string[] = [
     "DISP-03",
     "DISP-05",
     "DISP-06",
+    ...ids("ABOUT", 1, 9),
 ];
 
 /**
