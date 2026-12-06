@@ -68,9 +68,9 @@ function Topic({ row }: { row: TopicRow }) {
         <details className="group border-t border-(--color-divider)">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
                 <span className="flex flex-col">
-                    <span className="text-base font-medium text-(--color-text-primary)">
+                    <h2 className="text-base font-medium text-(--color-text-primary)">
                         {row.name}
-                    </span>
+                    </h2>
                     <span className="text-xs text-(--color-text-secondary)">
                         Data from {formatDataFrom(row.dates)}
                     </span>
@@ -95,7 +95,7 @@ function Topic({ row }: { row: TopicRow }) {
                 <Quoted title="Coverage" items={row.coverage} />
                 <Quoted title="Method" items={row.methods} />
                 {row.links.map((link) => (
-                    <ArrowLink key={link.url} href={link.url} external>
+                    <ArrowLink key={`${link.url} ${link.text}`} href={link.url} external>
                         {link.text}
                     </ArrowLink>
                 ))}
@@ -106,18 +106,22 @@ function Topic({ row }: { row: TopicRow }) {
 
 export default function AboutTheData() {
     const rows = aboutTheData();
+    // The label only shows while every source is synthetic (FE-106); a real source would need its own wording.
+    const allSample = rows.every((row) => row.sources.every((source) => source.sample));
     return (
         <InnerPage
             title="About the data"
-            intro="Where each fact comes from, the date of the data we hold, how we use it and what it can’t tell you. The same for every postcode."
+            intro="Where each fact comes from, the date of the data we hold, how we use it and what it can’t tell you. The same for every postcode. Tap a topic to open it."
         >
-            <div className="flex flex-col gap-1 rounded-lg border border-(--color-border-secondary) bg-(--color-bg-secondary) px-4 py-3">
-                <p className="text-sm font-medium text-(--color-text-primary)">Sample data</p>
-                <p>
-                    The sources and dates below are those of the sample data, a made-up town. They
-                    are not a record of the real datasets.
-                </p>
-            </div>
+            {allSample ? (
+                <div className="flex flex-col gap-1 rounded-lg border border-(--color-border-secondary) bg-(--color-bg-secondary) px-4 py-3">
+                    <p className="text-sm font-medium text-(--color-text-primary)">Sample data</p>
+                    <p>
+                        The sources and dates below are those of the sample data, a made-up town.
+                        They are not a record of the real datasets.
+                    </p>
+                </div>
+            ) : null}
             <div className="flex flex-col border-b border-(--color-divider)">
                 {rows.map((row) => (
                     <Topic key={row.key} row={row} />

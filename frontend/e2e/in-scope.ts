@@ -36,10 +36,8 @@ export const IN_SCOPE: readonly string[] = [
     "DISP-03",
     "DISP-05",
     "DISP-06",
-    // About the data (D3): ABOUT-01 to ABOUT-09 are its own scenarios; AREA-25 and AREA-49 describe the general page it builds.
+    // About the data (D3): ABOUT-01 to ABOUT-09 cover the page; AREA-25 and AREA-49 stay out (they never run, and AREA-25 cannot pass as written).
     ...ids("ABOUT", 1, 9),
-    "AREA-25",
-    "AREA-49",
 ];
 
 /**

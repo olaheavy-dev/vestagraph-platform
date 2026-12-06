@@ -63,6 +63,14 @@ describe("aboutTheData", () => {
             expect(new Set(list).size).toBe(list.length);
     });
 
+    it("lets a verdict word into a limit sentence only where the sentence denies it", () => {
+        // ABOUT-06: crime's "Not a safety rating …" has no whole word "safe"; green space's "…open, safe, clean…" is a denial ("does not establish").
+        for (const entry of rows())
+            for (const sentence of entry.doesNotEstablish)
+                if (/\b(safe|verified|approved)\b/i.test(sentence))
+                    expect(sentence, entry.key).toMatch(/\b(not|no)\b/i);
+    });
+
     it("quotes the distance and walking methods, once each", () => {
         expect(row("getting-around").methods).toEqual([
             "straight-line from the postcode centre, synthetic",

@@ -61,7 +61,7 @@ Feature: About the data (batch 1: the sample data's sources)
   @ui
   Scenario: ABOUT-07 sources that no live feature uses are not listed
     Given the user has opened "About the data"
-    Then the page lists no map layer, no energy certificate register entry, no City Explorer source and no "How priorities are checked" row
+    Then the page lists no map layer, no energy certificate register entry, no City Explorer source, no "How priorities are checked" row and no "How At a glance is counted" row until At a glance ships
     And no row says "We don't hold this yet"
 
   @ui

@@ -5,6 +5,7 @@ import type { PostcodeArea } from "./fixtures/types/postcode-area";
 
 // About the data (FE-106, ABOUT-01 to ABOUT-09): the rows are built from the bundled copies of the sample data, so every label, date and
 // sentence is quoted from a record and none is typed here (AGENTS.md rules 1 and 2). One conversion per JSON file, as sample-answers.ts does.
+// The area result has its own source table (labels to real names and links); see the source-table decision issue before the two are joined.
 const postcodeArea = postcodeAreaJson as unknown as PostcodeArea;
 const pilotTopics = pilotTopicsJson as unknown as PilotTopics;
 

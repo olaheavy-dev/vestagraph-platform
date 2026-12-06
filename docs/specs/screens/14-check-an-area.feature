@@ -233,7 +233,7 @@ Feature: Check an area
     And a source we hold no current copy of says "We hold no current copy" instead of a date
     And each row opens to that topic's method, what it can't tell you and its coverage, and "How At a glance is counted" and "How priorities are checked" are rows at the top
     # Changed 16 Nov 2026 (design pass): the rows now include the new sources, AREA-44.
-    # Changed 6 Dec 2026 (FE-106, batch 1): the official link is shown when recorded; until the licence register (DA-05) exists, each source says "Link not recorded yet" (ABOUT-04 in `pilot/about-the-data.feature`, which builds the page from the sample data's sources).
+    # Changed 6 Dec 2026 (FE-106, batch 1): the official link is shown when recorded; until the licence register (DA-05) exists, each source says "Link not recorded yet" (ABOUT-04 in `pilot/about-the-data.feature`, which builds the page from the sample data's sources). The topic icons wait for the area result's icon set (ticket B); the energy certificate and "How" rows are omitted until their features ship (ABOUT-07); "We hold no current copy" does not show because no sample source lacks a copy.
 
   # Added 14 Nov 2026 (FE-33): the stamp on a fact.
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)

@@ -12,10 +12,16 @@ describe("About the data page", () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                "Where each fact comes from, the date of the data we hold, how we use it and what it can’t tell you. The same for every postcode.",
+                "Where each fact comes from, the date of the data we hold, how we use it and what it can’t tell you. The same for every postcode. Tap a topic to open it.",
             ),
         ).toBeInTheDocument();
         expect(screen.getByText("Sample data")).toBeInTheDocument();
+    });
+
+    it("page_rendered_putsEachTopicNameInAnH2SoHeadingsDoNotSkipALevel", () => {
+        render(<AboutTheData />);
+        const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+        expect(names).toEqual(aboutTheData().map((row) => row.name));
     });
 
     it("page_rendered_hasOneClosedDisclosureForEachTopicWithSampleRecords", () => {

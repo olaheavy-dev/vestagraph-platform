@@ -266,7 +266,7 @@ Then(
 
 // ABOUT-07
 Then(
-    /^the page lists no map layer, no energy certificate register entry, no City Explorer source and no "How priorities are checked" row$/,
+    /^the page lists no map layer, no energy certificate register entry, no City Explorer source, no "How priorities are checked" row and no "How At a glance is counted" row until At a glance ships$/,
     async ({ page }) => {
         const text = await visibleText(page);
         for (const absent of [
