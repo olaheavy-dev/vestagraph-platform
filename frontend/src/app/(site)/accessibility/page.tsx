@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ArrowLink } from "@/components/layout/ArrowLink";
 import { Placeholder } from "@/components/Placeholder";
 import { PLACEHOLDERS } from "@/lib/placeholders";
 import { InnerPage } from "@/components/layout/InnerPage";
+
+export const metadata: Metadata = { title: "Accessibility" };
 
 // Accessibility statement (A11Y-01 to A11Y-09, docs/specs/pilot/public-pages.feature). Static text, no figures. The intro, the
 // aim sentence, the standard's link and the "Where we are" heading are the board's (founder, 30 Nov 2026, W6-3 "Use the board's");

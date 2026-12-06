@@ -1,4 +1,4 @@
-// The browser's way to the backend: /api/healthz here is GET {API_BASE_URL}/healthz there.
+// The browser's way to the backend: GET /api/area-check here is GET {API_BASE_URL}/api/area-check there (the prefix stays, as it does with Caddy).
 // Owned by house-template-nextjs; the work is in src/lib/api/proxy.ts.
 import { forward } from "@/lib/api/proxy";
 
