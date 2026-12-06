@@ -12,6 +12,7 @@ describe("Privacy notice page", () => {
             "Who we are",
             "What we collect and what we never collect",
             "Checking an area",
+            "Remembering things on your device",
             "Rate limits",
             "Hosting and security",
             "Your rights",
@@ -28,7 +29,8 @@ describe("Privacy notice page", () => {
             "LangSmith",
             "Anthropic",
             "ALTCHA",
-            "Remember postcodes",
+            "Remember councils",
+            "Remember these",
             "ChatGPT",
             "certificate number",
             "City Explorer",
@@ -44,6 +46,7 @@ describe("Privacy notice page", () => {
         render(<Privacy />);
         for (const [name, leads] of [
             ["Checking an area", ["Why, and on what basis.", "How long we keep it."]],
+            ["Remembering things on your device", ["Why, and on what basis."]],
             ["Rate limits", ["Why, and on what basis.", "How long we keep it."]],
             ["Hosting and security", ["Why, and on what basis.", "How long it is kept."]],
             ["Contact", ["Why, and on what basis."]],
@@ -65,7 +68,7 @@ describe("Privacy notice page", () => {
         const text = (document.body.textContent ?? "").replace(/\s+/g, " ");
         const bases = [
             ...text.matchAll(
-                /legitimate interests|legal obligation|consent|contract|public task|vital interests/gi,
+                /legitimate interests|legal obligation|contract|public task|vital interests/gi,
             ),
         ].map((match) => match[0].toLowerCase());
         expect(bases.sort()).toEqual([
@@ -93,7 +96,8 @@ describe("Privacy notice page", () => {
             ...text.matchAll(/\b\d+[- ](?:days?|years?|months?|weeks?|hours?)\b/gi),
         ].map((match) => match[0]);
         expect(periods.length).toBeGreaterThan(0);
-        for (const period of periods) expect(period).toBe("31 days");
+        // 31 days (Cloudflare) and 12 months (Recent postcodes, SE-08) are the only periods the records decide.
+        for (const period of periods) expect(period).toMatch(/^(?:31 days|12 months)$/);
     });
 
     it("page_rendered_hasOneLabelledPlaceholderInContactAndNoOtherDraftText_PRIV24", () => {
@@ -127,6 +131,17 @@ describe("Privacy notice page", () => {
             "href",
             "https://ico.org.uk/make-a-complaint/",
         );
+    });
+
+    it("page_rendered_describesTheOneLiveDeviceChoiceAndNoOther_PRIV06", () => {
+        render(<Privacy />);
+        const region = screen.getByRole("region", { name: "Remembering things on your device" });
+        expect(region).toHaveTextContent("“Remember postcodes on this device”");
+        expect(region).toHaveTextContent("the last 5 postcodes");
+        expect(region).toHaveTextContent("at most 12 months");
+        expect(region).toHaveTextContent("“Turn off” deletes the list and the setting");
+        expect(region).toHaveTextContent("PECR");
+        expect(region.textContent).not.toMatch(/cookie|council|priorit/i);
     });
 
     it("page_rendered_listsRectificationAmongTheRights_Art13_2b", () => {

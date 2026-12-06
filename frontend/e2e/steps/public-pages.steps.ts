@@ -25,6 +25,7 @@ const PRIV_SECTION_NAMES = [
     "Who we are",
     "What we collect and what we never collect",
     "Checking an area",
+    "Remembering things on your device",
     "Rate limits",
     "Hosting and security",
     "Your rights",
@@ -450,6 +451,7 @@ const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
     "Who we are": 0,
     "What we collect and what we never collect": 0,
     "Checking an area": 0,
+    "Remembering things on your device": 0,
     "Rate limits": 0,
     "Hosting and security": 0,
     "Your rights": 0,
@@ -483,8 +485,8 @@ Then(
 Then(
     "the headings are proposed wording; the topics and their order are the design's",
     async ({ page }) => {
-        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(7);
-        await expect(page.getByRole("main").getByRole("region")).toHaveCount(7);
+        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(8);
+        await expect(page.getByRole("main").getByRole("region")).toHaveCount(8);
     },
 );
 
@@ -618,49 +620,51 @@ Then(
 const DEVICE = "Remembering things on your device";
 
 Then(
-    /^it names "([^"]+)", "([^"]+)" and "([^"]+)" \(the limits you set in priorities\), each off until you turn it on, each its own choice .+$/,
-    async ({ page }, a: string, b: string, c: string) => {
-        // Board PR-4 (founder W6-2): the three choices are a list between the two approved sentences.
+    /^it names "([^"]+)", which is off until you press "([^"]+)", and says nothing is stored before then \(RECENT-01, RECENT-02; 0014\)$/,
+    async ({ page }, name: string, turnOn: string) => {
         await expectSentences(page, DEVICE, [
-            "There are three choices:",
-            "Each is off until you turn it on, and each is its own choice.",
-        ]);
-        await expect(privSection(page, DEVICE).getByRole("listitem")).toHaveText([
-            `“${a}”`,
-            `“${b}”`,
-            `“${c}” (the limits you set in priorities)`,
+            `There is one choice: “${name}”. It is off until you press “${turnOn}”, and nothing is stored before then.`,
         ]);
     },
 );
 
 Then(
-    /^it says the lists of postcodes and councils are kept only in your browser and are never sent to us, .+$/,
+    /^it says that when it is on your browser keeps the last 5 postcodes you check, .+ \(RECENT-05, RECENT-11; .+\)$/,
     async ({ page }) => {
         await expectSentences(page, DEVICE, [
-            "The lists of postcodes and councils are kept only in your browser and are never sent to us.",
-            "Remembered limits are also kept only in your browser. They are sent only when you check, to work out the comparison, and are never stored or logged by us.",
-            "You can clear or turn off a list at any time.",
+            "When it is on, your browser keeps the last 5 postcodes you check, each with the date you checked it, in this browser’s storage. They are never sent to us. Anyone using this device can see them.",
+        ]);
+    },
+);
+
+Then(
+    /^it says an entry is kept at most 12 months and older entries are dropped automatically, that "([^"]+)" deletes the list and leaves the setting on, and that "([^"]+)" deletes the list and the setting .+$/,
+    async ({ page }, clear: string, turnOff: string) => {
+        await expectSentences(page, DEVICE, [
             "An entry is kept at most 12 months, and older entries are dropped automatically.",
+            `“${clear}” deletes the list and leaves the setting on. “${turnOff}” deletes the list and the setting.`,
         ]);
     },
 );
 
 Then(
-    /^the lawful basis and the consent position \(PECR\) read exactly "([^"]+)" .+$/,
-    async ({ page }, text: string) => {
-        await expectBoxes(page, DEVICE, text, [
-            "Placeholder · lawful basis and consent position (PECR)",
+    /^it says why and on what basis: to let you open a postcode again without typing it, and that storing the list on your device needs your consent under .+$/,
+    async ({ page }) => {
+        await expectSentences(page, DEVICE, [
+            "Why, and on what basis. To let you open a postcode again without typing it. Storing the list on your device needs your consent under the Privacy and Electronic Communications Regulations (PECR). Pressing “Turn on” gives it, and “Turn off” withdraws it.",
         ]);
+        await expect(privSection(page, DEVICE).locator("[data-placeholder]")).toHaveCount(0);
     },
 );
 
 Then(
-    /^it names no other thing stored on your device, because theme and text size are stored nowhere .+$/,
+    /^it names no other thing stored on your device: no cookie, and no choice for councils or priorities .+$/,
     async ({ page }) => {
         const text = await sectionText(page, DEVICE);
-        expect(text).not.toMatch(/cookie|local storage|session storage|theme|text size/i);
-        // The three named choices are the only ones: nothing else is named as stored.
-        expect([...text.matchAll(/“Remember [^”]+”/g)]).toHaveLength(3);
+        expect(text).not.toMatch(
+            /cookie|local storage|session storage|theme|text size|council|priorit/i,
+        );
+        expect([...text.matchAll(/“Remember [^”]+”/g)]).toHaveLength(1);
     },
 );
 
@@ -1104,12 +1108,17 @@ Then(
 );
 
 Then(
-    /^it has no placeholder for the other rights and does not mention withdrawing consent, because nothing in the notice is on consent$/,
-    async ({ page }) => {
-        await expect(privSection(page, "Your rights").locator("[data-placeholder]")).toHaveCount(0);
-        expect(await sectionText(page, "Your rights")).not.toMatch(/consent|withdraw/i);
+    /^it says you can withdraw your consent to "([^"]+)" at any time by pressing "([^"]+)", which deletes the list .+$/,
+    async ({ page }, name: string, turnOff: string) => {
+        await expectSentences(page, "Your rights", [
+            `You can withdraw your consent to “${name}” at any time by pressing “${turnOff}”, which deletes the list.`,
+        ]);
     },
 );
+
+Then(/^it has no placeholder for the other rights$/, async ({ page }) => {
+    await expect(privSection(page, "Your rights").locator("[data-placeholder]")).toHaveCount(0);
+});
 
 // PRIV-15
 Then(/^"([^"]+)" is in the footer of every page \(LAND-25\)$/, async ({ page }, notice: string) => {
@@ -1383,7 +1392,7 @@ Then(/^no basis is stated that 0069 or 0063 does not decide \(rule 1\)$/, async 
     const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
     const bases = [
         ...text.matchAll(
-            /legitimate interests|legal obligation|consent|contract|public task|vital interests/gi,
+            /legitimate interests|legal obligation|contract|public task|vital interests/gi,
         ),
     ].map((match) => match[0].toLowerCase());
     expect(bases.length).toBeGreaterThan(0);

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Privacy notice" };
 
 // Privacy notice (PRIV-01 to PRIV-25, docs/specs/pilot/public-pages.feature). Static text, no figures. It covers only what is live
 // (SE-13, decision 0069): Who we are, what we collect, Checking an area, Rate limits, Hosting and security, Your rights and Contact.
-// The sections for the three "Remember on this device" choices (PRIV-06), Report a problem counts and the bot check (PRIV-07,
+// The "Remember councils" and "Remember these" choices (PRIV-06's later parts), Report a problem counts and the bot check (PRIV-07,
 // PRIV-08), links that carry the postcode (PRIV-10), Maps (PRIV-18), ChatGPT and Claude (PRIV-11), energy certificate numbers
 // (PRIV-12) and the chat (PRIV-13, PRIV-20, PRIV-21) return, each in the pull request that opens that feature, with their
 // scenarios put back into e2e/in-scope.ts. Each live section ends with "Why, and on what basis" and how long (Article 13(1)(c) and
@@ -110,6 +110,29 @@ export default function Privacy() {
                 </p>
             </Section>
 
+            <Section title="Remembering things on your device">
+                <p>
+                    There is one choice: “Remember postcodes on this device”. It is off until you
+                    press “Turn on”, and nothing is stored before then.
+                </p>
+                <p>
+                    When it is on, your browser keeps the last 5 postcodes you check, each with the
+                    date you checked it, in this browser’s storage. They are never sent to us.
+                    Anyone using this device can see them.
+                </p>
+                <p>
+                    An entry is kept at most 12 months, and older entries are dropped automatically.
+                    “Clear” deletes the list and leaves the setting on. “Turn off” deletes the list
+                    and the setting.
+                </p>
+                <p>
+                    <strong>Why, and on what basis.</strong> To let you open a postcode again
+                    without typing it. Storing the list on your device needs your consent under the
+                    Privacy and Electronic Communications Regulations (PECR). Pressing “Turn on”
+                    gives it, and “Turn off” withdraws it.
+                </p>
+            </Section>
+
             <Section title="Rate limits">
                 <p>
                     Cloudflare limits how many requests one IP address can send to our API: 60
@@ -171,6 +194,10 @@ export default function Privacy() {
                     erased, or to have its use restricted. We answer without undue delay and at the
                     latest within one month. If a request is complex, the law may let us take
                     longer, and we would tell you.
+                </p>
+                <p>
+                    You can withdraw your consent to “Remember postcodes on this device” at any time
+                    by pressing “Turn off”, which deletes the list.
                 </p>
                 <p>
                     <strong>Your right to object.</strong> You can object to our use of your data,

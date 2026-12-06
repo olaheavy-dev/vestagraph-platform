@@ -19,9 +19,9 @@ export const IN_SCOPE: readonly string[] = [
     "LAND-26",
     ...ids("LAND", 22, 24),
     ...ids("HOW", 1, 14),
-    // Privacy notice: only what is live (SE-13). PRIV-06 to PRIV-08, PRIV-10 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
-    // for when their features open (Recent postcodes, Report a problem, a link that carries the postcode, the chat, the map).
-    ...ids("PRIV", 1, 5),
+    // Privacy notice: only what is live (SE-13). PRIV-07, PRIV-08, PRIV-10 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
+    // for when their features open (Report a problem, a link that carries the postcode, the chat, the map).
+    ...ids("PRIV", 1, 6),
     "PRIV-09",
     ...ids("PRIV", 14, 17),
     "PRIV-19",
@@ -70,9 +70,9 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-26",
     ...ids("LAND", 22, 24),
     ...ids("HOW", 1, 14),
-    // Privacy notice: only what is live (SE-13). PRIV-06 to PRIV-08, PRIV-10 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
-    // for when their features open (Recent postcodes, Report a problem, a link that carries the postcode, the chat, the map).
-    ...ids("PRIV", 1, 5),
+    // Privacy notice: only what is live (SE-13). PRIV-07, PRIV-08, PRIV-10 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
+    // for when their features open (Report a problem, a link that carries the postcode, the chat, the map).
+    ...ids("PRIV", 1, 6),
     "PRIV-09",
     ...ids("PRIV", 14, 17),
     "PRIV-19",
