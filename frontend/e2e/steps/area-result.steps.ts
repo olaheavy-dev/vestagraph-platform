@@ -643,7 +643,11 @@ Then(
 // Following a topic link in a count's list keeps the result and the address (the fragment holds the postcode).
 async function followATopicFromTheList(page: Page) {
     await open(page, NB1);
-    await glance(page).getByRole("button", { name: /found/ }).first().click();
+    // The Found count's opener: "N found →" in the desktop counts line, "See them →" on the Found tile on a phone (the first tile).
+    await glance(page)
+        .getByRole("button", { name: /^(\d+ found|See them)/ })
+        .first()
+        .click();
     await region(page, "Topics with facts")
         .getByRole("link", { name: "Schools", exact: true })
         .click();
