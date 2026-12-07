@@ -41,8 +41,8 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 VECTOR = (
     Path(__file__).resolve().parents[3] / "frontend/src/lib/report/altcha-vector.test-data.json"
 )
-SECRET = "test-only-key-for-report-tests-00000001"
-OTHER_SECRET = "another-servers-key-for-tests-0000002"
+SECRET = "test-only-key-for-report-tests-00000001"  # noqa: S105 - a test-only key
+OTHER_SECRET = "another-servers-key-for-tests-0000002"  # noqa: S105 - a test-only key
 LONDON = ZoneInfo("Europe/London")
 NB1_COUNCIL = "E06999001"
 GOOD: dict[str, Any] = {
@@ -158,7 +158,7 @@ async def test_report_problem_open_without_a_secret_logs_a_warning_at_start() ->
 
 def test_settings_a_short_secret_is_refused_at_start() -> None:
     with pytest.raises(ValidationError) as caught:
-        Settings(_env_file=None, altcha_hmac_secret="too-short")
+        Settings(_env_file=None, altcha_hmac_secret="too-short")  # noqa: S106 - a test-only value
     assert "too-short" not in str(caught.value)
 
 

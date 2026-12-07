@@ -68,7 +68,7 @@ ALGORITHM = "PBKDF2/SHA-256"
 COST = 5_000
 CHALLENGE_SECONDS = 600
 
-# Values copied from the counts contract (problem-report-counts); a test checks they equal its lists.
+# Values copied from the counts contract (problem-report-counts); a test checks they match.
 SourceKey = Literal[
     "bank-of-england",
     "bgs-ukhsa-radon",
