@@ -83,6 +83,24 @@ describe("sendReport", () => {
         expect(await run()).toBe("failed");
     });
 
+    it("is offline when the request throws because the device went offline during the send (REPORT-18)", async () => {
+        let online = true;
+        const client = createClient<paths>({
+            baseUrl: "http://frontend.test",
+            fetch: async () => {
+                online = false;
+                throw new TypeError("Failed to fetch");
+            },
+        });
+        const result = await sendReport(fact, "out-of-date", {
+            signal: new AbortController().signal,
+            online: () => online,
+            client,
+            solve: async () => "PROOF",
+        });
+        expect(result).toBe("offline");
+    });
+
     it("fails when the bot check cannot be solved", async () => {
         const { run, solve } = setup(() => new Response(null, { status: 204 }));
         solve.mockRejectedValueOnce(new Error("no"));

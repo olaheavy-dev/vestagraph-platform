@@ -53,6 +53,7 @@ export function ReportProblem({
     const firstChoice = useRef<HTMLButtonElement>(null);
     const controller = useRef<AbortController | null>(null);
     const focusLink = useRef(false);
+    const focusDone = useRef(false);
 
     useEffect(() => () => controller.current?.abort(), []);
     useEffect(() => {
@@ -62,6 +63,11 @@ export function ReportProblem({
         if (stage === "idle" && focusLink.current) {
             focusLink.current = false;
             linkRef.current?.focus();
+        }
+        // After React has drawn "Reported" (a microtask would run before the commit, leaving focus on the page body).
+        if (focusDone.current && doneRef.current) {
+            focusDone.current = false;
+            doneRef.current.focus();
         }
     });
 
@@ -92,9 +98,9 @@ export function ReportProblem({
         setChosen(null);
         setAnswer(result);
         if (result === "sent") {
+            focusDone.current = true;
             reported.add(key);
             setStage("idle");
-            queueMicrotask(() => doneRef.current?.focus());
         } else {
             focusLink.current = true;
             setStage("idle");

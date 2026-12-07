@@ -9,7 +9,7 @@ export type SendResult = "sent" | "failed" | "offline";
 type Client = Pick<typeof api, "POST">;
 
 /**
- * Sends one report (REPORT-13). Offline sends nothing and queues nothing (REPORT-18). Every other outcome that is not a 204,
+ * Sends one report (REPORT-13). Offline (before the send, or when it throws) sends nothing and queues nothing (REPORT-18). Every other outcome that is not a 204,
  * including a thrown error and Cloudflare's HTML 429 page, is "failed", so the page says one thing and reveals nothing (REPORT-17,
  * REPORT-19). Nothing is logged or kept.
  */
@@ -34,6 +34,7 @@ export async function sendReport(
         });
         return response.status === 204 ? "sent" : "failed";
     } catch {
-        return "failed";
+        // Offline during the send reads as offline too (design: "Offline before or during the send").
+        return options.online() ? "failed" : "offline";
     }
 }

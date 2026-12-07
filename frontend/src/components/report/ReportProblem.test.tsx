@@ -135,6 +135,25 @@ describe("ReportProblem", () => {
         setItem.mockRestore();
     });
 
+    it("moves focus to Reported once it is drawn, with React's own scheduling (REPORT-15)", async () => {
+        // Outside act(), so the answer is drawn when React would draw it in a browser, not flushed early by the test.
+        const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+        const before = scope.IS_REACT_ACT_ENVIRONMENT;
+        scope.IS_REACT_ACT_ENVIRONMENT = false;
+        try {
+            const send = vi.fn<Send>(
+                () => new Promise<SendResult>((resolve) => setTimeout(() => resolve("sent"), 5)),
+            );
+            draw(send);
+            fireEvent.click(link());
+            await vi.waitFor(() => screen.getByRole("button", { name: "Wrong" }));
+            fireEvent.click(screen.getByRole("button", { name: "Wrong" }));
+            await vi.waitFor(() => expect(screen.getByText("Reported")).toHaveFocus());
+        } finally {
+            scope.IS_REACT_ACT_ENVIRONMENT = before;
+        }
+    });
+
     it("says it could not send, does not mark the fact, and lets the link be chosen again (REPORT-17, REPORT-19)", async () => {
         const send = vi.fn<Send>().mockResolvedValue("failed");
         draw(send);
