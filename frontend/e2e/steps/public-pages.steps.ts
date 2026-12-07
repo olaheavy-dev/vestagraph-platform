@@ -1269,13 +1269,13 @@ Then(/^it says that if the map cannot load, the facts still show \(MAP-27\)$/, a
 const HOSTING = "Hosting and security";
 
 When(
-    /^the user reads "Hosting and security", which sits after "Rate limits" \(PRIV-02\)$/,
+    /^the user reads "Hosting and security", which sits after "Links to other sites" \(PRIV-02\)$/,
     async ({ page }) => {
         const names = await page
             .getByRole("main")
             .getByRole("heading", { level: 2 })
             .allInnerTexts();
-        expect(names.indexOf(HOSTING)).toBe(names.indexOf("Rate limits") + 1);
+        expect(names.indexOf(HOSTING)).toBe(names.indexOf("Links to other sites") + 1);
     },
 );
 

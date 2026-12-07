@@ -139,7 +139,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
 
   # Changed 5 Dec 2026 (SE-13): only what is live. "Remembering things on your device" (PRIV-06) joined after "Checking an area" on 6 Dec 2026, when Recent postcodes (RECENT-01 to RECENT-14) merged (C1, #495); "Report a problem counts" (PRIV-07) and "The bot check" (PRIV-08) join before "Rate limits" when Report a problem (BE-50) is live; "Links to other sites" (PRIV-10) joined after "Rate limits" on 6 Dec 2026, when the result's "Open in Google Maps" link (B2, #497) put the postcode in Google's address. Each of those pull requests changes this list.
   @ui
-  Scenario: PRIV-02 the sections are those of what is live (SE-13), in this order, with "Hosting and security" (PRIV-19) after "Rate limits"
+  Scenario: PRIV-02 the sections are those of what is live (SE-13), in this order, with "Hosting and security" (PRIV-19) after "Links to other sites"
     Given the user has opened "Privacy notice"
     When the user reads the page from the top
     Then the section headings are, in this order: "Who we are", "What we collect and what we never collect", "Checking an area", "Remembering things on your device", "Rate limits", "Links to other sites", "Hosting and security", "Your rights" and "Contact"
@@ -316,7 +316,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
   @ui
   Scenario: PRIV-19 "Hosting and security" names the services that handle your IP address and browser details, what each keeps and where it sits
     Given the user has opened "Privacy notice"
-    When the user reads "Hosting and security", which sits after "Rate limits" (PRIV-02)
+    When the user reads "Hosting and security", which sits after "Links to other sites" (PRIV-02)
     Then it opens with a line that the services below take part when you visit, without saying each one handles your IP address, because the app never receives it, and it names Cloudflare as the proxy for every request: its own request analytics hold IP addresses and no postcodes for about 31 days and are never exported or copied by us; it is a US company, and its customer data processing agreement relies on the UK extension to the EU-US Data Privacy Framework and, for UK data otherwise, on the EU standard clauses with the ICO's UK Addendum (0046 note; 0060; 0069 assessment 1; Cloudflare customer DPA version 6.4)
     And it names DigitalOcean as the runner of our server in London, a US company whose data processing agreement relies on the Data Privacy Framework's UK Extension, then a UK addendum, and that does not promise to keep data in London (0068)
     And it names Caddy, the web server in front of the app, which keeps no access log for Vestagraph and removes the IP address, the requested address and the headers from its error entries (infrastructure decision D4)
