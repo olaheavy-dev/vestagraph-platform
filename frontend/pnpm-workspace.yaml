@@ -1,15 +1,10 @@
 # pnpm settings (https://pnpm.io/supply-chain-security). Install scripts run only for packages
 # listed here as true: unrs-resolver ships prebuilt binaries, so it needs none.
 # pnpm refuses any version published less than seven days ago (10080 minutes; founder decision,
-# 18 Nov 2026: "Yes, 7 days everywhere"). Strict mode makes it fail instead of silently adding
-# the package to an exclude list. Dependabot has the same seven-day cooldown (.github/dependabot.yml).
+# 18 Nov 2026: "Yes, 7 days everywhere"). Strict mode makes it fail instead of falling
+# back to a version younger than seven days (https://pnpm.io/settings). Dependabot has the same seven-day cooldown (.github/dependabot.yml).
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
-# Security fix for GHSA-3924-r96c-gp9w (minimatch 11.0.6 to 11.0.9, low, dev-only through ESLint's TypeScript
-# parser). Founder exception, 5 Dec 2026 (WW-32): minimatch may skip the seven-day wait, because 11.0.10 was
-# published on 30 Nov 2026. Remove this entry after 7 Dec 2026, 19:39 UTC, when 11.0.10 is seven days old.
-minimumReleaseAgeExclude:
-  - minimatch
 allowBuilds:
   unrs-resolver: false
 # sharp is a build-only dev tool (register line BE-48): frontend/package.json lists it as a devDependency and
