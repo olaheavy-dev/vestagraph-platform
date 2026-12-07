@@ -40,7 +40,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **5 Dec 2
 
 - Status handover after board parity (#458). #454 closed by hand (fixed by #448).
 - Dependabot triaged: held back the new OpenTelemetry line, TypeScript 6 and later and ESLint 10 until the toolchain supports them (founder, prompt windows: "Ignore rules in dependabot.yml (Recommended)" and "Wait for tool support (Recommended)"; BE-49, #463); merged #445, #465, #469, #467 and #442. Issues: #459, #460 (lifting the holds), #461 (fixed by #467, closed by hand), #462 (noticed).
-- Scheduled for 7 Dec 2026, 10:13 UTC: remove the `cross-spawn` release-age exception (WW-30), as its own pull request. **Updated 5 Dec 2026:** do it after 7 Dec 2026, 19:39 UTC instead, and remove the `minimatch` exception (WW-32) in the same pull request.
+- ~~Scheduled for 7 Dec 2026, 10:13 UTC: remove the `cross-spawn` release-age exception (WW-30), as its own pull request.~~ **Done 7 Dec 2026** (`chore/remove-cross-spawn-exception`, founder's scheduled request): the `cross-spawn` entry is removed. Still to do: remove the `minimatch` exception (WW-32) after 7 Dec 2026, 19:39 UTC, as its own pull request.
 
 ## Done on 2 Dec 2026
 
