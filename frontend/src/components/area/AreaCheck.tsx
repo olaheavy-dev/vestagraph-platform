@@ -1,18 +1,26 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { fragmentFor, readFragment } from "@/lib/area/fragment";
+import { fragmentFor, readFragment, type Fragment } from "@/lib/area/fragment";
+import { topicDetail } from "@/lib/area/topic-detail";
 import type { NotCovered, SampleSet, TopicRegistry } from "@/lib/area/types";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { resultView } from "@/lib/area/view";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
 import { StateNotice } from "./StateNotice";
+import { ReportedFactsProvider } from "@/components/report/ReportedFacts";
+import { ReportProblem } from "@/components/report/ReportProblem";
 import { RecentPostcodes } from "@/components/recent/RecentPostcodes";
 import { useRecentPostcodes } from "@/components/recent/useRecentPostcodes";
+import type { FactActionRenderer } from "./TopicDetail";
+import { TopicPanel } from "./TopicPanel";
+import { TopicSheet } from "./TopicSheet";
 import { TopicSkeletons } from "./TopicSkeletons";
 import { useAreaCheck, type CheckState } from "./useAreaCheck";
 import { useOnline } from "./useOnline";
+import { useOpenTopic } from "./useOpenTopic";
+import { usePanelLayout } from "./usePanelLayout";
 
 const NATION_NAMES: { [nation in NotCovered["nation"]]: string } = {
     wales: "Wales",
@@ -88,11 +96,14 @@ export function AreaCheck({
     registry,
     samples,
     onFound,
+    renderFactAction,
 }: {
     registry: TopicRegistry;
     samples: SampleSet;
     /** Called with the postcode for each found answer (Recent postcodes, ticket C1). */
     onFound?: (postcode: string) => void;
+    /** Drawn inside each fact and gap of an open topic (Report a problem, ticket C2); it is given the fact's record, topic, source and council. */
+    renderFactAction?: FactActionRenderer;
 }) {
     const hash = useSyncExternalStore(
         subscribe,
@@ -123,6 +134,8 @@ export function AreaCheck({
     const signature = `${state.kind}:${"postcode" in state ? state.postcode : ""}`;
     useEffect(() => {
         if (!ready || state.kind === "idle" || state.kind === "invalid") return;
+        // A link that names a topic opens its sheet or panel, which takes focus itself; this must not take it back (it runs after theirs).
+        if (document.querySelector("[data-topic-detail]")) return;
         body.current?.querySelector<HTMLElement>("[data-state-heading]")?.focus();
         // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of state or postcode moves focus
     }, [ready, signature]);
@@ -152,6 +165,13 @@ export function AreaCheck({
         />
     );
 
+    // Each fact and gap of an open topic gets "Report a problem" (REPORT-01) unless the caller draws its own.
+    const factAction: FactActionRenderer =
+        renderFactAction ??
+        ((fact, factTitle) => (
+            <ReportProblem fact={fact} factTitle={factTitle} registry={registry} />
+        ));
+
     // The panel sits straight under the form (RECENT-02); a found result has no form, so it sits under the header and its "Check another postcode" link.
     const panel = <RecentPostcodes recent={recent} />;
     const formWithPanel = (
@@ -162,16 +182,26 @@ export function AreaCheck({
     );
 
     return (
-        <div className="flex flex-col gap-5">
-            <p role="status" className="sr-only">
-                {ready ? statusLine(state, online) : ""}
-            </p>
-            {ready ? (
-                <div ref={body} className="flex flex-col gap-5">
-                    {renderState(state, { registry, online, retry, form: formWithPanel, panel })}
-                </div>
-            ) : null}
-        </div>
+        <ReportedFactsProvider>
+            <div className="flex flex-col gap-5">
+                <p role="status" className="sr-only">
+                    {ready ? statusLine(state, online) : ""}
+                </p>
+                {ready ? (
+                    <div ref={body} className="flex flex-col gap-5">
+                        {renderState(state, {
+                            registry,
+                            online,
+                            retry,
+                            form: formWithPanel,
+                            panel,
+                            fragment,
+                            renderFactAction: factAction,
+                        })}
+                    </div>
+                ) : null}
+            </div>
+        </ReportedFactsProvider>
     );
 }
 
@@ -183,9 +213,11 @@ function renderState(
         retry: () => void;
         form: React.ReactNode;
         panel: React.ReactNode;
+        fragment: Fragment;
+        renderFactAction?: FactActionRenderer;
     },
 ) {
-    const { registry, online, retry, form, panel } = parts;
+    const { registry, online, retry, form, panel, fragment, renderFactAction } = parts;
     switch (state.kind) {
         case "idle":
         case "invalid":
@@ -286,7 +318,13 @@ function renderState(
             return (
                 <>
                     {online ? null : <OfflineNotice retry={retry} focusTarget={false} />}
-                    <FoundResult state={state} registry={registry} panel={panel} />
+                    <FoundResult
+                        state={state}
+                        registry={registry}
+                        panel={panel}
+                        fragment={fragment}
+                        {...(renderFactAction ? { renderFactAction } : {})}
+                    />
                 </>
             );
     }
@@ -296,10 +334,14 @@ function FoundResult({
     state,
     registry,
     panel,
+    fragment,
+    renderFactAction,
 }: {
     state: Extract<CheckState, { kind: "found" }>;
     registry: TopicRegistry;
     panel: React.ReactNode;
+    fragment: Fragment;
+    renderFactAction?: FactActionRenderer;
 }) {
     // The view is built once per answer: drawing again (offline, a hash change for a topic) does not rebuild it.
     const view = useMemo(
@@ -310,8 +352,30 @@ function FoundResult({
             }),
         [state.answer, registry, state.sample, state.placeName],
     );
+    // The open topic lives in the address (TOPIC-16); a change to it alone never re-runs the check or rebuilds the view.
+    const { openTopic, open, close } = useOpenTopic(
+        fragment,
+        view.topics.map((row) => row.key),
+    );
+    const panelLayout = usePanelLayout();
+    const detail = useMemo(
+        () => (openTopic === null ? null : topicDetail(openTopic, state.answer, view, registry)),
+        [openTopic, state.answer, view, registry],
+    );
+    const parts = detail
+        ? { detail, onClose: close, ...(renderFactAction ? { renderFactAction } : {}) }
+        : null;
     // Recent postcodes sits right under the header and its "Check another postcode" link (agent's call, C1).
-    return <AreaResult view={view} nation={state.answer.nation} afterHeader={panel} />;
+    return (
+        <AreaResult
+            view={view}
+            nation={state.answer.nation}
+            afterHeader={panel}
+            onOpenTopic={open}
+            {...(parts && panelLayout ? { detail: <TopicPanel {...parts} /> } : {})}
+            {...(parts && !panelLayout ? { sheet: <TopicSheet {...parts} /> } : {})}
+        />
+    );
 }
 
 function OfflineNotice({ retry, focusTarget }: { retry: () => void; focusTarget: boolean }) {

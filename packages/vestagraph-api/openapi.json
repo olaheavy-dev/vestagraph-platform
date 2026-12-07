@@ -248,6 +248,307 @@
           }
         }
       }
+    },
+    "/api/report-problem/challenge": {
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Challenge",
+        "operationId": "challenge_api_report_problem_challenge_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reports are not open yet (title: Not available yet).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report-problem": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Report Problem",
+        "operationId": "report_problem_api_report_problem_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Not accepted: the bot check failed, the proof was used before, or the report names something our data does not hold (title: Report not accepted).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid: says where and why, never the value.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    },
+                    "errors": {
+                      "items": {
+                        "properties": {
+                          "loc": {
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                }
+                              ]
+                            },
+                            "type": "array",
+                            "title": "Loc"
+                          },
+                          "msg": {
+                            "type": "string",
+                            "title": "Msg"
+                          },
+                          "type": {
+                            "type": "string",
+                            "title": "Type"
+                          }
+                        },
+                        "type": "object",
+                        "required": [
+                          "loc",
+                          "msg",
+                          "type"
+                        ],
+                        "title": "ErrorItem"
+                      },
+                      "type": "array",
+                      "title": "Errors"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "errors"
+                  ],
+                  "title": "ValidationProblem",
+                  "description": "A 422: where and why, never the submitted values."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The overall cap is reached (title: Too many reports).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait: the length of the cap's window.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reports are not open yet (title: Not available yet).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -266,6 +567,66 @@
           "postcode"
         ],
         "title": "AreaCheckRequest"
+      },
+      "ChallengeParameters": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "keyLength": {
+            "type": "integer",
+            "title": "Keylength"
+          },
+          "keyPrefix": {
+            "type": "string",
+            "title": "Keyprefix"
+          },
+          "nonce": {
+            "type": "string",
+            "title": "Nonce"
+          },
+          "salt": {
+            "type": "string",
+            "title": "Salt"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "title": "Expiresat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "algorithm",
+          "cost",
+          "keyLength",
+          "keyPrefix",
+          "nonce",
+          "salt",
+          "expiresAt"
+        ],
+        "title": "ChallengeParameters"
+      },
+      "ChallengeResponse": {
+        "properties": {
+          "parameters": {
+            "$ref": "#/components/schemas/ChallengeParameters"
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parameters",
+          "signature"
+        ],
+        "title": "ChallengeResponse"
       },
       "Found": {
         "properties": {
@@ -2089,6 +2450,112 @@
           "state"
         ],
         "title": "NotFound"
+      },
+      "ReportRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "bank-of-england",
+              "bgs-ukhsa-radon",
+              "bus-open-data-service",
+              "census-2021",
+              "council-school-admissions",
+              "defra-air-quality",
+              "dft-transport-connectivity",
+              "environment-agency",
+              "get-information-about-schools",
+              "hm-land-registry",
+              "indices-of-deprivation",
+              "mhclg-council-tax",
+              "naptan",
+              "natural-england",
+              "ofcom",
+              "ofsted",
+              "ons-affordability",
+              "ons-population",
+              "ons-private-rents",
+              "openstreetmap",
+              "planning-data-platform",
+              "police-uk",
+              "uk-house-price-index"
+            ],
+            "title": "Source"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "getting-around",
+              "everyday-places",
+              "places-of-worship",
+              "schools",
+              "planning-nearby",
+              "flood",
+              "crime",
+              "sold-nearby",
+              "broadband",
+              "air-quality",
+              "radon",
+              "council-tax-by-band",
+              "housing-affordability",
+              "deprivation",
+              "transport-connectivity",
+              "green-space"
+            ],
+            "title": "Topic"
+          },
+          "recordId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordid"
+          },
+          "council": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[EWSN]0[2-9][0-9]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Council"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "wrong",
+              "out-of-date",
+              "missing-something"
+            ],
+            "title": "Reason"
+          },
+          "altcha": {
+            "type": "string",
+            "maxLength": 4096,
+            "title": "Altcha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "topic",
+          "recordId",
+          "council",
+          "reason",
+          "altcha"
+        ],
+        "title": "ReportRequest",
+        "description": "Exactly these keys and nothing else (REPORT-20): no postcode, date, time, free text or\nclient key. The day is stamped by the server."
       }
     }
   }

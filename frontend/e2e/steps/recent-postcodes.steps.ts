@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Request } from "@playwright/test";
 import type { AreaApi } from "../support/area-api";
 import { Given, Then, When } from "../support/fixtures";
+import { reportDarkTwin } from "../support/report-checks";
 import {
     foundAnswerFor,
     NON_SAMPLE_POSTCODE,
@@ -227,7 +228,14 @@ const panelOf = (page: Page) =>
     page.getByRole("region", { name: "Remember postcodes on this device" });
 const POSTCODE_TEXT = /^NB\d [0-9][A-Z]{2}$/;
 
-When(/^the visitor chooses "([^"]+)"$/, async ({ page }, text: string) => {
+When(/^the visitor chooses "([^"]+)"$/, async ({ page, reportApi }, text: string) => {
+    // REPORT-13: the three reasons of Report a problem are open on a fact in a topic's detail; the report is answered 204.
+    const reasons = page.locator('[data-topic-detail] [data-report-problem] [role="group"]');
+    if ((await reasons.count()) > 0) {
+        reportApi.answer(204);
+        await reasons.first().getByRole("button", { name: text, exact: true }).click();
+        return;
+    }
     if (text === "Share") {
         // SHARE-03: the result header's Share control (area-result.steps.ts).
         await page.getByRole("button", { name: /^(Share|Link copied)$/ }).click();
@@ -712,6 +720,8 @@ Then(
 );
 
 Then("the dark twin shows the same states in WCAG 2.2 AA contrast", async ({ page }) => {
+    // The same words end REPORT-30; there a topic detail is open and Report a problem's states are checked instead.
+    if ((await page.locator("[data-topic-detail]").count()) > 0) return reportDarkTwin(page);
     // The theme is the project's (light or dark); axe checks the panel's contrast in each, in the off state and with a list.
     const check = async () => {
         const result = await new AxeBuilder({ page })

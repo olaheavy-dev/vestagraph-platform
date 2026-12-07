@@ -25,6 +25,8 @@ const FEATURES = [
     "../docs/specs/pilot/area-display.feature",
     // About the data (D3).
     "../docs/specs/pilot/about-the-data.feature",
+    // Report a problem (C2).
+    "../docs/specs/pilot/report-a-problem.feature",
 ];
 
 // Light and dark, at a phone's and a desktop's width.

@@ -214,7 +214,7 @@ function broadband(facts: AreaRecord[]): string[] {
     ];
 }
 
-const POLLUTANTS: { [key: string]: string } = {
+export const POLLUTANTS: { [key: string]: string } = {
     no2: "Nitrogen dioxide",
     pm25: "PM2.5",
     pm10: "PM10",

@@ -9,7 +9,8 @@ import { SourceStampLink } from "./SourceStampLink";
  * topic's detail is open (B3) it takes this column's place.
  */
 export function RightColumn({ places, detail }: { places: PlaceView[]; detail?: ReactNode }) {
-    if (detail) return <aside>{detail}</aside>;
+    // The panel stays in view as the page scrolls (it scrolls inside itself), so opening a lower row does not move the page away from it.
+    if (detail) return <div className="sticky top-4">{detail}</div>;
     return (
         <aside aria-labelledby="places-heading" className="surface-card flex flex-col gap-2 p-4">
             <h2 id="places-heading" className="type-subsection">

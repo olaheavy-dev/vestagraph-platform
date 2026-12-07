@@ -13,6 +13,7 @@ const FEATURE_FILES = [
     "../../docs/specs/pilot/area-share.feature",
     "../../docs/specs/pilot/area-display.feature",
     "../../docs/specs/pilot/about-the-data.feature",
+    "../../docs/specs/pilot/report-a-problem.feature",
 ];
 
 interface Scenario {
