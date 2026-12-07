@@ -131,6 +131,8 @@ export function AreaCheck({
     const signature = `${state.kind}:${"postcode" in state ? state.postcode : ""}`;
     useEffect(() => {
         if (!ready || state.kind === "idle" || state.kind === "invalid") return;
+        // A link that names a topic opens its sheet or panel, which takes focus itself; this must not take it back (it runs after theirs).
+        if (document.querySelector("[data-topic-detail]")) return;
         body.current?.querySelector<HTMLElement>("[data-state-heading]")?.focus();
         // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of state or postcode moves focus
     }, [ready, signature]);

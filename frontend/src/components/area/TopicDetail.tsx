@@ -3,11 +3,11 @@ import { Icon } from "@/components/art/Icon";
 import { TOPIC_ICONS } from "@/lib/area/topic-icons";
 import type { FactContext, FactView, TopicDetailView } from "@/lib/area/topic-detail";
 import { OutboundLink } from "./OutboundLink";
-import { StampList } from "./SourceStampLink";
+import { SourceStampLink, StampList } from "./SourceStampLink";
 
 /**
  * One topic's detail, the same inside the phone sheet and the desktop panel (TopicSheets and TopicPanel boards). Order (B29, without the
- * map): the title and headline, the facts with the area each covers, the gaps, What to do next, Explain this, the source stamps. It draws
+ * map): the title and headline, the facts with the area each covers, the gaps, What to do next, Explain this. Each fact and gap carries its own source stamp after the Report a problem slot (REPORT-01); a topic with neither lists its stamps at the end. It draws
  * a `TopicDetailView`; every word that is a figure was quoted by tested code. `renderFactAction` is C2's hook (Report a problem): it is
  * called once for each fact and each gap and draws what it returns inside that fact's card, after its content. The title is the one
  * thing focus can be sent to.
@@ -100,6 +100,7 @@ export function TopicDetail({
                             <p className="text-secondary m-0 text-sm">{gap.reassurance}</p>
                         )}
                         {action(gap.context)}
+                        <SourceStampLink stamp={gap.context.source} />
                     </section>
                 ))}
                 {detail.notes.map((note) => (
@@ -137,7 +138,9 @@ export function TopicDetail({
                         {detail.explainThis ?? "Explanation not yet available"}
                     </p>
                 </section>
-                <StampList stamps={detail.stamps} />
+                {detail.facts.length === 0 && detail.gaps.length === 0 ? (
+                    <StampList stamps={detail.stamps} />
+                ) : null}
             </div>
         </div>
     );
@@ -199,6 +202,7 @@ function FactCard({
             )}
             {children}
             {action(fact.context)}
+            <SourceStampLink stamp={fact.stamp} />
         </section>
     );
 }

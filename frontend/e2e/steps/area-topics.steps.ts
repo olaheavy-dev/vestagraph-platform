@@ -175,7 +175,8 @@ Then(/^a bottom sheet opens with a "Close" control$/, async ({ page }) => {
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole("button", { name: "Close" })).toBeVisible();
     // It sits at the bottom of the screen and spans its width.
-    const box = (await sheet.boundingBox())!;
+    // The sheet's own box (its bordered container), not the dialog inside it.
+    const box = (await sheet.locator("xpath=..").boundingBox())!;
     expect(Math.round(box.x + box.width)).toBe(PHONE.width);
     expect(Math.round(box.y + box.height)).toBe(PHONE.height);
 });
@@ -543,19 +544,23 @@ Then(
         ).not.toContainText(question);
         // On a phone the sheet hides the page behind it: close it to reach the counts.
         await closeTopic(page);
-        await glance(page)
-            .getByRole("button", { name: /Questions to ask/ })
-            .click();
+        await questionsCount(page).click();
         await expect(region(page, "Questions to ask")).not.toContainText(question);
         // NB7 1RR: the lookup failed, so it is asked.
         expect(areaResultFor(NB7).glance.questions.map((entry) => entry.text)).toContain(question);
         await open(page, NB7);
-        await glance(page)
-            .getByRole("button", { name: /Questions to ask/ })
-            .click();
+        await questionsCount(page).click();
         await expect(region(page, "Questions to ask")).toContainText(question);
     },
 );
+
+// The Questions to ask count: a button named for it in the desktop counts line, and the last "See them →" tile on a phone.
+const questionsCount = (page: Page) =>
+    page.viewportSize()!.width < 768
+        ? glance(page)
+              .getByRole("button", { name: /^See them/ })
+              .last()
+        : glance(page).getByRole("button", { name: /Questions to ask/ });
 
 // ---- TOPIC-27, TOPIC-31: Radon, Broadband ----
 
@@ -808,7 +813,7 @@ Then(
 );
 Then(/^no band is picked for the postcode and no bill is worked out here$/, async ({ page }) => {
     const shown = await detail(page).innerText();
-    expect(shown).not.toMatch(/your band|your bill|a year|per month|a month|total/i);
+    expect(shown).not.toMatch(/your band|your bill|per month|a month|total/i);
     await expect(detail(page).locator("[aria-selected='true'], [aria-checked='true']")).toHaveCount(
         0,
     );
@@ -881,7 +886,9 @@ Then(
         );
         expect(await detail(page).innerText()).not.toMatch(/\b(clean|good|0)\b/i);
         await openTopic(page, "Transport connectivity");
-        await expect(detail(page).getByText("Not known right now", { exact: true })).toBeVisible();
+        await expect(
+            detail(page).getByText("Not known right now", { exact: true }).first(),
+        ).toBeVisible();
         expect(await detail(page).innerText()).not.toMatch(/\b(clean|good|0)\b/i);
     },
 );

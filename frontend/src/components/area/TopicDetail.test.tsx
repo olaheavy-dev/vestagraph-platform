@@ -49,7 +49,32 @@ describe("TopicDetail: the parts, in the order of the design (B29, TOPIC-01 with
         expect(follows(fact, gap)).toBe(true);
         expect(follows(gap, next)).toBe(true);
         expect(follows(next, explain)).toBe(true);
-        expect(follows(explain, stamp)).toBe(true);
+        // Each fact and gap carries its own source stamp (REPORT-01), so the stamps sit with them, not after Explain this.
+        expect(follows(fact, stamp)).toBe(true);
+        expect(follows(stamp, next)).toBe(true);
+    });
+
+    it("draws each fact's and gap's own source stamp after its Report a problem slot (REPORT-01)", () => {
+        const { container } = draw("NB1 4XY", "everyday-places", {
+            renderFactAction: (fact) => <span>report {fact.recordId}</span>,
+        });
+        const cards = Array.from(container.querySelectorAll("[data-fact], [data-gap]"));
+        expect(cards).toHaveLength(7);
+        for (const card of cards) {
+            const slot = card.querySelector("[data-fact-action]");
+            const stamp = card.querySelector("[data-stamp]");
+            expect(slot, card.getAttribute("aria-label") ?? "").not.toBeNull();
+            expect(stamp).not.toBeNull();
+            expect(follows(slot as Element, stamp as Element)).toBe(true);
+        }
+        // No second list of stamps at the end.
+        expect(container.querySelectorAll("[data-stamp]")).toHaveLength(7);
+    });
+
+    it("lists the topic's stamps at the end only when it has no fact or gap to carry them", () => {
+        const detail = { ...detailOf("NB1 4XY", "flood"), facts: [], gaps: [] };
+        const { container } = render(<TopicDetail detail={detail} onClose={() => {}} />);
+        expect(container.querySelectorAll("[data-stamp]").length).toBeGreaterThan(0);
     });
 
     it("quotes the headline under the title", () => {

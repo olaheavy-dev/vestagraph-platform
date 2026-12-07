@@ -18,10 +18,21 @@ function hashWith(topic: string | null): string {
     return topic === null ? head : `${head}&topic=${encodeURIComponent(topic)}`;
 }
 
+/** The mark this page puts on a history entry it added for a topic; it survives a reload and Forward, which a ref does not. */
+const OWNED = "vgTopic";
+const owned = (): boolean =>
+    typeof window.history.state === "object" &&
+    window.history.state !== null &&
+    (window.history.state as { [key: string]: unknown })[OWNED] === true;
+function markOwned() {
+    const state = typeof window.history.state === "object" ? window.history.state : null;
+    window.history.replaceState({ ...state, [OWNED]: true }, "");
+}
+
 /**
  * The open topic of a result (TOPIC-02, TOPIC-15, TOPIC-16), kept in the address fragment so the topic has its own link. Opening a
  * topic adds a history entry, so the phone's Back closes it; opening another while one is open replaces that entry, so one Back
- * still closes it. Closing goes back when this page added the entry and otherwise replaces the address (a link that opened with the
+ * still closes it. Closing goes back when this page added the entry (marked in the entry's own state, so it still holds after a reload or Forward) and otherwise replaces the address (a link that opened with the
  * topic already in it). A key that is not a shown topic opens nothing. When the topic closes, focus returns to the control that opened
  * it, or to its row's button when it was opened from a link.
  */
@@ -55,15 +66,18 @@ export function useOpenTopic(fragment: Fragment, validKeys: readonly string[]): 
         if (openTopic === null) {
             pushed.current = true;
             window.location.hash = hashWith(key);
+            markOwned();
         } else {
+            const ours = owned();
             window.location.replace(hashWith(key));
+            if (ours) markOwned();
         }
     }
 
     function close() {
         if (openTopic === null || closing.current) return;
         closing.current = true;
-        if (pushed.current) {
+        if (pushed.current || owned()) {
             pushed.current = false;
             window.history.back();
         } else {

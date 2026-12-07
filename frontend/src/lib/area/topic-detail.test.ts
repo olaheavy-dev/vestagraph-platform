@@ -552,6 +552,7 @@ describe("topicDetail: every topic", () => {
                 icon: "source-education",
             },
             council: { name: "Northbridge (synthetic)", code: "E06999001" },
+            shown: ["Primary school · 450 m · 7 min walk", "State-funded"],
         });
         const gap = nb7("flood").gaps[0];
         expect(gap?.context).toMatchObject({
@@ -590,7 +591,7 @@ describe("topicDetail: every topic", () => {
     });
 });
 
-describe("topicDetail: a record that lacks a field says Not known, never a blank or zero (Review Focus 2)", () => {
+describe("topicDetail: a record that lacks a field says Not known next to that value, never a blank or zero (Review Focus 2)", () => {
     function without(
         postcode: string,
         key: string,
@@ -604,79 +605,163 @@ describe("topicDetail: a record that lacks a field says Not known, never a blank
         remove(record.value as Record<string, unknown>);
         return detailOf(answer, key);
     }
-    const clean = (detail: TopicDetailView) => {
-        const text = everyText(detail);
-        expect(text).toContain("Not known");
-        expect(text).not.toMatch(/undefined|NaN|"null"/);
-    };
+    const nothingBroken = (detail: TopicDetailView) =>
+        expect(everyText(detail)).not.toMatch(/undefined|NaN|"null"/);
 
-    it("school: phase, type and admissions", () => {
-        clean(
-            without("NB1 4XY", "schools", "NB1-4XY-AREA-SCHOOL-1", (v) => {
-                delete v.phase;
-                delete v.schoolType;
-            }),
-        );
-        clean(
-            without("NB1 4XY", "schools", "NB1-4XY-AREA-SCHOOL-DEMAND-1", (v) => {
-                delete v.applications;
-            }),
-        );
-        clean(
-            without("NB1 4XY", "schools", "NB1-4XY-AREA-SCHOOL-INSPECTION-1", (v) => {
-                delete v.inspectionDate;
-            }),
-        );
+    it("school: the type, the admissions and the inspection date", () => {
+        const type = without("NB1 4XY", "schools", "NB1-4XY-AREA-SCHOOL-1", (v) => {
+            delete v.schoolType;
+        });
+        expect(fact(type, "NB1-4XY-AREA-SCHOOL-1").lines).toEqual([
+            "Primary school · 450 m · 7 min walk",
+            "Not known",
+        ]);
+        const demand = without("NB1 4XY", "schools", "NB1-4XY-AREA-SCHOOL-DEMAND-1", (v) => {
+            delete v.applications;
+        });
+        expect(fact(demand, "NB1-4XY-AREA-SCHOOL-DEMAND-1").lines).toEqual([
+            "Admissions 2025-26: Not known applications, 58 places offered, 60 places published",
+        ]);
+        const date = without("NB1 4XY", "schools", "NB1-4XY-AREA-SCHOOL-INSPECTION-1", (v) => {
+            delete v.inspectionDate;
+        });
+        expect(fact(date, "NB1-4XY-AREA-SCHOOL-INSPECTION-1").lines).toEqual([
+            "Inspected Not known · Earlier graded framework",
+        ]);
+        for (const detail of [type, demand, date]) nothingBroken(detail);
     });
     it("crime: a count and the month", () => {
-        clean(
-            without("NB1 4XY", "crime", "NB1-4XY-AREA-CRIME-1", (v) => {
-                v.counts = [{ category: "burglary" }];
-            }),
-        );
-        clean(
-            without("NB1 4XY", "crime", "NB1-4XY-AREA-CRIME-2", (v) => {
-                delete v.month;
-            }),
-        );
+        const count = without("NB1 4XY", "crime", "NB1-4XY-AREA-CRIME-1", (v) => {
+            v.counts = [{ category: "burglary" }];
+        });
+        expect(fact(count, "NB1-4XY-AREA-CRIME-1").rows).toEqual([
+            { label: "Burglary", value: "Not known" },
+        ]);
+        const month = without("NB1 4XY", "crime", "NB1-4XY-AREA-CRIME-2", (v) => {
+            delete v.month;
+        });
+        expect(fact(month, "NB1-4XY-AREA-CRIME-2").title).toBe("Not known");
+        nothingBroken(count);
+        nothingBroken(month);
     });
     it("deprivation: the decile and rank", () => {
-        clean(
-            without("NB1 4XY", "deprivation", "NB1-4XY-AREA-DEPRIVATION-RANK-1", (v) => {
-                delete v.decile;
-                delete v.rank;
-            }),
-        );
+        const detail = without("NB1 4XY", "deprivation", "NB1-4XY-AREA-DEPRIVATION-RANK-1", (v) => {
+            delete v.decile;
+            delete v.rank;
+        });
+        const rows = fact(detail, "NB1-4XY-AREA-DEPRIVATION-RANK-1").rows;
+        expect(rows[0]).toMatchObject({ label: "Overall deprivation decile", value: "Not known" });
+        expect(rows[1]).toMatchObject({
+            label: "Rank among neighbourhoods in England",
+            value: "Not known",
+        });
+        expect(rows[2]).toEqual({ label: "Edition", value: "2025" });
+        nothingBroken(detail);
     });
     it("flood: a count", () => {
-        clean(
-            without("NB1 4XY", "flood", "NB1-4XY-AREA-FLOOD-RISK-POSTCODE-1", (v) => {
-                v.counts = [{ category: "Medium", propertyType: "residential" }];
-            }),
-        );
+        const detail = without("NB1 4XY", "flood", "NB1-4XY-AREA-FLOOD-RISK-POSTCODE-1", (v) => {
+            v.counts = [{ category: "Medium", propertyType: "residential" }];
+        });
+        expect(fact(detail, "NB1-4XY-AREA-FLOOD-RISK-POSTCODE-1").rows).toEqual([
+            { label: "Medium likelihood", hint: "Residential properties", value: "Not known" },
+        ]);
+        nothingBroken(detail);
     });
     it("council tax: a charge", () => {
-        clean(
-            without("NB1 4XY", "council-tax-by-band", "NB1-4XY-AREA-COUNCIL-TAX-1", (v) => {
+        const detail = without(
+            "NB1 4XY",
+            "council-tax-by-band",
+            "NB1-4XY-AREA-COUNCIL-TAX-1",
+            (v) => {
                 v.bands = [{ band: "A" }];
-            }),
+            },
         );
+        expect(fact(detail, "NB1-4XY-AREA-COUNCIL-TAX-1").rows).toEqual([
+            { label: "Band A", value: "Not known" },
+        ]);
+        nothingBroken(detail);
     });
     it("sold nearby: the price; air quality: the concentration; broadband: the share", () => {
-        clean(
-            without("NB1 4XY", "sold-nearby", "NB1-4XY-AREA-SOLD-PRICE-1", (v) => {
-                delete v.pricePence;
-            }),
+        const sold = without("NB1 4XY", "sold-nearby", "NB1-4XY-AREA-SOLD-PRICE-1", (v) => {
+            delete v.pricePence;
+        });
+        expect(fact(sold, "NB1-4XY-AREA-SOLD-PRICE-1").lines[0]).toBe(
+            "Not known · Leasehold flat · March 2026",
         );
-        clean(
-            without("NB1 4XY", "air-quality", "NB1-4XY-AREA-AIR-QUALITY-1", (v) => {
-                delete v.concentration;
-            }),
-        );
-        clean(
-            without("NB1 4XY", "broadband", "NB1-4XY-AREA-BROADBAND-COVERAGE-1", (v) => {
+        const air = without("NB1 4XY", "air-quality", "NB1-4XY-AREA-AIR-QUALITY-1", (v) => {
+            delete v.concentration;
+        });
+        expect(fact(air, "NB1-4XY-AREA-AIR-QUALITY-1").rows[0]).toEqual({
+            label: "Nitrogen dioxide",
+            value: "Not known",
+        });
+        const broadband = without(
+            "NB1 4XY",
+            "broadband",
+            "NB1-4XY-AREA-BROADBAND-COVERAGE-1",
+            (v) => {
                 delete v.gigabitCapablePercent;
-            }),
+            },
         );
+        expect(fact(broadband, "NB1-4XY-AREA-BROADBAND-COVERAGE-1").rows[0]).toEqual({
+            label: "Premises with gigabit-capable broadband available",
+            value: "Not known",
+        });
+        for (const detail of [sold, air, broadband]) nothingBroken(detail);
+    });
+});
+
+describe("topicDetail: crime category names (the police's own list)", () => {
+    // Read from https://data.police.uk/api/crime-categories on 6 Dec 2026 (the `url` ids and their `name`s).
+    const OFFICIAL: [string, string][] = [
+        ["anti-social-behaviour", "Anti-social behaviour"],
+        ["bicycle-theft", "Bicycle theft"],
+        ["burglary", "Burglary"],
+        ["criminal-damage-arson", "Criminal damage and arson"],
+        ["drugs", "Drugs"],
+        ["other-theft", "Other theft"],
+        ["possession-of-weapons", "Possession of weapons"],
+        ["public-order", "Public order"],
+        ["robbery", "Robbery"],
+        ["shoplifting", "Shoplifting"],
+        ["theft-from-the-person", "Theft from the person"],
+        ["vehicle-crime", "Vehicle crime"],
+        ["violent-crime", "Violence and sexual offences"],
+        ["other-crime", "Other crime"],
+        ["all-crime", "All crime"],
+    ];
+
+    it("names every category as the police list does, not as made up from its id", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        const record = answer.records.find((entry) => entry.id === "NB1-4XY-AREA-CRIME-1");
+        (record!.value as Record<string, unknown>).counts = OFFICIAL.map(([id], index) => ({
+            category: id,
+            count: index,
+        }));
+        const rows = fact(detailOf(answer, "crime"), "NB1-4XY-AREA-CRIME-1").rows;
+        expect(rows.map((row) => row.label)).toEqual(OFFICIAL.map(([, name]) => name));
+    });
+
+    it("shows a category it does not know as its id made readable, never blank", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        const record = answer.records.find((entry) => entry.id === "NB1-4XY-AREA-CRIME-1");
+        (record!.value as Record<string, unknown>).counts = [{ category: "new-kind", count: 1 }];
+        expect(fact(detailOf(answer, "crime"), "NB1-4XY-AREA-CRIME-1").rows[0]?.label).toBe(
+            "New kind",
+        );
+    });
+});
+
+describe("topicDetail: what the Report a problem slot is given (REPORT-21, REPORT-31)", () => {
+    it("holds the figures the fact showed, so the server can check them against what it served", () => {
+        const stop = fact(nb1("getting-around"), "NB1-4XY-AREA-TRANSPORT-STOP-1");
+        expect(stop.context.shown).toEqual(["Bus stop · 120 m · 2 min walk"]);
+        const crime = fact(nb1("crime"), "NB1-4XY-AREA-CRIME-1");
+        expect(crime.context.shown).toEqual(["6", "4", "2"]);
+        const gap = nb7("flood").gaps[0];
+        expect(gap?.context.shown).toEqual([
+            "Not known right now",
+            "We don't hold a current copy of this source. This is not the same as no flood risk.",
+        ]);
     });
 });

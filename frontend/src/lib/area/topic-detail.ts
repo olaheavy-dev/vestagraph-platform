@@ -20,12 +20,18 @@ import { recordsFor, type CouncilRef, type GapLine, type Link, type ResultView }
 
 /** What the Report a problem slot (C2) needs to know about a fact or a gap. */
 export type FactContext = {
+    /**
+     * Vestagraph's own record id (it holds the postcode), for the client's lookup only. It is never sent in a report: REPORT-21 stores the
+     * source's own public identifier for a place, which no sample record carries yet (#349).
+     */
     recordId: string;
     topicKey: string;
     recordTopic: AreaRecord["topic"];
     status: AreaRecord["status"];
     source: SourceStamp;
     council: CouncilRef | null;
+    /** The words and figures the fact or gap showed, so the server can check a report against what it served (REPORT-31). */
+    shown: string[];
 };
 export type FactRow = { label: string; value: string; hint?: string };
 export type FactView = {
@@ -79,9 +85,27 @@ const list = (value: unknown): Values[] =>
 const figure = (value: unknown): string | undefined =>
     typeof value === "number" && Number.isFinite(value) ? String(value) : text(value);
 
-/** "bicycle-theft" as "Bicycle theft": a category id made readable ("anti-social" keeps its hyphen, as the source names it). */
+// The police's own crime categories: the `url` id and its `name`, from https://data.police.uk/api/crime-categories (read 6 Dec 2026).
+const CRIME_CATEGORIES: { [id: string]: string } = {
+    "all-crime": "All crime",
+    "anti-social-behaviour": "Anti-social behaviour",
+    "bicycle-theft": "Bicycle theft",
+    burglary: "Burglary",
+    "criminal-damage-arson": "Criminal damage and arson",
+    drugs: "Drugs",
+    "other-theft": "Other theft",
+    "possession-of-weapons": "Possession of weapons",
+    "public-order": "Public order",
+    robbery: "Robbery",
+    shoplifting: "Shoplifting",
+    "theft-from-the-person": "Theft from the person",
+    "vehicle-crime": "Vehicle crime",
+    "violent-crime": "Violence and sexual offences",
+    "other-crime": "Other crime",
+};
+/** A category's name as the police list it; an id that is not on the list is shown made readable ("new-kind" as "New kind"). */
 const categoryName = (category: string): string =>
-    capital(category.replace(/-/g, " ").replace(/^anti social/, "anti-social"));
+    CRIME_CATEGORIES[category] ?? capital(category.replace(/-/g, " "));
 
 /** Fixed sentences beside a topic's facts, shown only where the topic has a fact (agent's call, copy-review items 17 and 18). */
 const NOTES: { [topicKey: string]: string[] } = {
@@ -116,25 +140,30 @@ export function topicDetail(
     const facts = own.filter(isFact);
     const used = new Set<string>();
 
-    const context = (record: AreaRecord): FactContext => ({
+    const context = (record: AreaRecord, shown: string[] = []): FactContext => ({
         recordId: record.id,
         topicKey: key,
         recordTopic: record.topic,
         status: record.status,
         source: sourceStamp(record),
         council: view.council,
+        shown,
     });
-    const base = (record: AreaRecord, over: Partial<FactView> = {}): FactView => ({
-        context: context(record),
-        title: tidy(record.label),
-        lines: [],
-        rows: [],
-        level: levelLine(record.level),
-        limit: null,
-        stamp: sourceStamp(record),
-        parentId: null,
-        ...over,
-    });
+    const base = (record: AreaRecord, over: Partial<FactView> = {}): FactView => {
+        const fact: FactView = {
+            context: context(record),
+            title: tidy(record.label),
+            lines: [],
+            rows: [],
+            level: levelLine(record.level),
+            limit: null,
+            stamp: sourceStamp(record),
+            parentId: null,
+            ...over,
+        };
+        fact.context.shown = [...fact.lines, ...fact.rows.map((row) => row.value)];
+        return fact;
+    };
     const nested = (record: AreaRecord, parent: AreaRecord | undefined, over: Partial<FactView>) =>
         base(record, {
             title: parent ? null : tidy(record.label),
@@ -516,7 +545,17 @@ export function topicDetail(
         .filter((gap) => gap.topicKey === key)
         .flatMap((gap) => {
             const record = answer.records.find((entry) => entry.id === gap.recordId);
-            return record ? [{ ...gap, context: context(record) }] : [];
+            return record
+                ? [
+                      {
+                          ...gap,
+                          context: context(record, [
+                              gap.label,
+                              ...(gap.reassurance ? [gap.reassurance] : []),
+                          ]),
+                      },
+                  ]
+                : [];
         });
     const links: Link[] = [];
     for (const link of [...row.links, ...row.checkThis.map((item) => item.link)]) {

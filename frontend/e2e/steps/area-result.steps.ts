@@ -1110,7 +1110,7 @@ Given(
         await page.addInitScript(() =>
             Object.defineProperty(navigator, "share", { configurable: true, value: undefined }),
         );
-        await page.goto(`/area${"#postcode=" + encodeURIComponent(postcode)}&topic=flood`);
+        await page.goto(`/area${"#postcode=" + encodeURIComponent(postcode)}`);
         await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
         await page.getByRole("button", { name: /^Display/ }).click();
         const panel = page.getByRole("dialog", { name: "Display" });
@@ -1124,6 +1124,17 @@ Given(
             .click();
         await page.keyboard.press("Escape");
         await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+        // Then open a topic (the fragment names it). A phone's sheet covers the page, so there it is closed again before sharing; a
+        // desktop panel stays open beside the result while it is shared.
+        await page
+            .locator("#topic-flood")
+            .getByRole("button", { name: "Flood", exact: true })
+            .click();
+        await expect(page).toHaveURL(/&topic=flood$/);
+        if (page.viewportSize()!.width < 1184) {
+            await page.keyboard.press("Escape");
+            await expect(page).not.toHaveURL(/&topic=/);
+        }
     },
 );
 When("the visitor shares the result", async ({ page }) => {

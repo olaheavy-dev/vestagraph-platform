@@ -6,7 +6,11 @@ import { AreaCheck } from "./AreaCheck";
 const registry = pilotTopics as unknown as TopicRegistry;
 const samples: SampleSet = { postcodes: ["NB1 4XY", "NB7 1RR", "NB9 9ZZ"], default: "NB1 4XY" };
 
+function width(pixels: number) {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: pixels });
+}
 function phone() {
+    width(390);
     // useIsPhone and the panel layout read matchMedia: a stub that never matches is a phone, none at all is a desktop.
     window.matchMedia = ((query: string) => ({
         matches: false,
@@ -26,7 +30,10 @@ const topicButton = (name: string) =>
     within(screen.getByRole("region", { name: "Topics" })).getByRole("button", { name });
 
 describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", () => {
+    beforeEach(() => width(1440));
     afterEach(() => {
+        width(1024);
+        document.documentElement.style.fontSize = "";
         // @ts-expect-error back to jsdom's default
         delete window.matchMedia;
         window.location.hash = "";
@@ -169,6 +176,48 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
         expect(
             within(panel).getByText("report NB7-1RR-AREA-FLOOD-RISK-POSTCODE-1"),
         ).toBeInTheDocument();
+    });
+
+    it("opens as a sheet at 1280 px with Large text, where the right column is still hidden (P1)", async () => {
+        width(1280);
+        document.documentElement.style.fontSize = "19px";
+        await open("#postcode=NB1%204XY");
+        fireEvent.click(topicButton("Flood"));
+        expect(await screen.findByRole("dialog", { name: "Flood" })).toBeInTheDocument();
+        expect(screen.queryByRole("complementary", { name: "Flood" })).toBeNull();
+    });
+
+    it("moves focus to the panel's heading, not the page's, when the link names a topic (P3-4)", async () => {
+        await open("#postcode=NB1%204XY&topic=flood");
+        const panel = await screen.findByRole("complementary", { name: "Flood" });
+        await waitFor(() =>
+            expect(within(panel).getByRole("heading", { level: 2, name: "Flood" })).toHaveFocus(),
+        );
+        // And it stays there: the found-state focus effect does not take it back.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(within(panel).getByRole("heading", { level: 2, name: "Flood" })).toHaveFocus();
+    });
+
+    it("makes each row's button a 44 px target on its own, not only through the row's click area", async () => {
+        await open("#postcode=NB1%204XY");
+        const buttons = within(screen.getByRole("region", { name: "Topics" })).getAllByRole(
+            "button",
+        );
+        expect(buttons.length).toBeGreaterThan(10);
+        for (const button of buttons) {
+            expect(button.className).toContain("min-h-11");
+            expect(button.className).toContain("min-w-11");
+        }
+    });
+
+    it("keeps each row's source stamps above the row's click area, so their text can be selected (P3-5)", async () => {
+        await open("#postcode=NB1%204XY");
+        const row = document.getElementById("topic-getting-around") as HTMLElement;
+        const stamp = row.querySelector("[data-stamp]") as HTMLElement;
+        expect(stamp.closest(".z-10")).not.toBeNull();
+        for (const link of Array.from(row.querySelectorAll("a"))) {
+            expect(link.closest(".z-10")).not.toBeNull();
+        }
     });
 
     it("keeps the postcode a visitor typed when a topic opens", async () => {

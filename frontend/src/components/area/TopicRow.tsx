@@ -40,7 +40,7 @@ export function TopicRow({
                             <button
                                 type="button"
                                 data-topic-open=""
-                                className="text-link font-medium after:absolute after:inset-0 after:content-['']"
+                                className="text-link inline-flex min-h-11 min-w-11 items-center text-left font-medium after:absolute after:inset-0 after:content-['']"
                                 onClick={(event) => onOpen(row.key, event.currentTarget)}
                             >
                                 {row.name}
@@ -81,7 +81,9 @@ export function TopicRow({
                         <CheckThisRow item={item} />
                     </div>
                 ))}
-                <StampList stamps={row.stamps} />
+                <div className="relative z-10 self-start">
+                    <StampList stamps={row.stamps} />
+                </div>
             </div>
             {onOpen ? (
                 <span aria-hidden="true" className="text-secondary mt-2 flex-none">

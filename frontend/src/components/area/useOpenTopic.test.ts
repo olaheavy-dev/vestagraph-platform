@@ -69,6 +69,27 @@ describe("useOpenTopic", () => {
         expect(back).toHaveBeenCalledTimes(1);
     });
 
+    it("marks the history entry it adds, and goes back from an entry it marked even after a reload or Forward (P3-3)", () => {
+        const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+        const { result, rerender } = hook("#postcode=NB1%204XY");
+        act(() => result.current.open("flood"));
+        expect(window.history.state).toMatchObject({ vgTopic: true });
+        // A reload or Forward gives a new hook that never saw the push; the entry still carries the mark.
+        const again = renderHook(() => useOpenTopic(readFragment(window.location.hash), KEYS));
+        rerender({ hash: window.location.hash });
+        act(() => again.result.current.close());
+        expect(back).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not go back from an entry it did not add (P3-3)", () => {
+        window.history.replaceState(null, "");
+        const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+        const { result } = hook("#postcode=NB1%204XY&topic=flood");
+        window.history.replaceState(null, "");
+        act(() => result.current.close());
+        expect(back).not.toHaveBeenCalled();
+    });
+
     it("closing replaces the address when the visitor arrived on a link that names the topic", () => {
         const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
         const before = window.history.length;
