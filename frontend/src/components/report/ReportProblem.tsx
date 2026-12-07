@@ -24,7 +24,9 @@ const OFFLINE = "You're offline. Try again when you're back online.";
 
 type Stage = "idle" | "choosing" | "sending";
 
-const choiceButton = "btn-quiet disabled:cursor-default disabled:opacity-60";
+// While sending the buttons are aria-disabled, not disabled, so focus stays on the chosen one. Only the others dim.
+const choiceButton = "btn-quiet aria-disabled:cursor-default";
+const dimmed = "opacity-60";
 
 /**
  * "Report a problem" on one fact or gap of a topic's detail (REPORT-01, REPORT-12 to REPORT-19, ReportProblem board). The link opens
@@ -81,12 +83,14 @@ export function ReportProblem({
     const done = reported.has(key);
 
     function cancel() {
+        if (stage === "sending") return;
         focusLink.current = true;
         setAnswer(null);
         setStage("idle");
     }
 
     async function choose(reason: Reason) {
+        if (stage === "sending") return;
         const next = new AbortController();
         controller.current = next;
         setChosen(reason);
@@ -119,7 +123,7 @@ export function ReportProblem({
                 <p
                     ref={doneRef}
                     tabIndex={-1}
-                    className="text-secondary m-0 min-h-11 content-center text-sm font-medium outline-none"
+                    className="text-secondary m-0 min-h-11 content-center text-sm font-medium"
                 >
                     Reported
                 </p>
@@ -142,7 +146,11 @@ export function ReportProblem({
                     aria-labelledby={headingId}
                     aria-busy={stage === "sending"}
                     onKeyDown={(event) => {
-                        if (event.key === "Escape" && stage === "choosing") {
+                        if (event.key === "Escape" && stage === "sending") {
+                            // Swallowed: closing the sheet or panel now would drop the report; the send finishes and answers.
+                            event.preventDefault();
+                            event.stopPropagation();
+                        } else if (event.key === "Escape" && stage === "choosing") {
                             // The panel closes on an Escape nobody used (TopicPanel), the sheet on any that reaches it.
                             event.preventDefault();
                             event.stopPropagation();
@@ -160,19 +168,19 @@ export function ReportProblem({
                                 key={reason}
                                 ref={index === 0 ? firstChoice : undefined}
                                 type="button"
-                                disabled={stage === "sending"}
+                                aria-disabled={stage === "sending" ? true : undefined}
                                 aria-busy={chosen === reason ? true : undefined}
                                 onClick={() => void choose(reason)}
-                                className={choiceButton}
+                                className={`${choiceButton} ${stage === "sending" && chosen !== reason ? dimmed : ""}`}
                             >
                                 {label}
                             </button>
                         ))}
                         <button
                             type="button"
-                            disabled={stage === "sending"}
+                            aria-disabled={stage === "sending" ? true : undefined}
                             onClick={cancel}
-                            className={choiceButton}
+                            className={`${choiceButton} ${stage === "sending" ? dimmed : ""}`}
                         >
                             Cancel
                         </button>

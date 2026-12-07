@@ -87,16 +87,63 @@ describe("ReportProblem", () => {
         expect(send.mock.calls[0]?.[1]).toBe(reason);
     });
 
-    it("shows the sending state with the chosen button disabled and busy", async () => {
+    it("shows the sending state with the chosen button aria-disabled, busy and still focused, and ignores a second click", async () => {
         let finish: (value: SendResult) => void = () => {};
         const send = vi.fn<Send>(() => new Promise<SendResult>((resolve) => (finish = resolve)));
         draw(send);
         fireEvent.click(link());
-        fireEvent.click(screen.getByRole("button", { name: "Out of date" }));
+        const button = screen.getByRole("button", { name: "Out of date" });
+        button.focus();
+        fireEvent.click(button);
         const chosen = screen.getByRole("button", { name: "Out of date" });
-        expect(chosen).toBeDisabled();
+        expect(chosen).toHaveAttribute("aria-disabled", "true");
+        expect(chosen).not.toBeDisabled();
         expect(chosen).toHaveAttribute("aria-busy", "true");
+        expect(chosen).toHaveFocus();
+        fireEvent.click(chosen);
+        fireEvent.click(screen.getByRole("button", { name: "Wrong" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        expect(send).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
         await act(async () => finish("sent"));
+    });
+
+    it("swallows Escape while sending so the send finishes and shows its answer", async () => {
+        let finish: (value: SendResult) => void = () => {};
+        const send = vi.fn<Send>(() => new Promise<SendResult>((resolve) => (finish = resolve)));
+        const outer = vi.fn();
+        render(
+            <div onKeyDown={outer}>
+                <ReportedFactsProvider>
+                    <ReportProblem
+                        fact={fact}
+                        factTitle="Stop A"
+                        registry={registry}
+                        send={send as never}
+                    />
+                </ReportedFactsProvider>
+            </div>,
+        );
+        fireEvent.click(link());
+        fireEvent.click(screen.getByRole("button", { name: "Wrong" }));
+        const proceed = fireEvent.keyDown(screen.getByRole("button", { name: "Wrong" }), {
+            key: "Escape",
+        });
+        expect(proceed).toBe(false);
+        expect(outer).not.toHaveBeenCalled();
+        expect(screen.getByRole("button", { name: "Wrong" })).toHaveAttribute("aria-busy", "true");
+        await act(async () => finish("sent"));
+        expect(screen.getByText("Reported")).toBeInTheDocument();
+    });
+
+    it("keeps a visible focus ring on Reported, which takes focus after a send", async () => {
+        const send = vi.fn<Send>().mockResolvedValue("sent");
+        draw(send);
+        fireEvent.click(link());
+        await act(async () => fireEvent.click(screen.getByRole("button", { name: "Wrong" })));
+        const reportedText = screen.getByText("Reported");
+        expect(reportedText).toHaveFocus();
+        expect(reportedText.className).not.toContain("outline-none");
     });
 
     it("says thanks in a status, marks the fact Reported, and keeps that after a remount, storing nothing (REPORT-15, REPORT-16)", async () => {
