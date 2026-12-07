@@ -8,14 +8,21 @@ import { StampList } from "./SourceStampLink";
 /**
  * One topic's summary row (AreaResult board): an icon tile, its name, the summary lines quoted from the records, the area each fact
  * covers, any gap under it (a pill), the sentence that says what the figure does not show, its links, the "Check this" rows and its source
- * stamps. The name is the row's heading, so the jump row can move focus to it. `onOpen` is for the topic details (B3): until then a row is
- * not a button and draws no chevron (a chevron on a row that does nothing would mislead).
+ * stamps. The name is the row's heading, so the jump row can move focus to it. With `onOpen` (the topic details, B3) the name is a button
+ * whose hit area covers the whole row, and the row draws its chevron; without it the row is not a button and draws none (a chevron on
+ * a row that does nothing would mislead).
  */
-export function TopicRow({ row, onOpen }: { row: TopicRowView; onOpen?: (key: string) => void }) {
+export function TopicRow({
+    row,
+    onOpen,
+}: {
+    row: TopicRowView;
+    onOpen?: (key: string, opener: HTMLElement) => void;
+}) {
     return (
         <li
             id={`topic-${row.key}`}
-            className="flex items-start gap-3 px-4 py-3 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
+            className="relative flex items-start gap-3 px-4 py-3 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
         >
             <span
                 data-tile=""
@@ -28,10 +35,13 @@ export function TopicRow({ row, onOpen }: { row: TopicRowView; onOpen?: (key: st
                 <h3 className="m-0 text-base font-medium">
                     <span tabIndex={-1} data-jump-heading="" className="outline-none">
                         {onOpen ? (
+                            // The button's own box is the name, but its hit area covers the whole row; the links inside the row sit
+                            // above it (`relative z-10`) so they stay separate controls.
                             <button
                                 type="button"
-                                className="text-link font-medium"
-                                onClick={() => onOpen(row.key)}
+                                data-topic-open=""
+                                className="text-link inline-flex min-h-11 min-w-11 items-center text-left font-medium after:absolute after:inset-0 after:content-['']"
+                                onClick={(event) => onOpen(row.key, event.currentTarget)}
                             >
                                 {row.name}
                             </button>
@@ -62,14 +72,18 @@ export function TopicRow({ row, onOpen }: { row: TopicRowView; onOpen?: (key: st
                     <p className="text-secondary m-0 text-sm">{row.note}</p>
                 )}
                 {row.links.map((link) => (
-                    <OutboundLink key={link.url} href={link.url}>
-                        {link.text}
-                    </OutboundLink>
+                    <span key={link.url} className="relative z-10 self-start">
+                        <OutboundLink href={link.url}>{link.text}</OutboundLink>
+                    </span>
                 ))}
                 {row.checkThis.map((item) => (
-                    <CheckThisRow key={item.id} item={item} />
+                    <div key={item.id} className="relative z-10">
+                        <CheckThisRow item={item} />
+                    </div>
                 ))}
-                <StampList stamps={row.stamps} />
+                <div className="relative z-10 self-start">
+                    <StampList stamps={row.stamps} />
+                </div>
             </div>
             {onOpen ? (
                 <span aria-hidden="true" className="text-secondary mt-2 flex-none">
@@ -85,7 +99,7 @@ export function TopicList({
     onOpen,
 }: {
     rows: TopicRowView[];
-    onOpen?: (key: string) => void;
+    onOpen?: (key: string, opener: HTMLElement) => void;
 }) {
     return (
         <section id="topics" aria-labelledby="topics-heading" className="flex flex-col gap-2">

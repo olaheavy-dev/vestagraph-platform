@@ -22,8 +22,13 @@ export const GlanceList = forwardRef<
         view: ResultView;
         onClose: () => void;
         onJump: (target: string) => void;
+        /** Opens a topic's detail (B3); each item of a count's list opens its topic (GLANCE-07). */
+        onOpenTopic?: (key: string, opener: HTMLElement) => void;
     }
->(function GlanceList({ kind, view, onClose, onJump }, ref) {
+>(function GlanceList({ kind, view, onClose, onJump, onOpenTopic }, ref) {
+    // An item opens its topic's detail; without a detail to open (a page that has none) it scrolls to the topic's row.
+    const goTo = (key: string, opener: HTMLElement) =>
+        onOpenTopic ? onOpenTopic(key, opener) : onJump(`topic-${key}`);
     // Only the topics the count counts (the engine counts "not-known" alone); a not-covered topic is still shown in its own row.
     const notKnown = view.topics.filter((row) => row.outcome === "not-known");
     const found = view.topics.filter((row) => row.outcome === "found");
@@ -56,7 +61,7 @@ export const GlanceList = forwardRef<
                                         className="text-link"
                                         onClick={(event) => {
                                             event.preventDefault();
-                                            onJump(`topic-${question.topicKey}`);
+                                            goTo(question.topicKey as string, event.currentTarget);
                                         }}
                                     >
                                         {question.text}
@@ -93,7 +98,7 @@ export const GlanceList = forwardRef<
                                 className="text-link"
                                 onClick={(event) => {
                                     event.preventDefault();
-                                    onJump(`topic-${row.key}`);
+                                    goTo(row.key, event.currentTarget);
                                 }}
                             >
                                 {row.name}

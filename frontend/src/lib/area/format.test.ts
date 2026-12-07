@@ -1,4 +1,16 @@
-import { compareMetres, formatMoney, formatPence, levelLine, monthYear } from "./format";
+import { compareMetres, formatMoney, formatPence, levelLine, monthYear, tidy } from "./format";
+
+describe("tidy", () => {
+    it("drops the sample data's own tags, which the Sample data label already says", () => {
+        expect(tidy("Class 2 (synthetic example)")).toBe("Class 2");
+        expect(tidy("Medium (to confirm from the download)")).toBe("Medium");
+        expect(tidy("Mill Court bus stop (synthetic)")).toBe("Mill Court bus stop");
+    });
+    it("leaves other text as written", () => {
+        expect(tidy("Rivers and sea")).toBe("Rivers and sea");
+        expect(tidy("Application (synthetic test text)")).toBe("Application (synthetic test text)");
+    });
+});
 
 describe("formatMoney", () => {
     it("shows whole pounds with a thousands comma and no pence", () => {

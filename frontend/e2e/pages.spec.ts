@@ -16,6 +16,11 @@ const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     // takes focus on its postcode heading (B1, so a keyboard user is not left on a control that went away), so the first Tab does not reach
     // the skip link: `shell: false` skips that one step, and only that.
     { path: "/area#sample", status: 200, shell: false },
+    // An open topic (B3): the sheet (390 px) or the panel (1440 px) with a failed flood lookup, axe, contrast and the 44 px targets included.
+    // Focus starts inside it, so the first Tab does not reach the skip link either.
+    { path: "/area#postcode=NB7%201RR&topic=flood", status: 200, shell: false },
+    // A sheet with no link in it (crime): its scrolling part must be reachable by keyboard (axe: scrollable-region-focusable).
+    { path: "/area#postcode=NB1%204XY&topic=crime", status: 200, shell: false },
     { path: "/about-the-data", status: 200, shell: true },
     { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },
     { path: "/chat", status: 200, shell: true },

@@ -70,7 +70,19 @@ type ResultEntry = {
         coverageTotal: number;
         questions: { recordId: string; text: string }[];
     };
-    distances: { recordId: string; metres: number | string; display: string }[];
+    distances: {
+        recordId: string;
+        metres: number | string;
+        display: string;
+        walkingMinutes?: number | string;
+    }[];
+    busesPerHour: {
+        stopItemId: string;
+        routeNumber: string;
+        destination: string;
+        hour: number;
+        count: number;
+    }[];
 };
 /** One sample postcode's engine output (area-result.json): the counts, questions and display distances the page quotes. */
 export const areaResultFor = (postcode: string): ResultEntry => {
