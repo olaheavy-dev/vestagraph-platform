@@ -69,6 +69,16 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
         expect(screen.getByRole("heading", { name: "NB1 4XY" })).toBeInTheDocument();
     });
 
+    it("keeps the panel in view while the page scrolls, with its own scroll (P2-3)", async () => {
+        await open("#postcode=NB1%204XY");
+        fireEvent.click(topicButton("Flood"));
+        const panel = await screen.findByRole("complementary", { name: "Flood" });
+        const sticky = panel.closest(".sticky") as HTMLElement;
+        expect(sticky).not.toBeNull();
+        expect(sticky.className).toContain("top-4");
+        expect(panel.className).toContain("max-h-[calc(100dvh-2rem)]");
+    });
+
     it("only one topic is open at a time (FE-26)", async () => {
         await open("#postcode=NB1%204XY");
         fireEvent.click(topicButton("Flood"));

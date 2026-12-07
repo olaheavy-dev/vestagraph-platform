@@ -173,16 +173,23 @@ describe("topicDetail: Flood (TOPIC-08, TOPIC-17, TOPIC-18, TOPIC-25, TOPIC-50)"
         expect(detail.headline).toEqual([
             "Flood warnings change hour by hour, so we don't keep a copy.",
         ]);
+        // The board's order: the warnings link comes first, under its own heading; the long-term link follows the counts.
+        expect(detail.leadLinks).toEqual({
+            heading: "Flood warnings",
+            links: [
+                {
+                    text: "Check GOV.UK flood warnings ↗",
+                    url: "https://check-for-flooding.service.gov.uk/",
+                },
+            ],
+        });
         expect(detail.links).toEqual([
-            {
-                text: "Check GOV.UK flood warnings ↗",
-                url: "https://check-for-flooding.service.gov.uk/",
-            },
             {
                 text: "Check your long-term flood risk (gov.uk) ↗",
                 url: "https://www.gov.uk/check-long-term-flood-risk",
             },
         ]);
+        expect(nb1("crime").leadLinks).toBeNull();
     });
 
     it("quotes the counts by likelihood category and property type, apart, with the flood type named", () => {

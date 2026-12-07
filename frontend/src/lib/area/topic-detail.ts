@@ -57,6 +57,8 @@ export type TopicDetailView = {
     gaps: DetailGap[];
     /** Fixed sentences the topic's facts need beside them (the specifications' own words, or listed for the copy review). */
     notes: string[];
+    /** Links drawn under their own heading before the facts (Flood: the warnings link, as the board orders it). */
+    leadLinks: { heading: string; links: Link[] } | null;
     links: Link[];
     whatToDoNext: { asks: string[]; checks: string[] };
     /** The reviewed explanation, or null while none exists (TOPIC-24: "Explanation not yet available"). */
@@ -557,8 +559,15 @@ export function topicDetail(
                   ]
                 : [];
         });
+    const leadLinks =
+        key === "flood" && row.links.length > 0
+            ? { heading: "Flood warnings", links: row.links }
+            : null;
     const links: Link[] = [];
-    for (const link of [...row.links, ...row.checkThis.map((item) => item.link)]) {
+    for (const link of [
+        ...(leadLinks ? [] : row.links),
+        ...row.checkThis.map((item) => item.link),
+    ]) {
         if (!links.some((entry) => entry.url === link.url)) links.push(link);
     }
     return {
@@ -568,6 +577,7 @@ export function topicDetail(
         facts: factViews,
         gaps,
         notes: factViews.length > 0 ? (NOTES[key] ?? []) : [],
+        leadLinks,
         links,
         whatToDoNext: {
             asks: view.glance.questions

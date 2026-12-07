@@ -68,7 +68,28 @@ export function TopicDetail({
                     <Icon name="close" size={18} />
                 </button>
             </div>
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-3 pb-4">
+            {/* A region a keyboard can focus, so a sheet with no links in it can still be scrolled (axe: scrollable-region-focusable). */}
+            <div
+                data-topic-scroll=""
+                tabIndex={0}
+                role="region"
+                aria-label={detail.name}
+                className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-3 pb-4"
+            >
+                {detail.leadLinks === null ? null : (
+                    <section className="flex flex-col gap-1">
+                        <h3 className="m-0 text-xs font-semibold tracking-[0.04em] uppercase">
+                            {detail.leadLinks.heading}
+                        </h3>
+                        <ul role="list" className="m-0 flex list-none flex-col p-0">
+                            {detail.leadLinks.links.map((link) => (
+                                <li key={link.url}>
+                                    <OutboundLink href={link.url}>{link.text}</OutboundLink>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
                 {top.map((fact) => (
                     <FactCard
                         key={fact.context.recordId + (fact.title ?? "")}

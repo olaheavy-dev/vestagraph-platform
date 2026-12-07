@@ -113,6 +113,26 @@ describe("TopicDetail: the parts, in the order of the design (B29, TOPIC-01 with
         );
     });
 
+    it("makes the scrolling part a focusable region, so a keyboard can scroll a sheet with no links (P1)", () => {
+        const { container } = draw("NB1 4XY", "crime");
+        const scroll = container.querySelector("[data-topic-scroll]") as HTMLElement;
+        expect(scroll).toHaveAttribute("tabindex", "0");
+        expect(scroll).toHaveAttribute("role", "region");
+        expect(scroll).toHaveAttribute("aria-label", "Recorded crime");
+    });
+
+    it("draws the flood warnings link under its own heading before the counts, and the long-term link after them (board order)", () => {
+        draw("NB1 4XY", "flood");
+        const warnings = screen.getByRole("link", { name: "Check GOV.UK flood warnings ↗" });
+        const counts = screen.getByRole("heading", { name: "Properties by flood likelihood" });
+        const longTerm = screen.getByRole("link", {
+            name: "Check your long-term flood risk (gov.uk) ↗",
+        });
+        expect(screen.getByRole("heading", { name: "Flood warnings" })).toBeInTheDocument();
+        expect(follows(warnings, counts)).toBe(true);
+        expect(follows(counts, longTerm)).toBe(true);
+    });
+
     it("draws a Close control that closes", () => {
         const onClose = vi.fn();
         draw("NB1 4XY", "flood", { onClose });

@@ -34,6 +34,18 @@ describe("TopicSheet (a phone's bottom sheet, TOPIC-02, TOPIC-15)", () => {
         ).toBeInTheDocument();
     });
 
+    it("opens with focus on its title, as the panel does, and the dialog stays named (P3-5)", () => {
+        render(<TopicSheet detail={detail} onClose={() => {}} />);
+        expect(screen.getByRole("heading", { level: 2, name: "Flood" })).toHaveFocus();
+        expect(screen.getByRole("dialog", { name: "Flood" })).toBeInTheDocument();
+    });
+
+    it("is no wider than 40 rem and sits in the middle on a wide window (P2-2)", () => {
+        render(<TopicSheet detail={detail} onClose={() => {}} />);
+        const sheet = screen.getByRole("dialog").parentElement as HTMLElement;
+        expect(sheet.className).toContain("max-w-[40rem]");
+    });
+
     it("closes with the Close control", () => {
         const onClose = vi.fn();
         render(<TopicSheet detail={detail} onClose={onClose} />);
