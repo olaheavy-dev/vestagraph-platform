@@ -298,6 +298,21 @@ describe("TopicDetail: the Report a problem slot (C2)", () => {
         expect([...titles.values()].every((title) => title.trim() !== "")).toBe(true);
     });
 
+    it("names a fact drawn under another (a school's inspection) by its parent and its own first line", () => {
+        const titles = new Map<string, string>();
+        draw("NB1 4XY", "schools", {
+            renderFactAction: (fact, title) => {
+                titles.set(fact.recordId, title);
+                return null;
+            },
+        });
+        const inspection = titles.get("NB1-4XY-AREA-SCHOOL-INSPECTION-1") ?? "";
+        expect(inspection).toMatch(/^Millbrook Primary School, Inspected /);
+        const demand = titles.get("NB1-4XY-AREA-SCHOOL-DEMAND-2") ?? "";
+        expect(demand).toMatch(/, Admissions /);
+        expect(new Set(titles.values()).size).toBe(titles.size);
+    });
+
     it("renders nothing extra without it", () => {
         const { container } = draw("NB1 4XY", "everyday-places");
         expect(container.querySelector("[data-fact-action]")).toBeNull();

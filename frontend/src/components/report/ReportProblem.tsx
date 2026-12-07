@@ -131,6 +131,8 @@ export function ReportProblem({
                     aria-busy={stage === "sending"}
                     onKeyDown={(event) => {
                         if (event.key === "Escape" && stage === "choosing") {
+                            // The panel closes on an Escape nobody used (TopicPanel), the sheet on any that reaches it.
+                            event.preventDefault();
                             event.stopPropagation();
                             cancel();
                         }

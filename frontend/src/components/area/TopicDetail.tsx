@@ -5,7 +5,7 @@ import type { FactContext, FactView, TopicDetailView } from "@/lib/area/topic-de
 import { OutboundLink } from "./OutboundLink";
 import { SourceStampLink, StampList } from "./SourceStampLink";
 
-/** Draws what goes inside one fact or gap: its context and its heading (the topic's name where a fact has none), for its accessible name. */
+/** Draws what goes inside one fact or gap: its context and its heading (a fact drawn under another, such as a school's inspection, has the parent's name and its own first line), for its accessible name. */
 export type FactActionRenderer = (fact: FactContext, factTitle: string) => ReactNode;
 
 /**
@@ -105,7 +105,7 @@ export function TopicDetail({
                                 key={child.context.recordId}
                                 fact={child}
                                 action={action}
-                                topicName={detail.name}
+                                topicName={fact.title ?? detail.name}
                                 nested
                             />
                         ))}
@@ -229,7 +229,10 @@ function FactCard({
                 <p className="text-secondary m-0 text-xs">{fact.limit}</p>
             )}
             {children}
-            {action(fact.context, fact.title ?? topicName)}
+            {action(
+                fact.context,
+                fact.title ?? [topicName, fact.lines[0]].filter(Boolean).join(", "),
+            )}
             <SourceStampLink stamp={fact.stamp} />
         </section>
     );
