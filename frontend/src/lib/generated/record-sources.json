@@ -1,0 +1,24 @@
+{
+  "$schema": "../schema/record-sources.schema.json",
+  "sources": {
+    "transport-stop": "naptan",
+    "bus-departures": "bus-open-data-service",
+    "amenity": "openstreetmap",
+    "school": "get-information-about-schools",
+    "school-inspection": "ofsted",
+    "school-demand": "council-school-admissions",
+    "planning": "planning-data-platform",
+    "flood-risk-postcode": "environment-agency",
+    "crime": "police-uk",
+    "sold-price": "hm-land-registry",
+    "broadband-coverage": "ofcom",
+    "air-quality": "defra-air-quality",
+    "radon": "bgs-ukhsa-radon",
+    "council-tax": "mhclg-council-tax",
+    "affordability": "ons-affordability",
+    "council-rent": "ons-private-rents",
+    "deprivation-rank": "indices-of-deprivation",
+    "transport-connectivity": "dft-transport-connectivity",
+    "green-space": "natural-england"
+  }
+}

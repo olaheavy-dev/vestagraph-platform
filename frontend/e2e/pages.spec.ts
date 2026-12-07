@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { checkPage } from "./support/a11y";
+import { checkDetail } from "./support/report-checks";
 import { test } from "./support/fixtures";
 
 // Every page that exists, checked once per project (light and dark, 390 and 1440 px) with checkPage: axe, target
@@ -59,6 +60,27 @@ test("/ with Recent postcodes on and a list passes the page checks", async ({
     await page.goto("/");
     await expect(page.getByRole("link", { name: "Open the result for NB7 1RR" })).toBeVisible();
     await checkPage(page, { theme, width, shell: true });
+});
+
+// Report a problem with its choices open (REPORT-12, REPORT-30): axe on the open topic, and each choice at least 44 px tall. checkPage reloads the
+// page, which would close the choices, so this checks the open state itself.
+test("/area with Report a problem's choices open passes axe and the 44 px targets", async ({
+    page,
+}) => {
+    await page.goto("/area#postcode=NB1%204XY&topic=getting-around");
+    const detail = page.locator("[data-topic-detail]");
+    await expect(detail).toBeVisible();
+    await detail
+        .locator('[data-report-problem] button[aria-label^="Report a problem with"]')
+        .first()
+        .click();
+    const choices = detail.locator('[data-report-problem] [role="group"] button');
+    await expect(choices).toHaveCount(4);
+    for (let index = 0; index < 4; index += 1) {
+        const box = await choices.nth(index).boundingBox();
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    await checkDetail(page, "the choices");
 });
 
 // S-2: the landing's content is 1152 px wide and centred (it stays 1152 above 1280 px); an inner page is a centred 720 px

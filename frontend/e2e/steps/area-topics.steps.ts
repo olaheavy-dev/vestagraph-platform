@@ -329,7 +329,12 @@ Then(
         const inspection = factOf(page, "NB1-4XY-AREA-SCHOOL-INSPECTION-1");
         const shown = await inspection.innerText();
         expect(shown).not.toMatch(/\b(old|stale|out of date|outdated|expired|cached|fallback)\b/i);
-        await expect(inspection.locator("[data-badge], [role='status']")).toHaveCount(0);
+        await expect(inspection.locator("[data-badge]")).toHaveCount(0);
+        // Report a problem keeps an empty live region in each fact (C2) so screen readers announce its answer; only a status with
+        // words in it would be a status word.
+        await expect(inspection.locator("[role='status']").filter({ hasText: /\S/ })).toHaveCount(
+            0,
+        );
     },
 );
 

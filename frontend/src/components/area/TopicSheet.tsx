@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
-import type { FactContext, TopicDetailView } from "@/lib/area/topic-detail";
-import { TopicDetail } from "./TopicDetail";
+import type { TopicDetailView } from "@/lib/area/topic-detail";
+import { TopicDetail, type FactActionRenderer } from "./TopicDetail";
 
 /**
  * A topic's detail as a bottom sheet (TOPIC-02, TOPIC-15; TopicSheets board). It is a React Aria modal: focus stays inside while it is
@@ -17,7 +17,7 @@ export function TopicSheet({
 }: {
     detail: TopicDetailView;
     onClose: () => void;
-    renderFactAction?: (fact: FactContext) => ReactNode;
+    renderFactAction?: FactActionRenderer;
 }) {
     // Focus starts on the title, as the panel's does; the dialog keeps its name.
     const heading = useRef<HTMLHeadingElement>(null);
