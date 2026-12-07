@@ -173,7 +173,7 @@ export function ReportProblem({
                     </div>
                 </div>
             )}
-            <p role="status" className="text-secondary m-0 text-sm empty:hidden">
+            <p role="status" className="text-secondary m-0 text-sm empty:sr-only">
                 {answer === "sent" && done
                     ? THANKS
                     : answer === "failed"
