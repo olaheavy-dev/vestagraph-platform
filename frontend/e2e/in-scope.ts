@@ -104,6 +104,14 @@ export const IN_SCOPE: readonly string[] = [
     "TOPIC-54",
     // About the data (D3): ABOUT-01 to ABOUT-09 cover the page; AREA-25 and AREA-49 stay out (they never run, and AREA-25 cannot pass as written).
     ...ids("ABOUT", 1, 9),
+    // Landing extras, C2 (Report a problem, #484): REPORT-02 to REPORT-05 and REPORT-07 to REPORT-09 are other screens (compare, City Explorer,
+    // the chat, the energy certificate page); REPORT-10 and REPORT-21 to REPORT-28 are data scenarios that pytest-bdd runs; the rest are here.
+    "REPORT-01",
+    "REPORT-06",
+    ...ids("REPORT", 11, 20),
+    "REPORT-29",
+    "REPORT-30",
+    "REPORT-31",
 ];
 
 /**
@@ -208,6 +216,12 @@ export const IMPLEMENTED: readonly string[] = [
     "TOPIC-52",
     "TOPIC-54",
     ...ids("ABOUT", 1, 9),
+    "REPORT-01",
+    "REPORT-06",
+    ...ids("REPORT", 11, 20),
+    "REPORT-29",
+    "REPORT-30",
+    "REPORT-31",
 ];
 
 /**
@@ -224,6 +238,7 @@ export const FEATURE_TITLES: readonly string[] = [
     "Share a link and Recent postcodes (on an area result, compare and the landing)",
     "Display settings (theme and text size on the area check)",
     "About the data (batch 1: the sample data's sources)",
+    "Report a problem with this fact (a reason, counted per fact per day, never a person)",
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
