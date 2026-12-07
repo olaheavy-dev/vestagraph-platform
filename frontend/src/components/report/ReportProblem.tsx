@@ -1,0 +1,179 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+
+import type { FactContext } from "@/lib/area/topic-detail";
+import type { TopicRegistry } from "@/lib/area/types";
+import { reportable, type Reason } from "@/lib/report/report-body";
+import { sendReport, type SendResult } from "@/lib/report/send-report";
+
+import { useReportedFacts } from "./ReportedFacts";
+
+const CHOICES: { reason: Reason; label: string }[] = [
+    { reason: "wrong", label: "Wrong" },
+    { reason: "out-of-date", label: "Out of date" },
+    { reason: "missing-something", label: "Missing something" },
+];
+
+// Proposed wording (REPORT-12 to REPORT-18), for the end-of-batch copy review.
+const HEADING = "What's wrong with this fact?";
+const THANKS = "Thanks. We count reports for each fact to see what needs checking. We can't reply.";
+const FAILED = "Couldn't send. Try again.";
+const OFFLINE = "You're offline. Try again when you're back online.";
+
+type Stage = "idle" | "choosing" | "sending";
+
+const choiceButton = "btn-quiet disabled:cursor-default disabled:opacity-60";
+
+/**
+ * "Report a problem" on one fact or gap of a topic's detail (REPORT-01, REPORT-12 to REPORT-19, ReportProblem board). The link opens
+ * three fixed reasons and Cancel, with no free text. A reason sends the report behind the invisible bot check (`sendReport`). Every
+ * failure reads the same, so a limit reveals nothing (REPORT-19). "Reported" lives in the page's memory only (REPORT-16). A topic
+ * that is not counted (the Family view) renders nothing.
+ */
+export function ReportProblem({
+    fact,
+    factTitle,
+    registry,
+    send = sendReport,
+}: {
+    fact: FactContext;
+    factTitle: string;
+    registry: TopicRegistry;
+    send?: typeof sendReport;
+}) {
+    const reported = useReportedFacts();
+    const key = `${fact.topicKey}|${fact.recordId}`;
+    const [stage, setStage] = useState<Stage>("idle");
+    const [chosen, setChosen] = useState<Reason | null>(null);
+    const [answer, setAnswer] = useState<"failed" | "offline" | "sent" | null>(null);
+    const headingId = useId();
+    const linkRef = useRef<HTMLButtonElement>(null);
+    const doneRef = useRef<HTMLParagraphElement>(null);
+    const firstChoice = useRef<HTMLButtonElement>(null);
+    const controller = useRef<AbortController | null>(null);
+    const focusLink = useRef(false);
+
+    useEffect(() => () => controller.current?.abort(), []);
+    useEffect(() => {
+        if (stage === "choosing") firstChoice.current?.focus();
+    }, [stage]);
+    useEffect(() => {
+        if (stage === "idle" && focusLink.current) {
+            focusLink.current = false;
+            linkRef.current?.focus();
+        }
+    });
+
+    if (!reportable(fact, registry)) return null;
+    const done = reported.has(key);
+
+    function cancel() {
+        focusLink.current = true;
+        setAnswer(null);
+        setStage("idle");
+    }
+
+    async function choose(reason: Reason) {
+        const next = new AbortController();
+        controller.current = next;
+        setChosen(reason);
+        setStage("sending");
+        let result: SendResult;
+        try {
+            result = await send(fact, reason, {
+                signal: next.signal,
+                online: () => window.navigator.onLine,
+            });
+        } catch {
+            result = "failed";
+        }
+        if (next.signal.aborted) return;
+        setChosen(null);
+        setAnswer(result);
+        if (result === "sent") {
+            reported.add(key);
+            setStage("idle");
+            queueMicrotask(() => doneRef.current?.focus());
+        } else {
+            focusLink.current = true;
+            setStage("idle");
+        }
+    }
+
+    return (
+        <div data-report-problem="" className="flex flex-col gap-1">
+            {done ? (
+                <p
+                    ref={doneRef}
+                    tabIndex={-1}
+                    className="text-secondary m-0 min-h-11 content-center text-sm font-medium outline-none"
+                >
+                    Reported
+                </p>
+            ) : stage === "idle" ? (
+                <button
+                    ref={linkRef}
+                    type="button"
+                    aria-label={`Report a problem with ${factTitle}`}
+                    onClick={() => {
+                        setAnswer(null);
+                        setStage("choosing");
+                    }}
+                    className="text-link inline-flex min-h-11 w-fit items-center text-sm font-medium underline underline-offset-3"
+                >
+                    Report a problem
+                </button>
+            ) : (
+                <div
+                    role="group"
+                    aria-labelledby={headingId}
+                    aria-busy={stage === "sending"}
+                    onKeyDown={(event) => {
+                        if (event.key === "Escape" && stage === "choosing") {
+                            event.stopPropagation();
+                            cancel();
+                        }
+                    }}
+                    className="flex flex-col gap-2"
+                >
+                    <p id={headingId} className="m-0 text-sm font-medium">
+                        {HEADING}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        {CHOICES.map(({ reason, label }, index) => (
+                            <button
+                                key={reason}
+                                ref={index === 0 ? firstChoice : undefined}
+                                type="button"
+                                disabled={stage === "sending"}
+                                aria-busy={chosen === reason ? true : undefined}
+                                onClick={() => void choose(reason)}
+                                className={choiceButton}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                        <button
+                            type="button"
+                            disabled={stage === "sending"}
+                            onClick={cancel}
+                            className={choiceButton}
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            )}
+            <p role="status" className="text-secondary m-0 text-sm empty:hidden">
+                {answer === "sent" && done
+                    ? THANKS
+                    : answer === "failed"
+                      ? FAILED
+                      : answer === "offline"
+                        ? OFFLINE
+                        : ""}
+            </p>
+        </div>
+    );
+}

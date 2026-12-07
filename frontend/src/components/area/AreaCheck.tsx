@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { fragmentFor, readFragment, type Fragment } from "@/lib/area/fragment";
-import { topicDetail, type FactContext } from "@/lib/area/topic-detail";
+import { topicDetail } from "@/lib/area/topic-detail";
 import type { NotCovered, SampleSet, TopicRegistry } from "@/lib/area/types";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { resultView } from "@/lib/area/view";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
 import { StateNotice } from "./StateNotice";
+import { ReportedFactsProvider } from "@/components/report/ReportedFacts";
+import { ReportProblem } from "@/components/report/ReportProblem";
 import { RecentPostcodes } from "@/components/recent/RecentPostcodes";
 import { useRecentPostcodes } from "@/components/recent/useRecentPostcodes";
+import type { FactActionRenderer } from "./TopicDetail";
 import { TopicPanel } from "./TopicPanel";
 import { TopicSheet } from "./TopicSheet";
 import { TopicSkeletons } from "./TopicSkeletons";
@@ -100,7 +103,7 @@ export function AreaCheck({
     /** Called with the postcode for each found answer (Recent postcodes, ticket C1). */
     onFound?: (postcode: string) => void;
     /** Drawn inside each fact and gap of an open topic (Report a problem, ticket C2); it is given the fact's record, topic, source and council. */
-    renderFactAction?: (fact: FactContext) => ReactNode;
+    renderFactAction?: FactActionRenderer;
 }) {
     const hash = useSyncExternalStore(
         subscribe,
@@ -162,6 +165,13 @@ export function AreaCheck({
         />
     );
 
+    // Each fact and gap of an open topic gets "Report a problem" (REPORT-01) unless the caller draws its own.
+    const factAction: FactActionRenderer =
+        renderFactAction ??
+        ((fact, factTitle) => (
+            <ReportProblem fact={fact} factTitle={factTitle} registry={registry} />
+        ));
+
     // The panel sits straight under the form (RECENT-02); a found result has no form, so it sits under the header and its "Check another postcode" link.
     const panel = <RecentPostcodes recent={recent} />;
     const formWithPanel = (
@@ -172,24 +182,26 @@ export function AreaCheck({
     );
 
     return (
-        <div className="flex flex-col gap-5">
-            <p role="status" className="sr-only">
-                {ready ? statusLine(state, online) : ""}
-            </p>
-            {ready ? (
-                <div ref={body} className="flex flex-col gap-5">
-                    {renderState(state, {
-                        registry,
-                        online,
-                        retry,
-                        form: formWithPanel,
-                        panel,
-                        fragment,
-                        ...(renderFactAction ? { renderFactAction } : {}),
-                    })}
-                </div>
-            ) : null}
-        </div>
+        <ReportedFactsProvider>
+            <div className="flex flex-col gap-5">
+                <p role="status" className="sr-only">
+                    {ready ? statusLine(state, online) : ""}
+                </p>
+                {ready ? (
+                    <div ref={body} className="flex flex-col gap-5">
+                        {renderState(state, {
+                            registry,
+                            online,
+                            retry,
+                            form: formWithPanel,
+                            panel,
+                            fragment,
+                            renderFactAction: factAction,
+                        })}
+                    </div>
+                ) : null}
+            </div>
+        </ReportedFactsProvider>
     );
 }
 
@@ -202,7 +214,7 @@ function renderState(
         form: React.ReactNode;
         panel: React.ReactNode;
         fragment: Fragment;
-        renderFactAction?: (fact: FactContext) => ReactNode;
+        renderFactAction?: FactActionRenderer;
     },
 ) {
     const { registry, online, retry, form, panel, fragment, renderFactAction } = parts;
@@ -329,7 +341,7 @@ function FoundResult({
     registry: TopicRegistry;
     panel: React.ReactNode;
     fragment: Fragment;
-    renderFactAction?: (fact: FactContext) => ReactNode;
+    renderFactAction?: FactActionRenderer;
 }) {
     // The view is built once per answer: drawing again (offline, a hash change for a topic) does not rebuild it.
     const view = useMemo(

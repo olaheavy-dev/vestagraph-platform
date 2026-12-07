@@ -5,6 +5,9 @@ import type { FactContext, FactView, TopicDetailView } from "@/lib/area/topic-de
 import { OutboundLink } from "./OutboundLink";
 import { SourceStampLink, StampList } from "./SourceStampLink";
 
+/** Draws what goes inside one fact or gap: its context and its heading (the topic's name where a fact has none), for its accessible name. */
+export type FactActionRenderer = (fact: FactContext, factTitle: string) => ReactNode;
+
 /**
  * One topic's detail, the same inside the phone sheet and the desktop panel (TopicSheets and TopicPanel boards). Order (B29, without the
  * map): the title and headline, the facts with the area each covers, the gaps, What to do next, Explain this. Each fact and gap carries its own source stamp after the Report a problem slot (REPORT-01); a topic with neither lists its stamps at the end. It draws
@@ -20,13 +23,13 @@ export function TopicDetail({
 }: {
     detail: TopicDetailView;
     onClose: () => void;
-    renderFactAction?: (fact: FactContext) => ReactNode;
+    renderFactAction?: FactActionRenderer;
     headingRef?: Ref<HTMLHeadingElement>;
 }) {
-    const action = (context: FactContext): ReactNode =>
+    const action = (context: FactContext, factTitle: string): ReactNode =>
         renderFactAction ? (
             <div data-fact-action="" className="flex flex-col">
-                {renderFactAction(context)}
+                {renderFactAction(context, factTitle)}
             </div>
         ) : null;
     const top = detail.facts.filter((fact) => fact.parentId === null);
@@ -95,12 +98,14 @@ export function TopicDetail({
                         key={fact.context.recordId + (fact.title ?? "")}
                         fact={fact}
                         action={action}
+                        topicName={detail.name}
                     >
                         {childrenOf(fact).map((child) => (
                             <FactCard
                                 key={child.context.recordId}
                                 fact={child}
                                 action={action}
+                                topicName={detail.name}
                                 nested
                             />
                         ))}
@@ -120,7 +125,7 @@ export function TopicDetail({
                         {gap.reassurance === null ? null : (
                             <p className="text-secondary m-0 text-sm">{gap.reassurance}</p>
                         )}
-                        {action(gap.context)}
+                        {action(gap.context, gap.label)}
                         <SourceStampLink stamp={gap.context.source} />
                     </section>
                 ))}
@@ -170,11 +175,13 @@ export function TopicDetail({
 function FactCard({
     fact,
     action,
+    topicName,
     nested = false,
     children,
 }: {
     fact: FactView;
-    action: (context: FactContext) => ReactNode;
+    action: (context: FactContext, factTitle: string) => ReactNode;
+    topicName: string;
     nested?: boolean;
     children?: ReactNode;
 }) {
@@ -222,7 +229,7 @@ function FactCard({
                 <p className="text-secondary m-0 text-xs">{fact.limit}</p>
             )}
             {children}
-            {action(fact.context)}
+            {action(fact.context, fact.title ?? topicName)}
             <SourceStampLink stamp={fact.stamp} />
         </section>
     );

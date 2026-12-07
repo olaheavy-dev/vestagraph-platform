@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import type { FactContext, TopicDetailView } from "@/lib/area/topic-detail";
-import { TopicDetail } from "./TopicDetail";
+import { useEffect, useRef } from "react";
+import type { TopicDetailView } from "@/lib/area/topic-detail";
+import { TopicDetail, type FactActionRenderer } from "./TopicDetail";
 
 /**
  * A topic's detail as a desktop panel, drawn in place of the right column (TOPIC-03, TOPIC-15; TopicPanel boards). It is not modal: the
@@ -16,7 +16,7 @@ export function TopicPanel({
 }: {
     detail: TopicDetailView;
     onClose: () => void;
-    renderFactAction?: (fact: FactContext) => ReactNode;
+    renderFactAction?: FactActionRenderer;
 }) {
     const heading = useRef<HTMLHeadingElement>(null);
     useEffect(() => {
