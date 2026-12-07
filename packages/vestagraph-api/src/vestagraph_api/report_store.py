@@ -45,12 +45,15 @@ def read_record_sources(path: Path) -> dict[str, str]:
 
 
 def _council_code(registry_records: Sequence[AreaRecord]) -> str | None:
-    """The postcode's council: the council code of its council-rent record, otherwise None (the
-    same rule as the web app's FactContext.council)."""
+    """The postcode's council: the council code of its council-rent record, but only when some
+    record names a local authority and the code is not empty; otherwise None, never guessed. The
+    same rule as the web app's councilOf in frontend/src/lib/area/view.ts."""
+    if not any(record.council_name for record in registry_records):
+        return None
     for record in registry_records:
         if record.topic == "council-rent" and record.value is not None:
             code = record.value.get("councilCode")
-            if isinstance(code, str):
+            if isinstance(code, str) and code != "":
                 return code
     return None
 

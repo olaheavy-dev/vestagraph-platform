@@ -22,10 +22,11 @@ from vestagraph_api.report_store import (
     ReportCounts,
     ReportKey,
     UsedProofs,
+    _council_code,
     build_index,
     read_record_sources,
 )
-from vestagraph_area.records import read_postcode_area, read_registry
+from vestagraph_area.records import AreaRecord, read_postcode_area, read_registry
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 SCHEMA_BASE = "https://vestagraph.invalid/schema/"
@@ -106,6 +107,43 @@ def test_build_index_family_view_and_welsh_postcode_hold_nothing() -> None:
 def test_build_index_no_key_has_a_record_id() -> None:
     # No record in our data carries a source's own identifier yet (#349).
     assert all(key.record_id is None for key in _index())
+
+
+# ---- the council rule (same as the web app's councilOf; REPORT-11, REPORT-20) ----
+
+
+def _rec(
+    topic: str, value: dict[str, Any] | None = None, council_name: str | None = None
+) -> AreaRecord:
+    return AreaRecord("R", "ZZ1 1AA", topic, None, "recorded", "L", value, council_name)
+
+
+def test_council_code_without_a_named_local_authority_record_is_none() -> None:
+    rent = _rec("council-rent", {"councilCode": "E06000001"})
+    assert _council_code([rent]) is None
+
+
+def test_council_code_with_an_empty_code_is_none() -> None:
+    rent = _rec("council-rent", {"councilCode": ""}, council_name="Fellshire Council")
+    assert _council_code([rent]) is None
+
+
+def test_council_code_with_a_name_and_a_code_is_the_code() -> None:
+    rent = _rec("council-rent", {"councilCode": "E06000001"}, council_name="Northbridge")
+    assert _council_code([_rec("council-tax", None, "Northbridge"), rent]) == "E06000001"
+
+
+def test_council_code_names_a_council_on_another_record_and_reads_the_rent_code() -> None:
+    rent = _rec("council-rent", {"councilCode": "E06000001"})
+    assert _council_code([_rec("council-tax", None, "Northbridge"), rent]) == "E06000001"
+
+
+def test_council_code_sample_postcodes_match_the_web_app() -> None:
+    # The same two postcodes the web app's view test checks: NB1 4XY has a code, NB7 1RR has none.
+    area = read_postcode_area(FIXTURES / "data" / "postcode-area.json")
+    found = {p: _council_code([r for r in area.records if r.postcode == p]) for p in area.postcodes}
+    assert found["NB1 4XY"] == NB1_COUNCIL
+    assert found["NB7 1RR"] is None
 
 
 # ---- the counts (REPORT-25 to REPORT-28) ----
