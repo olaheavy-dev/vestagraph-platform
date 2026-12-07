@@ -2,7 +2,7 @@
 proofs. Pure and in memory: no I/O beyond reading the sources table.
 
 Expected keys are written from the sample records (``postcode-area.json``) and the sources table
-(``reference/record-sources.json``), not from the code under test.
+(``data/record-sources.json``), not from the code under test.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ NB1_COUNCIL = "E06999001"
 def _index() -> frozenset[ReportKey]:
     registry = read_registry(FIXTURES / "data" / "pilot-topics.json")
     area = read_postcode_area(FIXTURES / "data" / "postcode-area.json")
-    sources = read_record_sources(FIXTURES / "reference" / "record-sources.json")
+    sources = read_record_sources(FIXTURES / "data" / "record-sources.json")
     return build_index(registry, area, sources)
 
 

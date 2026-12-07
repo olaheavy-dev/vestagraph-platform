@@ -1,4 +1,4 @@
-"""The table from record topic to source key (``reference/record-sources.json``, BE-50, REPORT-31).
+"""The table from record topic to source key (``data/record-sources.json``, BE-50, REPORT-31).
 
 The API reads it to build the record-exists index; the web app reads a copy. One table, so the
 two cannot disagree. Report a problem counts also allow an area count with no council
@@ -13,7 +13,7 @@ from vestagraph_fixture_validator.validator import FixtureProblem, validate_inst
 
 
 def _table() -> Json:
-    return read_file(fixtures_directory() / "reference" / "record-sources.json")
+    return read_file(fixtures_directory() / "data" / "record-sources.json")
 
 
 def _counts_problems(document: Json) -> list[FixtureProblem]:

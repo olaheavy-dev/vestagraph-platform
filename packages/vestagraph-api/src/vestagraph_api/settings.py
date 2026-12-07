@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,6 +39,18 @@ class Settings(BaseSettings):
     # The area check answers 503 while off. Only the founder turns it on, together with the
     # Privacy notice that covers typed postcodes (decision 0014); the launch guard never does.
     area_check_open: bool = False
+    # Report a problem (BE-50) answers 503 on both routes while off, or while the secret below is
+    # unset. Only the founder turns it on, together with the Privacy notice sections that cover it.
+    report_problem_open: bool = False
+    # The key that signs the bot-check challenges (ALTCHA); set by the server, never in the
+    # repository. At least 32 characters; shorter stops the app at start. An empty value means
+    # unset (the deploy file may carry the name with no value). hide_input_in_errors keeps it out
+    # of the error.
+    altcha_hmac_secret: SecretStr | None = Field(default=None, min_length=32)
+    # The overall cap for the whole site: at most this many reports in any window (the API never
+    # sees a person's address, so per-person limiting is Cloudflare's /api/ rule, infra D9).
+    report_problem_limit: int = Field(default=60, gt=0)
+    report_problem_window_seconds: int = Field(default=3600, gt=0)
     # Interactive API docs at /docs. Unset means on everywhere except production. The schema at
     # /openapi.json stays on in every environment.
     docs_enabled: bool | None = None
@@ -48,6 +60,11 @@ class Settings(BaseSettings):
     cors_origins: list[str] = []
     # Host headers the API answers to, e.g. ["api.example.com"]; ["*"] accepts any.
     allowed_hosts: list[str] = ["*"]
+
+    @field_validator("altcha_hmac_secret", mode="before")
+    @classmethod
+    def _empty_secret_is_unset(cls, value: object) -> object:
+        return None if value == "" else value
 
     @field_validator("cors_origins")
     @classmethod

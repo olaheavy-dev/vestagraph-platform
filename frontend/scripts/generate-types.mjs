@@ -75,7 +75,7 @@ const copies = {
     "packages/fixtures/data/postcode-area.json": "postcode-area.json",
     "packages/fixtures/data/pilot-topics.json": "pilot-topics.json",
     "packages/fixtures/generated/area-result.json": "area-result.json",
-    "packages/fixtures/reference/record-sources.json": "record-sources.json",
+    "packages/fixtures/data/record-sources.json": "record-sources.json",
 };
 for (const [from, to] of Object.entries(copies)) {
     copyFileSync(join(root, from), join(generatedDir, to));

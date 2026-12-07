@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vestagraph.invalid/schema/record-sources.schema.json",
-  "title": "Record topic to source key (reference/record-sources.json)",
+  "title": "Record topic to source key (data/record-sources.json)",
   "description": "For each record topic of postcode-area.json, the source key that Report a problem counts it under (a key of problem-report-counts.schema.json's source list). The API reads this table to build its record-exists index (REPORT-31) and the web app reads a copy to build a report, so the two cannot disagree. A test checks that the topics equal the record topics of postcode-area.schema.json.",
   "type": "object",
   "required": [

@@ -21,7 +21,7 @@ from vestagraph_area.records import AreaRecord, PostcodeArea, Registry, records_
 
 Reason = Literal["wrong", "out-of-date", "missing-something"]
 
-# problem-report-counts.schema.json: "Retention is 90 days" (REPORT-28).
+# The counts contract (problem-report-counts): "Retention is 90 days" (REPORT-28).
 RETENTION_DAYS = 90
 
 
@@ -38,7 +38,7 @@ class ReportKey:
 
 
 def read_record_sources(path: Path) -> dict[str, str]:
-    """The record topic to source key table (``reference/record-sources.json``)."""
+    """The record topic to source key table (``data/record-sources.json``)."""
     document = json.loads(path.read_text(encoding="utf-8"))
     sources: dict[str, str] = document["sources"]
     return sources
@@ -118,7 +118,7 @@ class ReportCounts:
         return [self._entry(slot, self._counts[slot]) for slot in slots]
 
     def export(self) -> list[dict[str, object]]:
-        """The counts in the shape of ``problem-report-counts.schema.json``."""
+        """The counts in the shape of the counts contract (problem-report-counts)."""
         return self._sorted()
 
     def take_finished_days(self, *, include_today: bool = False) -> list[dict[str, object]]:

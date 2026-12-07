@@ -72,6 +72,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/report-problem/challenge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Challenge */
+    get: operations["challenge_api_report_problem_challenge_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/report-problem": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report Problem */
+    post: operations["report_problem_api_report_problem_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -80,6 +114,29 @@ export interface components {
     AreaCheckRequest: {
       /** Postcode */
       postcode: string;
+    };
+    /** ChallengeParameters */
+    ChallengeParameters: {
+      /** Algorithm */
+      algorithm: string;
+      /** Cost */
+      cost: number;
+      /** Keylength */
+      keyLength: number;
+      /** Keyprefix */
+      keyPrefix: string;
+      /** Nonce */
+      nonce: string;
+      /** Salt */
+      salt: string;
+      /** Expiresat */
+      expiresAt: number;
+    };
+    /** ChallengeResponse */
+    ChallengeResponse: {
+      parameters: components["schemas"]["ChallengeParameters"];
+      /** Signature */
+      signature: string;
     };
     /** Found */
     Found: {
@@ -305,6 +362,73 @@ export interface components {
        */
       state: "notFound";
     };
+    /**
+     * ReportRequest
+     * @description Exactly these keys and nothing else (REPORT-20): no postcode, date, time, free text or
+     *     client key. The day is stamped by the server.
+     */
+    ReportRequest: {
+      /**
+       * Source
+       * @enum {string}
+       */
+      source:
+        | "bank-of-england"
+        | "bgs-ukhsa-radon"
+        | "bus-open-data-service"
+        | "census-2021"
+        | "council-school-admissions"
+        | "defra-air-quality"
+        | "dft-transport-connectivity"
+        | "environment-agency"
+        | "get-information-about-schools"
+        | "hm-land-registry"
+        | "indices-of-deprivation"
+        | "mhclg-council-tax"
+        | "naptan"
+        | "natural-england"
+        | "ofcom"
+        | "ofsted"
+        | "ons-affordability"
+        | "ons-population"
+        | "ons-private-rents"
+        | "openstreetmap"
+        | "planning-data-platform"
+        | "police-uk"
+        | "uk-house-price-index";
+      /**
+       * Topic
+       * @enum {string}
+       */
+      topic:
+        | "getting-around"
+        | "everyday-places"
+        | "places-of-worship"
+        | "schools"
+        | "planning-nearby"
+        | "flood"
+        | "crime"
+        | "sold-nearby"
+        | "broadband"
+        | "air-quality"
+        | "radon"
+        | "council-tax-by-band"
+        | "housing-affordability"
+        | "deprivation"
+        | "transport-connectivity"
+        | "green-space";
+      /** Recordid */
+      recordId: string | null;
+      /** Council */
+      council: string | null;
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "wrong" | "out-of-date" | "missing-something";
+      /** Altcha */
+      altcha: string;
+    };
   };
   responses: never;
   parameters: never;
@@ -438,6 +562,149 @@ export interface operations {
         };
       };
       /** @description The area check is not open yet (title: Not available yet). */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+    };
+  };
+  challenge_api_report_problem_challenge_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChallengeResponse"];
+        };
+      };
+      /** @description Reports are not open yet (title: Not available yet). */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+    };
+  };
+  report_problem_api_report_problem_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not accepted: the bot check failed, the proof was used before, or the report names something our data does not hold (title: Report not accepted). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+      /** @description The request is not valid: says where and why, never the value. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+            /** Errors */
+            errors: {
+              /** Loc */
+              loc: (string | number)[];
+              /** Msg */
+              msg: string;
+              /** Type */
+              type: string;
+            }[];
+          };
+        };
+      };
+      /** @description The overall cap is reached (title: Too many reports). */
+      429: {
+        headers: {
+          /** @description Seconds to wait: the length of the cap's window. */
+          "Retry-After"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+      /** @description Reports are not open yet (title: Not available yet). */
       503: {
         headers: {
           [name: string]: unknown;
