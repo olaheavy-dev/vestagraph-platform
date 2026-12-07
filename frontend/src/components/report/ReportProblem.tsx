@@ -7,6 +7,7 @@ import type { TopicRegistry } from "@/lib/area/types";
 import { reportable, type Reason } from "@/lib/report/report-body";
 import { sendReport, type SendResult } from "@/lib/report/send-report";
 
+import { useOnline } from "../area/useOnline";
 import { useReportedFacts } from "./ReportedFacts";
 
 const CHOICES: { reason: Reason; label: string }[] = [
@@ -43,6 +44,11 @@ export function ReportProblem({
     send?: typeof sendReport;
 }) {
     const reported = useReportedFacts();
+    const online = useOnline();
+    const onlineRef = useRef(online);
+    useEffect(() => {
+        onlineRef.current = online;
+    }, [online]);
     const key = `${fact.topicKey}|${fact.recordId}`;
     const [stage, setStage] = useState<Stage>("idle");
     const [chosen, setChosen] = useState<Reason | null>(null);
@@ -89,7 +95,7 @@ export function ReportProblem({
         try {
             result = await send(fact, reason, {
                 signal: next.signal,
-                online: () => window.navigator.onLine,
+                online: () => onlineRef.current,
             });
         } catch {
             result = "failed";

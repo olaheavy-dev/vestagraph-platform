@@ -42,6 +42,9 @@ function draw(send: Send, over: Partial<FactContext> = {}) {
 
 const link = () => screen.getByRole("button", { name: "Report a problem with Stop A" });
 
+const onlineNow = vi.hoisted(() => ({ value: true }));
+vi.mock("@/components/area/useOnline", () => ({ useOnline: () => onlineNow.value }));
+
 describe("ReportProblem", () => {
     it("opens three fixed choices and Cancel, with no text field, and sends nothing (REPORT-12)", () => {
         const send = vi.fn<Send>();
@@ -182,6 +185,27 @@ describe("ReportProblem", () => {
         fireEvent.click(link());
         await act(async () => fireEvent.click(screen.getByRole("button", { name: "Wrong" })));
         expect(screen.getByRole("status")).toHaveTextContent("Couldn't send. Try again.");
+    });
+
+    it("keeps the live region in the page, empty and visually hidden, before any report is sent", () => {
+        draw(vi.fn<Send>());
+        const status = screen.getByRole("status");
+        expect(status).toBeEmptyDOMElement();
+        expect(status).toHaveClass("empty:sr-only");
+        expect(status).not.toHaveClass("empty:hidden");
+    });
+
+    it("passes the state useOnline reports to the send", async () => {
+        const send = vi.fn<Send>().mockResolvedValue("offline");
+        onlineNow.value = false;
+        try {
+            draw(send);
+            fireEvent.click(link());
+            await act(async () => fireEvent.click(screen.getByRole("button", { name: "Wrong" })));
+            expect(send.mock.calls[0]?.[2]?.online()).toBe(false);
+        } finally {
+            onlineNow.value = true;
+        }
     });
 
     it("renders nothing for the Family view, which is never counted", () => {
