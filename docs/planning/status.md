@@ -354,6 +354,8 @@ On 13 Nov 2026 the founder put the pilot first (decisions 0051 and 0052); the de
 
 7. **Revisit the area card rules with real data** (FE-19 is provisional; founder, 13 Nov 2026: "we would make mor decisions on this as we deal with real data" [sic]): the cap of 10, the 5 km limit and the sparse-area view, once the postcode-level sample data (#216) and the stage 5b data exist.
 
+8. **Later, when the product is public: the [social content plan](social-content-plan.md)** (founder, 7 Dec 2026: "Yes save it"): videos that "drive" through the website for TikTok, Instagram and X, about 60 ideas in nine series; an idea in doc 05, not scheduled. How to make them (Remotion, a free editor or a motion designer) is decided then.
+
 **Wordmark (founder, 14 Nov 2026):** "vestagraph" in lower case beside the logo, chosen from a comparison board (PD-09 note; canvas version 138, all 60 wordmarks changed, the comparison board removed); the name in text stays "Vestagraph".
 
 **Research opened 14 Nov 2026:** #251, an in-page satellite or aerial view (founder: "Link now + research later (Recommended)"; the pilot gets a free "Satellite view ↗" link, FE-11 amended). #249, free opening hours for nearby places (founder, typed: "can we not get opening hours for maybe phamarcy, hospitals, supermarkets, schools for free?" [sic]; then "Open a research issue (Recommended)"): NHS Service Search API for pharmacies and GPs, NHS urgent care data, OpenStreetMap for shops; no school-hours dataset known.
