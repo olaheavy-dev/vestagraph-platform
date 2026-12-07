@@ -17,7 +17,7 @@ help:
 	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
 	@echo "  build = mypy and the web app's types and production build; format-check = ruff format --check and Prettier"
 	@echo "  lint = ruff check, import-linter, pnpm peers check and ESLint; test = pytest with coverage, Vitest and the Playwright e2e tests"
-	@echo "  frontend-generate = the web app's generated types and four data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
+	@echo "  frontend-generate = the web app's generated types and five data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
 	@echo "  mutate = mutmut mutation testing of the Python cost engine (about a minute; not part of check or CI)"
 
 # Locked mode: fails if uv.lock is out of date.
@@ -108,7 +108,7 @@ board-parity:
 	@test -n "$(BOARDS_DIR)" || { echo "Give the boards folder: make board-parity BOARDS_DIR=<folder of *.dc.html>"; exit 2; }
 	cd frontend && node scripts/board-parity.mjs "$(abspath $(BOARDS_DIR))"
 
-# The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of four
+# The web app's generated files (#86): fixture types (json-schema-to-typescript), API types (openapi-typescript) and copies of five
 # data files, all from frontend/scripts/generate-types.mjs. It reads packages/vestagraph-api/openapi.json and
 # packages/fixtures/generated/area-result.json, so it runs after the Python generators.
 frontend-generate:

@@ -156,10 +156,10 @@ Feature: Report a problem with this fact (a reason, counted per fact per day, ne
 
   @ui
   Scenario: REPORT-19 a rate limit gives the same wording as a failure, so it reveals nothing
-    Given the visitor has reached the report rate limit (its number is set at build within the pilot caps; not yet decided; tracked with the other pilot rate limits, DA-35 and 0056, a launch blocker)
+    Given the visitor has reached a report limit (per person: the existing `/api/` edge rule, 60 requests per 10 seconds per IP address, plus the bot check on every report; for the whole site: the API's overall cap of 60 reports an hour; BE-50, #484 revised 6 Dec 2026)
     When the visitor chooses a reason
     Then the page says "Couldn't send. Try again." exactly as in REPORT-17, with no mention of a limit, a count or a time
-    And no IP address or client key is kept to apply the limit beyond a short time in memory, as for the other limits (DA-35, 0056 for the mechanism only; 0014)
+    And the API never sees or keeps an IP address or client key: the per-person limit is applied at the edge, and the API keeps only a count of reports in the hour (0014)
 
   # ---- What is sent ----
 
@@ -167,17 +167,17 @@ Feature: Report a problem with this fact (a reason, counted per fact per day, ne
   Scenario: REPORT-20 the request carries the fact and the reason, never the postcode
     Given the visitor reports a fact on the result for "NB1 4XY"
     When the report is sent
-    Then the request body holds the source, the topic, the fact's record ID only where REPORT-21 allows one, the council and the reason, and nothing else
+    Then the request body holds the source, the topic, the fact's record ID only where REPORT-21 allows one, the council (or null where our data holds none for the area, so it is never guessed), the reason and the bot-check proof, and nothing else
     And it holds no date: the server stamps the day itself (Europe/London) when it counts, so a client cannot back-date or future-date a count
     And it holds no postcode (the area is the council's code), is not in a query string, and is not written to a server, application, hosting or tracing log
     And the record ID is the SOURCE's own public identifier for that place (a school URN, a NaPTAN stop code), never Vestagraph's record `id`, which holds the postcode (agent's call, pre-push security review, open to the founder)
 
   @ui
   Scenario: REPORT-31 the server accepts only values it served on that page
-    Given the page served the topic, the figure, the council or area code and the record IDs of the facts on it
-    When a report arrives whose topic, source, figure, area code or record ID is not one the server served on that page, or whose topic is not a counted topic of the registry
+    Given the source, the topic, the record and the council exist together in the API's own data (BE-50: "Record exists in our data")
+    When a report arrives whose source, topic, record ID and council do not exist together in that data, or whose topic is not a counted topic of the registry
     Then it is refused silently with the same wording as a failure ("Couldn't send. Try again.", REPORT-17), and nothing is stored or logged
-    And a value the client made up (an address, a name, a postcode, a very long ID) never reaches a count, because the server stores only a record ID it served on that page; the schema's pattern and length are a backstop, not the guard (`problem-report-counts.schema.json`)
+    And a value the client made up (an address, a name, a postcode, a very long ID) never reaches a count, because the server stores only a record ID that exists in its own data; the schema's pattern and length are a backstop, not the guard (`problem-report-counts.schema.json`)
     And the server stores a record ID only for the record kinds of REPORT-21, and drops it otherwise, counting the report by topic and council
 
   # ---- The three count shapes (design section 4; data contract of plan Task 1) ----

@@ -124,7 +124,7 @@ export interface ProblemReportCounts {
   counts: (FactCount | AreaCount | CouncilFigureCount)[];
 }
 /**
- * Used for every topic that may not carry a record ID (see recordIdTopics), for a record worked out from a postcode or that is a home-based service, and for gaps (the record's own gap line, Not known right now, Not yet covered). Counted by topic and council only.
+ * Used for every topic that may not carry a record ID (see recordIdTopics), for a record worked out from a postcode or that is a home-based service, and for gaps (the record's own gap line, Not known right now, Not yet covered). Counted by topic and council only. localAuthority is absent when our data holds no council code for the area (never guessed; rule 7).
  */
 export interface AreaCount {
   date: Date;
@@ -135,5 +135,5 @@ export interface AreaCount {
   /**
    * A council's code. A neighbourhood (LSOA, E01) or output area (E00) code is refused, because it is far smaller than a council.
    */
-  localAuthority: string;
+  localAuthority?: string;
 }
