@@ -106,8 +106,13 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
         yield client
 
 
+# Long enough for the tests that move the app's clock forward (a day at most): the API checks the
+# expiry on the real clock (altcha) and again on its own.
+PROOF_SECONDS = 3 * 24 * 3600
+
+
 def _proof(
-    secret: str = SECRET, expires_in: int | None = 600, cost: int = 10, sign: bool = True
+    secret: str = SECRET, expires_in: int | None = PROOF_SECONDS, cost: int = 10, sign: bool = True
 ) -> str:
     """A solved proof as the web app sends it (base64 of challenge and solution)."""
     expires_at = int(time.time()) + expires_in if expires_in is not None else None
@@ -278,6 +283,22 @@ async def test_report_the_same_proof_twice_is_refused_the_second_time(
     assert response.status_code == 400
     assert response.json()["title"] == "Report not accepted"
     assert _counts(app)[0]["count"] == 1
+
+
+async def test_report_a_replay_once_the_store_has_dropped_its_proof_is_refused(
+    client: httpx.AsyncClient, app: FastAPI, clock: Clock
+) -> None:
+    # The store drops a used signature when its challenge expires on the app's clock, while altcha
+    # checks the expiry on the real clock a moment earlier; the app's own check closes that gap.
+    body = _body(altcha=_proof(expires_in=600))
+    assert (await client.post("/api/report-problem", json=body)).status_code == 204
+    expires_at = json.loads(base64.b64decode(body["altcha"]))["challenge"]["parameters"][
+        "expiresAt"
+    ]
+    clock.now = datetime.fromtimestamp(expires_at, LONDON)
+    response = await client.post("/api/report-problem", json=body)
+    assert response.status_code == 400
+    assert sum(int(str(count["count"])) for count in _counts(app)) == 1
 
 
 @pytest.mark.parametrize(

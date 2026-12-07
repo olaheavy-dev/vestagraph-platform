@@ -337,7 +337,11 @@ async def report_problem(body: ReportRequest, request: Request) -> Response:
         raise _too_many(settings)
     signature, expires_at = proof
     now = state.clock().timestamp()
-    if not state.proofs.use(signature, expires_at if expires_at else now + CHALLENGE_SECONDS):
+    expiry = expires_at if expires_at else now + CHALLENGE_SECONDS
+    # The bot check read the expiry a moment ago, and the used-proof store drops a signature once
+    # it has expired. Checking the expiry again on the store's clock closes the gap between the two:
+    # a replay checked just before the expiry cannot reach the store just after it and pass as new.
+    if expiry <= now or not state.proofs.use(signature, expiry):
         raise _not_accepted()
     state.cap.record()
     key = ReportKey(body.source, body.topic, body.record_id, body.council)
