@@ -76,6 +76,8 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
         const sticky = panel.closest(".sticky") as HTMLElement;
         expect(sticky).not.toBeNull();
         expect(sticky.className).toContain("top-4");
+        // Its column fills the grid row, so the sticky wrapper has room to stay put (Codex P2 on #499; the e2e TOPIC-16 step scrolls).
+        expect((sticky.parentElement as HTMLElement).className).toContain("@[70rem]:self-stretch");
         expect(panel.className).toContain("max-h-[calc(100dvh-2rem)]");
     });
 

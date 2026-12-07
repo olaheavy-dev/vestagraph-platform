@@ -205,6 +205,19 @@ Then(
             await rowButton(page, "Schools").click();
             await expect(detail(page)).toHaveCount(1);
             await expect(page).toHaveURL(/&topic=schools$/);
+            // The panel stays in view as the page scrolls (Codex P2 on #499): its column fills the grid row, so `sticky` has room. Scroll
+            // until the end of the list-and-panel row meets the bottom of the window; the panel should then sit 1rem (16 px) from the top.
+            await detail(page).evaluate((panel) => {
+                const grid = panel.closest(".grid") as HTMLElement;
+                window.scrollTo(
+                    0,
+                    grid.getBoundingClientRect().bottom + window.scrollY - window.innerHeight,
+                );
+            });
+            const panel = detail(page).locator("xpath=ancestor::aside[1]");
+            await expect
+                .poll(async () => Math.round((await panel.boundingBox())?.y ?? -1))
+                .toBe(16);
         }
     },
 );

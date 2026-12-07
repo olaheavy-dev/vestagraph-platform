@@ -116,7 +116,7 @@ export function AreaResult({
                         <HowWeGotThis view={view} />
                         <ComingNextPanel />
                     </div>
-                    <div className="hidden @[70rem]:block">
+                    <div className="hidden @[70rem]:block @[70rem]:self-stretch">
                         <RightColumn places={view.places} detail={detail} />
                     </div>
                 </div>
