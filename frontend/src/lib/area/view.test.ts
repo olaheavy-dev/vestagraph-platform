@@ -389,6 +389,31 @@ describe("resultView: the rest", () => {
         ]);
     });
 
+    it("puts a topic's recorded limit in How we got this where the specifications put it (TOPIC-44, TOPIC-50, TOPIC-52, TOPIC-54)", () => {
+        const limits = (key: string) =>
+            nb1().howWeGotThis.lines.find((line) => line.topicKey === key)?.limits;
+        expect(limits("getting-around")).toEqual([
+            "Departure times do not establish that a bus runs on time, is not full, or runs on a bank holiday or school holiday. The timetable can change.",
+        ]);
+        expect(limits("flood")).toEqual([
+            "Published counts of properties per likelihood category are not a property-level result and not one verdict for the postcode. They do not establish whether this home floods, and each flood type is kept separate.",
+        ]);
+        expect(limits("council-tax-by-band")).toEqual([
+            "Charges by band for the whole council. They do not establish which band any one home is in or the bill for it.",
+        ]);
+        expect(limits("air-quality")).toEqual([
+            "A yearly average for an area. It does not establish the air at this street on a given day or at busy times.",
+        ]);
+        expect(limits("transport-connectivity")).toEqual([
+            "A published position for an area. It does not establish journey times, frequency or whether a service runs when you need it.",
+        ]);
+        // Other topics, and a topic with no recorded fact, add none.
+        expect(limits("schools")).toEqual([]);
+        expect(nb7().howWeGotThis.lines.find((line) => line.topicKey === "flood")?.limits).toEqual(
+            [],
+        );
+    });
+
     it("reads the council from the result's records (open item 2)", () => {
         expect(nb1().council).toEqual({ name: "Northbridge (synthetic)", code: "E06999001" });
         expect(nb7().council).toEqual({ name: "Fellshire Council (synthetic)", code: null });

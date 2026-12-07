@@ -81,6 +81,21 @@ export const BOARDS = [
         informational: true,
     },
     { file: "ShareStates", route: "/area#sample", width: 390, theme: "light", informational: true },
+    // Check an area, B3 (#153): a topic's detail. TopicSheets holds four phone sheets side by side (Schools, Recorded crime, Deprivation,
+    // Flood), so it only reports; TopicPanelFlood is the one desktop panel the built page has a counterpart for.
+    {
+        file: "TopicSheets",
+        route: "/area#postcode=NB1%204XY&topic=schools",
+        width: 390,
+        theme: "light",
+        informational: true,
+    },
+    {
+        file: "TopicPanelFlood",
+        route: "/area#postcode=NB1%204XY&topic=flood",
+        width: 1440,
+        theme: "light",
+    },
 ];
 
 // Built pages that are also shot alone, at a phone's and a desktop's width, in both themes.
