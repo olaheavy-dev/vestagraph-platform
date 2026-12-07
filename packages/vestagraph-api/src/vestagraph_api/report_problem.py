@@ -37,6 +37,7 @@ from typing import Annotated, Any, Literal
 import structlog
 from altcha import Payload, create_challenge, verify_solution
 from fastapi import APIRouter, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -63,9 +64,9 @@ log = structlog.get_logger()
 
 Clock = Callable[[], datetime]
 
-# The challenge (design, ticket C): PBKDF2 with SHA-256, cost 5,000, ten minutes to answer.
+# The challenge (design, ticket C): PBKDF2 with SHA-256, cost 5,000 (REPORT_PROBLEM_COST), ten
+# minutes to answer.
 ALGORITHM = "PBKDF2/SHA-256"
-COST = 5_000
 CHALLENGE_SECONDS = 600
 
 # Values copied from the counts contract (problem-report-counts); a test checks they match.
@@ -243,7 +244,7 @@ async def challenge(request: Request) -> dict[str, Any]:
     assert settings.altcha_hmac_secret is not None  # noqa: S101 - the route is closed without it
     created = create_challenge(
         ALGORITHM,
-        COST,
+        settings.report_problem_cost,
         expires_at=int(state.clock().timestamp()) + CHALLENGE_SECONDS,
         hmac_secret=settings.altcha_hmac_secret.get_secret_value(),
     )
@@ -260,9 +261,19 @@ def _not_accepted() -> Problem:
     )
 
 
-def _proof_signature(proof: str, secret: str) -> tuple[str, float | None] | None:
-    """The challenge signature and expiry of a proof that verifies, otherwise None. Nothing the
-    client sends can make this raise."""
+def _too_many(settings: Settings) -> Problem:
+    return Problem(
+        429,
+        type_="https://vestagraph.com/problems/too-many-reports",
+        title="Too many reports",
+        headers={"Retry-After": str(settings.report_problem_window_seconds)},
+    )
+
+
+def _proof_signature(proof: str, secret: str, cost: int) -> tuple[str, float | None] | None:
+    """The challenge signature and expiry of a proof that verifies and is one of ours (our
+    algorithm and cost), otherwise None. Nothing the client sends can make this raise. It does
+    the proof-of-work check, so it runs in a worker thread."""
     try:
         payload = Payload.from_base64(proof)
         result = verify_solution(payload, secret)
@@ -271,7 +282,10 @@ def _proof_signature(proof: str, secret: str) -> tuple[str, float | None] | None
     signature = payload.challenge.signature
     if not result.verified or not signature:
         return None
-    expires_at = payload.challenge.parameters.expires_at
+    parameters = payload.challenge.parameters
+    if parameters.algorithm != ALGORITHM or parameters.cost != cost:
+        return None
+    expires_at = parameters.expires_at
     return signature, float(expires_at) if isinstance(expires_at, int | float) else None
 
 
@@ -309,17 +323,18 @@ async def report_problem(body: ReportRequest, request: Request) -> Response:
     state: ReportState = request.app.state.reports
     secret = settings.altcha_hmac_secret
     assert secret is not None  # noqa: S101 - the route is closed without it
-    # There is no `await` from here to the count, so no other request runs in between.
-    if not state.cap.has_room():
-        raise Problem(
-            429,
-            type_="https://vestagraph.com/problems/too-many-reports",
-            title="Too many reports",
-            headers={"Retry-After": str(settings.report_problem_window_seconds)},
-        )
-    proof = _proof_signature(body.altcha, secret.get_secret_value())
+    if not state.cap.has_room():  # a cheap early refusal
+        raise _too_many(settings)
+    # The proof check is the only `await`: it runs in a worker thread so it does not stop the
+    # server. Everything after it (cap, used proof, count) has no `await`, so no other request
+    # runs in between (the API runs as one process).
+    proof = await run_in_threadpool(
+        _proof_signature, body.altcha, secret.get_secret_value(), settings.report_problem_cost
+    )
     if proof is None:
         raise _not_accepted()
+    if not state.cap.has_room():  # others may have used the room while this one was checked
+        raise _too_many(settings)
     signature, expires_at = proof
     now = state.clock().timestamp()
     if not state.proofs.use(signature, expires_at if expires_at else now + CHALLENGE_SECONDS):

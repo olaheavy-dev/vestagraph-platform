@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # sees a person's address, so per-person limiting is Cloudflare's /api/ rule, infra D9).
     report_problem_limit: int = Field(default=60, gt=0)
     report_problem_window_seconds: int = Field(default=3600, gt=0)
+    # The bot check's work (PBKDF2 iterations). Only tests lower it; a proof of any other cost is
+    # refused, so a client cannot choose cheaper work.
+    report_problem_cost: int = Field(default=5000, gt=0)
     # Interactive API docs at /docs. Unset means on everywhere except production. The schema at
     # /openapi.json stays on in every environment.
     docs_enabled: bool | None = None

@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import anyio
 import httpx
 import pytest
 import structlog
@@ -80,6 +81,7 @@ def _settings(**changes: Any) -> Settings:
         "app_env": "test",
         "area_check_open": True,
         "report_problem_open": True,
+        "report_problem_cost": 10,  # tests sign cheap proofs; the real cost is 5,000
         "altcha_hmac_secret": SECRET,
         **changes,
     }
@@ -181,8 +183,14 @@ def test_settings_a_cap_of_zero_is_refused(name: str) -> None:
 
 
 async def test_challenge_gives_a_signed_pbkdf2_challenge_that_expires_in_ten_minutes(
-    client: httpx.AsyncClient, clock: Clock
+    clock: Clock,
 ) -> None:
+    app = create_app(_settings(report_problem_cost=5000), clock=clock)
+    async for client in _serve(app):
+        await _check_challenge(client, clock)
+
+
+async def _check_challenge(client: httpx.AsyncClient, clock: Clock) -> None:
     response = await client.get("/api/report-problem/challenge")
     assert response.status_code == 200
     body = response.json()
@@ -193,9 +201,13 @@ async def test_challenge_gives_a_signed_pbkdf2_challenge_that_expires_in_ten_min
     assert response.headers["cache-control"] == "no-store"
 
 
-async def test_challenge_given_by_the_api_can_be_solved_and_reported(
-    client: httpx.AsyncClient, app: FastAPI
-) -> None:
+async def test_challenge_given_by_the_api_can_be_solved_and_reported(clock: Clock) -> None:
+    app = create_app(_settings(report_problem_cost=5000), clock=clock)
+    async for client in _serve(app):
+        await _solve_and_report(client, app)
+
+
+async def _solve_and_report(client: httpx.AsyncClient, app: FastAPI) -> None:
     challenge = Challenge.from_dict((await client.get("/api/report-problem/challenge")).json())
     solution = solve_challenge(challenge)
     assert solution is not None
@@ -486,3 +498,66 @@ async def test_openapi_lists_both_report_paths(client: httpx.AsyncClient) -> Non
     post = paths["/api/report-problem"]["post"]
     assert {"204", "400", "422", "429", "503"} <= set(post["responses"])
     assert "Retry-After" in post["responses"]["429"]["headers"]
+
+
+# ---- the proof must be the one we issue (algorithm and cost are signed, but ours to require) ----
+
+
+@pytest.mark.parametrize(
+    "proof",
+    [
+        pytest.param(_proof(cost=11), id="cost-lower-than-ours"),
+    ],
+)
+async def test_report_a_signed_proof_with_another_cost_is_refused(
+    client: httpx.AsyncClient, app: FastAPI, proof: str
+) -> None:
+    response = await client.post("/api/report-problem", json=_body(altcha=proof))
+    assert response.status_code == 400
+    assert response.json()["title"] == "Report not accepted"
+    assert _counts(app) == []
+
+
+async def test_report_a_signed_proof_with_another_algorithm_is_refused(
+    client: httpx.AsyncClient, app: FastAPI
+) -> None:
+    challenge = create_challenge(
+        "SHA-256", 10, expires_at=int(time.time()) + 600, hmac_secret=SECRET
+    )
+    solution = solve_challenge(challenge)
+    assert solution is not None
+    proof = Payload(challenge, solution).to_base64()
+    assert (await client.post("/api/report-problem", json=_body(altcha=proof))).status_code == 400
+    assert _counts(app) == []
+
+
+# ---- verification does not block the server ----
+
+
+async def test_report_verification_runs_off_the_event_loop(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from vestagraph_api import report_problem as module
+
+    real = verify_solution
+
+    def slow(*args: Any, **kwargs: Any) -> Any:
+        time.sleep(0.5)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(module, "verify_solution", slow)
+    finished: list[str] = []
+
+    async def report() -> None:
+        await client.post("/api/report-problem", json=_body())
+        finished.append("report")
+
+    async def health() -> None:
+        await anyio.sleep(0.1)
+        await client.get("/healthz")
+        finished.append("health")
+
+    async with anyio.create_task_group() as group:
+        group.start_soon(report)
+        group.start_soon(health)
+    assert finished == ["health", "report"]

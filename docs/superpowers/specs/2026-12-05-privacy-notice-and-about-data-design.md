@@ -133,7 +133,7 @@ Read from the founder's infrastructure repository (`olaheavy-dev/infra`, `main`,
 
 ## Risks found while designing (for the founder and tickets B and C)
 
-- **Report a problem's per-IP limit is parked.** The API never receives the visitor's address (Caddy strips it, infrastructure decision D9), so BE-50's "20 reports per 10 minutes per IP address" cannot be enforced in the API as deployed. It is parked as vestagraph-platform issue #484, a decision for the founder (options: a Cloudflare rule, a hashed address, or no per-IP limit). Ticket C builds Report a problem without it; the notice describes no per-IP limit until #484 is decided and built.
+- **Report a problem's per-IP limit (decided 6 Dec 2026, #484).** The API never receives the visitor's address (Caddy strips it, infrastructure decision D9), so it applies no per-IP limit. Founder's choice, prompt window: "Free: existing rule + bot check (Recommended)": limiting one person is Cloudflare's existing `/api/` rule (60 requests per 10 seconds per IP address) plus the ALTCHA bot check on every report, and the API adds an overall cap of 60 reports an hour for the whole site. The notice describes these, not a per-IP limit of its own.
 - **ALTCHA's "no cookies" claim** is the vendor's; 0063 asked for it to be checked before the notice repeats it (the "human interaction signature" collector). The agent could not read ALTCHA's widget documentation on 5 Dec 2026 (the page returned no text).
 - **Article 13 for the privacy mailbox:** the mail service and how long request emails are kept are both undecided.
 
