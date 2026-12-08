@@ -1,7 +1,12 @@
+import uuid
+
+import psycopg
+import pytest
+from psycopg import sql
 from sqlalchemy import MetaData, inspect, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from vestagraph_pipeline.db import engine_from_url
-from vestagraph_pipeline.migrate import downgrade, upgrade
+from vestagraph_pipeline.migrate import _config, downgrade, upgrade
 
 
 def _tables(engine: Engine, schema: str) -> set[str]:
@@ -11,7 +16,7 @@ def _tables(engine: Engine, schema: str) -> set[str]:
 def test_migrations_upgrade_head_tables_created(database_url: str) -> None:
     engine = engine_from_url(database_url)
     upgrade(engine)
-    assert _tables(engine, "area") == {"editions", "source_state"}
+    assert _tables(engine, "area") == {"editions", "source_state", "alembic_version"}
     with engine.connect() as connection:
         extensions = set(connection.execute(text("SELECT extname FROM pg_extension")).scalars())
         constraint = connection.execute(
@@ -50,18 +55,56 @@ def test_migrations_upgrade_twice_nothing_changes(database_url: str) -> None:
     engine = engine_from_url(database_url)
     upgrade(engine)
     upgrade(engine)
-    assert _tables(engine, "area") == {"editions", "source_state"}
+    assert _tables(engine, "area") == {"editions", "source_state", "alembic_version"}
     engine.dispose()
 
 
-def test_migrations_upgrade_schema_already_exists_kept(database_url: str) -> None:
-    # On Neon group A creates the schema and the extension first; the migration must cope.
+def test_migrations_upgrade_app_role_neon_privileges_succeeds(
+    pg_url: str, database_url: str
+) -> None:
+    # On Neon (PostgreSQL 15+) the app role owns schema area but has no CREATE on the database or
+    # on public, so Alembic's version table must live in area (BE-52).
+    role = f"app_{uuid.uuid4().hex[:12]}"
+    password = "app_pw"  # noqa: S105  # a throwaway role on a throwaway test database
+    admin_url = make_url(database_url).set(drivername="postgresql")
+    with psycopg.connect(admin_url.render_as_string(hide_password=False), autocommit=True) as admin:
+        admin.execute("CREATE EXTENSION postgis")
+        admin.execute(
+            sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
+                sql.Identifier(role), sql.Literal(password)
+            )
+        )
+        admin.execute(sql.SQL("ALTER SCHEMA area OWNER TO {}").format(sql.Identifier(role)))
+        admin.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+        admin.execute(
+            sql.SQL("REVOKE CREATE ON DATABASE {} FROM PUBLIC").format(
+                sql.Identifier(str(admin_url.database))
+            )
+        )
+    try:
+        app_url = make_url(database_url).set(username=role, password=password)
+        engine = engine_from_url(app_url.render_as_string(hide_password=False))
+        upgrade(engine)
+        assert _tables(engine, "area") == {"editions", "source_state", "alembic_version"}
+        engine.dispose()
+    finally:
+        # The role owns objects in the test database, so drop the database first.
+        with psycopg.connect(pg_url, autocommit=True) as admin:
+            admin.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
+                    sql.Identifier(str(admin_url.database))
+                )
+            )
+            admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
+
+
+def test_migrations_upgrade_extension_already_exists_kept(database_url: str) -> None:
+    # On Neon group A creates the extension first; the migration must cope.
     engine = engine_from_url(database_url)
     with engine.begin() as connection:
-        connection.execute(text("CREATE SCHEMA area"))
         connection.execute(text("CREATE EXTENSION postgis"))
     upgrade(engine)
-    assert _tables(engine, "area") == {"editions", "source_state"}
+    assert _tables(engine, "area") == {"editions", "source_state", "alembic_version"}
     engine.dispose()
 
 
@@ -74,31 +117,29 @@ def test_migrations_downgrade_base_schemas_kept(database_url: str) -> None:
         extensions = set(connection.execute(text("SELECT extname FROM pg_extension")).scalars())
     assert "area" in schemas
     assert "postgis" in extensions
-    assert _tables(engine, "area") == set()
+    # Downgrade to base drops the pipeline's tables; the schema, the extension and the (now empty)
+    # version table in area stay, because the app role cannot recreate them on Neon.
+    assert _tables(engine, "area") == {"alembic_version"}
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT count(*) FROM area.alembic_version")).scalar() == 0
     engine.dispose()
 
 
 def test_migrations_upgrade_head_matches_declared_tables(database_url: str) -> None:
-    from alembic.autogenerate import compare_metadata
-    from alembic.migration import MigrationContext
-    from vestagraph_pipeline.alembic_filters import include_name
-    from vestagraph_pipeline.tables import metadata
+    # `alembic check` runs env.py's own settings (include_name, version table schema), so removing
+    # either from env.py makes this fail.
+    from alembic import command
 
     engine = engine_from_url(database_url)
     upgrade(engine)
     with engine.connect() as connection:
-        context = MigrationContext.configure(
-            connection, opts={"include_schemas": True, "include_name": include_name}
-        )
-        assert compare_metadata(context, metadata) == []
+        command.check(_config(connection))
     engine.dispose()
 
 
 def test_alembic_autogenerate_edition_tables_ignored(database_url: str) -> None:
-    from alembic.autogenerate import compare_metadata
-    from alembic.migration import MigrationContext
-    from vestagraph_pipeline.alembic_filters import include_name
-    from vestagraph_pipeline.tables import metadata
+    from alembic import command
+    from alembic.util import AutogenerateDiffsDetected
 
     engine = engine_from_url(database_url)
     upgrade(engine)
@@ -110,15 +151,14 @@ def test_alembic_autogenerate_edition_tables_ignored(database_url: str) -> None:
                 "CREATE VIEW area.police_uk_crime_current AS SELECT * FROM area.police_uk_crime_e7"
             )
         )
-    with engine.connect() as connection:
-        context = MigrationContext.configure(
-            connection,
-            opts={"include_schemas": True, "include_name": include_name},
-        )
-        diff = compare_metadata(context, metadata)
-    removed = {op[1].name for op in diff if op[0] == "remove_table"}
-    # The edition table is ignored; an ordinary unknown table is still reported.
-    assert removed == {"some_other_table"}
+    with engine.connect() as connection, pytest.raises(AutogenerateDiffsDetected) as raised:
+        command.check(_config(connection))
+    message = str(raised.value)
+    # The edition table and view are ignored; an ordinary unknown table is still reported, and
+    # Alembic's own version table is not.
+    assert "some_other_table" in message
+    assert "police_uk_crime" not in message
+    assert "alembic_version" not in message
     engine.dispose()
 
 

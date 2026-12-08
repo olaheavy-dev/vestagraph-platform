@@ -98,6 +98,12 @@ def database_url(pg_url: str) -> Iterator[str]:
     name = f"t_{uuid.uuid4().hex}"
     with psycopg.connect(pg_url, autocommit=True) as admin:
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    # Alembic's version table lives in schema area (BE-52), so the schema must exist before the
+    # migrations run. On Neon, group A creates it.
+    with psycopg.connect(
+        make_url(pg_url).set(database=name).render_as_string(hide_password=False), autocommit=True
+    ) as inside:
+        inside.execute("CREATE SCHEMA area")
     full = (
         make_url(pg_url)
         .set(drivername="postgresql+psycopg", database=name)

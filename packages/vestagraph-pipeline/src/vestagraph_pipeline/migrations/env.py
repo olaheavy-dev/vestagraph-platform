@@ -18,6 +18,7 @@ def run_migrations(connection: Connection) -> None:
         target_metadata=metadata,
         include_schemas=True,
         include_name=include_name,
+        version_table_schema="area",
     )
     with context.begin_transaction():
         context.run_migrations()

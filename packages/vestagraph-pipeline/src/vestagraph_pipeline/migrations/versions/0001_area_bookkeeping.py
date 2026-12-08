@@ -19,15 +19,8 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    connection = op.get_bind()
-    # Look the schema up first: PostgreSQL may check the database CREATE privilege before
-    # "IF NOT EXISTS", and the role vestagraph_app may not hold it on Neon, where group A
-    # creates the schema.
-    exists = connection.execute(
-        sa.text("SELECT 1 FROM pg_namespace WHERE nspname = 'area'")
-    ).first()
-    if exists is None:
-        op.execute("CREATE SCHEMA area")
+    # Schema area must already exist: Alembic keeps its version table there (BE-52), so it is
+    # created before this runs (group A on Neon, the test fixture locally).
     op.execute("CREATE EXTENSION IF NOT EXISTS postgis")
     op.create_table(
         "editions",
