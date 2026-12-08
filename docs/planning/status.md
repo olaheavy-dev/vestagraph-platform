@@ -35,7 +35,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **8 Dec 2
 - **MVP defined, and batch 2 planned** ([0070](../decisions/0070-mvp-scope-and-first-source-licences.md); PD-23, DA-39, BE-51, WW-34):
   - **The MVP:** every pilot topic on real data, plus walking times, the map layers, City Explorer and the energy certificate lookup. The agent estimates about 7 to 9 batches.
   - **Batch 2** is the pipeline core: [plan](../superpowers/plans/2026-12-08-batch-2-pipeline.md).
-  - **B2-9 (#527), the area check on real data:** [design](../superpowers/specs/2026-12-08-area-check-real-data-design.md) and [plan](../superpowers/plans/2026-12-08-area-check-real-data.md) written; waiting for the founder's approval and five questions in prompt windows (approve; Neon's sleep; the place name; Neon's terms; what replaces "Try a sample"). It asks B2-6 to write the postcode lookup so it can move to a read package in batch 3.
+  - **B2-9 (#527), the area check on real data:** [design](../superpowers/specs/2026-12-08-area-check-real-data-design.md) and [plan](../superpowers/plans/2026-12-08-area-check-real-data.md) written; the founder answered questions 2 to 5 on 8 Dec 2026 (keep Neon's 5-minute sleep; the council's name in the header; Neon's standard DPA; remove "Try a sample" for a figure-free illustration); a design review followed, and the approval (question 1) waits for its findings. It asks B2-6 to write the postcode lookup so it can move to a read package in batch 3.
   - **Licences:** 13 sources cleared, and 5 cleared on condition.
   - **Launch blockers** for the founder's PC: #512 to #515.
   - **A bigger sandbox** has been requested: infrastructure #200.

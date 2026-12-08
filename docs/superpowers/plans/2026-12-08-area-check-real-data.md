@@ -79,6 +79,7 @@ New `Found` fields are optional in this task; R7 makes them required.
 - `test_straight_line_metres_root_five_rounds_down` (0,0)→(1,2) = 2 (√5 = 2.236…);
 - `test_straight_line_metres_irrational_nearest_metre` (0,0)→(2,2): √8 = 2.828… → 3, and (0,0)→(1,3): √10 = 3.162… → 3 (with whole-metre points the square root is either whole or irrational, so it is never exactly n + 0.5; the rounding check compares the squared distance with (n + 0.5)² = n² + n + 0.25 in whole numbers, which the docstring shows);
 - `test_crime_counts_category_with_none_left_out`, `test_crime_counts_order_fixed`, `test_crime_counts_empty_input_empty_list` (the caller then writes `no-record-in-source`, never a zero count);
+- `test_within_rounds_to_limit_but_outside_false` ((0,0)→(1138,1138): 1138² × 2 = 2,590,088 > 1,609.344² = 2,589,988.110336, so outside 1 mile although it rounds to 1,609 m) and `test_within_just_inside_true` ((0,0)→(1137,1138): 2,587,813 < 2,589,988.110336); R6's crime test uses `within`, never the rounded metres (added by the design review);
 - `test_search_distances_gap_uses_topic_limit_display_miles` (5,000 m → "3.1 miles" by `display_distance`: 5000 / 1609.344 = 3.106… → 3.1).
 - [ ] Commit `feat: grid distance, crime counts, search distances (rule 2)`.
 
@@ -182,7 +183,7 @@ New `Found` fields are optional in this task; R7 makes them required.
 **Acceptance:** every row's link, licence and attribution come from the register; a source whose API row is missing says "Not recorded" rather than inventing one; the page builds when the API is down (shows a plain "Couldn't load the source list", never an empty list).
 
 ### F3: Late and unavailable sources on the page (batch 4; agent merge)
-**Acceptance:** a `stale` record shows its value marked out of date; a `source-failed` record shows "Not known right now" with "We don't hold a current copy of this source" (AREA-07). Tests: Vitest and one Playwright scenario each.
+**Acceptance:** a `stale` record shows its fact exactly as a `recorded` one does, with no status word or date on the result (FE-33; the "Stale source (FE-33)" board), and About the data shows the date of the data we hold; a `source-failed` record shows "Not known right now" with "We don't hold a current copy of this source" (AREA-07). Tests: Vitest and one Playwright scenario each.
 
 ### F4: Sample data off the public pages (last batch; agent merge; founder copy review)
 **Files:** `frontend/src/lib/area/check.ts` (sample answers removed), `samples.ts`, `sample-answers.ts`, the landing's "Try a sample" and example (question 5), Playwright tests moved to API mocks; a test that the client bundle contains no sample postcode.
