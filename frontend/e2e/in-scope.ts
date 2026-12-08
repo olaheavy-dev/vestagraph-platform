@@ -19,7 +19,14 @@ export const IN_SCOPE: readonly string[] = [
     "LAND-26",
     ...ids("LAND", 22, 24),
     ...ids("HOW", 1, 14),
-    ...ids("PRIV", 1, 21),
+    // Privacy notice: only what is live (SE-13). PRIV-07, PRIV-08, PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
+    // for when their features open (Report a problem, the chat, the map).
+    ...ids("PRIV", 1, 6),
+    "PRIV-09",
+    "PRIV-10",
+    ...ids("PRIV", 14, 17),
+    "PRIV-19",
+    ...ids("PRIV", 22, 25),
     ...ids("A11Y", 1, 9),
     // Check an area, B1 (#153): the data path and the states of a check.
     "AREA-03",
@@ -138,7 +145,14 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-26",
     ...ids("LAND", 22, 24),
     ...ids("HOW", 1, 14),
-    ...ids("PRIV", 1, 21),
+    // Privacy notice: only what is live (SE-13). PRIV-07, PRIV-08, PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
+    // for when their features open (Report a problem, the chat, the map).
+    ...ids("PRIV", 1, 6),
+    "PRIV-09",
+    "PRIV-10",
+    ...ids("PRIV", 14, 17),
+    "PRIV-19",
+    ...ids("PRIV", 22, 25),
     ...ids("A11Y", 1, 9),
     "AREA-03",
     "AREA-04",

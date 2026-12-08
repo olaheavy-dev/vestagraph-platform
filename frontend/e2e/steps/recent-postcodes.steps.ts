@@ -598,9 +598,16 @@ Then(
     /^the privacy page names Recent postcodes and says where the list is kept \(SE-07; written in the public pages batch\)$/,
     async ({ page }) => {
         await page.goto("/privacy");
-        await expect(page.getByText("“Remember postcodes on this device”")).toBeVisible();
+        // The notice's own section (D2, SE-13), which names the setting more than once.
+        const section = page.locator("section").filter({
+            has: page.getByRole("heading", { name: "Remembering things on your device" }),
+        });
+        await expect(section).toHaveCount(1);
         await expect(
-            page.getByText(/lists of postcodes and councils are kept only in your browser/),
+            section.getByText(/There is one choice: “Remember postcodes on this device”/),
+        ).toBeVisible();
+        await expect(
+            section.getByText(/in this browser’s storage\. They are never sent to us\./),
         ).toBeVisible();
     },
 );
