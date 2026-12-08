@@ -19,6 +19,23 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    # A throwaway PostGIS server for the pipeline's database tests (decision 0062). The image is the same exact tag and
+    # digest as the one `make check` starts with Docker on a developer's machine (packages/vestagraph-pipeline/tests/conftest.py).
+    # The password is a throwaway value for a container that only lives for this job.
+    services:
+      postgis:
+        image: postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+        env:
+          POSTGRES_PASSWORD: vestagraph_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      VESTAGRAPH_TEST_DATABASE_URL: postgresql://postgres:vestagraph_test@127.0.0.1:5432/postgres
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
