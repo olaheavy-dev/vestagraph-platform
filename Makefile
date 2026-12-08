@@ -59,8 +59,9 @@ validate: restore
 	uv run --locked python -m vestagraph_fixture_validator
 
 # The Gherkin specs (docs/specs) run under pytest-bdd (packages/specs/tests, decision 0049 step P6), where each tag is a pytest
-# marker; scenarios that need a browser (@ui), an MCP server (@mcp) or that are withdrawn do not run here.
-SPEC_MARKERS := not ui and not mcp and not withdrawn
+# marker; scenarios that need a browser (@ui), an MCP server (@mcp) or that are withdrawn do not run here. Tests marked
+# `live` call a real outside service (decision 0029) and never run here.
+SPEC_MARKERS := not ui and not mcp and not withdrawn and not live
 
 # Python lint (ruff, explicit rule list in pyproject.toml; decision 0039 section 2).
 # Then import-linter checks the architecture rule (pyproject.toml [tool.importlinter]).
