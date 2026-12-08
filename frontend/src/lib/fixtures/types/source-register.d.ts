@@ -130,7 +130,7 @@ export interface StatusDecision {
   condition?: string;
 }
 /**
- * What the agent found on the publisher's own page or file: its address, the date read and the quoted licence line. Recorded only when read; null until then.
+ * What the agent found on the publisher's own page or file: its address, the date read and the quoted licence line. Recorded only when read; null until then. A source cleared on condition (decision 0070, statusDecision.condition) cannot be cleared without it.
  */
 export interface LicenceEvidence {
   publisherUrl: string;

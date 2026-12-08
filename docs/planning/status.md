@@ -36,6 +36,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **8 Dec 2
   - **The MVP:** every pilot topic on real data, plus walking times, the map layers, City Explorer and the energy certificate lookup. The agent estimates about 7 to 9 batches.
   - **Batch 2** is the pipeline core: [plan](../superpowers/plans/2026-12-08-batch-2-pipeline.md).
   - **Licences:** 13 sources cleared, and 5 cleared on condition.
+  - **B2-2, the licence register (#518), built on `feat/source-register`:** `packages/fixtures/reference/source-register.json`, 35 records: 18 `cleared` (0061 and 0070), the 5 conditional sources `open` with their condition and no evidence yet, and every other MVP source `open` with no decision. Its cadence, allowed age, big-source and row-change values are the agent's proposals for the founder's review. Founder merge (licence terms).
   - **Launch blockers** for the founder's PC: #512 to #515.
   - **A bigger sandbox** has been requested: infrastructure #200.
 - **Estimate:** the "2 to 4 weeks" was for the few-sources option. For the scope the founder chose, it is about 7 to 9 batches.

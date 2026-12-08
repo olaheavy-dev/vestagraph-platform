@@ -150,6 +150,28 @@ def test_source_register_cleared_without_licence_name_rejected() -> None:
     assert _problems(_with_record(_cleared_id(), no_licence))
 
 
+def test_source_register_conditional_cleared_without_evidence_rejected() -> None:
+    # Decision 0070: a source cleared on condition becomes cleared only once the agent records
+    # the publisher's address, the date read and the quoted licence line.
+    def clear_without_evidence(record: Json) -> None:
+        record["status"] = "cleared"
+
+    assert _problems(_with_record("ofsted-inspections", clear_without_evidence))
+
+
+def test_source_register_conditional_cleared_with_evidence_accepted() -> None:
+    def clear_with_evidence(record: Json) -> None:
+        record["status"] = "cleared"
+        record["licence"] = {"name": "Synthetic licence name", "url": None}
+        record["licenceEvidence"] = {
+            "publisherUrl": "https://example.invalid/",
+            "dateRead": "2026-12-09",
+            "quotedLicenceLine": "Synthetic quoted line",
+        }
+
+    assert _problems(_with_record("ofsted-inspections", clear_with_evidence)) == []
+
+
 def test_source_register_unknown_status_rejected() -> None:
     def unknown(record: Json) -> None:
         record["status"] = "approved"

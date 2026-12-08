@@ -70,7 +70,7 @@
     },
     "licenceEvidence": {
       "type": "object",
-      "description": "What the agent found on the publisher's own page or file: its address, the date read and the quoted licence line. Recorded only when read; null until then.",
+      "description": "What the agent found on the publisher's own page or file: its address, the date read and the quoted licence line. Recorded only when read; null until then. A source cleared on condition (decision 0070, statusDecision.condition) cannot be cleared without it.",
       "required": ["publisherUrl", "dateRead", "quotedLicenceLine"],
       "additionalProperties": false,
       "properties": {
@@ -321,6 +321,27 @@
                     "type": "string"
                   }
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "cleared"
+              },
+              "statusDecision": {
+                "type": "object",
+                "required": ["condition"]
+              }
+            },
+            "required": ["status", "statusDecision"]
+          },
+          "then": {
+            "properties": {
+              "licenceEvidence": {
+                "$ref": "#/$defs/licenceEvidence"
               }
             }
           }
