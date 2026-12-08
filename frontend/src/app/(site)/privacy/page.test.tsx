@@ -156,8 +156,9 @@ describe("Privacy notice page", () => {
         expect(counts).toHaveTextContent("“Wrong”, “Out of date” or “Missing something”");
         expect(counts).toHaveTextContent("There is no free text");
         expect(counts).toHaveTextContent(
-            "The postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored.",
+            "The postcode, any client key and your IP address are never stored. The counts hold no row for each report and no time finer than the day.",
         );
+        expect(counts).toHaveTextContent("These lines hold no IP address and none of the report.");
         expect(counts).toHaveTextContent("lost when it restarts");
         expect(counts).toHaveTextContent("Once they are in a database, they are kept 90 days.");
         expect(counts).toHaveTextContent("never published");
@@ -166,8 +167,15 @@ describe("Privacy notice page", () => {
         expect(counts.querySelectorAll("[data-placeholder]")).toHaveLength(0);
         const bot = screen.getByRole("region", { name: "The bot check" });
         expect(bot).toHaveTextContent("ALTCHA");
-        expect(bot).toHaveTextContent("Our own server checks it, so no outside company sees you");
-        expect(bot).toHaveTextContent("It sets no cookies and stores nothing on your device.");
+        expect(bot).toHaveTextContent(
+            "Our own server sets and checks it, so no outside bot-check service is used.",
+        );
+        // Cloudflare sees every request, a report included (0069 assessment 1), so the section never says no outside company sees you.
+        expect(bot).toHaveTextContent("Like every request, it passes through Cloudflare");
+        expect(bot).not.toHaveTextContent("no outside company");
+        expect(bot).toHaveTextContent(
+            "The bot check sets no cookies and stores nothing on your device.",
+        );
         expect(bot).toHaveTextContent("until it expires");
         expect(bot).toHaveTextContent("at most 60 reports an hour");
         expect(bot.querySelectorAll("[data-placeholder]")).toHaveLength(0);

@@ -612,10 +612,12 @@ Then(
 );
 
 Then(
-    /^it points to "([^"]+)", "([^"]+)" and "([^"]+)" for why, on what basis and for how long \(PRIV-22\), with no placeholder$/,
-    async ({ page }, a: string, b: string, c: string) => {
+    /^it points to (".+") for why, on what basis and for how long \(PRIV-22\), with no placeholder$/,
+    async ({ page }, list: string) => {
+        const names = [...list.matchAll(/"([^"]+)"/g)].map((match) => `“${match[1]}”`);
+        const last = names.pop();
         await expectSentences(page, COLLECT, [
-            `Why we handle each thing, on what basis and for how long is in “${a}”, “${b}” and “${c}”.`,
+            `Why we handle each thing, on what basis and for how long is in ${names.join(", ")} and ${last}.`,
         ]);
         await expect(privSection(page, COLLECT).locator("[data-placeholder]")).toHaveCount(0);
     },
@@ -686,11 +688,11 @@ Then(
 );
 
 Then(
-    /^it says the postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored, and that a report writes only the log line .+$/,
+    /^it says the postcode, any client key and your IP address are never stored, that the counts hold no row for each report and no time finer than the day, and that each of a report's two requests writes only the log line .+$/,
     async ({ page }) => {
         await expectSentences(page, REPORT, [
-            "The postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored.",
-            "A report writes only the log line that every request to our app writes, with the route, the status and the time. The line holds no IP address and none of the report.",
+            "The postcode, any client key and your IP address are never stored. The counts hold no row for each report and no time finer than the day.",
+            "Sending a report makes two requests to our app: one for the bot check and one with the report. Each writes the log line that every request to our app writes: the method, the route, the status, the time, how long it took and a random request number. These lines hold no IP address and none of the report.",
         ]);
     },
 );
@@ -723,10 +725,10 @@ Then(
 const BOT = "The bot check";
 
 Then(
-    /^it says that when you report a problem your device works out an ALTCHA proof of work, .+ \(0063 point 4; BE-42; BE-50; REPORT-13\)$/,
+    /^it says that when you report a problem your device works out an ALTCHA proof of work, .+ \(0063 point 4; BE-42; BE-50; REPORT-13; 0069 assessment 1\)$/,
     async ({ page }) => {
         await expectSentences(page, BOT, [
-            "When you report a problem, your device works out an ALTCHA proof of work: a small calculation that makes it costly for a program to send many reports. Our own server checks it, so no outside company sees you.",
+            "When you report a problem, your device works out an ALTCHA proof of work: a small calculation that makes it costly for a program to send many reports. Our own server sets and checks it, so no outside bot-check service is used. Like every request, it passes through Cloudflare, described in “Hosting and security”.",
         ]);
     },
 );
@@ -734,15 +736,17 @@ Then(
 Then(
     /^it says the check sets no cookies and stores nothing on your device \(0063; REPORT-16\)$/,
     async ({ page }) => {
-        await expectSentences(page, BOT, ["It sets no cookies and stores nothing on your device."]);
+        await expectSentences(page, BOT, [
+            "The bot check sets no cookies and stores nothing on your device.",
+        ]);
     },
 );
 
 Then(
-    /^it says the site accepts at most 60 reports an hour in total, .+ \(0069 assessment 3; BE-50; #484\)$/,
+    /^it says the site accepts at most 60 reports an hour in total, .+ \(0069 assessment 3; BE-50; #484; report_store.py OverallCap\)$/,
     async ({ page }) => {
         await expectSentences(page, BOT, [
-            "The site accepts at most 60 reports an hour in total. Cloudflare’s limit on requests from one IP address, described in “Rate limits”, applies as well.",
+            "The site accepts at most 60 reports an hour in total. This is a starting value and may change. To keep to it, our server keeps the time of each report that passes the bot check for one hour, in its memory only, with nothing else about the report. Cloudflare’s limit on requests from one IP address, described in “Rate limits”, applies as well.",
         ]);
     },
 );
@@ -757,11 +761,11 @@ Then(
 );
 
 Then(
-    /^it says why and on what basis \(to stop one actor flooding the counts, on legitimate interests\) and how long \(each used proof until it expires\), with no placeholder \(0069 assessment 3\)$/,
+    /^it says why and on what basis \(to stop one actor flooding the counts, on legitimate interests\) and how long \(each used proof until it expires, and the time of each report for one hour\), with no placeholder \(0069 assessment 3\)$/,
     async ({ page }) => {
         await expectSentences(page, BOT, [
             "Why, and on what basis. To stop one actor flooding the counts. This is on legitimate interests.",
-            "How long we keep it. Each used proof is kept in the server’s memory until it expires.",
+            "How long we keep it. Each used proof is kept in the server’s memory until it expires, and the time of each report for one hour.",
         ]);
         await expect(privSection(page, BOT).locator("[data-placeholder]")).toHaveCount(0);
         expect(await sectionText(page, BOT)).not.toMatch(/chat|record ID/i);
@@ -1411,6 +1415,8 @@ Then(
         const expected: Record<string, string> = {
             "Checking an area": `${lead} To give you the result you asked for. This is on legitimate interests.`,
             "Rate limits": `${lead} To block abuse and keep the site available and secure. This is on legitimate interests.`,
+            "Report a problem counts": `${lead} To find facts that may be wrong, out of date or missing, so they can be checked. Receiving a report is on legitimate interests.`,
+            "The bot check": `${lead} To stop one actor flooding the counts. This is on legitimate interests.`,
             "Hosting and security": `${lead} To deliver the pages and keep the site available and secure. This is on legitimate interests.`,
             Contact: `${lead} Answering a privacy request is on legal obligation.`,
         };
@@ -1420,7 +1426,7 @@ Then(
 );
 
 Then(/^no basis is stated that 0069 or 0063 does not decide \(rule 1\)$/, async ({ page }) => {
-    // Only the bases the two records decide appear, and only inside the four sections that carry a "Why" line.
+    // Only the bases the two records decide appear.
     const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
     const bases = [
         ...text.matchAll(
@@ -1493,7 +1499,7 @@ Then(
             "How long we keep it. Until our database exists, the counts are kept only in the server’s memory and are lost when it restarts. Once they are in a database, they are kept 90 days.",
         ]);
         await expectSentences(page, BOT, [
-            "How long we keep it. Each used proof is kept in the server’s memory until it expires.",
+            "How long we keep it. Each used proof is kept in the server’s memory until it expires, and the time of each report for one hour.",
         ]);
     },
 );

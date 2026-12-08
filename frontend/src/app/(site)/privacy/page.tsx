@@ -82,7 +82,8 @@ export default function Privacy() {
                 <p>IP addresses are dropped or anonymised before our own logs are written.</p>
                 <p>
                     Why we handle each thing, on what basis and for how long is in “Checking an
-                    area”, “Rate limits” and “Hosting and security”.
+                    area”, “Report a problem counts”, “The bot check”, “Rate limits” and “Hosting
+                    and security”.
                 </p>
             </Section>
 
@@ -141,13 +142,14 @@ export default function Privacy() {
                     council where our data holds one, and the reason. There is no free text.
                 </p>
                 <p>
-                    The postcode, a row for each report, a time finer than the day, and any client
-                    key or IP address are never stored.
+                    The postcode, any client key and your IP address are never stored. The counts
+                    hold no row for each report and no time finer than the day.
                 </p>
                 <p>
-                    A report writes only the log line that every request to our app writes, with the
-                    route, the status and the time. The line holds no IP address and none of the
-                    report.
+                    Sending a report makes two requests to our app: one for the bot check and one
+                    with the report. Each writes the log line that every request to our app writes:
+                    the method, the route, the status, the time, how long it took and a random
+                    request number. These lines hold no IP address and none of the report.
                 </p>
                 <p>
                     The counts are used only by us to see what needs checking and are never
@@ -170,12 +172,17 @@ export default function Privacy() {
                 <p>
                     When you report a problem, your device works out an ALTCHA proof of work: a
                     small calculation that makes it costly for a program to send many reports. Our
-                    own server checks it, so no outside company sees you.
+                    own server sets and checks it, so no outside bot-check service is used. Like
+                    every request, it passes through Cloudflare, described in “Hosting and
+                    security”.
                 </p>
-                <p>It sets no cookies and stores nothing on your device.</p>
+                <p>The bot check sets no cookies and stores nothing on your device.</p>
                 <p>
-                    The site accepts at most 60 reports an hour in total. Cloudflare’s limit on
-                    requests from one IP address, described in “Rate limits”, applies as well.
+                    The site accepts at most 60 reports an hour in total. This is a starting value
+                    and may change. To keep to it, our server keeps the time of each report that
+                    passes the bot check for one hour, in its memory only, with nothing else about
+                    the report. Cloudflare’s limit on requests from one IP address, described in
+                    “Rate limits”, applies as well.
                 </p>
                 <p>
                     Our server keeps each proof it accepts until the proof expires, so the same
@@ -188,7 +195,7 @@ export default function Privacy() {
                 </p>
                 <p>
                     <strong>How long we keep it.</strong> Each used proof is kept in the server’s
-                    memory until it expires.
+                    memory until it expires, and the time of each report for one hour.
                 </p>
             </Section>
 
