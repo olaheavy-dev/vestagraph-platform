@@ -78,6 +78,8 @@ Founder: "we need to be able to use well established and well maintained package
   *8 Dec 2026: the founder answered 18 sources up front (0070, DA-39), so the batch 2 register (B2-2 in [`2026-12-08-batch-2-pipeline.md`](2026-12-08-batch-2-pipeline.md)) creates them with those statuses; only the sources 0070 lists as still to decide come back in prompt windows.*
 
 ### Task 3: Editions, checks, switch live, roll back
+
+> *Note (B2-1 review, 8 Dec 2026):* wrap `upgrade` in a Postgres advisory lock so the API and the pipeline never run migrations at the same time.
 **Files:** Create `src/vestagraph_pipeline/editions.py`, `checks.py`; Test `tests/test_pipeline_editions.py`, `tests/test_pipeline_checks.py`.
 
 **Interfaces:**

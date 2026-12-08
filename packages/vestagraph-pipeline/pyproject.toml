@@ -1,0 +1,14 @@
+[project]
+name = "vestagraph-pipeline"
+version = "0.0.0"
+description = "The data pipeline core: database connection, identifiers and migrations (decisions 0061 and 0062). Never imports Dagster."
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.16,<2",
+    "psycopg[binary,pool]>=3.3,<4",
+    "sqlalchemy>=2.0,<3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"
