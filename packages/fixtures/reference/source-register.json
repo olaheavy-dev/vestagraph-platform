@@ -1,0 +1,1073 @@
+{
+  "$schema": "../schema/source-register.schema.json",
+  "sources": [
+    {
+      "id": "ons-postcode-directory",
+      "name": "ONS Postcode Directory (ONSPD)",
+      "publisher": "Office for National Statistics",
+      "sourceUrl": null,
+      "licence": {
+        "name": "Open Government Licence, with Ordnance Survey and Royal Mail attribution",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": null,
+      "attribution": "Source: Office for National Statistics licensed under the Open Government Licence v.3.0; Contains OS data © Crown copyright and database right [year]; Contains Royal Mail data © Royal Mail copyright and database right [year]",
+      "restrictions": "Northern Ireland (BT) rows are not loaded: they have their own licence (decisions 0061 and 0070).",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:ons-postcode-directory",
+      "cadence": "quarterly",
+      "allowedAge": "P120D",
+      "bigSource": true,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Own copy of the directory, loaded quarterly (ONS releases in February, May, August and November; DA-06). The attribution lines are the ones the ONS geography licences page requires for boundary and postcode products, as quoted in docs/reviews/2026-11-16-city-explorer-sources.md; the ONSPD download's own licence file is read before the first live load. The research recorded no ONSPD page address (sourceUrl null); the agent records it, and the date read, before the first live load (decision 0070). A big source (2 editions kept; the design's rollback point 7 and the group B plan Task 7). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "ea-flood-risk-postcode",
+      "name": "EA Risk of Flooding from Rivers and Sea, Postcodes in Areas at Risk",
+      "publisher": "Environment Agency",
+      "sourceUrl": "https://www.data.gov.uk/dataset/risk-of-flooding-from-rivers-and-sea-postcodes-in-areas-at-risk2",
+      "licence": {
+        "name": "Open Government Licence (data.gov.uk page)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-14",
+      "attribution": null,
+      "restrictions": "Counts as published, never one verdict; does not establish flood risk for one property.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "flood-risk-postcode"
+      ],
+      "featureSwitch": "source:ea-flood-risk-postcode",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Bulk ZIP (RoFRS_Postcodes_in_Areas_at_Risk.zip), no API. The likelihood categories and dates are to confirm from the download (data-sources.md). No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "police-uk-crime",
+      "name": "Police recorded crime (data.police.uk)",
+      "publisher": "Police data (data.police.uk)",
+      "sourceUrl": "https://data.police.uk/about/",
+      "licence": {
+        "name": "Open Government Licence",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-11",
+      "attribution": null,
+      "restrictions": "Locations are the nearest anonymous map point; England, Wales and Northern Ireland forces (Scotland and Greater Manchester not confirmed). Never shown as safe or unsafe (rule 4). API limit 15 requests a second, burst 30.",
+      "personalData": "None. Locations are replaced by the nearest anonymous map point; do not re-identify anyone (SE-02).",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "crime"
+      ],
+      "featureSwitch": "source:police-uk-crime",
+      "cadence": "monthly",
+      "allowedAge": "P45D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "No attribution wording is given on the publisher's page (data-sources.md). Counts lag by about two months; freshness counts from the fetch. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "naptan-stops",
+      "name": "NaPTAN (National Public Transport Access Nodes)",
+      "publisher": "Department for Transport",
+      "sourceUrl": "https://beta-naptan.dft.gov.uk/download",
+      "licence": {
+        "name": "Open Government Licence",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-11",
+      "attribution": null,
+      "restrictions": "Great Britain only; does not include Northern Ireland. Stops are points only.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "transport-stop"
+      ],
+      "featureSwitch": "source:naptan-stops",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "No registration mentioned; CSV or XML. No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "dfe-schools",
+      "name": "DfE Get Information about Schools (GIAS) school list",
+      "publisher": "Department for Education",
+      "sourceUrl": "https://get-information-schools.service.gov.uk/AcceptableUsePolicy",
+      "licence": {
+        "name": "Open Government Licence",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-11",
+      "attribution": null,
+      "restrictions": "Downloads only: automated crawling and scraping of the site is forbidden. The API needs authentication and has quotas.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "school"
+      ],
+      "featureSwitch": "source:dfe-schools",
+      "cadence": "daily",
+      "allowedAge": "P3D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "The acceptable use policy says to credit the source; the wording is not recorded. Bulk data comes from the daily public downloads. Cadence daily as the research records the publisher's rate; allowed age P3D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "dfe-school-applications",
+      "name": "DfE school applications and offers",
+      "publisher": "Department for Education",
+      "sourceUrl": "https://explore-education-statistics.service.gov.uk/find-statistics/secondary-and-primary-school-applications-and-offers",
+      "licence": {
+        "name": "Open Government Licence v3.0 (on the publication)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-13",
+      "attribution": null,
+      "restrictions": null,
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "school-demand"
+      ],
+      "featureSwitch": "source:dfe-school-applications",
+      "cadence": "yearly",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "No attribution wording is recorded. England state schools; published yearly. Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "mhclg-council-tax",
+      "name": "MHCLG council tax levels set by local authorities in England",
+      "publisher": "Ministry of Housing, Communities and Local Government",
+      "sourceUrl": "https://www.gov.uk/government/statistics/council-tax-levels-set-by-local-authorities-in-england-2026-to-2027",
+      "licence": {
+        "name": "Open Government Licence v3.0 (on the publication)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": null,
+      "restrictions": "Figures include parish and adult social care precepts and are the council area's average; discounts are not included.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "council-tax"
+      ],
+      "featureSwitch": "source:mhclg-council-tax",
+      "cadence": "yearly",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "The research quotes 'All content is available under the Open Government Licence v3.0, except where otherwise stated'; the workbook cover adds 'Crown copyright © 2026'. No attribution wording is recorded. Table 9 (bands A to H, 296 council rows). Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "ons-affordability",
+      "name": "ONS house price to workplace-based earnings ratio",
+      "publisher": "Office for National Statistics",
+      "sourceUrl": "https://www.ons.gov.uk/peoplepopulationandcommunity/housing/datasets/ratioofhousepricetoworkplacebasedearningslowerquartileandmedian",
+      "licence": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": "These statistics were adapted from data from the Land Registry licensed under the Open Government Licence v.3.0. Users should include a source accreditation to ONS - Source: Office for National Statistics.",
+      "restrictions": null,
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "affordability"
+      ],
+      "featureSwitch": "source:ons-affordability",
+      "cadence": "yearly",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Workbook wording quoted in docs/reviews/2026-11-16-city-explorer-sources.md. Council ratio in Table 5c; released 26 March 2026, next March 2027. Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "ons-private-rents",
+      "name": "ONS Price Index of Private Rents",
+      "publisher": "Office for National Statistics",
+      "sourceUrl": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics",
+      "licence": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": null,
+      "restrictions": null,
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "council-rent"
+      ],
+      "featureSwitch": "source:ons-private-rents",
+      "cadence": "monthly",
+      "allowedAge": "P45D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "No attribution wording is recorded. The 21 Oct 2026 workbook cover still says 'in development' while the bulletin says official statistics from 20 May 2026: recheck at build (data-gaps research). Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "hmlr-price-paid",
+      "name": "HM Land Registry Price Paid Data",
+      "publisher": "HM Land Registry",
+      "sourceUrl": "https://www.gov.uk/guidance/about-the-price-paid-data",
+      "licence": {
+        "name": "Open Government Licence, except third-party address rights",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-11",
+      "attribution": "Contains HM Land Registry data © Crown copyright and database right [year]",
+      "restrictions": "The licence does not cover third-party rights in the address fields (Ordnance Survey AddressBase Premium, Royal Mail PAF). Addresses may be shown only to provide residential property price information; shown as street and property type only (DA-13). Any other use of the addresses needs Royal Mail's permission.",
+      "personalData": "Addresses are property descriptions; treat any join to individuals with care (SE-02).",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "sold-price"
+      ],
+      "featureSwitch": "source:hmlr-price-paid",
+      "cadence": "monthly",
+      "allowedAge": "P45D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Attribution text as recorded, with the year to be filled in. Registration lags a sale by two weeks to two months, so the latest two months are incomplete. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "ofcom-connected-nations",
+      "name": "Ofcom Connected Nations (fixed broadband coverage by postcode)",
+      "publisher": "Ofcom",
+      "sourceUrl": "https://www.ofcom.org.uk/phones-and-broadband/coverage-and-speeds/connected-nations-update-spring-2026",
+      "licence": {
+        "name": "Open Government Licence (per Ofcom's data note)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-16",
+      "attribution": "\"acknowledged as Ofcom copyright and the title of the document/publication specified\" (Ofcom terms of use, as quoted in the research)",
+      "restrictions": "Predicted availability from providers, not a tested line. The legacy mobile API ends on 30 Nov 2026 and is not used; the API's own terms are not confirmed.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "broadband-coverage"
+      ],
+      "featureSwitch": "source:ofcom-connected-nations",
+      "cadence": "twice-yearly",
+      "allowedAge": "P240D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Licence line quoted from the data note: 'We are providing this data on an open basis via the Open Government Licence'. The attribution is Ofcom's general terms of use, quoted, not wording the data note gives. Cadence twice-yearly as the research records the publisher's rate; allowed age P240D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "bgs-ukhsa-radon",
+      "name": "BGS and UKHSA Indicative Atlas of Radon (1 km grid)",
+      "publisher": "British Geological Survey, with the UK Health Security Agency",
+      "sourceUrl": "https://www.bgs.ac.uk/datasets/radon-data-indicative-atlas-of-radon/",
+      "licence": {
+        "name": "Open Government Licence (BGS dataset page)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-16",
+      "attribution": "Radon Potential classification © UK Health Security Agency © Crown copyright 2022; Contains British Geological Survey materials © UKRI [year]",
+      "restrictions": "Indicative, not definitive: each 1 km square takes the highest potential in it. Never turned into 'no radon risk' (rule 7).",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "radon"
+      ],
+      "featureSwitch": "source:bgs-ukhsa-radon",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "TO CONFIRM: the attribution wording was found in a search result only; confirm it from the download (decision 0070 and the data-gaps research). The page says 'Free for commercial, research and public use under the Open Government Licence'. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "openstreetmap-england",
+      "name": "OpenStreetMap places (England extract)",
+      "publisher": "OpenStreetMap contributors",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "licence": {
+        "name": "Open Database Licence (ODbL)",
+        "url": "https://opendatacommons.org/licenses/odbl/summary/"
+      },
+      "licenceReadOn": "2026-11-11",
+      "attribution": "OpenStreetMap and its contributors, with a statement that the data is under the ODbL",
+      "restrictions": "Share-alike: a publicly used adapted database must be offered under the ODbL (accepted, decision 0061 point 7). Keep OSM data in a separate, attributed table. Not complete or current (volunteer-mapped).",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "amenity"
+      ],
+      "featureSwitch": "source:openstreetmap-england",
+      "cadence": "quarterly",
+      "allowedAge": "P120D",
+      "bigSource": true,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Geofabrik England extract, about 1.6 GB today (design 2026-11-20). OSM's public tiles, Nominatim and Overpass are not used for production. Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "walking-times",
+      "name": "Walking times built from OpenStreetMap (Valhalla)",
+      "publisher": "Vestagraph, built from OpenStreetMap data",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "licence": {
+        "name": "Open Database Licence (ODbL)",
+        "url": "https://opendatacommons.org/licenses/odbl/summary/"
+      },
+      "licenceReadOn": "2026-11-11",
+      "attribution": "OpenStreetMap and its contributors, with a statement that the data is under the ODbL",
+      "restrictions": "A derived database from OpenStreetMap: published under the ODbL (share-alike accepted, decision 0061 point 7).",
+      "personalData": "None: each time is from a postcode centre to a place.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source under the licence the research records, with its attribution."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:walking-times",
+      "cadence": "quarterly",
+      "allowedAge": "P120D",
+      "bigSource": true,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Built by a quarterly batch on GitHub Actions after each new OpenStreetMap extract (Valhalla, MIT). The licence is recorded as OSM's: 'OpenStreetMap places, and the walking times built from it' (decision 0070). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "bods-timetables",
+      "name": "Bus Open Data Service timetables",
+      "publisher": "Department for Transport",
+      "sourceUrl": "https://findtransportdata.dft.gov.uk/dataset/bus-open-data---download-all-timetable-data--18335fb19c4",
+      "licence": {
+        "name": "Open Government Licence v3 (DfT catalogue)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-20",
+      "attribution": null,
+      "restrictions": "Local buses in England only. The implementation guide allows commercial reuse with attribution and an accuracy disclaimer.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0061",
+        "register": "DA-38",
+        "date": "2026-11-20",
+        "founderWords": "\"Proceed with BODS for calculating scheduled buses per hour\" (decision 0061 point 5; design 2026-11-20, decision 5)."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "bus-departures"
+      ],
+      "featureSwitch": "source:bods-timetables",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": true,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "The data-sources.md research left the data licence unverified (the bus-data site returned 403); the founder cleared it on DfT's catalogue and implementation guide (https://www.gov.uk/government/publications/bus-open-data-implementation-guide/bus-open-data-implementation-guide). The attribution and disclaimer wording is not recorded: read from the guide before the first live load. Free account and API key. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "dft-connectivity",
+      "name": "DfT transport connectivity metric",
+      "publisher": "Department for Transport",
+      "sourceUrl": "https://www.gov.uk/government/publications/transport-connectivity-metric",
+      "licence": {
+        "name": "Open Government Licence v3.0 (publication page); the file's metadata says 'license: TBA'",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": null,
+      "restrictions": "Shown labelled experimental. Scores are relative and modes are not comparable.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0061",
+        "register": "DA-38",
+        "date": "2026-11-20",
+        "founderWords": "\"I would include it in City Explorer, using OGL v3 as the working licence and clearly labelling the metric experimental\" (design 2026-11-20, decision 5; decision 0061 point 5)."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "transport-connectivity"
+      ],
+      "featureSwitch": "source:dft-connectivity",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "ea-flood-zones",
+      "name": "Environment Agency Flood Map for Planning: Flood Zones 2 and 3",
+      "publisher": "Environment Agency",
+      "sourceUrl": "https://dsp.environment.data.gov.uk/dataset/04532375-a198-476e-985e-0579a0a11b47",
+      "licence": {
+        "name": "Open Government Licence (publisher record and data.gov.uk)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-20",
+      "attribution": "© Environment Agency copyright and/or database right 2025. All rights reserved.",
+      "restrictions": "Zones are drawn for land, not one property, and ignore flood defences. The service's Ordnance Survey background map is separately restricted and is not used.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0061",
+        "register": "DA-38",
+        "date": "2026-11-20",
+        "founderWords": "No direct quote is recorded for this source. The design records that, after \"Let us discuss this case by case, no blanket rule\", the founder read the publisher's own records and decided to use the data under the Open Government Licence v3 (design 2026-11-20, decision 5; decision 0061 point 5)."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:ea-flood-zones",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "The publisher's dataset record and data.gov.uk say OGL; the catalogue's 'No Licence Provided' (https://ckan.publishing.service.gov.uk/dataset/flood-map-for-planning-flood-zones1) is a metadata gap. Service terms: https://flood-map-for-planning.service.gov.uk/terms-and-conditions. The attribution is as recorded in the data-gaps research (16 Nov 2026). Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "defra-noise-round-4",
+      "name": "Defra round 4 road, rail and airport noise maps",
+      "publisher": "Department for Environment, Food and Rural Affairs",
+      "sourceUrl": "https://environment.data.gov.uk/dataset/562c9d56-7c2d-4d42-83bb-578d6e97a517",
+      "licence": {
+        "name": "Open Government Licence v3.0 (publisher records)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-20",
+      "attribution": null,
+      "restrictions": "Modelled for 2021 conditions, not measured; a map layer only, with no single decibel figure per home or postcode.",
+      "personalData": "Not assessed in the research.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "0061",
+        "register": "DA-38",
+        "date": "2026-11-20",
+        "founderWords": "No direct quote is recorded for this source. The design records that, after \"Let us discuss this case by case, no blanket rule\", the founder read the publisher's own records and decided to use the data under the Open Government Licence v3 (design 2026-11-20, decision 5; decision 0061 point 5)."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:defra-noise-round-4",
+      "cadence": "five-yearly",
+      "allowedAge": "P2000D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Three datasets: road (the sourceUrl), rail (https://environment.data.gov.uk/dataset/3fb3c2d7-292c-4e0a-bd5b-d8e4e1fe2947) and airport (https://environment.data.gov.uk/dataset/dac9cba4-abe7-43bd-b8e9-8a83da52edd8); Defra licensing guidance: https://environment.data.gov.uk/support/faqs/275874594/275874729. Copyright years 2023 and 2024. The road All Metrics catalogue record carries '© Department for Environment, Food & Rural Affairs copyright and/or database right 2023. All rights reserved.' (data-gaps research, 16 Nov 2026); attribution wording for each published layer is not recorded. The map-layer schema also has a rail-noise layer, fed by the same record. Cadence five-yearly as the research records the publisher's rate; allowed age P2000D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "indices-of-deprivation-2025",
+      "name": "English Indices of Deprivation 2025",
+      "publisher": "Ministry of Housing, Communities and Local Government",
+      "sourceUrl": "https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025",
+      "licence": {
+        "name": "Open Government Licence on the GOV.UK release (licence to confirm)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-14",
+      "attribution": null,
+      "restrictions": "England only. Relative, not absolute; describes a neighbourhood (LSOA), not a street or home. A change between editions is never shown as a change in the area.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source on condition that the agent finds the licence stated on the publisher's own page or file.",
+        "condition": "Cleared on condition (decision 0070): the agent finds the licence stated on the publisher's own page or file. This record stays open until the agent records the publisher's address, the date read and the quoted licence line in licenceEvidence; it then becomes cleared with a statusDecision citing 0070 and that evidence, and the founder is told in the batch summary. If no licence is stated, the source stays off and comes back to the founder."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "deprivation-rank"
+      ],
+      "featureSwitch": "source:indices-of-deprivation-2025",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Recorded today: 'OGL on the GOV.UK release, licence to confirm' (decision 0070). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "ofsted-inspections",
+      "name": "Ofsted monthly management information: school inspection outcomes",
+      "publisher": "Ofsted",
+      "sourceUrl": "https://www.gov.uk/government/statistical-data-sets/monthly-management-information-ofsteds-school-inspections-outcomes",
+      "licence": {
+        "name": null,
+        "url": null
+      },
+      "licenceReadOn": null,
+      "attribution": null,
+      "restrictions": "England state-funded schools only. No single comparable grade across frameworks: store framework and inspection date.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source on condition that the agent finds the licence stated on the publisher's own page or file.",
+        "condition": "Cleared on condition (decision 0070): the agent finds the licence stated on the publisher's own page or file. This record stays open until the agent records the publisher's address, the date read and the quoted licence line in licenceEvidence; it then becomes cleared with a statusDecision citing 0070 and that evidence, and the founder is told in the batch summary. If no licence is stated, the source stays off and comes back to the founder."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "school-inspection"
+      ],
+      "featureSwitch": "source:ofsted-inspections",
+      "cadence": "monthly",
+      "allowedAge": "P45D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Recorded today: 'Licence unverified (gov.uk default OGL)' (decision 0070). The licence statement was not seen on the page text read on 11 Nov 2026, so no licence read date is recorded (licenceReadOn null). Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "planning-data",
+      "name": "Planning Data platform: planning applications and constraints",
+      "publisher": "Ministry of Housing, Communities and Local Government (Planning Data)",
+      "sourceUrl": "https://www.planning.data.gov.uk/",
+      "licence": {
+        "name": "Open Government Licence v3.0 for the constraint datasets; the applications dataset's own licence is not read",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-16",
+      "attribution": null,
+      "restrictions": "England only, coverage incomplete: 'No record in this source' never means none.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source on condition that the agent finds the licence stated on the publisher's own page or file.",
+        "condition": "Cleared on condition (decision 0070): the agent finds the licence stated on the publisher's own page or file. This record stays open until the agent records the publisher's address, the date read and the quoted licence line in licenceEvidence; it then becomes cleared with a statusDecision citing 0070 and that evidence, and the founder is told in the batch summary. If no licence is stated, the source stays off and comes back to the founder."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "planning"
+      ],
+      "featureSwitch": "source:planning-data",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Recorded today: the constraint datasets are OGL v3.0; the applications dataset's own licence is not read (decision 0070). Whether an empty answer is valid for applications (emptyIsValid) is set when the adapter is built; it is false here until then. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "defra-air-quality",
+      "name": "Defra UK-AIR air quality (background maps)",
+      "publisher": "Department for Environment, Food and Rural Affairs",
+      "sourceUrl": "https://uk-air.defra.gov.uk/about-these-pages",
+      "licence": {
+        "name": "Open Government Licence (UK-AIR general terms)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-11",
+      "attribution": "(c) Crown 2026 copyright Defra via uk-air.defra.gov.uk, licenced under the Open Government Licence (OGL).",
+      "restrictions": "Context, not a health judgement; a station reading is not exposure at one address.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source on condition that the agent finds the licence stated on the publisher's own page or file.",
+        "condition": "Cleared on condition (decision 0070): the agent finds the licence stated on the publisher's own page or file. This record stays open until the agent records the publisher's address, the date read and the quoted licence line in licenceEvidence; it then becomes cleared with a statusDecision citing 0070 and that evidence, and the founder is told in the batch summary. If no licence is stated, the source stays off and comes back to the founder."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "air-quality"
+      ],
+      "featureSwitch": "source:defra-air-quality",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Recorded today: only the general UK-AIR terms were read (decision 0070); the licence of the background-map data itself is not read. The attribution is the terms page's own line, with its spelling 'licenced'. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "natural-england-green-space",
+      "name": "Natural England Accessible Greenspace Standard mapping",
+      "publisher": "Natural England",
+      "sourceUrl": "https://designatedsites.naturalengland.org.uk/GreenInfrastructure/UserGuide/KeyInformationAndCopyright.aspx",
+      "licence": {
+        "name": "OGL for the mapping data, except some layers with other terms (seen in a search snippet only)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": null,
+      "attribution": null,
+      "restrictions": "Some layers have other terms. A voluntary standard, not a judgement.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": {
+        "decision": "0070",
+        "register": "DA-39",
+        "date": "2026-12-08",
+        "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source on condition that the agent finds the licence stated on the publisher's own page or file.",
+        "condition": "Cleared on condition (decision 0070): the agent finds the licence stated on the publisher's own page or file. This record stays open until the agent records the publisher's address, the date read and the quoted licence line in licenceEvidence; it then becomes cleared with a statusDecision citing 0070 and that evidence, and the founder is told in the batch summary. If no licence is stated, the source stays off and comes back to the founder."
+      },
+      "licenceEvidence": null,
+      "recordTopics": [
+        "green-space"
+      ],
+      "featureSwitch": "source:natural-england-green-space",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Recorded today: 'OGL, except some layers with other terms', seen in a search snippet only; the two pages were not read (decision 0070), so no read date is recorded (licenceReadOn null); the snippet was seen on 14 Nov 2026. User guide: https://designatedsites.naturalengland.org.uk/GreenInfrastructure/downloads/Accessible%20Greenspace%20Standard%20User%20Guide.pdf. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "ea-surface-water",
+      "name": "Environment Agency Risk of Flooding from Surface Water",
+      "publisher": "Environment Agency",
+      "sourceUrl": "https://www.data.gov.uk/dataset/risk-of-flooding-from-surface-water3",
+      "licence": {
+        "name": "Open Government Licence (data.gov.uk page)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-16",
+      "attribution": null,
+      "restrictions": "Area only: 'not enough information to determine flood risk to individual properties'. A map layer.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:ea-surface-water",
+      "cadence": "irregular",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Still to decide (decision 0070, Consequences). Modelled on 2 m cells (NaFRA2, published 28 Jan 2025). No attribution wording is recorded; the Environment Agency line recorded for flood zones is not assumed to apply. Cadence irregular as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "historic-england-listed-buildings",
+      "name": "Listed buildings (Historic England, through Planning Data)",
+      "publisher": "Historic England, through the Planning Data platform",
+      "sourceUrl": "https://www.planning.data.gov.uk/dataset/listed-building",
+      "licence": {
+        "name": "Open Government Licence v3.0 (on every dataset, per the research)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-16",
+      "attribution": "© Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026.",
+      "restrictions": "A point inside the building that 'does not define the extent of the area affected by the listing'. 'In this source' or 'Not in this source; check with the council', never 'none'.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:historic-england-listed-buildings",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": true,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Still to decide (decision 0070, Consequences). 382,382 records when read. Platform pages were down on 11 Nov 2026; the data-gaps research read them on 16 Nov 2026. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "planning-data-conservation-areas",
+      "name": "Conservation areas (Planning Data)",
+      "publisher": "Local planning authorities, through the Planning Data platform",
+      "sourceUrl": "https://www.planning.data.gov.uk/dataset/conservation-area",
+      "licence": {
+        "name": "Open Government Licence v3.0 (on every dataset, per the research)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-16",
+      "attribution": "© Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026.",
+      "restrictions": "Coverage incomplete; 10,778 areas from 159 providers, with duplicates being reconciled. 'Not in this source' never means none.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:planning-data-conservation-areas",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": true,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Still to decide (decision 0070, Consequences). The attribution is 'same attribution as listed buildings' in the research. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "ofsted-childcare-register",
+      "name": "Ofsted childcare providers and inspections (registered childcare and its capacity)",
+      "publisher": "Ofsted",
+      "sourceUrl": "https://www.gov.uk/government/statistical-data-sets/childcare-providers-and-inspections-management-information",
+      "licence": {
+        "name": "Open Government Licence v3.0 (on the publication)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-13",
+      "attribution": null,
+      "restrictions": "A childcare registration source needs its own assessment before real use (data-sources.md, priority row 8).",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:ofsted-childcare-register",
+      "cadence": "twice-yearly",
+      "allowedAge": "P240D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Still to decide (decision 0070, Consequences; not asked on 8 Dec 2026). Twice a year, CSV; 'Use with conditions' in data-sources.md. Whether the register names individual childminders is not recorded. Cadence twice-yearly as the research records the publisher's rate; allowed age P240D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "epc-register",
+      "name": "Energy certificate register (EPC) API",
+      "publisher": "Ministry of Housing, Communities and Local Government",
+      "sourceUrl": "https://get-energy-performance-data.communities.gov.uk/",
+      "licence": {
+        "name": "Open Government Licence v3.0 for every field except the address and postcode fields",
+        "url": "https://get-energy-performance-data.communities.gov.uk/guidance/licensing-restrictions"
+      },
+      "licenceReadOn": "2026-11-18",
+      "attribution": null,
+      "restrictions": "Address fields belong to Ordnance Survey and Royal Mail and may be used 'solely for specific purposes related to the energy performance of buildings'; 'commercial use and general marketing are not covered'. The adapter keeps an allow-list of non-address fields and drops everything else on receipt. England and Wales; a certificate whose country is not England shows 'not yet covered'.",
+      "personalData": "Certificates are tied to addresses; the register's data protection page says address-level data 'constitute[s] personal data'. The lookup stores nothing; the certificate number is never logged (ENERGY-60).",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:epc-register",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. A live lookup, not an edition source: nothing is stored, so cadence, allowed age and row limits are placeholders and unused. Bearer token via GOV.UK One Login. Limits 6,000 requests per 5 minutes per IP and token, to confirm at stage 5b. The licensing restrictions page is the licence URL recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "uk-house-price-index",
+      "name": "UK House Price Index (average prices by property type)",
+      "publisher": "HM Land Registry, with ONS and the Registers of Scotland",
+      "sourceUrl": "https://www.gov.uk/government/publications/about-the-uk-house-price-index/about-the-uk-house-price-index",
+      "licence": {
+        "name": "Open Government Licence v3.0 (on the publication)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": "Contains HM Land Registry data © Crown copyright and database right 2020. This data is licensed under the Open Government Licence v3.0.",
+      "restrictions": "The About page asks users to \"include information about the nature of the data and any relevant dates for the period of time covered\".",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:uk-house-price-index",
+      "cadence": "monthly",
+      "allowedAge": "P45D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. Attribution text as quoted from the 'About' page, whose year reads 2020 there. Not confirmed: the licence line for the Land Registry's separate search tool. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "census-2021-tenure",
+      "name": "Census 2021 tenure (TS054), council and LSOA files",
+      "publisher": "Office for National Statistics (Nomis bulk download)",
+      "sourceUrl": "https://www.ons.gov.uk/datasets/TS054/editions/2021/versions/3",
+      "licence": {
+        "name": "Open Government Licence v3.0 (ONS dataset page)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": null,
+      "restrictions": "2021 geography: codes of councils merged since may not match.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:census-2021-tenure",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. The Nomis bulk page (https://www.nomisweb.co.uk/sources/census_2021_bulk) shows no licence wording, only a 'Crown Copyright' link: not confirmed there. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "ons-mid-year-population",
+      "name": "ONS mid-year population estimates (mid-2025)",
+      "publisher": "Office for National Statistics",
+      "sourceUrl": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/bulletins/populationestimatesforenglandandwales/mid2025",
+      "licence": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": null,
+      "restrictions": "Boundaries between April 2023 and April 2024: the workbook's notes 4 and 5 are worded differently, so which boundary date applies is not confirmed; match councils by code.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:ons-mid-year-population",
+      "cadence": "yearly",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. Not confirmed: the licence line inside the workbook (the bulletin's OGL line is the one recorded). Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "boe-bank-rate-and-mortgage-rates",
+      "name": "Bank of England Bank Rate and quoted mortgage rates",
+      "publisher": "Bank of England",
+      "sourceUrl": "https://www.bankofengland.co.uk/legal",
+      "licence": {
+        "name": "UK Open Government Licence, with named exceptions (Bank of England legal page)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": null,
+      "restrictions": "Named exceptions: some exchange-rate series, LSEG data, and Isle of Man, Guernsey and Jersey data; 'excessive use may be restricted'; 'Bank of England' is a trade mark. The advertised mortgage rates come from Moneyfacts, which the legal page does not name as an exception.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:boe-bank-rate-and-mortgage-rates",
+      "cadence": "monthly",
+      "allowedAge": "P45D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. Reuse of the quoted mortgage rates is probably fine under the database's OGL line but is not confirmed (city-explorer research). Mortgage inputs stay user-entered or cited assumptions (rule 2). Quoted rates page: https://www.bankofengland.co.uk/statistics/visual-summaries/quoted-household-interest-rates. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "ons-open-geography",
+      "name": "ONS Open Geography boundaries",
+      "publisher": "Office for National Statistics",
+      "sourceUrl": "https://www.ons.gov.uk/methodology/geography/licences",
+      "licence": {
+        "name": "Open Government Licence",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": "Source: Office for National Statistics licensed under the Open Government Licence v.3.0; Contains OS data © Crown copyright and database right [year]",
+      "restrictions": "Both statements are required for boundaries; postcode products also need 'Contains Royal Mail data © Royal Mail copyright and database right [year]'.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:ons-open-geography",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "os-open-names",
+      "name": "Ordnance Survey OS Open Names (settlements)",
+      "publisher": "Ordnance Survey",
+      "sourceUrl": "https://www.ordnancesurvey.co.uk/products/product-support",
+      "licence": {
+        "name": "Open Government Licence (through OS OpenData)",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": "Contains OS data © Crown Copyright and database rights 2026; Contains Royal Mail data © Royal Mail copyright and database right 2026; Contains National Statistics data © Crown copyright and database right 2026",
+      "restrictions": "Use settlements only (not roads or postcodes). Each settlement names its council but has no council code, so a tested name table is needed.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:os-open-names",
+      "cadence": "quarterly",
+      "allowedAge": "P120D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. The three lines are those listed in the October 2026 download's licence.txt; OS requires the second and third only if Code-Point Open data is used, so the safest reading carries all three. The founder chose to use it (15 Nov 2026). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
+    },
+    {
+      "id": "commons-library-msoa-names",
+      "name": "House of Commons Library MSOA names",
+      "publisher": "House of Commons Library",
+      "sourceUrl": "https://houseofcommonslibrary.github.io/msoanames/",
+      "licence": {
+        "name": "Open Parliament Licence",
+        "url": null
+      },
+      "licenceReadOn": "2026-11-15",
+      "attribution": null,
+      "restrictions": "The Library says the licence 'allows you to use the MSOA names in your products as long as you acknowledge the source of the information and, where possible, provide a link to the licence'.",
+      "personalData": "Not assessed in the research.",
+      "status": "open",
+      "statusDecision": null,
+      "licenceEvidence": null,
+      "recordTopics": [],
+      "featureSwitch": "source:commons-library-msoa-names",
+      "cadence": "unknown",
+      "allowedAge": "P400D",
+      "bigSource": false,
+      "emptyIsValid": false,
+      "rowChangeLimit": 0.2,
+      "tableSchema": null,
+      "notes": "Not asked in decision 0070. TO CONFIRM: the Open Parliament Licence's own page returned an error and could not be read, so its terms are not confirmed; no attribution wording is recorded. Version 2.3 (13 Feb 2026). Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    }
+  ]
+}

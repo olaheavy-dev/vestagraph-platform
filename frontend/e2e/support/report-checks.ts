@@ -27,9 +27,18 @@ export async function reportDarkTwin(page: Page) {
         '[data-report-problem] button[aria-label^="Report a problem with"]',
     );
     await checkDetail(page, "the link");
+    // The fact reported here, marked so the check reads only its own answer: an earlier keyboard step may already have reported
+    // another fact in the same detail, whose thanks line is still showing (B2-2's make check, 8 Dec 2026).
+    await links
+        .nth(1)
+        .evaluate((link) =>
+            link.closest("[data-report-problem]")?.setAttribute("data-twin-report", ""),
+        );
+    const reported = detail.locator("[data-twin-report]");
+    await expect(reported).toHaveCount(1);
     await links.nth(1).click();
     await checkDetail(page, "the choices");
-    await detail.getByRole("button", { name: "Wrong", exact: true }).click();
-    await expect(detail.getByText(THANKS)).toBeVisible();
+    await reported.getByRole("button", { name: "Wrong", exact: true }).click();
+    await expect(reported.getByText(THANKS)).toBeVisible();
     await checkDetail(page, "the answer");
 }

@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vestagraph.invalid/schema/source-register.schema.json",
+  "title": "Source licence register (reference/source-register.json)",
+  "description": "One record per data source (DA-05, decisions 0061 and 0070). The pipeline refuses to make a source live unless its record is cleared; only the founder sets a record to cleared (0061), so a cleared record must carry the decision that cleared it, with the founder's words. Licence names, attribution lines and publisher pages are copied from docs/references/data-sources.md and the research it cites, never written fresh (rule 1). A null means the record does not say: it is never read as a favourable value (rule 7).",
+  "type": "object",
+  "required": ["sources"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sourceRecord"
+      }
+    }
+  },
+  "$defs": {
+    "isoDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "nullableText": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "licence": {
+      "type": "object",
+      "description": "The licence as the research records it. name is null only while no licence has been recorded; url is null where the record names no page for the licence text.",
+      "required": ["name", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "url": {
+          "$ref": "#/$defs/nullableText"
+        }
+      }
+    },
+    "statusDecision": {
+      "type": "object",
+      "description": "The decision that set the status, and the founder's words. For an open record with a condition (decision 0070, cleared on condition) it says what the agent must still find.",
+      "required": ["decision", "register", "date", "founderWords"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "register": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}-[0-9]{2}$"
+        },
+        "date": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "founderWords": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "licenceEvidence": {
+      "type": "object",
+      "description": "What the agent found on the publisher's own page or file: its address, the date read and the quoted licence line. Recorded only when read; null until then. A source cleared on condition (decision 0070, statusDecision.condition) cannot be cleared without it.",
+      "required": ["publisherUrl", "dateRead", "quotedLicenceLine"],
+      "additionalProperties": false,
+      "properties": {
+        "publisherUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dateRead": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "quotedLicenceLine": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "tableField": {
+      "type": "object",
+      "description": "A field of a Frictionless Table Schema (https://datapackage.org/standard/table-schema/), our own subset. A pattern is written in the subset that XML Schema and PostgreSQL's POSIX expressions share and never contains the anchors ^ or $, because run_checks wraps each pattern as '^(?:' || pattern || ')$'.",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": ["string", "integer", "number", "boolean", "date", "datetime", "year"]
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required": {
+              "type": "boolean"
+            },
+            "enum": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": ["string", "number", "boolean"]
+              }
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "pattern": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^^$]*$"
+            }
+          }
+        }
+      }
+    },
+    "sourceRecord": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "publisher",
+        "sourceUrl",
+        "licence",
+        "licenceReadOn",
+        "attribution",
+        "restrictions",
+        "personalData",
+        "status",
+        "statusDecision",
+        "licenceEvidence",
+        "recordTopics",
+        "featureSwitch",
+        "cadence",
+        "allowedAge",
+        "bigSource",
+        "emptyIsValid",
+        "rowChangeLimit",
+        "tableSchema",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,40}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceUrl": {
+          "$ref": "#/$defs/nullableText",
+          "description": "The publisher's page, as the research records it. null where the research recorded no address; it is then found and recorded before the first live load (decision 0070)."
+        },
+        "licence": {
+          "$ref": "#/$defs/licence"
+        },
+        "licenceReadOn": {
+          "description": "The date the research read the licence on the publisher's page (the date the record was copied from). null where the record gives none. Before a source's first live load the agent reads the page again (decision 0070).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/isoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "$ref": "#/$defs/nullableText",
+          "description": "The attribution text exactly as recorded. null where none is recorded; notes then say what is still to confirm."
+        },
+        "restrictions": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "personalData": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": ["cleared", "open", "blocked"]
+        },
+        "statusDecision": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/statusDecision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "licenceEvidence": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/licenceEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recordTopics": {
+          "type": "array",
+          "description": "The record topics of data/record-sources.json that this source supplies (each topic belongs to exactly one record). Empty for a source that feeds a map layer, a lookup or a derived table rather than a record topic.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          }
+        },
+        "featureSwitch": {
+          "type": "string",
+          "description": "This source's own feature switch, named source:<id> and unique per source (DA-40, founder, 8 Dec 2026): a source that is not cleared switches off only its own facts, and the rest of its topic still shows, with those facts reading Not known right now. No switch code exists yet; the name is the label the pipeline will use. Uniqueness across records is checked by the fixture tests.",
+          "pattern": "^source:[a-z][a-z0-9-]{1,40}$"
+        },
+        "cadence": {
+          "enum": [
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly",
+            "twice-yearly",
+            "yearly",
+            "five-yearly",
+            "irregular",
+            "unknown"
+          ],
+          "description": "The publisher's update rate as the repository's research records it. irregular: the publisher states no schedule (for example asNeeded). unknown: the research records no rate; it is read from the publisher's page at the source's adapter ticket."
+        },
+        "allowedAge": {
+          "type": "string",
+          "description": "How long may pass since the pipeline last confirmed the source before it is late (ISO 8601 duration). Follows the cadence (founder's decision of 8 Dec 2026, DA-40): daily P3D, weekly P10D, monthly P45D, quarterly P120D, twice-yearly P240D, yearly P400D, five-yearly P2000D; irregular and unknown P400D until the rate is read from the publisher's page.",
+          "pattern": "^P(?=[0-9])([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?$"
+        },
+        "bigSource": {
+          "type": "boolean"
+        },
+        "emptyIsValid": {
+          "type": "boolean"
+        },
+        "rowChangeLimit": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "tableSchema": {
+          "description": "The Frictionless Table Schema subset the checks read. null until the source's adapter is built, which writes it.",
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["fields"],
+              "additionalProperties": false,
+              "properties": {
+                "fields": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/tableField"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "enum": ["cleared", "blocked"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "statusDecision": {
+            "$ref": "#/$defs/statusDecision"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "cleared"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "licence": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "cleared"
+              },
+              "statusDecision": {
+                "type": "object",
+                "required": ["condition"]
+              }
+            },
+            "required": ["status", "statusDecision"]
+          },
+          "then": {
+            "properties": {
+              "licenceEvidence": {
+                "$ref": "#/$defs/licenceEvidence"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
