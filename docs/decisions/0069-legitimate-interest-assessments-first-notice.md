@@ -1,7 +1,7 @@
 # 0069: Legitimate-interest assessments for the first Privacy notice
 
 **ID:** SE-14 (with SE-02, SE-10, SE-13, BE-50, FE-105)  
-**Status:** Proposed until the founder merges and accepts it (a privacy rule table, on the founder-only merge list)  
+**Status:** Accepted (founder, 8 Dec 2026, prompt window: "Accept it (Recommended)", after merging the privacy notice: "merge #501 and #498"; merged as #498)  
 **Date:** 2026-12-05  
 **Stage:** 5b (batch 1, WW-33)  
 **Applies, without changing:** [0063](0063-pilot-privacy-and-anonymous-chat-first.md) point 9 ("legitimate interests as the lawful basis for every processing of personal data in the pilot (with a written assessment for each)") and its design's §5 table; [0014](0014-privacy-and-data-protection.md); [0060](0060-pilot-foundation-hosting-and-database.md) (Cloudflare's own logs); [0068](0068-shared-server-on-digitalocean-london.md).  
