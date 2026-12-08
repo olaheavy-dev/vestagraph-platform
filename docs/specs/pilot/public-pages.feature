@@ -8,12 +8,13 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
   Boards: on the canvas page "Pilot · public area check", section "Pilot 9 · Public pages" (design canvas version 437, version id 1795257784-6087; the four Privacy boards redrawn on 21 Nov 2026 for the anonymous chat: the other boards were last drawn at version 425): HowItWorks (desktop, 1440 wide) and HowItWorksPhone (390), Privacy and PrivacyPhone, Accessibility and AccessibilityPhone, each with a Dark twin. Every string below that is not a quote from a record is the agent's proposed wording. The Landing boards (Landing, LandingDark, LandingPhone, LandingPhoneDark) draw LAND-25 and LAND-26: the footer reads "How it works", "About the data", "Privacy notice", "Accessibility" and "Use in ChatGPT or Claude" (HOWTO-31), and the How it works section ends with the link "More on how it works". Each placeholder is drawn in one style, a dashed, hatched slate box with its label inside it, above the exact text: 'Placeholder · <what it covers>' (a 'Draft' label for PRIV-11's draft line; founder W6-2 and W6-3, 30 Nov 2026); where a scenario lists several placeholders in one sentence, the board draws one box for the group, labelled with what it covers. No illustration is drawn (HOW-11 allows at most one).
   Launch blocker (design `docs/superpowers/specs/2026-11-21-anonymous-chat-design.md`, section 5; decisions 0063, 0064, 0065; register lines SE-10, SE-11): the chat does not go public until the Privacy notice states every fact in PRIV-04, PRIV-08, PRIV-13, PRIV-14, PRIV-20 and PRIV-21 (the controller, the purposes and lawful basis, the transfer to the US and its safeguard, the keeping periods, withdrawing consent, the right to complain to the ICO). PRIV-04 is the one scenario that names the controller (0065). Check PRIV-14's complaint wording against current law before launch: legislation.gov.uk's Article 13(2)(d) now reads "the Commission under section 165 of the 2018 Act" (the Data (Use and Access) Act 2025 may rename the ICO); unverified.
   Wording status: the agent's proposed wording, for the founder's copy review before build. The facts on each page are quoted from their records (listed per scenario); the words around them are proposed. Two kinds of text are fixed by the founder's decision SE-07 and are never rewritten: the legal-part placeholder "To be written before launch (SE-02)" and the contact placeholder "Contact details to be added before launch". Accessibility's results placeholder "To be completed after testing, before launch" is from the design (section 7).
-  Rule 1 and SE-07: no legal position is stated that no record decides. The controller, the lawful basis, the keeping periods, the rights, withdrawing consent and the right to complain are stated only where 0063, 0064 or 0065 decide them (PRIV-04, PRIV-13, PRIV-14, PRIV-20, PRIV-21); everything else stays a placeholder. A placeholder is shown plainly as a placeholder, never styled as finished text. Rule 4 and 0054: no page calls an area, council or home "verified", "safe" or "approved", and none gives a score, rating or verdict.
-  Facts decided on 21 Nov 2026 for the anonymous chat (0063, 0064, 0065), no longer placeholders: who the controller is and how to contact them (PRIV-04); the lawful basis and purposes for the chat (PRIV-20); the AI provider and the keeping periods (PRIV-13, PRIV-21); the bot check (ALTCHA, PRIV-08); the rights, withdrawing consent and the right to complain (PRIV-14). Sign-in, accounts, saved areas and chat history wait until later (0063 point 2), so no sign-in cookie is in the pilot. Facts still undecided, shown as placeholders and not invented: the lawful basis for the other kinds of processing (0057 only proposes legitimate interests for ChatGPT call fields); the legal retention wording around the periods that are decided elsewhere (FE-74's 90 days, 0057's totals with no end date, SE-08 and SE-09's 12 months); hosting and security (PRIV-19); the accessibility test method, date and results.
+  Rule 1 and SE-07: no legal position is stated that no record decides. The controller, the lawful basis, the keeping periods, the rights, withdrawing consent and the right to complain are stated only where 0063, 0064, 0065 or 0069 decide them (PRIV-04, PRIV-13, PRIV-14, PRIV-19, PRIV-20, PRIV-21, PRIV-22 to PRIV-25); everything else stays a placeholder or is left out until its feature opens (SE-13; as of 5 Dec 2026 the one placeholder left is the mail service, PRIV-24). A placeholder is shown plainly as a placeholder, never styled as finished text. Rule 4 and 0054: no page calls an area, council or home "verified", "safe" or "approved", and none gives a score, rating or verdict.
+  Facts decided on 5 Dec 2026 (SE-13, decision 0069): the Privacy notice covers only what is live after batch 1: Who we are, What we collect and what we never collect, Checking an area (PRIV-22), Remembering things on your device (PRIV-06, from 6 Dec 2026, when Recent postcodes merged), Rate limits, Hosting and security (PRIV-19), Your rights and Contact (PRIV-24). The legitimate-interest assessments are decision 0069; the purpose, lawful basis and keeping period of each live section are stated in the page (PRIV-23, PRIV-25). Report a problem's per-IP limit (BE-50) was decided differently on 6 Dec 2026 (#484, "Free: existing rule + bot check (Recommended)"): the existing Cloudflare rule is the only limit that is live, and Report a problem's bot check and cap are not live yet (ticket C2), so the notice does not describe them; C2's pull request adds Report a problem's sections. Each later feature's pull request adds its own section and brings its kept-for-later scenarios back into the run lists (SE-13). The mail service behind privacy@vestagraph.co.uk is not set up (SE-13), so one placeholder remains (PRIV-24).
+  Facts decided on 21 Nov 2026 for the anonymous chat (0063, 0064, 0065), no longer placeholders: who the controller is and how to contact them (PRIV-04); the lawful basis and purposes for the chat (PRIV-20); the AI provider and the keeping periods (PRIV-13, PRIV-21); the bot check (ALTCHA, PRIV-08); the rights, withdrawing consent and the right to complain (PRIV-14). Sign-in, accounts, saved areas and chat history wait until later (0063 point 2), so no sign-in cookie is in the pilot. Facts still undecided, shown as placeholders and not invented: the lawful basis for the other kinds of processing (0057 only proposes legitimate interests for ChatGPT call fields); the legal retention wording around the periods that are decided elsewhere (FE-74's 90 days, 0057's totals with no end date, SE-08 and SE-09's 12 months); the accessibility test method, date and results.
 
   Board-to-scenario map (each board has a Dark twin showing the same wording; HOW-14, PRIV-17, A11Y-09):
     HowItWorks (desktop) and HowItWorksPhone: header and sections -> HOW-01 to HOW-11; links -> HOW-04, HOW-08, HOW-09, HOW-12; layout -> HOW-13
-    Privacy and PrivacyPhone: header and the placeholder style -> PRIV-01, PRIV-02, PRIV-03; each section -> PRIV-04 to PRIV-14, PRIV-18, PRIV-19, PRIV-20, PRIV-21; links -> PRIV-15; layout, keyboard -> PRIV-16
+    Privacy and PrivacyPhone: header and the placeholder style -> PRIV-01, PRIV-02, PRIV-03; each section -> PRIV-04 to PRIV-14, PRIV-18, PRIV-19, PRIV-20, PRIV-21, PRIV-22 to PRIV-25; links -> PRIV-15; layout, keyboard -> PRIV-16. The boards still draw 14 sections; the page shows only the live ones (SE-13, design call 10), so the boards are not redrawn and the scenarios decide
     Accessibility and AccessibilityPhone: A11Y-01 to A11Y-08
     Landing footer and "How it works" link -> LAND-25, LAND-26
 
@@ -21,7 +22,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     loading, empty, ambiguous match, not covered, not found, stale, source failed, offline: not applicable (three static pages that hold no search and no stored data; they are part of the site)
     placeholder sections (Privacy) -> PRIV-02, PRIV-03, PRIV-14
     untested (Accessibility) -> A11Y-02, A11Y-03, A11Y-04
-    privacy: PRIV-04 to PRIV-13, PRIV-18, PRIV-20, PRIV-21
+    privacy: PRIV-04 to PRIV-13, PRIV-18, PRIV-20, PRIV-21, PRIV-22 to PRIV-25
     accessibility of the pages themselves: HOW-13, PRIV-16, A11Y-08, A11Y-09
 
   # ---- How it works (design section 5) ----
@@ -136,19 +137,20 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then the page "/privacy" opens with the heading "Privacy notice"
     And a line under it says the notice is unfinished and that the parts marked "To be written before launch (SE-02)" are not yet written (proposed wording)
 
+  # Changed 5 Dec 2026 (SE-13): only what is live. "Remembering things on your device" (PRIV-06) joined after "Checking an area" on 6 Dec 2026, when Recent postcodes (RECENT-01 to RECENT-14) merged (C1, #495); "Report a problem counts" (PRIV-07) and "The bot check" (PRIV-08) join before "Rate limits" when Report a problem (BE-50) is live; "Links to other sites" (PRIV-10) joined after "Rate limits" on 6 Dec 2026, when the result's "Open in Google Maps" link (B2, #497) put the postcode in Google's address. Each of those pull requests changes this list.
   @ui
-  Scenario: PRIV-02 the sections are in the design's order (with "Hosting and security", PRIV-19, added after "The chat"; section renamed from "Signed-in accounts and chat" on 21 Nov 2026, 0063)
+  Scenario: PRIV-02 the sections are those of what is live (SE-13), in this order, with "Hosting and security" (PRIV-19) after "Links to other sites"
     Given the user has opened "Privacy notice"
     When the user reads the page from the top
-    Then the section headings are, in this order: "Who we are", "What we collect and what we never collect", "Remembering things on your device", "Report a problem counts", "The bot check", "Rate limits", "Links to other sites", "Maps", "Using Vestagraph in ChatGPT or Claude", "Energy certificate numbers", "The chat", "Hosting and security", "Your rights" and "Contact"
+    Then the section headings are, in this order: "Who we are", "What we collect and what we never collect", "Checking an area", "Remembering things on your device", "Rate limits", "Links to other sites", "Hosting and security", "Your rights" and "Contact"
     And the headings are proposed wording; the topics and their order are the design's
 
   # SE-07: "The page never shows a placeholder as finished text."
   @ui
-  Scenario: PRIV-03 every legal part reads exactly "To be written before launch (SE-02)", shown plainly as a placeholder
+  Scenario: PRIV-03 the one legal part not yet written reads exactly "To be written before launch (SE-02)", shown plainly as a placeholder
     Given the user has opened "Privacy notice"
     When the user looks for the controller details, the lawful basis, the retention wording and the rights wording
-    Then each of them reads exactly "To be written before launch (SE-02)", except that the decided periods quoted in their own sections (PRIV-06, PRIV-07, PRIV-11, PRIV-13) stay as quoted, and only the legal wording around them is the placeholder (so each of PRIV-06, PRIV-07 and PRIV-11 also carries a placeholder for its lawful basis, retention wording or consent position); the parts written on 21 Nov 2026 are not placeholders: the controller (PRIV-04), the bot check (PRIV-08), the chat (PRIV-13, PRIV-20, PRIV-21) and the rights and contact (PRIV-14); the other still-undecided parts, such as "Hosting and security" (PRIV-19), stay placeholders
+    Then each of them reads exactly "To be written before launch (SE-02)", except that every part written on 21 Nov 2026 and 5 Dec 2026 is not a placeholder: the controller (PRIV-04), what we collect (PRIV-05), the area check (PRIV-22), rate limits (PRIV-09), hosting and security (PRIV-19), the device storage (PRIV-06), the rights and the right to complain (PRIV-14), and the lawful basis and keeping period of each live section (PRIV-23, PRIV-25); the one part still a placeholder is the mail service that receives privacy@ email, in "Contact" (PRIV-24), and every other section has none
     And each is shown in a visibly different style from finished text (a labelled box, not body text) and is never worded as if it were final, and no legal position is stated anywhere that no record decides (rule 1)
 
   # Design section 5 and decision 0065 (21 Nov 2026): UK GDPR Article 13(1)(a) requires "the identity and the contact details of the controller". The founder chose to write their name in the notice (an exception to rule 5, 0065). The name is written here and nowhere else in this file.
@@ -162,37 +164,39 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And it names no company and no postal address (none is decided)
 
   # 0014 (starting position; keep nothing about anonymous visitors), 0053 (limits in the request body only, never logged, never stored), 0014's logs rule.
+  # Changed 5 Dec 2026 (SE-13): the priorities and City Explorer sentences return with those features (SE-13); the anonymous-counts clause returns when a count is built (FE-05; none is built in batch 1).
   @ui
   Scenario: PRIV-05 "What we collect and what we never collect" quotes the decided facts
     Given the user has opened "Privacy notice"
     When the user reads "What we collect and what we never collect"
-    Then it says that what you type, a postcode or a place name, is only used to show your result, and that it travels in the part of the link after the "#" or in the body of a request, never in a query string or an address that reaches a log (0014 for the search; the pilot design 2026-11-13 and the pilot design batch, section 6, for the "#" and the body)
-    And it says searches are not kept against you, and we keep only anonymous counts, for example the number of checks per day (0014)
-    And it says the limits you set in priorities are sent in the body of a request to work out the comparison, are not kept and are not logged (0053)
-    And it names the City Explorer inputs: the place name or postcode you type, your budget, the council tax band you pick, and the deposit, mortgage rate and term in the rent or buy section; it says none of them is stored or written to a server, application, hosting or tracing log, that analytics never records a form field, and that the amounts travel only in the request body, never in the address or its query string, and are not in a share link or a printout (CITY-101, CITY-59, CITY-103; 0055)
-    And it says IP addresses are dropped or anonymised before logs are written (0014)
-    And the lawful basis and the retention wording each read exactly "To be written before launch (SE-02)"
+    Then it says that the postcode you type is only used to show your result, and that it travels in the part of the link after the "#" or in the body of a request, never in a query string or an address that reaches a log (0014 for the search; the pilot design 2026-11-13 and the pilot design batch, section 6, for the "#" and the body; place search is not built, so no place name is mentioned, SE-13)
+    And it says searches are not kept against you (0014)
+    And it says that when you visit, Cloudflare and our server receive your IP address and browser details, and points to "Hosting and security" (0069 assessment 1)
+    And it says IP addresses are dropped or anonymised before our own logs are written (0014; 0046 note: our server, Caddy and application logs), so Cloudflare's own records are not claimed to be covered
+    And it points to "Checking an area", "Rate limits" and "Hosting and security" for why, on what basis and for how long (PRIV-22), with no placeholder
 
-  # SE-08 and SE-09: Recent postcodes and remembered priority limits at most 12 months; the councils' setting is the same (CITY2-46, CITY2-54). 0014 and 0053: off by default, PECR consent. Theme and text size are stored nowhere (FE-23, DISP-05).
+  # SE-08 (at most 12 months), 0014 and the landing-extras design (storing a list on the device needs consent under PECR; turning the setting on is the consent), RECENT-01 to RECENT-14, C1 (#495). Changed 6 Dec 2026 (SE-13): only the one live choice, "Remember postcodes on this device"; "Remember councils on this device" (CITY2-46, CITY2-54) and "Remember these on this device" (SE-09, PRIO-15, PRIO-19) return with their features. Theme and text size are stored nowhere (FE-23, DISP-05). No UK GDPR lawful basis is stated for the list: it stays in the browser and nothing reaches us, and no record decides one (rule 1).
   @ui
-  Scenario: PRIV-06 "Remembering things on your device" names its three "remember on this device" choices, kept only in your browser
+  Scenario: PRIV-06 "Remembering things on your device" names its one choice, "Remember postcodes on this device", kept only in your browser
     Given the user has opened "Privacy notice"
     When the user reads "Remembering things on your device"
-    Then it names "Remember postcodes on this device", "Remember councils on this device" and "Remember these on this device" (the limits you set in priorities), each off until you turn it on, each its own choice (0014; 0053; PRIO-15, PRIO-19)
-    And it says the lists of postcodes and councils are kept only in your browser and are never sent to us, that remembered limits are also kept only in your browser and are sent only when you check, to work out the comparison, and are never stored or logged by us (0053; PRIO-17, PRIO-20), that you can clear or turn off a list at any time, and that an entry is kept at most 12 months, older entries being dropped automatically (SE-08 for postcodes, CITY2-54 for councils, SE-09 for limits, PRIO-20)
-    And the lawful basis and the consent position (PECR) read exactly "To be written before launch (SE-02)" (0014 leaves the PECR check to decide)
-    And it names no other thing stored on your device, because theme and text size are stored nowhere (FE-23, DISP-05) and the sign-in session cookies are a separate section (PRIV-13)
+    Then it names "Remember postcodes on this device", which is off until you press "Turn on", and says nothing is stored before then (RECENT-01, RECENT-02; 0014)
+    And it says that when it is on your browser keeps the last 5 postcodes you check, each with the date you checked it, in this browser's storage, that they are never sent to us, and that anyone using this device can see them (RECENT-05, RECENT-11; the consent text of RECENT-02)
+    And it says an entry is kept at most 12 months and older entries are dropped automatically, that "Clear" deletes the list and leaves the setting on, and that "Turn off" deletes the list and the setting (SE-08; RECENT-08, RECENT-09, RECENT-14)
+    And it says why and on what basis: to let you open a postcode again without typing it, and that storing the list on your device needs your consent under the Privacy and Electronic Communications Regulations (PECR), which pressing "Turn on" gives and "Turn off" withdraws (0014; the landing-extras design)
+    And it names no other thing stored on your device: no cookie, and no choice for councils or priorities (those return with their features, SE-13)
 
   # FE-74: the reasons, the shapes and internal only; the never-stored list and the 90 days are the pilot design 2026-11-13 goal 7, the pilot design batch section 4 and REPORT-26, REPORT-28.
+  # Kept for when Report a problem opens (SE-13): ticket C's pull request (BE-50) adds the section and brings the scenario back into the run lists, with these changed lines from 0069 assessment 3: counts in the API's memory, lost on a restart, until the database exists, then 90 days; not personal data once counted, receiving the report on legitimate interests; no per-IP limit described (#484, decided 6 Dec 2026: only the existing Cloudflare rule).
   @ui
   Scenario: PRIV-07 "Report a problem counts" says what is counted, for how long, and that nothing identifies you
     Given the user has opened "Privacy notice"
     When the user reads "Report a problem counts"
     Then it says a report is counted per day, with the source, the topic or the figure, the area or the fact's public record ID and the reason ("Wrong", "Out of date" or "Missing something"), and there is no free text (FE-74)
-    And it says the postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored, that the counts are kept 90 days (the pilot design batch, section 4; REPORT-26, REPORT-28), and that they are used only by us to see what needs checking and are never published (FE-74)
-    And the lawful basis and the retention wording around the 90 days read exactly "To be written before launch (SE-02)"
+    And it says the postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored, that the counts are kept in the server's memory and are lost when it restarts until our database exists and then kept 90 days (BE-50; REPORT-26, REPORT-28), and that they are used only by us to see what needs checking and are never published (FE-74)
+    And it says the counts are not personal data once counted, and that receiving the report is on legitimate interests (0069 assessment 3), with no placeholder
 
-  # 0063 point 4 and BE-42 (20 Nov 2026), FE-86 (21 Nov 2026): ALTCHA, self-hosted, runs on the chat's consent tap. Replaces the 2026-11-13 wording for the chat. Report a problem also sits behind the bot check (REPORT-13); ALTCHA is decided only for the chat, so the provider for Report a problem stays a placeholder unless a record decides it.
+  # 0063 point 4 and BE-42 (20 Nov 2026), FE-86 (21 Nov 2026): ALTCHA, self-hosted. Kept for when Report a problem opens (SE-13): ticket C's pull request adds the section (BE-42, BE-50: ALTCHA, checked on our own server, used proofs kept in memory until they expire). "Sets no cookies and stores nothing on your device" is written only after the builder confirms it for the npm altcha widget at the pinned version (0063). The chat's sentences return with the chat.
   @ui
   Scenario: PRIV-08 "The bot check" says ALTCHA runs on the chat's consent tap, and names the bot check for Report a problem
     Given the user has opened "Privacy notice"
@@ -202,26 +206,28 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And it says that when you report a problem a bot check also runs (REPORT-13), and its provider reads exactly "To be written before launch (SE-02)" unless a record decides it
     And the retention wording, if the check keeps anything beyond used proofs until they expire (BE-42), reads exactly "To be written before launch (SE-02)"
 
-  # DA-35, 0056 and 0014: an IP address held briefly in memory, never logged.
+  # Changed 5 Dec 2026 (SE-13, BE-50, #484): only Cloudflare's existing edge limit is live. Report a problem's own protections (the bot check and its cap) are not live yet (ticket C2; founder, 6 Dec 2026, #484: "Free: existing rule + bot check (Recommended)") and are described by C2's pull request, not here. The website's anonymised client key (0056), the energy lookup's limit (DA-35) and ChatGPT's caps (0057) return with those features.
   @ui
-  Scenario: PRIV-09 "Rate limits" says requests are counted per anonymised client and the energy certificate lookup by IP address, in memory, never logged
+  Scenario: PRIV-09 "Rate limits" says Cloudflare limits requests to our API by IP address at its edge, and that we keep no count ourselves
     Given the user has opened "Privacy notice"
     When the user reads "Rate limits"
-    Then it says that to stop one visitor copying the whole dataset, we count requests to the website per anonymised client key, kept briefly and never written to a log (0056; the pilot design 2026-11-13, Abuse line), and that the energy certificate lookup is counted by IP address, held in memory only (DA-35; 0014)
-    And it says calls from ChatGPT or Claude are limited by an overall cap and a cap for each app, not for each person (0057, 0051)
-    And it says an IP address can be personal data, and the lawful basis reads exactly "To be written before launch (SE-02)"
+    Then it says Cloudflare limits how many requests one IP address can send to our API, 60 requests in 10 seconds, that these are starting values and may change (infrastructure repository wiki/vestagraph-deployment.md, cloudflare_ruleset.rate_limit, as the design cites it; 0069 assessment 1)
+    And it says an IP address can be personal data (0014)
+    And it says why and on what basis (to block abuse and keep the site available and secure; legitimate interests, 0069 assessment 1) and for how long (we keep no count ourselves; Cloudflare's own records are in "Hosting and security"), with no placeholder
+    And it describes no limit for the chat, ChatGPT or Claude, the energy certificate lookup or Report a problem (SE-13)
 
-  # FE-11: each outbound link names its destination and says when it carries the postcode; nothing is sent until the click.
+  # FE-11, AREA-18, B2 (#497): written 6 Dec 2026 from the code: frontend/src/lib/area/fixed-links.ts (FIXED_LINKS.googleMaps puts the encoded postcode in Google's "search" address) and frontend/src/components/area/OutboundLink.tsx (target="_blank", rel="noopener noreferrer"), checked against every link on the result (OutboundLinks, TopicRow, NotYetCovered, HowWeGotThis, CheckThisRow): all other links are fixed addresses with no postcode (GOV.UK, Ofcom, UKradon, council planning). There is no satellite link (design, agent's call 9), so none is described. The plan's Task 2.1(a) is "yes": one link carries the postcode.
   @ui
-  Scenario: PRIV-10 "Links to other sites" says which links carry the postcode and that nothing is sent until you click
+  Scenario: PRIV-10 "Links to other sites" says which link carries the postcode, that nothing is sent until you choose it, and that no referrer goes
     Given the user has opened "Privacy notice"
     When the user reads "Links to other sites"
-    Then it says some links in an area check carry the postcode to another site, that each link says so before you click, and that nothing is sent until you click (FE-11; 0014)
-    And it names the sites that receive the postcode when a link is clicked, as the area check's links do (AREA-18), including Google Maps and its satellite view, "Google will see this postcode" (FE-11), and the page does not say "for example", as if Google were the only one
-    And the full list of sites that receive the postcode is a placeholder reading "To be written before launch (SE-02)" until the build fixes which links carry the postcode (FE-11 lets any site that accepts it)
-    And it says the links open with no referrer (`rel="noreferrer"`) and never pass through our logs
+    Then it says one link on a result carries the postcode to another site, "Open in Google Maps", that Google will see this postcode, and that nothing is sent until you choose the link (FE-11, AREA-18; FIXED_LINKS.googleMaps)
+    And it says the other links on a result, such as those to GOV.UK, Ofcom and UKradon, open another site and carry no postcode, and that site sees your visit once you follow the link
+    And it says every link opens in a new tab with no referrer, that the other site's own privacy notice applies to what it receives, and that the links never pass through our logs (OutboundLink.tsx; 0014)
+    And it links "About the data" (PRIV-15) and names no satellite link, because none is built
 
   # 0056 decision 2 and 0057: the host's own terms; what hosts send; anonymous totals; the record is Proposed.
+  # Kept for when the ChatGPT and Claude connection (0056, 0057) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
   @ui
   Scenario: PRIV-11 "Using Vestagraph in ChatGPT or Claude" says the host's terms apply and what we keep
     Given the user has opened "Privacy notice"
@@ -233,6 +239,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And the lawful basis and the retention wording around the totals read exactly "To be written before launch (SE-02)" (0057 only proposes legitimate interests and chooses none)
 
   # DA-09: never logged; open building fields only; the design says never stored. DA-35: the lookup limit is keyed by IP address, not by the certificate number.
+  # Kept for when the energy certificate page (DA-09) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
   @ui
   Scenario: PRIV-12 "Energy certificate numbers" says the number is never stored or logged
     Given the user has opened "Privacy notice"
@@ -243,6 +250,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And the lawful basis reads exactly "To be written before launch (SE-02)"
 
   # 0063 (20 Nov 2026; sign-in waits until later, point 2), 0064 (20 Nov 2026: provider, 14 days, Neon, LangSmith EU) and the design's section 5. Replaces 0058's account, 12-month, 24-month and 30-day wording, which no longer applies in the pilot.
+  # Kept for when the chat (0063, 0064) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
   @ui
   Scenario: PRIV-13 "The chat" says there is no sign-in, who handles your messages, where and for how long
     Given the user has opened "Privacy notice"
@@ -256,23 +264,27 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And it says the chat sets no cookies and stores nothing on your device (0063)
     And it says the AI model that writes chat answers may not use your chats for training (0064 point 3, "No training on our content")
 
-  # Design sections 5 and 7: Article 7(3) and 13(2)(c) (withdrawing consent), 13(2)(d) (the right to complain), UK GDPR Article 11(2) (acting when the trace can be found). Source: https://www.legislation.gov.uk/eur/2016/679/article/13, read 21 Nov 2026. The other rights (access, deletion, objection) wait for SE-02.
+  # Design sections 5 and 7 (21 Nov 2026), changed 5 Dec 2026 (SE-13, 0069) and 6 Dec 2026 (review): the other rights are written; the kept-chat sentence returns with the chat (PRIV-13); withdrawing consent to Recent postcodes (turning the setting off) is written since 6 Dec 2026. Read on legislation.gov.uk on 6 Dec 2026: UK GDPR Article 13(2)(b), "the existence of the right to request from the controller access to and rectification or erasure of personal data or restriction of processing concerning the data subject or to object to processing as well as the right to data portability" (portability does not arise, 0063 design section 7); Article 21(4), "the right referred to in paragraphs 1 and 2 shall be explicitly brought to the attention of the data subject and shall be presented clearly and separately from any other information"; Article 12(3), information on action taken is given "without undue delay and in any event before the end of the applicable time period" (Article 12A, whose page could not be read on 6 Dec 2026, so the extension is worded only as "the law may let us take longer"; one month: 0063 design section 7, the ICO subject access guide). UK GDPR Article 11(2): https://www.legislation.gov.uk/eur/2016/679/article/11.
   @ui
-  Scenario: PRIV-14 "Your rights" and "Contact" give privacy@vestagraph.co.uk, withdrawing consent and the ICO
+  Scenario: PRIV-14 "Your rights" and "Contact" give privacy@vestagraph.co.uk, the rights, a month to answer, the right to object on its own and the ICO
     Given the user has opened "Privacy notice"
     When the user reads "Your rights" and "Contact"
     Then "Contact" gives privacy@vestagraph.co.uk, the same contact as "Who we are" (PRIV-04)
-    And "Your rights" says you can withdraw your consent at any time: stop using the chat, and email privacy@vestagraph.co.uk to have kept words deleted
-    And it says we find a kept chat case by case: if you give enough to find it, we act on it (UK GDPR Article 11(2); 0063 point 5)
+    And "Your rights" says you can ask for a copy of the data we hold about you, to have it corrected or erased, or to have its use restricted, and that we answer without undue delay and at the latest within one month, and that the law may let us take longer for a complex request, and we would tell you (Article 13(2)(b); Article 12(3); 0069, rights that follow; 0063 design section 7)
+    And the right to object is in a paragraph of its own, led by "Your right to object.", apart from the other rights, saying you can object because we use your data on legitimate interests, and that we stop unless we can show compelling legitimate grounds that override your interests, rights and freedoms, or the use is for legal claims (Article 21(4); 0069, rights that follow, quoting the ICO's right to object guidance)
+    And it says we hold almost nothing that identifies you, so we act on a request when you give enough to find your data (UK GDPR Article 11(2); 0063 point 5)
+    And it says we do not use your data for profiling (0069 assessment 1: "Nothing is used for adverts, profiling or sale")
     And it says you have the right to complain to the ICO and links "the ICO's complaint page" to https://ico.org.uk/make-a-complaint/ (founder copy review, 30 Nov 2026: "\"the ICO's complaint page\" (Recommended)")
-    And the other rights wording, such as access, deletion and objection, reads exactly "To be written before launch (SE-02)" until it is written
+    And it says you can withdraw your consent to "Remember postcodes on this device" at any time by pressing "Turn off", which deletes the list (PECR, 0014; RECENT-09)
+    And it has no placeholder for the other rights
 
   @ui
   Scenario: PRIV-15 the page links back and to the related pages
     Given the user has opened "Privacy notice"
     When the user chooses "← Back to Vestagraph"
     Then the landing page opens
-    And the sections on ChatGPT or Claude and on links to other sites link "Use in ChatGPT or Claude" (HOWTO-16, HOWTO-17) and "About the data", and "Privacy notice" is in the footer of every page
+    # Changed 5 Dec 2026 (SE-13): the link to "Use in ChatGPT or Claude" (HOWTO-16, HOWTO-17) returns with its section; "About the data" (built, D3) is linked from "Links to other sites" (PRIV-10) since 6 Dec 2026.
+    And the section on links to other sites links "About the data", and "Privacy notice" is in the footer of every page (LAND-25)
 
   @ui
   Scenario: PRIV-16 the page works by keyboard, with 44 px targets, on a phone and on desktop
@@ -289,6 +301,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
 
   # Decision 0059 (DA-37): the basemap comes from OpenFreeMap's public servers. The section sits after "Links to other sites" (PRIV-02). Added after PRIV-17 so no ID moves.
   # Amended 29 Nov 2026 (FE-75 amended): the founder approved the new "larger screen … small screen" wording in a prompt window ("Approve the draft (Recommended)"); the rest is unchanged.
+  # Kept for when the map (0059, FE-75) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
   @ui
   Scenario: PRIV-18 "Maps" says each map view sends your IP address and the map area to OpenFreeMap
     Given the user has opened "Privacy notice"
@@ -299,14 +312,20 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And our own lawful basis and retention wording read exactly "To be written before launch (SE-02)" (0059: the policy and terms are read again before launch)
     And it says that if the map cannot load, the facts still show (MAP-27)
 
-  # Added after review (19 Nov 2026): 0014 says the notice covers what hosting and security services handle. Hosting (IN-02) was undecided then; 0060 (19 Nov 2026) chose Hetzner, Neon and a Cloudflare proxy (0067 and 0068, 23 Nov 2026: Neon in London, and a DigitalOcean server in London), and the wording is written with the privacy work (SE-02), so this stays a placeholder until then. Added after PRIV-18 so no ID moves.
+  # Added after review (19 Nov 2026): 0014 says the notice covers what hosting and security services handle. Written 5 Dec 2026 (SE-13, 0069 assessment 1) from 0046's note, 0060, 0068 and the founder's infrastructure repository (wiki/vestagraph-deployment.md, decisions D4 and D9), as the design cites them. No Neon: it is not created yet (group B adds it). How long our logs are kept is stated by size, as the app's containers are set (deploy/compose.yml: json-file, 3 files of 10 MB); the Caddy container's own log has no size limit yet (infrastructure wiki, "Known drift"; fixed at the next planned Caddy recreate); the founder confirms both at the copy review and decides whether a period in days is set first. Added after PRIV-18 so no ID moves.
   @ui
-  Scenario: PRIV-19 "Hosting and security" is a placeholder, so the list of recipients does not read as complete
+  Scenario: PRIV-19 "Hosting and security" names the services that handle your IP address and browser details, what each keeps and where it sits
     Given the user has opened "Privacy notice"
-    When the user reads "Hosting and security", which sits after "The chat" (PRIV-02)
-    Then it reads exactly "To be written before launch (SE-02)", shown as a placeholder (PRIV-03), and names no host, security service or retention (the wording waits for SE-02)
+    When the user reads "Hosting and security", which sits after "Links to other sites" (PRIV-02)
+    Then it opens with a line that the services below take part when you visit, without saying each one handles your IP address, because the app never receives it, and it names Cloudflare as the proxy for every request: its own request analytics hold IP addresses and no postcodes for about 31 days and are never exported or copied by us; it is a US company, and its customer data processing agreement relies on the UK extension to the EU-US Data Privacy Framework and, for UK data otherwise, on the EU standard clauses with the ICO's UK Addendum (0046 note; 0060; 0069 assessment 1; Cloudflare customer DPA version 6.4)
+    And it names DigitalOcean as the runner of our server in London, a US company whose data processing agreement relies on the Data Privacy Framework's UK Extension, then a UK addendum, and that does not promise to keep data in London (0068)
+    And it names Caddy, the web server in front of the app, which keeps no access log for Vestagraph and removes the IP address, the requested address and the headers from its error entries (infrastructure decision D4)
+    And it says the app never receives the IP address, because Caddy removes it first, and that its logs hold no postcode and no IP address (infrastructure decision D9; 0014)
+    And it says why and on what basis (to deliver the pages and keep the site available and secure; legitimate interests, 0069 assessment 1) and for how long (Cloudflare about 31 days; our app containers' logs are overwritten by size, 3 files of 10 MB each; Caddy's own error log holds no address, web address or headers and has no size limit yet, infrastructure wiki "Known drift"), with no placeholder
+    And it names no Neon, no chat service and no service that is not live (SE-13)
 
   # Added 21 Nov 2026 (anonymous chat design, section 7; decisions 0063, 0064): Article 13(1)(c) and 13(2)(a). Added after PRIV-19 so no ID moves.
+  # Kept for when the chat (0063, 0064) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
   @ui
   Scenario: PRIV-20 the chat's purposes and lawful basis are stated for each processing
     Given the user has opened "Privacy notice"
@@ -315,12 +334,52 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     And it says anonymous daily counts are not personal data (0063 point 9)
     And no lawful basis is stated for a processing that no record decides (rule 1)
 
+  # Kept for when the chat (0063, 0064) opens (SE-13): not live in batch 1, so out of the e2e run lists; its wording is unchanged.
   @ui
   Scenario: PRIV-21 the chat's keeping periods are stated
     Given the user has opened "Privacy notice"
     When the user reads "The chat"
     Then it states each keeping period (Article 13(2)(a)): Anthropic deletes within 30 days and keeps flagged content up to 2 years; our Neon table keeps the words 14 days and Neon's history 7 days more; LangSmith keeps its traces, which have no words, 14 days (0064); the IP address is not kept (PRIV-13)
     And it names no period that no record decides (rule 1), and gives no keeping period for the chat's daily totals (none is decided); Report a problem's 90 days are PRIV-07's
+
+  # ---- Added 5 Dec 2026 (SE-13, decision 0069): what is live. Added after PRIV-21 so no ID moves. ----
+
+  # 0069 assessment 2; 0014; FE-105 (the sample postcodes send nothing); SHARE-04 and SHARE-05 (the shared link keeps the postcode after the "#").
+  @ui
+  Scenario: PRIV-22 "Checking an area" says where the postcode goes, that it is never stored or logged, and what a shared link carries
+    Given the user has opened "Privacy notice"
+    When the user reads "Checking an area"
+    Then it says the postcode you type travels after the "#" of the link and in the body of the request our server answers, is used only to give you the result, and is never stored or logged (0014; 0069 assessment 2)
+    And it says the sample postcodes (NB1 4XY, NB7 1RR and NB9 9ZZ) and "Try a sample" use data inside the page and send nothing (FE-105)
+    And it says that when you open or copy the address of a result, the postcode is after the "#", which your browser does not send to a server (SHARE-06: opening a link with the postcode after the "#" runs the search as if it were typed)
+    And it says you do not have to type a postcode, and can try the sample postcodes instead (Article 13(2)(e); FE-105); it states no statutory or contractual requirement, because no record decides one (listed for the founder)
+
+  # 0069 (the lawful basis of each live processing); 0063 point 9 and its design section 5.
+  @ui
+  Scenario: PRIV-23 each live section says why, and on what basis
+    Given the user has opened "Privacy notice"
+    When the user reads "Checking an area", "Rate limits", "Hosting and security" and "Contact"
+    Then each has a "Why, and on what basis." line naming its purpose and its lawful basis (Article 13(1)(c)): the area result you asked for, blocking abuse and keeping the site available and secure, and delivering the pages and keeping them secure are on legitimate interests (0069 assessments 2 and 1); answering a privacy request is on legal obligation (0063 point 9)
+    And no basis is stated that 0069 or 0063 does not decide (rule 1)
+
+  # SE-13 (mailbox: "Not set up yet"): the Contact section names the address; the mail service that receives it, and how long request emails are kept, are written when the founder sets the mailbox up.
+  @ui
+  Scenario: PRIV-24 "Contact" names privacy@vestagraph.co.uk and the mail service is still to be named
+    Given the user has opened "Privacy notice"
+    When the user reads "Contact"
+    Then it gives privacy@vestagraph.co.uk (PRIV-14)
+    And the sentence on the mail service that receives it and how long request emails are kept reads exactly "To be written before launch (SE-02)" in a box labelled "Placeholder · the mail service that receives privacy@ email and how long request emails are kept" (SE-13, PRIV-25)
+    And no other section of the notice has a placeholder (PRIV-03)
+
+  # Article 13(2)(a): the period for which data is stored. As PRIV-21 does for the chat.
+  @ui
+  Scenario: PRIV-25 each live section states its keeping period
+    Given the user has opened "Privacy notice"
+    When the user reads "Checking an area", "Rate limits" and "Hosting and security"
+    Then "Checking an area" says nothing is kept, because the postcode is dropped when the answer is sent (0069 assessment 2)
+    And "Rate limits" says we keep no count ourselves, and points to "Hosting and security" for Cloudflare's own records
+    And "Hosting and security" gives Cloudflare's about 31 days and says our app containers' logs are overwritten by size, not by date, 3 files of 10 MB each, says Caddy's own error log holds no address, web address or headers and has no size limit yet, and names no period that no record decides (rule 1)
+    And the keeping period of request emails is in the placeholder in "Contact" until the mailbox is set up (PRIV-24)
 
   # ---- Accessibility (design section 7) ----
 
