@@ -4,7 +4,7 @@ import Privacy from "./page";
 
 // Privacy notice (SE-13, decision 0069): only what is live. The board's touches stay (run-in leads, "Placeholder · <what it covers>"
 // labels inside the boxes); the Maps, ChatGPT and Claude, energy certificate and chat sections and the three "Remember" choices
-// return with their features (PRIV-06 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 in docs/specs/pilot/public-pages.feature).
+// return with their features (PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 in docs/specs/pilot/public-pages.feature).
 describe("Privacy notice page", () => {
     it("page_rendered_hasOnlyTheLiveSectionsInOrder_PRIV02", () => {
         render(<Privacy />);
@@ -13,6 +13,8 @@ describe("Privacy notice page", () => {
             "What we collect and what we never collect",
             "Checking an area",
             "Remembering things on your device",
+            "Report a problem counts",
+            "The bot check",
             "Rate limits",
             "Links to other sites",
             "Hosting and security",
@@ -29,7 +31,6 @@ describe("Privacy notice page", () => {
             "Neon",
             "LangSmith",
             "Anthropic",
-            "ALTCHA",
             "Remember councils",
             "Remember these",
             "ChatGPT",
@@ -39,8 +40,8 @@ describe("Privacy notice page", () => {
         ]) {
             expect(text, gone).not.toContain(gone);
         }
-        // Report a problem is not merged yet: its counts and per-IP limit are not described (ticket C adds them).
-        expect(text).not.toMatch(/report a problem|reports/i);
+        // Report a problem has no per-IP limit of its own (#484): the notice names no such limit and no record ID (none is public yet, #349).
+        expect(text).not.toMatch(/per[- ]IP|record ID/i);
     });
 
     it("page_rendered_leadsTheWhyAndKeepingParagraphsWithRunInLeads_PRIV23", () => {
@@ -48,6 +49,8 @@ describe("Privacy notice page", () => {
         for (const [name, leads] of [
             ["Checking an area", ["Why, and on what basis.", "How long we keep it."]],
             ["Remembering things on your device", ["Why, and on what basis."]],
+            ["Report a problem counts", ["Why, and on what basis.", "How long we keep it."]],
+            ["The bot check", ["Why, and on what basis.", "How long we keep it."]],
             ["Rate limits", ["Why, and on what basis.", "How long we keep it."]],
             ["Hosting and security", ["Why, and on what basis.", "How long it is kept."]],
             ["Contact", ["Why, and on what basis."]],
@@ -78,6 +81,8 @@ describe("Privacy notice page", () => {
             "legitimate interests",
             "legitimate interests",
             "legitimate interests",
+            "legitimate interests",
+            "legitimate interests",
         ]);
     });
 
@@ -97,8 +102,8 @@ describe("Privacy notice page", () => {
             ...text.matchAll(/\b\d+[- ](?:days?|years?|months?|weeks?|hours?)\b/gi),
         ].map((match) => match[0]);
         expect(periods.length).toBeGreaterThan(0);
-        // 31 days (Cloudflare) and 12 months (Recent postcodes, SE-08) are the only periods the records decide.
-        for (const period of periods) expect(period).toMatch(/^(?:31 days|12 months)$/);
+        // 31 days (Cloudflare), 12 months (Recent postcodes, SE-08) and 90 days (Report a problem's counts, BE-50) are the only periods the records decide.
+        for (const period of periods) expect(period).toMatch(/^(?:31 days|12 months|90 days)$/);
     });
 
     it("page_rendered_hasOneLabelledPlaceholderInContactAndNoOtherDraftText_PRIV24", () => {
@@ -143,6 +148,40 @@ describe("Privacy notice page", () => {
         expect(region).toHaveTextContent("“Turn off” deletes the list and the setting");
         expect(region).toHaveTextContent("PECR");
         expect(region.textContent).not.toMatch(/cookie|council|priorit/i);
+    });
+
+    it("page_rendered_describesTheReportCountsAndTheBotCheckAsTheCodeDoesIt_PRIV07_PRIV08", () => {
+        render(<Privacy />);
+        const counts = screen.getByRole("region", { name: "Report a problem counts" });
+        expect(counts).toHaveTextContent("“Wrong”, “Out of date” or “Missing something”");
+        expect(counts).toHaveTextContent("There is no free text");
+        expect(counts).toHaveTextContent(
+            "The postcode, any client key and your IP address are never stored. The counts hold no row for each report and no time finer than the day.",
+        );
+        expect(counts).toHaveTextContent("These lines hold no IP address and none of the report.");
+        expect(counts).toHaveTextContent("lost when it restarts");
+        expect(counts).toHaveTextContent("Once they are in a database, they are kept 90 days.");
+        expect(counts).toHaveTextContent("never published");
+        expect(counts).toHaveTextContent("Counts are not personal data once they are counted.");
+        expect(counts).toHaveTextContent("Receiving a report is on legitimate interests.");
+        expect(counts.querySelectorAll("[data-placeholder]")).toHaveLength(0);
+        const bot = screen.getByRole("region", { name: "The bot check" });
+        expect(bot).toHaveTextContent("ALTCHA");
+        expect(bot).toHaveTextContent(
+            "Our own server sets and checks it, so no outside bot-check service is used.",
+        );
+        // Cloudflare sees every request, a report included (0069 assessment 1), so the section never says no outside company sees you.
+        expect(bot).toHaveTextContent("Like every request, it passes through Cloudflare");
+        expect(bot).not.toHaveTextContent("no outside company");
+        expect(bot).toHaveTextContent(
+            "The bot check sets no cookies and stores nothing on your device.",
+        );
+        expect(bot).toHaveTextContent("until it expires");
+        expect(bot).toHaveTextContent("at most 60 reports an hour");
+        expect(bot.querySelectorAll("[data-placeholder]")).toHaveLength(0);
+        // The chat is not live (SE-13), and no record ID is public yet (#349).
+        for (const region of [counts, bot])
+            expect(region.textContent).not.toMatch(/chat|record ID/i);
     });
 
     it("page_rendered_namesTheGoogleMapsLinkAsTheOneLinkThatCarriesThePostcode_PRIV10", () => {
