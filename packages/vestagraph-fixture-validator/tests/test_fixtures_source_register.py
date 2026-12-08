@@ -85,6 +85,73 @@ OPEN_EXTRAS = {
     "commons-library-msoa-names",
 }
 
+# Update rate and allowed age (DA-40; founder, 8 Dec 2026: "Tighter, by real update rate"). Each
+# cadence is the publisher's rate as the repository's research records it (named beside each
+# group); the allowed age is the cadence plus a margin: daily 3 days, weekly 10, monthly 45,
+# quarterly 120, twice-yearly 240, yearly 400. Where the research records no rate the cadence is
+# "unknown" with a conservative 400 days, to be read from the publisher's page at its adapter
+# ticket. Worked out here by hand, not read back from the register.
+EXPECTED_AGE = {
+    "daily": "P3D",
+    "weekly": "P10D",
+    "monthly": "P45D",
+    "quarterly": "P120D",
+    "twice-yearly": "P240D",
+    "yearly": "P400D",
+    "five-yearly": "P2000D",
+    "irregular": "P400D",
+    "unknown": "P400D",
+}
+EXPECTED_CADENCE = {
+    # data-sources.md: ONSPD "Quarterly (Feb, May, Aug, Nov)"; OS Open Names "updated quarterly";
+    # OpenStreetMap places and walking times are our own quarterly loads (0061, DA-06, DA-08).
+    "ons-postcode-directory": "quarterly",
+    "os-open-names": "quarterly",
+    "openstreetmap-england": "quarterly",
+    "walking-times": "quarterly",
+    # "Monthly updates" (police.uk), monthly CSV (Ofsted), monthly files (Price Paid), monthly
+    # (ONS private rents, UK HPI, Bank of England).
+    "police-uk-crime": "monthly",
+    "ofsted-inspections": "monthly",
+    "hmlr-price-paid": "monthly",
+    "ons-private-rents": "monthly",
+    "uk-house-price-index": "monthly",
+    "boe-bank-rate-and-mortgage-rates": "monthly",
+    # "daily public downloads" (GIAS).
+    "dfe-schools": "daily",
+    # "published twice a year" (Ofcom); "Twice a year, CSV" (Ofsted childcare register).
+    "ofcom-connected-nations": "twice-yearly",
+    "ofsted-childcare-register": "twice-yearly",
+    # Yearly (DfE applications, ONS affordability, MHCLG council tax, ONS mid-year population).
+    "dfe-school-applications": "yearly",
+    "ons-affordability": "yearly",
+    "mhclg-council-tax": "yearly",
+    "ons-mid-year-population": "yearly",
+    # "Mapping is every 5 years" (Defra round 4 noise).
+    "defra-noise-round-4": "five-yearly",
+    # "asNeeded" (Environment Agency surface water): no schedule.
+    "ea-surface-water": "irregular",
+}
+# No update rate recorded in the research: read from the publisher's page at the adapter ticket.
+UNKNOWN_RATE = {
+    "ea-flood-risk-postcode",
+    "naptan-stops",
+    "bgs-ukhsa-radon",
+    "bods-timetables",
+    "dft-connectivity",
+    "ea-flood-zones",
+    "indices-of-deprivation-2025",
+    "planning-data",
+    "defra-air-quality",
+    "natural-england-green-space",
+    "historic-england-listed-buildings",
+    "planning-data-conservation-areas",
+    "epc-register",
+    "census-2021-tenure",
+    "ons-open-geography",
+    "commons-library-msoa-names",
+}
+
 SCHEMA_NAME = "source-register.schema.json"
 
 
@@ -267,12 +334,12 @@ def test_source_register_table_schema_unknown_type_rejected() -> None:
 # --- The records, against the decisions ----------------------------------------------------
 
 
-def test_source_register_ids_are_unique() -> None:
+def test_source_register_ids_all_records_unique() -> None:
     ids = [record["id"] for record in _register()["sources"]]
     assert len(ids) == len(set(ids))
 
 
-def test_source_register_has_exactly_the_expected_sources() -> None:
+def test_source_register_sources_expected_set_matches() -> None:
     expected = (
         CLEARED_BY_0070
         | CLEARED_WITH_OSM
@@ -350,6 +417,45 @@ def test_source_register_topic_maps_to_the_record_sources_source_key_family() ->
     for topic, key in table.items():
         key_to_register.setdefault(key, set()).add(by_topic[topic])
     assert [key for key, ids in key_to_register.items() if len(ids) != 1] == []
+
+
+def test_source_register_cadence_follows_the_research_record() -> None:
+    expected = EXPECTED_CADENCE | dict.fromkeys(UNKNOWN_RATE, "unknown")
+    actual = {source_id: record["cadence"] for source_id, record in _records().items()}
+    assert actual == expected
+
+
+def test_source_register_allowed_age_follows_the_cadence() -> None:
+    for source_id, record in _records().items():
+        assert record["allowedAge"] == EXPECTED_AGE[record["cadence"]], source_id
+
+
+def test_source_register_unknown_rate_notes_say_where_it_is_read() -> None:
+    records = _records()
+    for source_id in UNKNOWN_RATE:
+        assert (
+            "update rate to read from the publisher's page at its adapter ticket"
+            in (records[source_id]["notes"])
+        ), source_id
+
+
+def test_source_register_notes_no_longer_call_the_rates_a_proposal() -> None:
+    for source_id, record in _records().items():
+        assert "proposal" not in record["notes"], source_id
+        assert "DA-40" in record["notes"], source_id
+
+
+def test_source_register_feature_switch_is_one_per_source() -> None:
+    switches = {source_id: record["featureSwitch"] for source_id, record in _records().items()}
+    assert switches == {source_id: f"source:{source_id}" for source_id in switches}
+    assert len(set(switches.values())) == len(switches)
+
+
+def test_source_register_feature_switch_not_in_source_form_rejected() -> None:
+    def share(record: Json) -> None:
+        record["featureSwitch"] = "topic:flood"
+
+    assert _problems(_with_record(_cleared_id(), share))
 
 
 def test_source_register_ids_match_the_id_pattern() -> None:
