@@ -3,7 +3,7 @@
 **Date:** 23 October 2026  
 **Confirmed by the founder:** The project is a portfolio and learning project first, built mostly by AI coding agents, on a small monthly running budget, and kept commercially viable for later.  
 **Authority:** This document owns how the product is built, run and presented. `02-research-and-direction.md` still owns product and commercial decisions; `03-prototype-and-image-direction.md` still owns prototype behaviour and design.  
-**Status:** Proposed approach. The build sequence in section 5 orders engineering work for learning and demonstration. It is not an MVP classification or a validated launch roadmap.
+**Status:** Proposed approach. The build sequence in section 5 orders engineering work for learning and demonstration. It is not an MVP classification or a validated launch roadmap. *8 Dec 2026: the MVP, the first public version, is now defined in [0070](../decisions/0070-mvp-scope-and-first-source-licences.md) (PD-23).*
 
 ## 1. Three goals, and how to trade them off
 

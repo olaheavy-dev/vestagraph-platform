@@ -75,6 +75,7 @@ Founder: "we need to be able to use well established and well maintained package
 - [ ] **Step 1:** Write `test_source_register_cleared_without_decision_rejected`, `test_source_register_unknown_status_rejected`, `test_source_register_id_with_capitals_rejected`, `test_require_cleared_open_source_raises`, `test_require_cleared_cleared_source_returns`.
 - [ ] **Step 2:** fail. **Step 3:** implement and write the records. **Step 4:** pass.
 - [ ] **Step 5:** Bring each `open` record to the founder in a prompt window, case by case; record the answers. Commit `feat: source licence register (DA-05)`.
+  *8 Dec 2026: the founder answered 18 sources up front (0070, DA-39), so the batch 2 register (B2-2 in [`2026-12-08-batch-2-pipeline.md`](2026-12-08-batch-2-pipeline.md)) creates them with those statuses; only the sources 0070 lists as still to decide come back in prompt windows.*
 
 ### Task 3: Editions, checks, switch live, roll back
 
