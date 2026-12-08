@@ -27,13 +27,24 @@ export type SourceRecord = {
    */
   recordTopics: string[];
   /**
-   * What this source's status controls, named as topic:<record topic or pilot topic>, layer:<map layer>, lookup:<name> or city-explorer:<name>. No switch code exists yet; the name is the label the pipeline will use.
+   * This source's own feature switch, named source:<id> and unique per source (DA-40, founder, 8 Dec 2026): a source that is not cleared switches off only its own facts, and the rest of its topic still shows, with those facts reading Not known right now. No switch code exists yet; the name is the label the pipeline will use. Uniqueness across records is checked by the fixture tests.
    */
   featureSwitch: string;
-  cadence:
-    "daily" | "weekly" | "monthly" | "quarterly" | "twice-yearly" | "yearly" | "as-published";
   /**
-   * How long may pass since the pipeline last confirmed the source before it is late (ISO 8601 duration). The agent's proposal for the founder's review, not a publisher statement.
+   * The publisher's update rate as the repository's research records it. irregular: the publisher states no schedule (for example asNeeded). unknown: the research records no rate; it is read from the publisher's page at the source's adapter ticket.
+   */
+  cadence:
+    | "daily"
+    | "weekly"
+    | "monthly"
+    | "quarterly"
+    | "twice-yearly"
+    | "yearly"
+    | "five-yearly"
+    | "irregular"
+    | "unknown";
+  /**
+   * How long may pass since the pipeline last confirmed the source before it is late (ISO 8601 duration). Follows the cadence (founder's decision of 8 Dec 2026, DA-40): daily P3D, weekly P10D, monthly P45D, quarterly P120D, twice-yearly P240D, yearly P400D, five-yearly P2000D; irregular and unknown P400D until the rate is read from the publisher's page.
    */
   allowedAge: string;
   bigSource: boolean;
@@ -76,13 +87,24 @@ export type SourceRecord = {
    */
   recordTopics: string[];
   /**
-   * What this source's status controls, named as topic:<record topic or pilot topic>, layer:<map layer>, lookup:<name> or city-explorer:<name>. No switch code exists yet; the name is the label the pipeline will use.
+   * This source's own feature switch, named source:<id> and unique per source (DA-40, founder, 8 Dec 2026): a source that is not cleared switches off only its own facts, and the rest of its topic still shows, with those facts reading Not known right now. No switch code exists yet; the name is the label the pipeline will use. Uniqueness across records is checked by the fixture tests.
    */
   featureSwitch: string;
-  cadence:
-    "daily" | "weekly" | "monthly" | "quarterly" | "twice-yearly" | "yearly" | "as-published";
   /**
-   * How long may pass since the pipeline last confirmed the source before it is late (ISO 8601 duration). The agent's proposal for the founder's review, not a publisher statement.
+   * The publisher's update rate as the repository's research records it. irregular: the publisher states no schedule (for example asNeeded). unknown: the research records no rate; it is read from the publisher's page at the source's adapter ticket.
+   */
+  cadence:
+    | "daily"
+    | "weekly"
+    | "monthly"
+    | "quarterly"
+    | "twice-yearly"
+    | "yearly"
+    | "five-yearly"
+    | "irregular"
+    | "unknown";
+  /**
+   * How long may pass since the pipeline last confirmed the source before it is late (ISO 8601 duration). Follows the cadence (founder's decision of 8 Dec 2026, DA-40): daily P3D, weekly P10D, monthly P45D, quarterly P120D, twice-yearly P240D, yearly P400D, five-yearly P2000D; irregular and unknown P400D until the rate is read from the publisher's page.
    */
   allowedAge: string;
   bigSource: boolean;

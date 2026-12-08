@@ -23,14 +23,14 @@
       },
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "lookup:postcode",
+      "featureSwitch": "source:ons-postcode-directory",
       "cadence": "quarterly",
       "allowedAge": "P120D",
       "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Own copy of the directory, loaded quarterly (ONS releases in February, May, August and November; DA-06). The attribution lines are the ones the ONS geography licences page requires for boundary and postcode products, as quoted in docs/reviews/2026-11-16-city-explorer-sources.md; the ONSPD download's own licence file is read before the first live load. The research recorded no ONSPD page address (sourceUrl null); the agent records it, and the date read, before the first live load (decision 0070). A big source (2 editions kept; the design's rollback point 7 and the group B plan Task 7). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Own copy of the directory, loaded quarterly (ONS releases in February, May, August and November; DA-06). The attribution lines are the ones the ONS geography licences page requires for boundary and postcode products, as quoted in docs/reviews/2026-11-16-city-explorer-sources.md; the ONSPD download's own licence file is read before the first live load. The research recorded no ONSPD page address (sourceUrl null); the agent records it, and the date read, before the first live load (decision 0070). A big source (2 editions kept; the design's rollback point 7 and the group B plan Task 7). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "ea-flood-risk-postcode",
@@ -56,14 +56,14 @@
       "recordTopics": [
         "flood-risk-postcode"
       ],
-      "featureSwitch": "topic:flood",
-      "cadence": "as-published",
+      "featureSwitch": "source:ea-flood-risk-postcode",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Bulk ZIP (RoFRS_Postcodes_in_Areas_at_Risk.zip), no API. The likelihood categories and dates are to confirm from the download (data-sources.md). No attribution wording is recorded. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Bulk ZIP (RoFRS_Postcodes_in_Areas_at_Risk.zip), no API. The likelihood categories and dates are to confirm from the download (data-sources.md). No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "police-uk-crime",
@@ -89,14 +89,14 @@
       "recordTopics": [
         "crime"
       ],
-      "featureSwitch": "topic:crime",
+      "featureSwitch": "source:police-uk-crime",
       "cadence": "monthly",
       "allowedAge": "P45D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "No attribution wording is given on the publisher's page (data-sources.md). Counts lag by about two months; freshness counts from the fetch. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "No attribution wording is given on the publisher's page (data-sources.md). Counts lag by about two months; freshness counts from the fetch. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "naptan-stops",
@@ -122,14 +122,14 @@
       "recordTopics": [
         "transport-stop"
       ],
-      "featureSwitch": "topic:getting-around",
-      "cadence": "as-published",
+      "featureSwitch": "source:naptan-stops",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "No registration mentioned; CSV or XML. No attribution wording is recorded. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "No registration mentioned; CSV or XML. No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "dfe-schools",
@@ -155,14 +155,14 @@
       "recordTopics": [
         "school"
       ],
-      "featureSwitch": "topic:schools",
+      "featureSwitch": "source:dfe-schools",
       "cadence": "daily",
-      "allowedAge": "P30D",
+      "allowedAge": "P3D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "The acceptable use policy says to credit the source; the wording is not recorded. Bulk data comes from the daily public downloads. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "The acceptable use policy says to credit the source; the wording is not recorded. Bulk data comes from the daily public downloads. Cadence daily as the research records the publisher's rate; allowed age P3D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "dfe-school-applications",
@@ -188,14 +188,14 @@
       "recordTopics": [
         "school-demand"
       ],
-      "featureSwitch": "topic:schools",
+      "featureSwitch": "source:dfe-school-applications",
       "cadence": "yearly",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "No attribution wording is recorded. England state schools; published yearly. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "No attribution wording is recorded. England state schools; published yearly. Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "mhclg-council-tax",
@@ -221,14 +221,14 @@
       "recordTopics": [
         "council-tax"
       ],
-      "featureSwitch": "topic:council-tax-by-band",
+      "featureSwitch": "source:mhclg-council-tax",
       "cadence": "yearly",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "The research quotes 'All content is available under the Open Government Licence v3.0, except where otherwise stated'; the workbook cover adds 'Crown copyright © 2026'. No attribution wording is recorded. Table 9 (bands A to H, 296 council rows). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "The research quotes 'All content is available under the Open Government Licence v3.0, except where otherwise stated'; the workbook cover adds 'Crown copyright © 2026'. No attribution wording is recorded. Table 9 (bands A to H, 296 council rows). Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "ons-affordability",
@@ -254,14 +254,14 @@
       "recordTopics": [
         "affordability"
       ],
-      "featureSwitch": "topic:housing-affordability",
+      "featureSwitch": "source:ons-affordability",
       "cadence": "yearly",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Workbook wording quoted in docs/reviews/2026-11-16-city-explorer-sources.md. Council ratio in Table 5c; released 26 March 2026, next March 2027. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Workbook wording quoted in docs/reviews/2026-11-16-city-explorer-sources.md. Council ratio in Table 5c; released 26 March 2026, next March 2027. Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "ons-private-rents",
@@ -287,14 +287,14 @@
       "recordTopics": [
         "council-rent"
       ],
-      "featureSwitch": "topic:housing-affordability",
+      "featureSwitch": "source:ons-private-rents",
       "cadence": "monthly",
       "allowedAge": "P45D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "No attribution wording is recorded. The 21 Oct 2026 workbook cover still says 'in development' while the bulletin says official statistics from 20 May 2026: recheck at build (data-gaps research). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "No attribution wording is recorded. The 21 Oct 2026 workbook cover still says 'in development' while the bulletin says official statistics from 20 May 2026: recheck at build (data-gaps research). Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "hmlr-price-paid",
@@ -320,14 +320,14 @@
       "recordTopics": [
         "sold-price"
       ],
-      "featureSwitch": "topic:sold-nearby",
+      "featureSwitch": "source:hmlr-price-paid",
       "cadence": "monthly",
       "allowedAge": "P45D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Attribution text as recorded, with the year to be filled in. Registration lags a sale by two weeks to two months, so the latest two months are incomplete. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Attribution text as recorded, with the year to be filled in. Registration lags a sale by two weeks to two months, so the latest two months are incomplete. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "ofcom-connected-nations",
@@ -353,14 +353,14 @@
       "recordTopics": [
         "broadband-coverage"
       ],
-      "featureSwitch": "topic:broadband",
+      "featureSwitch": "source:ofcom-connected-nations",
       "cadence": "twice-yearly",
       "allowedAge": "P240D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Licence line quoted from the data note: 'We are providing this data on an open basis via the Open Government Licence'. The attribution is Ofcom's general terms of use, quoted, not wording the data note gives. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Licence line quoted from the data note: 'We are providing this data on an open basis via the Open Government Licence'. The attribution is Ofcom's general terms of use, quoted, not wording the data note gives. Cadence twice-yearly as the research records the publisher's rate; allowed age P240D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "bgs-ukhsa-radon",
@@ -386,14 +386,14 @@
       "recordTopics": [
         "radon"
       ],
-      "featureSwitch": "topic:radon",
-      "cadence": "as-published",
+      "featureSwitch": "source:bgs-ukhsa-radon",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "TO CONFIRM: the attribution wording was found in a search result only; confirm it from the download (decision 0070 and the data-gaps research). The page says 'Free for commercial, research and public use under the Open Government Licence'. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "TO CONFIRM: the attribution wording was found in a search result only; confirm it from the download (decision 0070 and the data-gaps research). The page says 'Free for commercial, research and public use under the Open Government Licence'. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "openstreetmap-england",
@@ -419,14 +419,14 @@
       "recordTopics": [
         "amenity"
       ],
-      "featureSwitch": "topic:everyday-places",
+      "featureSwitch": "source:openstreetmap-england",
       "cadence": "quarterly",
       "allowedAge": "P120D",
       "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Geofabrik England extract, about 1.6 GB today (design 2026-11-20). OSM's public tiles, Nominatim and Overpass are not used for production. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Geofabrik England extract, about 1.6 GB today (design 2026-11-20). OSM's public tiles, Nominatim and Overpass are not used for production. Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "walking-times",
@@ -450,14 +450,14 @@
       },
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "lookup:walking-times",
+      "featureSwitch": "source:walking-times",
       "cadence": "quarterly",
       "allowedAge": "P120D",
       "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Built by a quarterly batch on GitHub Actions after each new OpenStreetMap extract (Valhalla, MIT). The licence is recorded as OSM's: 'OpenStreetMap places, and the walking times built from it' (decision 0070). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Built by a quarterly batch on GitHub Actions after each new OpenStreetMap extract (Valhalla, MIT). The licence is recorded as OSM's: 'OpenStreetMap places, and the walking times built from it' (decision 0070). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "bods-timetables",
@@ -483,14 +483,14 @@
       "recordTopics": [
         "bus-departures"
       ],
-      "featureSwitch": "topic:getting-around",
-      "cadence": "as-published",
+      "featureSwitch": "source:bods-timetables",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "The data-sources.md research left the data licence unverified (the bus-data site returned 403); the founder cleared it on DfT's catalogue and implementation guide (https://www.gov.uk/government/publications/bus-open-data-implementation-guide/bus-open-data-implementation-guide). The attribution and disclaimer wording is not recorded: read from the guide before the first live load. Free account and API key. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "The data-sources.md research left the data licence unverified (the bus-data site returned 403); the founder cleared it on DfT's catalogue and implementation guide (https://www.gov.uk/government/publications/bus-open-data-implementation-guide/bus-open-data-implementation-guide). The attribution and disclaimer wording is not recorded: read from the guide before the first live load. Free account and API key. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "dft-connectivity",
@@ -516,14 +516,14 @@
       "recordTopics": [
         "transport-connectivity"
       ],
-      "featureSwitch": "topic:transport-connectivity",
-      "cadence": "as-published",
+      "featureSwitch": "source:dft-connectivity",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "ea-flood-zones",
@@ -547,14 +547,14 @@
       },
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "layer:flood-zones",
-      "cadence": "as-published",
+      "featureSwitch": "source:ea-flood-zones",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "The publisher's dataset record and data.gov.uk say OGL; the catalogue's 'No Licence Provided' (https://ckan.publishing.service.gov.uk/dataset/flood-map-for-planning-flood-zones1) is a metadata gap. Service terms: https://flood-map-for-planning.service.gov.uk/terms-and-conditions. The attribution is as recorded in the data-gaps research (16 Nov 2026). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "The publisher's dataset record and data.gov.uk say OGL; the catalogue's 'No Licence Provided' (https://ckan.publishing.service.gov.uk/dataset/flood-map-for-planning-flood-zones1) is a metadata gap. Service terms: https://flood-map-for-planning.service.gov.uk/terms-and-conditions. The attribution is as recorded in the data-gaps research (16 Nov 2026). Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "defra-noise-round-4",
@@ -578,14 +578,14 @@
       },
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "layer:road-noise",
-      "cadence": "as-published",
-      "allowedAge": "P400D",
+      "featureSwitch": "source:defra-noise-round-4",
+      "cadence": "five-yearly",
+      "allowedAge": "P2000D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Three datasets: road (the sourceUrl), rail (https://environment.data.gov.uk/dataset/3fb3c2d7-292c-4e0a-bd5b-d8e4e1fe2947) and airport (https://environment.data.gov.uk/dataset/dac9cba4-abe7-43bd-b8e9-8a83da52edd8); Defra licensing guidance: https://environment.data.gov.uk/support/faqs/275874594/275874729. Copyright years 2023 and 2024. The road All Metrics catalogue record carries '© Department for Environment, Food & Rural Affairs copyright and/or database right 2023. All rights reserved.' (data-gaps research, 16 Nov 2026); attribution wording for each published layer is not recorded. The map-layer schema also has a rail-noise layer, fed by the same record. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Three datasets: road (the sourceUrl), rail (https://environment.data.gov.uk/dataset/3fb3c2d7-292c-4e0a-bd5b-d8e4e1fe2947) and airport (https://environment.data.gov.uk/dataset/dac9cba4-abe7-43bd-b8e9-8a83da52edd8); Defra licensing guidance: https://environment.data.gov.uk/support/faqs/275874594/275874729. Copyright years 2023 and 2024. The road All Metrics catalogue record carries '© Department for Environment, Food & Rural Affairs copyright and/or database right 2023. All rights reserved.' (data-gaps research, 16 Nov 2026); attribution wording for each published layer is not recorded. The map-layer schema also has a rail-noise layer, fed by the same record. Cadence five-yearly as the research records the publisher's rate; allowed age P2000D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "indices-of-deprivation-2025",
@@ -612,14 +612,14 @@
       "recordTopics": [
         "deprivation-rank"
       ],
-      "featureSwitch": "topic:deprivation",
-      "cadence": "as-published",
+      "featureSwitch": "source:indices-of-deprivation-2025",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded today: 'OGL on the GOV.UK release, licence to confirm' (decision 0070). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Recorded today: 'OGL on the GOV.UK release, licence to confirm' (decision 0070). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "ofsted-inspections",
@@ -646,14 +646,14 @@
       "recordTopics": [
         "school-inspection"
       ],
-      "featureSwitch": "topic:schools",
+      "featureSwitch": "source:ofsted-inspections",
       "cadence": "monthly",
       "allowedAge": "P45D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded today: 'Licence unverified (gov.uk default OGL)' (decision 0070). The licence statement was not seen on the page text read on 11 Nov 2026, so no licence read date is recorded (licenceReadOn null). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Recorded today: 'Licence unverified (gov.uk default OGL)' (decision 0070). The licence statement was not seen on the page text read on 11 Nov 2026, so no licence read date is recorded (licenceReadOn null). Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "planning-data",
@@ -680,14 +680,14 @@
       "recordTopics": [
         "planning"
       ],
-      "featureSwitch": "topic:planning-nearby",
-      "cadence": "as-published",
+      "featureSwitch": "source:planning-data",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded today: the constraint datasets are OGL v3.0; the applications dataset's own licence is not read (decision 0070). Whether an empty answer is valid for applications (emptyIsValid) is set when the adapter is built; it is false here until then. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Recorded today: the constraint datasets are OGL v3.0; the applications dataset's own licence is not read (decision 0070). Whether an empty answer is valid for applications (emptyIsValid) is set when the adapter is built; it is false here until then. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "defra-air-quality",
@@ -714,14 +714,14 @@
       "recordTopics": [
         "air-quality"
       ],
-      "featureSwitch": "topic:air-quality",
-      "cadence": "as-published",
+      "featureSwitch": "source:defra-air-quality",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded today: only the general UK-AIR terms were read (decision 0070); the licence of the background-map data itself is not read. The attribution is the terms page's own line, with its spelling 'licenced'. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Recorded today: only the general UK-AIR terms were read (decision 0070); the licence of the background-map data itself is not read. The attribution is the terms page's own line, with its spelling 'licenced'. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "natural-england-green-space",
@@ -748,14 +748,14 @@
       "recordTopics": [
         "green-space"
       ],
-      "featureSwitch": "topic:green-space",
-      "cadence": "as-published",
+      "featureSwitch": "source:natural-england-green-space",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded today: 'OGL, except some layers with other terms', seen in a search snippet only; the two pages were not read (decision 0070), so no read date is recorded (licenceReadOn null); the snippet was seen on 14 Nov 2026. User guide: https://designatedsites.naturalengland.org.uk/GreenInfrastructure/downloads/Accessible%20Greenspace%20Standard%20User%20Guide.pdf. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Recorded today: 'OGL, except some layers with other terms', seen in a search snippet only; the two pages were not read (decision 0070), so no read date is recorded (licenceReadOn null); the snippet was seen on 14 Nov 2026. User guide: https://designatedsites.naturalengland.org.uk/GreenInfrastructure/downloads/Accessible%20Greenspace%20Standard%20User%20Guide.pdf. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "ea-surface-water",
@@ -774,14 +774,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "layer:surface-water",
-      "cadence": "as-published",
+      "featureSwitch": "source:ea-surface-water",
+      "cadence": "irregular",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Still to decide (decision 0070, Consequences). Modelled on 2 m cells (NaFRA2, published 28 Jan 2025). No attribution wording is recorded; the Environment Agency line recorded for flood zones is not assumed to apply. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Still to decide (decision 0070, Consequences). Modelled on 2 m cells (NaFRA2, published 28 Jan 2025). No attribution wording is recorded; the Environment Agency line recorded for flood zones is not assumed to apply. Cadence irregular as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "historic-england-listed-buildings",
@@ -800,14 +800,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "layer:listed-buildings",
-      "cadence": "as-published",
+      "featureSwitch": "source:historic-england-listed-buildings",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": true,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Still to decide (decision 0070, Consequences). 382,382 records when read. Platform pages were down on 11 Nov 2026; the data-gaps research read them on 16 Nov 2026. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Still to decide (decision 0070, Consequences). 382,382 records when read. Platform pages were down on 11 Nov 2026; the data-gaps research read them on 16 Nov 2026. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "planning-data-conservation-areas",
@@ -826,14 +826,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "layer:conservation-areas",
-      "cadence": "as-published",
+      "featureSwitch": "source:planning-data-conservation-areas",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": true,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Still to decide (decision 0070, Consequences). The attribution is 'same attribution as listed buildings' in the research. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Still to decide (decision 0070, Consequences). The attribution is 'same attribution as listed buildings' in the research. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "ofsted-childcare-register",
@@ -852,14 +852,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "topic:family-view",
+      "featureSwitch": "source:ofsted-childcare-register",
       "cadence": "twice-yearly",
       "allowedAge": "P240D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Still to decide (decision 0070, Consequences; not asked on 8 Dec 2026). Twice a year, CSV; 'Use with conditions' in data-sources.md. Whether the register names individual childminders is not recorded. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Still to decide (decision 0070, Consequences; not asked on 8 Dec 2026). Twice a year, CSV; 'Use with conditions' in data-sources.md. Whether the register names individual childminders is not recorded. Cadence twice-yearly as the research records the publisher's rate; allowed age P240D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "epc-register",
@@ -878,14 +878,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "topic:energy-certificate-home",
-      "cadence": "as-published",
+      "featureSwitch": "source:epc-register",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. A live lookup, not an edition source: nothing is stored, so cadence, allowed age and row limits are placeholders and unused. Bearer token via GOV.UK One Login. Limits 6,000 requests per 5 minutes per IP and token, to confirm at stage 5b. The licensing restrictions page is the licence URL recorded. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. A live lookup, not an edition source: nothing is stored, so cadence, allowed age and row limits are placeholders and unused. Bearer token via GOV.UK One Login. Limits 6,000 requests per 5 minutes per IP and token, to confirm at stage 5b. The licensing restrictions page is the licence URL recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "uk-house-price-index",
@@ -904,14 +904,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "city-explorer:house-prices",
+      "featureSwitch": "source:uk-house-price-index",
       "cadence": "monthly",
       "allowedAge": "P45D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. Attribution text as quoted from the 'About' page, whose year reads 2020 there. Not confirmed: the licence line for the Land Registry's separate search tool. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. Attribution text as quoted from the 'About' page, whose year reads 2020 there. Not confirmed: the licence line for the Land Registry's separate search tool. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "census-2021-tenure",
@@ -930,14 +930,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "city-explorer:tenure",
-      "cadence": "as-published",
+      "featureSwitch": "source:census-2021-tenure",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. The Nomis bulk page (https://www.nomisweb.co.uk/sources/census_2021_bulk) shows no licence wording, only a 'Crown Copyright' link: not confirmed there. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. The Nomis bulk page (https://www.nomisweb.co.uk/sources/census_2021_bulk) shows no licence wording, only a 'Crown Copyright' link: not confirmed there. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "ons-mid-year-population",
@@ -956,14 +956,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "city-explorer:population",
+      "featureSwitch": "source:ons-mid-year-population",
       "cadence": "yearly",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. Not confirmed: the licence line inside the workbook (the bulletin's OGL line is the one recorded). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. Not confirmed: the licence line inside the workbook (the bulletin's OGL line is the one recorded). Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "boe-bank-rate-and-mortgage-rates",
@@ -982,14 +982,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "city-explorer:mortgage-rates",
+      "featureSwitch": "source:boe-bank-rate-and-mortgage-rates",
       "cadence": "monthly",
       "allowedAge": "P45D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. Reuse of the quoted mortgage rates is probably fine under the database's OGL line but is not confirmed (city-explorer research). Mortgage inputs stay user-entered or cited assumptions (rule 2). Quoted rates page: https://www.bankofengland.co.uk/statistics/visual-summaries/quoted-household-interest-rates. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. Reuse of the quoted mortgage rates is probably fine under the database's OGL line but is not confirmed (city-explorer research). Mortgage inputs stay user-entered or cited assumptions (rule 2). Quoted rates page: https://www.bankofengland.co.uk/statistics/visual-summaries/quoted-household-interest-rates. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "ons-open-geography",
@@ -1008,14 +1008,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "city-explorer:boundaries",
-      "cadence": "as-published",
+      "featureSwitch": "source:ons-open-geography",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
       "id": "os-open-names",
@@ -1034,14 +1034,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "city-explorer:place-search",
+      "featureSwitch": "source:os-open-names",
       "cadence": "quarterly",
       "allowedAge": "P120D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. The three lines are those listed in the October 2026 download's licence.txt; OS requires the second and third only if Code-Point Open data is used, so the safest reading carries all three. The founder chose to use it (15 Nov 2026). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. The three lines are those listed in the October 2026 download's licence.txt; OS requires the second and third only if Code-Point Open data is used, so the safest reading carries all three. The founder chose to use it (15 Nov 2026). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "commons-library-msoa-names",
@@ -1060,14 +1060,14 @@
       "statusDecision": null,
       "licenceEvidence": null,
       "recordTopics": [],
-      "featureSwitch": "city-explorer:msoa-names",
-      "cadence": "as-published",
+      "featureSwitch": "source:commons-library-msoa-names",
+      "cadence": "unknown",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Not asked in decision 0070. TO CONFIRM: the Open Parliament Licence's own page returned an error and could not be read, so its terms are not confirmed; no attribution wording is recorded. Version 2.3 (13 Feb 2026). Cadence and allowed age are the agent's proposal for the founder's review (the design's agent's call), not a publisher statement."
+      "notes": "Not asked in decision 0070. TO CONFIRM: the Open Parliament Licence's own page returned an error and could not be read, so its terms are not confirmed; no attribution wording is recorded. Version 2.3 (13 Feb 2026). Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     }
   ]
 }
