@@ -44,8 +44,13 @@ Answering a request sent to privacy@vestagraph.co.uk is on legal obligation (006
 Because the basis is legitimate interests, visitors have a qualified right to object; the ICO says the controller may refuse only if it can "demonstrate compelling legitimate grounds for using the information, which override the person's interests, rights and freedoms" or "show that the processing is for the establishment, exercise or defence of legal claims" ([ICO: right to object](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-object/), read 5 Dec 2026). Data portability does not arise (0063 design §7). We hold almost nothing that identifies a visitor, so we act on a request when the person gives enough to find their data (UK GDPR Article 11(2), as 0063 point 5 does for chats).
 
 ## Decision
-To be completed by the founder: accept the three assessments, confirm the Cloudflare DPA, confirm that DigitalOcean's DPA (an addendum to its terms of service, which 0068 left for group C to confirm) is accepted, and choose how our log keeping is stated (by size, or a period set first in the infrastructure repository).
+Founder, 8 Dec 2026, in prompt windows:
+- **The three assessments are accepted** ("Accept it (Recommended)").
+- **Cloudflare's DPA:** confirmed; we rely on Cloudflare's standard Data Processing Addendum, part of its terms ("Confirm (Recommended)").
+- **DigitalOcean's DPA:** confirmed; we rely on the DPA addendum to DigitalOcean's terms of service, which 0068 left for group C to confirm ("Confirm (Recommended)").
+- **Log keeping:** a fixed period, set first in the infrastructure repository ("A fixed period, set first", chosen over the agent's recommendation of keeping by size), of **30 days** ("30 days (Recommended)", over 14 and 90 days). Until the infrastructure change is merged and live, the logs are still kept by size, so the Privacy notice keeps saying "by size"; the pull request that changes the notice to 30 days follows the infrastructure change, never before it (rule 1).
 
 ## Consequences
 - The Privacy notice states legitimate interests, and these interests, for the three processing kinds (D2), and the rights wording above.
+- **Log keeping changes to 30 days** (Caddy's access log and the API's log) through an infrastructure service request (olaheavy-dev/infra#198); the Privacy notice's "kept by size" wording changes to 30 days only once that is live.
 - **Revisit when** a feature opens (its pull request adds its own assessment: chat, maps, energy certificates, ChatGPT and Claude, device storage), the database is created (group B: Neon is a new recipient), the API runs more than one copy (0063), or the project starts trading.
