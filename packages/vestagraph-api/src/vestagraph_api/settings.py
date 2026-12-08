@@ -1,4 +1,4 @@
-"""Settings from the environment (and .env locally), read once per process.
+"""Settings from the environment (and .env locally), then /run/secrets files; read once per process.
 
 Names are the upper-case field names with no prefix (APP_ENV, LOG_LEVEL, VESTAGRAPH_COMMIT, ...).
 From the founder's house-template-fastapi v0.11.1, without the database, storage and model settings.
@@ -14,6 +14,17 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Where Compose mounts secrets as files: infra passes secrets only this way, never in the
+# environment (#507, infra #185). A secret file is named after its setting, for example
+# /run/secrets/altcha_hmac_secret.
+SECRETS_DIR = Path("/run/secrets")
+
+
+def secrets_dir_if_present(path: Path) -> Path | None:
+    """The folder, or None where it does not exist (local runs and tests): pydantic-settings only
+    warns about a missing folder, and the tests turn warnings into errors."""
+    return path if path.is_dir() else None
+
 
 class Settings(BaseSettings):
     # ENV_FILE="" turns the file off: the tests set it before any app code loads, so a
@@ -24,6 +35,9 @@ class Settings(BaseSettings):
         extra="ignore",
         frozen=True,
         hide_input_in_errors=True,
+        # Secret files are read after the environment and a .env file, which win over them
+        # (https://docs.pydantic.dev/latest/concepts/pydantic_settings/#secrets).
+        secrets_dir=secrets_dir_if_present(SECRETS_DIR),
     )
 
     app_env: Literal["local", "test", "production"] = "local"
@@ -42,10 +56,12 @@ class Settings(BaseSettings):
     # Report a problem (BE-50) answers 503 on both routes while off, or while the secret below is
     # unset. Only the founder turns it on, together with the Privacy notice sections that cover it.
     report_problem_open: bool = False
-    # The key that signs the bot-check challenges (ALTCHA); set by the server, never in the
-    # repository. At least 32 characters; shorter stops the app at start. An empty value means
-    # unset (the deploy file may carry the name with no value). hide_input_in_errors keeps it out
-    # of the error.
+    # The key that signs the bot-check challenges (ALTCHA); on the server it is the secret file
+    # /run/secrets/altcha_hmac_secret (deploy/compose.yml), never in the repository. At least
+    # 32 characters; shorter stops the app at start. An empty value (or an empty file) means
+    # unset. An empty ALTCHA_HMAC_SECRET in the environment still wins over the file and leaves
+    # the key unset, so the deploy file must not name it. hide_input_in_errors keeps it out of
+    # the error.
     altcha_hmac_secret: SecretStr | None = Field(default=None, min_length=32)
     # The overall cap for the whole site: at most this many reports in any window (the API never
     # sees a person's address, so per-person limiting is Cloudflare's /api/ rule, infra D9).

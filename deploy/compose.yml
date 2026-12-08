@@ -12,6 +12,11 @@ services:
       # The hosts that reach the app (a JSON list): the public names, the health check and launch guard,
       # and `api`, the name the web service calls it by (API_BASE_URL below; tools/tests/test_deploy_compose.py).
       ALLOWED_HOSTS: '["vestagraph.com","vestagraph.co.uk","127.0.0.1","localhost","api"]'
+    # The bot-check key for Report a problem (BE-50), mounted at /run/secrets/altcha_hmac_secret and read
+    # as a file, never set in the environment (#507, infra #185). Report a problem stays closed until the
+    # founder sets REPORT_PROBLEM_OPEN.
+    secrets:
+      - altcha_hmac_secret
     restart: unless-stopped
     read_only: true
     security_opt:
@@ -79,6 +84,11 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+# Replace <SECRETS_DIR> on the server: the folder infra's secrets play writes (memory only, infra #185).
+secrets:
+  altcha_hmac_secret:
+    file: <SECRETS_DIR>/altcha_hmac_secret
 
 networks:
   caddy:
