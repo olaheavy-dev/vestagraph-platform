@@ -248,3 +248,10 @@ Why it matters: 0070 says "No sample data is shown publicly", so the "Try a samp
 - **Remove "Try a sample"; the landing's example becomes a figure-free illustration (Recommended):** nothing invented, nothing to keep up to date, no real address implied. The postcode box stays first.
 - **A real example postcode of a public place you choose (for example a town hall):** answered live like any search, so it always shows real, dated facts; the chosen place is named publicly and its facts change with each edition.
 - **Keep the sample, labelled "Sample data":** the quickest, but it changes 0070's "No sample data is shown publicly", so it needs a new decision.
+
+## Founder answers (8 Dec 2026, prompt window)
+- **Question 2, Neon sleep:** "Keep the 5-minute sleep (Recommended)".
+- **Question 3, place name:** "The council's name (Recommended)".
+- **Question 4, Neon terms:** "Neon's standard DPA (Recommended)".
+- **Question 5, samples:** "Remove; illustration instead (Recommended)".
+- **Question 1, approving this design:** asked after the design review.
