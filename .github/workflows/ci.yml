@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
     # A throwaway PostGIS server for the pipeline's database tests (decision 0062). The image is the same exact tag and
-    # digest as the one `make check` starts with Docker on a developer's machine (packages/vestagraph-pipeline/tests/conftest.py).
+    # digest as the one `make check` starts with Docker on a developer's machine (packages/vestagraph-pipeline/tests/pipeline_support.py).
     # The password is a throwaway value for a container that only lives for this job.
     services:
       postgis:
@@ -34,8 +34,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
-    env:
-      VESTAGRAPH_TEST_DATABASE_URL: postgresql://postgres:vestagraph_test@127.0.0.1:5432/postgres
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +61,9 @@ jobs:
 
       - name: Run every automated check
         run: make check
+        # Only this step needs the test database's address (the throwaway service above).
+        env:
+          VESTAGRAPH_TEST_DATABASE_URL: postgresql://postgres:vestagraph_test@127.0.0.1:5432/postgres
 
       - name: Upload the coverage report
         if: ${{ !cancelled() }}

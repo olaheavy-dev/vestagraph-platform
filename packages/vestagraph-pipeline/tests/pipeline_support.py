@@ -28,13 +28,22 @@ _PASSWORD = "vestagraph_test"  # noqa: S105  # a throwaway container bound to 12
 
 
 def _docker(*args: str) -> str:
-    result = subprocess.run(  # noqa: S603
-        ["docker", *args],  # noqa: S607
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=300,
-    )
+    try:
+        result = subprocess.run(  # noqa: S603
+            ["docker", *args],  # noqa: S607
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+    except FileNotFoundError:
+        raise RuntimeError(
+            "The pipeline's database tests need Docker (decision 0062): install and start it, "
+            "or set VESTAGRAPH_TEST_DATABASE_URL to a PostGIS server."
+        ) from None
+    except subprocess.CalledProcessError as failed:
+        # Docker's own message (say, "Cannot connect to the Docker daemon") is the useful part.
+        raise RuntimeError(f"docker {args[0]} failed: {failed.stderr.strip()}") from None
     return result.stdout.strip()
 
 
@@ -68,6 +77,10 @@ def pg_url() -> Iterator[str]:
         f"POSTGRES_PASSWORD={_PASSWORD}",
         "--publish",
         "127.0.0.1::5432",
+        # The image is published for linux/amd64 only; without this, Docker on an Arm machine (an
+        # Apple silicon Mac) finds no matching manifest. Docker Desktop runs it under emulation.
+        "--platform",
+        "linux/amd64",
         POSTGIS_IMAGE,
     )
     try:
