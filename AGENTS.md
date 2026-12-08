@@ -139,6 +139,8 @@ Claude Code may merge a pull request (squash merge) only when **all** of these a
 - Adding a package that isn't on the pre-approved list in decision 0035 with the additions in 0042, 0043, 0048 and 0049, or a later register line.
 - Any pull request where Claude Code disputes a finding as wrong (not merely defers it). The founder decides whether the finding stands.
 
+*8 Dec 2026 (WW-34, 0070): for batch 2 only, the founder chose "Agent merges, I review after (Recommended)". Claude Code merges batch 2's founder-only pull requests once every other condition above holds and the founder's own message names that pull request ("merge #N"), as the sandbox requires; the founder reviews the summary afterwards.*
+
 P0/P1 findings always block, with no override.
 
 After merging, post a one-line summary for the founder: what merged, and any follow-up issues created.
