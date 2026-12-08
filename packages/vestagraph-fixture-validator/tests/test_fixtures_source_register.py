@@ -1,0 +1,351 @@
+"""The source licence register (DA-05, decisions 0061 and 0070 DA-39; group B plan Task 2).
+
+``reference/source-register.json`` holds one record per source. Only the founder sets a record to
+``cleared`` (0061), so the expected status of each record is written here by hand from the
+decisions' own tables, not read back from the file (rule 2 on test expectations: worked out
+independently, so a wrong register cannot confirm itself):
+
+* Decision 0070, "Cleared" table (prompt windows "Licences 1" to "Licences 4"): 13 sources.
+* Decision 0061, point 5 (20 Nov 2026): BODS, the DfT connectivity metric, and the map layers for
+  flood zones and noise.
+* Decision 0070, "Cleared on condition": 5 sources, each ``open`` until the agent records the
+  publisher's address, the date read and the quoted licence line.
+* Decision 0070, Consequences, "still to decide": ``open``, no decision.
+"""
+
+import copy
+import json
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+from fixtures_support import (
+    Json,
+    copy_fixture_folders,
+    fixtures_directory,
+    mentions,
+    read_file,
+    schema_directory,
+)
+from vestagraph_fixture_validator.validator import (
+    FixtureProblem,
+    validate_fixtures,
+    validate_instance,
+)
+
+CLEARED_BY_0070 = {
+    "ons-postcode-directory",
+    "ea-flood-risk-postcode",
+    "police-uk-crime",
+    "naptan-stops",
+    "dfe-schools",
+    "dfe-school-applications",
+    "mhclg-council-tax",
+    "ons-affordability",
+    "ons-private-rents",
+    "hmlr-price-paid",
+    "ofcom-connected-nations",
+    "bgs-ukhsa-radon",
+    "openstreetmap-england",
+}
+# The walking times are built from OpenStreetMap, whose share-alike licence 0061 point 7 accepts
+# and 0070 clears together with the places ("OpenStreetMap places, and the walking times built
+# from it").
+CLEARED_WITH_OSM = {"walking-times"}
+CLEARED_BY_0061 = {
+    "bods-timetables",
+    "dft-connectivity",
+    "ea-flood-zones",
+    "defra-noise-round-4",
+}
+CONDITIONAL_0070 = {
+    "indices-of-deprivation-2025",
+    "ofsted-inspections",
+    "planning-data",
+    "defra-air-quality",
+    "natural-england-green-space",
+}
+STILL_TO_DECIDE = {
+    "ea-surface-water",
+    "historic-england-listed-buildings",
+    "planning-data-conservation-areas",
+    "ofsted-childcare-register",
+}
+# City Explorer and energy certificate sources found in the repository's research
+# (docs/references/data-sources.md and docs/reviews/2026-11-16-city-explorer-sources.md);
+# 0070 did not ask about them, so they stay open with no decision.
+OPEN_EXTRAS = {
+    "epc-register",
+    "uk-house-price-index",
+    "census-2021-tenure",
+    "ons-mid-year-population",
+    "boe-bank-rate-and-mortgage-rates",
+    "ons-open-geography",
+    "os-open-names",
+    "commons-library-msoa-names",
+}
+
+SCHEMA_NAME = "source-register.schema.json"
+
+
+def _register() -> Json:
+    return read_file(fixtures_directory() / "reference" / "source-register.json")
+
+
+def _records() -> dict[str, Json]:
+    return {record["id"]: record for record in _register()["sources"]}
+
+
+def _problems(document: Json) -> list[FixtureProblem]:
+    return validate_instance(document, SCHEMA_NAME, schema_directory())
+
+
+def _with_record(source_id: str, mutate: Callable[[Json], None]) -> Json:
+    document = copy.deepcopy(_register())
+    record = next(r for r in document["sources"] if r["id"] == source_id)
+    mutate(record)
+    return document
+
+
+def _cleared_id() -> str:
+    return "police-uk-crime"
+
+
+def _open_id() -> str:
+    return "ea-surface-water"
+
+
+# --- The schema ----------------------------------------------------------------------------
+
+
+def test_source_register_real_file_is_accepted() -> None:
+    assert _problems(_register()) == []
+
+
+def test_source_register_cleared_without_decision_rejected() -> None:
+    def remove_decision(record: Json) -> None:
+        del record["statusDecision"]
+
+    assert _problems(_with_record(_cleared_id(), remove_decision))
+
+
+def test_source_register_cleared_with_null_decision_rejected() -> None:
+    def null_decision(record: Json) -> None:
+        record["statusDecision"] = None
+
+    assert _problems(_with_record(_cleared_id(), null_decision))
+
+
+def test_source_register_open_without_decision_accepted() -> None:
+    def null_decision(record: Json) -> None:
+        record["statusDecision"] = None
+
+    assert _problems(_with_record(_open_id(), null_decision)) == []
+
+
+def test_source_register_cleared_without_licence_name_rejected() -> None:
+    def no_licence(record: Json) -> None:
+        record["licence"] = {"name": None, "url": None}
+
+    assert _problems(_with_record(_cleared_id(), no_licence))
+
+
+def test_source_register_unknown_status_rejected() -> None:
+    def unknown(record: Json) -> None:
+        record["status"] = "approved"
+
+    assert _problems(_with_record(_open_id(), unknown))
+
+
+def test_source_register_id_with_capitals_rejected() -> None:
+    def capitals(record: Json) -> None:
+        record["id"] = "Police-UK-Crime"
+
+    assert _problems(_with_record(_cleared_id(), capitals))
+
+
+def test_source_register_id_too_short_rejected() -> None:
+    def short(record: Json) -> None:
+        record["id"] = "a"
+
+    assert _problems(_with_record(_cleared_id(), short))
+
+
+def test_source_register_allowed_age_not_a_duration_rejected() -> None:
+    def bad_age(record: Json) -> None:
+        record["allowedAge"] = "45 days"
+
+    assert _problems(_with_record(_cleared_id(), bad_age))
+
+
+def test_source_register_allowed_age_p45d_accepted() -> None:
+    def age(record: Json) -> None:
+        record["allowedAge"] = "P45D"
+
+    assert _problems(_with_record(_cleared_id(), age)) == []
+
+
+def test_source_register_row_change_limit_above_one_rejected() -> None:
+    def too_big(record: Json) -> None:
+        record["rowChangeLimit"] = 1.5
+
+    assert _problems(_with_record(_cleared_id(), too_big))
+
+
+def test_source_register_licence_evidence_missing_quote_rejected() -> None:
+    def partial(record: Json) -> None:
+        record["licenceEvidence"] = {
+            "publisherUrl": "https://example.invalid/",
+            "dateRead": "2026-12-09",
+        }
+
+    assert _problems(_with_record(_open_id(), partial))
+
+
+def test_source_register_unknown_field_rejected() -> None:
+    def extra(record: Json) -> None:
+        record["approved"] = True
+
+    assert _problems(_with_record(_cleared_id(), extra))
+
+
+def test_source_register_table_schema_pattern_with_anchor_rejected() -> None:
+    def anchored(record: Json) -> None:
+        record["tableSchema"] = {
+            "fields": [
+                {"name": "code", "type": "string", "constraints": {"pattern": "^[A-Z]{2}[0-9]$"}}
+            ]
+        }
+
+    assert _problems(_with_record(_cleared_id(), anchored))
+
+
+def test_source_register_table_schema_unanchored_pattern_accepted() -> None:
+    def plain(record: Json) -> None:
+        record["tableSchema"] = {
+            "fields": [
+                {
+                    "name": "code",
+                    "type": "string",
+                    "constraints": {"required": True, "pattern": "[A-Z]{2}[0-9]"},
+                }
+            ]
+        }
+
+    assert _problems(_with_record(_cleared_id(), plain)) == []
+
+
+def test_source_register_table_schema_unknown_type_rejected() -> None:
+    def unknown(record: Json) -> None:
+        record["tableSchema"] = {"fields": [{"name": "code", "type": "blob"}]}
+
+    assert _problems(_with_record(_cleared_id(), unknown))
+
+
+# --- The records, against the decisions ----------------------------------------------------
+
+
+def test_source_register_ids_are_unique() -> None:
+    ids = [record["id"] for record in _register()["sources"]]
+    assert len(ids) == len(set(ids))
+
+
+def test_source_register_has_exactly_the_expected_sources() -> None:
+    expected = (
+        CLEARED_BY_0070
+        | CLEARED_WITH_OSM
+        | CLEARED_BY_0061
+        | CONDITIONAL_0070
+        | STILL_TO_DECIDE
+        | OPEN_EXTRAS
+    )
+    assert set(_records()) == expected
+
+
+def test_source_register_status_follows_decisions_0061_and_0070() -> None:
+    records = _records()
+    cleared = {i for i, r in records.items() if r["status"] == "cleared"}
+    assert cleared == CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061
+    assert not [i for i, r in records.items() if r["status"] == "blocked"]
+
+
+def test_source_register_cleared_records_cite_their_decision() -> None:
+    records = _records()
+    for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM:
+        assert records[source_id]["statusDecision"]["decision"] == "0070", source_id
+    for source_id in CLEARED_BY_0061:
+        assert records[source_id]["statusDecision"]["decision"] == "0061", source_id
+    for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061:
+        assert records[source_id]["statusDecision"]["founderWords"].strip(), source_id
+
+
+def test_source_register_conditional_sources_are_open_with_condition_and_no_evidence() -> None:
+    records = _records()
+    for source_id in CONDITIONAL_0070:
+        record = records[source_id]
+        assert record["status"] == "open", source_id
+        assert record["statusDecision"]["decision"] == "0070", source_id
+        assert record["statusDecision"]["condition"].strip(), source_id
+        # Evidence is recorded later, by the agent, when it reads the publisher's own page.
+        assert record["licenceEvidence"] is None, source_id
+
+
+def test_source_register_still_to_decide_sources_are_open_without_decision() -> None:
+    records = _records()
+    for source_id in STILL_TO_DECIDE | OPEN_EXTRAS:
+        assert records[source_id]["status"] == "open", source_id
+        assert records[source_id]["statusDecision"] is None, source_id
+        assert records[source_id]["licenceEvidence"] is None, source_id
+
+
+def test_source_register_only_conditional_open_sources_carry_a_condition() -> None:
+    for source_id, record in _records().items():
+        decision = record["statusDecision"]
+        if decision is not None and "condition" in decision:
+            assert source_id in CONDITIONAL_0070
+
+
+def test_source_register_every_record_topic_has_a_register_record() -> None:
+    topics = set(read_file(fixtures_directory() / "data" / "record-sources.json")["sources"])
+    owners: dict[str, list[str]] = {}
+    for source_id, record in _records().items():
+        for topic in record["recordTopics"]:
+            owners.setdefault(topic, []).append(source_id)
+    assert set(owners) == topics
+    assert {topic: ids for topic, ids in owners.items() if len(ids) != 1} == {}
+
+
+def test_source_register_topic_maps_to_the_record_sources_source_key_family() -> None:
+    # record-sources.json names a source key per topic (for Report a problem); the register id
+    # differs (it is the licence unit), but a key's topics must sit in one record, never split.
+    table = read_file(fixtures_directory() / "data" / "record-sources.json")["sources"]
+    by_topic = {
+        topic: source_id
+        for source_id, record in _records().items()
+        for topic in record["recordTopics"]
+    }
+    key_to_register: dict[str, set[str]] = {}
+    for topic, key in table.items():
+        key_to_register.setdefault(key, set()).add(by_topic[topic])
+    assert [key for key, ids in key_to_register.items() if len(ids) != 1] == []
+
+
+def test_source_register_ids_match_the_id_pattern() -> None:
+    for source_id in _records():
+        assert re.fullmatch(r"[a-z][a-z0-9-]{1,40}", source_id), source_id
+
+
+# --- The validator covers the file ---------------------------------------------------------
+
+
+def test_validate_fixtures_covers_the_source_register(tmp_path: Path) -> None:
+    root = copy_fixture_folders(tmp_path / "fixtures", ("data", "schema", "reference"))
+    register_file = root / "reference" / "source-register.json"
+    broken = json.loads(register_file.read_text(encoding="utf-8"))
+    broken["sources"][0]["status"] = "approved"
+    register_file.write_text(json.dumps(broken), encoding="utf-8")
+    assert mentions(validate_fixtures(root), "source-register.json")
+
+
+def test_validate_fixtures_real_register_passes() -> None:
+    assert validate_fixtures(fixtures_directory()) == []
