@@ -18,14 +18,15 @@ const SECTION_NAMES = [
 ];
 
 const PRIVACY = "/privacy";
-// The live sections (SE-13). The sections kept for later (Remembering things on your device, Report a problem counts, The bot
-// check, Links to other sites, Maps, Using Vestagraph in ChatGPT or Claude, Energy certificate numbers, The chat) return with
+// The live sections (SE-13). The sections kept for later (Maps, Using Vestagraph in ChatGPT or Claude, Energy certificate numbers, The chat) return with
 // their features: each feature's pull request adds its name here, its count in PLACEHOLDERS_PER_SECTION and its scenarios in in-scope.ts.
 const PRIV_SECTION_NAMES = [
     "Who we are",
     "What we collect and what we never collect",
     "Checking an area",
     "Remembering things on your device",
+    "Report a problem counts",
+    "The bot check",
     "Rate limits",
     "Links to other sites",
     "Hosting and security",
@@ -453,6 +454,8 @@ const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
     "What we collect and what we never collect": 0,
     "Checking an area": 0,
     "Remembering things on your device": 0,
+    "Report a problem counts": 0,
+    "The bot check": 0,
     "Rate limits": 0,
     "Links to other sites": 0,
     "Hosting and security": 0,
@@ -487,8 +490,8 @@ Then(
 Then(
     "the headings are proposed wording; the topics and their order are the design's",
     async ({ page }) => {
-        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(9);
-        await expect(page.getByRole("main").getByRole("region")).toHaveCount(9);
+        await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(11);
+        await expect(page.getByRole("main").getByRole("region")).toHaveCount(11);
     },
 );
 
@@ -673,31 +676,46 @@ Then(
 // PRIV-07
 const REPORT = "Report a problem counts";
 
-Then(/^it says a report is counted per day, with the source, .+ \(FE-74\)$/, async ({ page }) => {
-    await expectSentences(page, REPORT, [
-        "A report is counted per day, with the source, the topic or the figure, the area or the fact’s public record ID and the reason (“Wrong”, “Out of date” or “Missing something”). There is no free text.",
-    ]);
-});
-
 Then(
-    /^it says the postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored, .+$/,
+    /^it says a chosen reason \("Wrong", "Out of date" or "Missing something"\) adds one to that day's count .+ \(FE-74; BE-50\)$/,
     async ({ page }) => {
         await expectSentences(page, REPORT, [
-            "The postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored.",
-            "Until our database exists, the counts are kept only in the server’s memory and are lost when it restarts. Once stored, they are kept 90 days.",
-            "They are used only by us to see what needs checking and are never published.",
+            "When you choose a reason (“Wrong”, “Out of date” or “Missing something”) for a fact, we add one to that day’s count for the fact’s source and topic, the council where our data holds one, and the reason. There is no free text.",
         ]);
     },
 );
 
 Then(
-    /^it says the counts are not personal data once counted, and that receiving the report is on legitimate interests \(0069 assessment 3\), with no placeholder$/,
+    /^it says the postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored, and that a report writes only the log line .+$/,
+    async ({ page }) => {
+        await expectSentences(page, REPORT, [
+            "The postcode, a row for each report, a time finer than the day, and any client key or IP address are never stored.",
+            "A report writes only the log line that every request to our app writes, with the route, the status and the time. The line holds no IP address and none of the report.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the counts are kept in the server's memory and are lost when it restarts until our database exists, then kept 90 days, .+$/,
+    async ({ page }) => {
+        await expectSentences(page, REPORT, [
+            "Until our database exists, the counts are kept only in the server’s memory and are lost when it restarts. Once they are in a database, they are kept 90 days.",
+            "A finished day’s counts are also written to our app’s log, which is kept by size, not by date.",
+            "The counts are used only by us to see what needs checking and are never published.",
+        ]);
+    },
+);
+
+Then(
+    /^it says the counts are not personal data once counted, and why and on what basis: .+, with no placeholder$/,
     async ({ page }) => {
         await expectSentences(page, REPORT, [
             "Counts are not personal data once they are counted.",
-            "Receiving a report is on legitimate interests.",
+            "Why, and on what basis. To find facts that may be wrong, out of date or missing, so they can be checked. Receiving a report is on legitimate interests.",
         ]);
         await expect(privSection(page, REPORT).locator("[data-placeholder]")).toHaveCount(0);
+        // The record ID is always empty today (#349), and the chat is not live (SE-13).
+        expect(await sectionText(page, REPORT)).not.toMatch(/record ID|chat/i);
     },
 );
 
@@ -705,44 +723,48 @@ Then(
 const BOT = "The bot check";
 
 Then(
-    /^it says that for the chat the check is ALTCHA, .+ \(0063 point 4; BE-42\)$/,
+    /^it says that when you report a problem your device works out an ALTCHA proof of work, .+ \(0063 point 4; BE-42; BE-50; REPORT-13\)$/,
     async ({ page }) => {
         await expectSentences(page, BOT, [
-            "For the chat the check is ALTCHA, a proof-of-work check that your device runs and that is checked on our own server, so no outside company sees you.",
+            "When you report a problem, your device works out an ALTCHA proof of work: a small calculation that makes it costly for a program to send many reports. Our own server checks it, so no outside company sees you.",
         ]);
     },
 );
 
 Then(
-    /^it says the chat's check runs when you tap "([^"]+)", and again after a set number of messages \(FE-86\), .+$/,
-    async ({ page }, tap: string) => {
+    /^it says the check sets no cookies and stores nothing on your device \(0063; REPORT-16\)$/,
+    async ({ page }) => {
+        await expectSentences(page, BOT, ["It sets no cookies and stores nothing on your device."]);
+    },
+);
+
+Then(
+    /^it says the site accepts at most 60 reports an hour in total, .+ \(0069 assessment 3; BE-50; #484\)$/,
+    async ({ page }) => {
         await expectSentences(page, BOT, [
-            `The chat’s check runs when you tap “${tap}”, and again after a set number of messages. It sets no cookies and stores nothing on your device.`,
+            "The site accepts at most 60 reports an hour in total. Cloudflare’s limit on requests from one IP address, described in “Rate limits”, applies as well.",
         ]);
     },
 );
 
 Then(
-    /^it says that when you report a problem a bot check also runs \(REPORT-13\), and its provider reads exactly "([^"]+)" .+$/,
-    async ({ page }, text: string) => {
-        await expectSentences(page, BOT, ["When you report a problem a bot check also runs."]);
-        const first = privSection(page, BOT).locator("[data-placeholder]").first();
-        await expect(first).toHaveText(text);
-        await expect(first.locator("xpath=preceding-sibling::*[1]")).toHaveText(
-            "Placeholder · provider of the bot check for Report a problem",
-        );
+    /^it says our server keeps each proof it has accepted until the proof expires so the same proof is not accepted twice, .+$/,
+    async ({ page }) => {
+        await expectSentences(page, BOT, [
+            "Our server keeps each proof it accepts until the proof expires, so the same proof is not accepted twice. This list is kept only in the server’s memory and is lost when it restarts.",
+        ]);
     },
 );
 
 Then(
-    /^the retention wording, if the check keeps anything beyond used proofs until they expire \(BE-42\), reads exactly "([^"]+)"$/,
-    async ({ page }, text: string) => {
-        const boxes = privSection(page, BOT).locator("[data-placeholder]");
-        await expect(boxes).toHaveCount(2);
-        await expect(boxes.nth(1)).toHaveText(text);
-        await expect(boxes.nth(1).locator("xpath=preceding-sibling::*[1]")).toHaveText(
-            "Placeholder · retention wording",
-        );
+    /^it says why and on what basis \(to stop one actor flooding the counts, on legitimate interests\) and how long \(each used proof until it expires\), with no placeholder \(0069 assessment 3\)$/,
+    async ({ page }) => {
+        await expectSentences(page, BOT, [
+            "Why, and on what basis. To stop one actor flooding the counts. This is on legitimate interests.",
+            "How long we keep it. Each used proof is kept in the server’s memory until it expires.",
+        ]);
+        await expect(privSection(page, BOT).locator("[data-placeholder]")).toHaveCount(0);
+        expect(await sectionText(page, BOT)).not.toMatch(/chat|record ID/i);
     },
 );
 
@@ -1461,6 +1483,18 @@ Then(
             ...text.matchAll(/\b\d+[- ](?:days?|years?|months?|weeks?|hours?)\b/gi),
         ].map((match) => match[0]);
         for (const period of periods) expect(period).toBe("31 days");
+    },
+);
+
+Then(
+    /^"Report a problem counts" and "The bot check" give their keeping periods \(PRIV-07, PRIV-08\): .+$/,
+    async ({ page }) => {
+        await expectSentences(page, REPORT, [
+            "How long we keep it. Until our database exists, the counts are kept only in the server’s memory and are lost when it restarts. Once they are in a database, they are kept 90 days.",
+        ]);
+        await expectSentences(page, BOT, [
+            "How long we keep it. Each used proof is kept in the server’s memory until it expires.",
+        ]);
     },
 );
 

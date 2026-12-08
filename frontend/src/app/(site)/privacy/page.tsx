@@ -8,9 +8,9 @@ import { InnerPage } from "@/components/layout/InnerPage";
 export const metadata: Metadata = { title: "Privacy notice" };
 
 // Privacy notice (PRIV-01 to PRIV-25, docs/specs/pilot/public-pages.feature). Static text, no figures. It covers only what is live
-// (SE-13, decision 0069): Who we are, what we collect, Checking an area, Rate limits, Links to other sites, Hosting and security, Your rights and Contact.
-// The "Remember councils" and "Remember these" choices (PRIV-06's later parts), Report a problem counts and the bot check (PRIV-07,
-// PRIV-08), Maps (PRIV-18), ChatGPT and Claude (PRIV-11), energy certificate numbers
+// (SE-13, decision 0069): Who we are, what we collect, Checking an area, Remembering things on your device, Report a problem counts, The bot check
+// (PRIV-07, PRIV-08: written from what #501 built, ahead of REPORT_PROBLEM_OPEN being turned on), Rate limits, Links to other sites, Hosting and security,
+// Your rights and Contact. The "Remember councils" and "Remember these" choices (PRIV-06's later parts), Maps (PRIV-18), ChatGPT and Claude (PRIV-11), energy certificate numbers
 // (PRIV-12) and the chat (PRIV-13, PRIV-20, PRIV-21) return, each in the pull request that opens that feature, with their
 // scenarios put back into e2e/in-scope.ts. Each live section ends with "Why, and on what basis" and how long (Article 13(1)(c) and
 // 13(2)(a)). The board's touches stay (founder, 30 Nov 2026, W6-2): run-in leads, the "Placeholder · <what it covers>" labels inside
@@ -131,6 +131,64 @@ export default function Privacy() {
                     without typing it. Storing the list on your device needs your consent under the
                     Privacy and Electronic Communications Regulations (PECR). Pressing “Turn on”
                     gives it, and “Turn off” withdraws it.
+                </p>
+            </Section>
+
+            <Section title="Report a problem counts">
+                <p>
+                    When you choose a reason (“Wrong”, “Out of date” or “Missing something”) for a
+                    fact, we add one to that day’s count for the fact’s source and topic, the
+                    council where our data holds one, and the reason. There is no free text.
+                </p>
+                <p>
+                    The postcode, a row for each report, a time finer than the day, and any client
+                    key or IP address are never stored.
+                </p>
+                <p>
+                    A report writes only the log line that every request to our app writes, with the
+                    route, the status and the time. The line holds no IP address and none of the
+                    report.
+                </p>
+                <p>
+                    The counts are used only by us to see what needs checking and are never
+                    published. Counts are not personal data once they are counted.
+                </p>
+                <p>
+                    <strong>Why, and on what basis.</strong> To find facts that may be wrong, out of
+                    date or missing, so they can be checked. Receiving a report is on legitimate
+                    interests.
+                </p>
+                <p>
+                    <strong>How long we keep it.</strong> Until our database exists, the counts are
+                    kept only in the server’s memory and are lost when it restarts. Once they are in
+                    a database, they are kept 90 days. A finished day’s counts are also written to
+                    our app’s log, which is kept by size, not by date.
+                </p>
+            </Section>
+
+            <Section title="The bot check">
+                <p>
+                    When you report a problem, your device works out an ALTCHA proof of work: a
+                    small calculation that makes it costly for a program to send many reports. Our
+                    own server checks it, so no outside company sees you.
+                </p>
+                <p>It sets no cookies and stores nothing on your device.</p>
+                <p>
+                    The site accepts at most 60 reports an hour in total. Cloudflare’s limit on
+                    requests from one IP address, described in “Rate limits”, applies as well.
+                </p>
+                <p>
+                    Our server keeps each proof it accepts until the proof expires, so the same
+                    proof is not accepted twice. This list is kept only in the server’s memory and
+                    is lost when it restarts.
+                </p>
+                <p>
+                    <strong>Why, and on what basis.</strong> To stop one actor flooding the counts.
+                    This is on legitimate interests.
+                </p>
+                <p>
+                    <strong>How long we keep it.</strong> Each used proof is kept in the server’s
+                    memory until it expires.
                 </p>
             </Section>
 

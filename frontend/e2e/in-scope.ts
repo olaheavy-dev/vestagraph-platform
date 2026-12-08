@@ -19,11 +19,9 @@ export const IN_SCOPE: readonly string[] = [
     "LAND-26",
     ...ids("LAND", 22, 24),
     ...ids("HOW", 1, 14),
-    // Privacy notice: only what is live (SE-13). PRIV-07, PRIV-08, PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
-    // for when their features open (Report a problem, the chat, the map).
-    ...ids("PRIV", 1, 6),
-    "PRIV-09",
-    "PRIV-10",
+    // Privacy notice: only what is live (SE-13). PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
+    // for when their features open (the chat, the map). PRIV-07 and PRIV-08 (Report a problem) came back on 8 Dec 2026.
+    ...ids("PRIV", 1, 10),
     ...ids("PRIV", 14, 17),
     "PRIV-19",
     ...ids("PRIV", 22, 25),
@@ -145,11 +143,9 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-26",
     ...ids("LAND", 22, 24),
     ...ids("HOW", 1, 14),
-    // Privacy notice: only what is live (SE-13). PRIV-07, PRIV-08, PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
-    // for when their features open (Report a problem, the chat, the map).
-    ...ids("PRIV", 1, 6),
-    "PRIV-09",
-    "PRIV-10",
+    // Privacy notice: only what is live (SE-13). PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
+    // for when their features open (the chat, the map). PRIV-07 and PRIV-08 (Report a problem) came back on 8 Dec 2026.
+    ...ids("PRIV", 1, 10),
     ...ids("PRIV", 14, 17),
     "PRIV-19",
     ...ids("PRIV", 22, 25),
