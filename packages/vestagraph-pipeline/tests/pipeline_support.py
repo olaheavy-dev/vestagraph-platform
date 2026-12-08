@@ -1,0 +1,99 @@
+"""A real PostGIS database for the pipeline's tests (decision 0062).
+
+`pg_url` is the only place that starts a database. In CI the job's PostGIS service is used
+(`VESTAGRAPH_TEST_DATABASE_URL`); otherwise `docker run` starts the pinned image on 127.0.0.1
+only and the fixture removes it at the end of the session. Each test that needs a database asks
+for `database_url`, which creates an empty database of its own on that server and drops it
+afterwards, so tests never see each other's tables.
+"""
+
+import os
+import subprocess
+import time
+import uuid
+from collections.abc import Iterator
+
+import psycopg
+import pytest
+from psycopg import sql
+from sqlalchemy.engine import make_url
+
+# Pinned to an exact tag and its digest. The tag was pushed on 26 Oct 2026 (older than 7 days;
+# PostGIS 3.6 on PostgreSQL 17). The CI service container in .github/workflows/ci.yml uses the
+# same reference.
+POSTGIS_IMAGE = (
+    "postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095"
+)
+_PASSWORD = "vestagraph_test"  # noqa: S105  # a throwaway container bound to 127.0.0.1, never a real secret
+
+
+def _docker(*args: str) -> str:
+    result = subprocess.run(  # noqa: S603
+        ["docker", *args],  # noqa: S607
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    return result.stdout.strip()
+
+
+def _wait_until_ready(url: str) -> None:
+    deadline = time.monotonic() + 90
+    while True:
+        try:
+            with psycopg.connect(url, connect_timeout=2) as connection:
+                connection.execute("SELECT 1")
+            return
+        except psycopg.OperationalError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.5)
+
+
+@pytest.fixture(scope="session")
+def pg_url() -> Iterator[str]:
+    """The administrator URL of a PostGIS server (psycopg form: `postgresql://...`)."""
+    given = os.environ.get("VESTAGRAPH_TEST_DATABASE_URL")
+    if given:
+        yield given
+        return
+    container = _docker(
+        "run",
+        "--detach",
+        "--rm",
+        "--label",
+        "vestagraph-test-db=1",
+        "--env",
+        f"POSTGRES_PASSWORD={_PASSWORD}",
+        "--publish",
+        "127.0.0.1::5432",
+        POSTGIS_IMAGE,
+    )
+    try:
+        port = _docker("port", container, "5432/tcp").splitlines()[0].rsplit(":", 1)[1]
+        url = f"postgresql://postgres:{_PASSWORD}@127.0.0.1:{port}/postgres"
+        _wait_until_ready(url)
+        yield url
+    finally:
+        subprocess.run(["docker", "rm", "--force", container], check=False, capture_output=True)  # noqa: S603, S607
+
+
+@pytest.fixture
+def database_url(pg_url: str) -> Iterator[str]:
+    """An empty database of its own, as a SQLAlchemy URL for the psycopg driver."""
+    name = f"t_{uuid.uuid4().hex}"
+    with psycopg.connect(pg_url, autocommit=True) as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    full = (
+        make_url(pg_url)
+        .set(drivername="postgresql+psycopg", database=name)
+        .render_as_string(hide_password=False)
+    )
+    try:
+        yield full
+    finally:
+        with psycopg.connect(pg_url, autocommit=True) as admin:
+            admin.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name))
+            )

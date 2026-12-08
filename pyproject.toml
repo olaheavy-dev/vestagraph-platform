@@ -59,12 +59,15 @@ enable_error_code = [
 ]
 python_version = "3.14"
 explicit_package_bases = true
+# conftest.py files only re-export fixtures from a uniquely named support module; mypy refuses two modules named "conftest".
+exclude = ["packages/vestagraph-pipeline/tests/conftest\\.py$"]
 mypy_path = [
   "packages/vestagraph-engine/src",
   "packages/vestagraph-generator/src",
   "packages/vestagraph-fixture-validator/src",
   "packages/vestagraph-area/src",
   "packages/vestagraph-api/src",
+  "packages/vestagraph-pipeline/src",
   "packages/specs/tests",
   "tools",
 ]
@@ -79,6 +82,8 @@ files = [
   "packages/vestagraph-area/tests",
   "packages/vestagraph-api/src",
   "packages/vestagraph-api/tests",
+  "packages/vestagraph-pipeline/src",
+  "packages/vestagraph-pipeline/tests",
   "packages/specs/tests",
   "tools",
 ]
@@ -95,6 +100,7 @@ pythonpath = [
   "packages/vestagraph-fixture-validator/tests",
   "packages/vestagraph-area/tests",
   "packages/vestagraph-api/tests",
+  "packages/vestagraph-pipeline/tests",
   "packages/specs/tests",
   "tools",
 ]
@@ -115,18 +121,18 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_api"]
+source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_api", "vestagraph_pipeline"]
 # Report only: no fail_under (decision 0039 section 4).
 
 # The architecture rule (design 2026-11-26, #93), run by `make lint` through `lint-imports`: the API may use the area
 # package, but nothing the API sits on may use the API, and the API must not use the generator.
 [tool.importlinter]
-root_packages = ["vestagraph_api", "vestagraph_area", "vestagraph_engine", "vestagraph_generator"]
+root_packages = ["vestagraph_api", "vestagraph_area", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 
 [[tool.importlinter.contracts]]
-name = "The area, engine and generator packages do not import the API"
+name = "The area, engine, generator and pipeline packages do not import the API"
 type = "forbidden"
-source_modules = ["vestagraph_area", "vestagraph_engine", "vestagraph_generator"]
+source_modules = ["vestagraph_area", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 forbidden_modules = ["vestagraph_api"]
 
 [[tool.importlinter.contracts]]
