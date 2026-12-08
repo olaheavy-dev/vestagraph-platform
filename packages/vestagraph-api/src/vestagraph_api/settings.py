@@ -1,4 +1,4 @@
-"""Settings from the environment (and .env locally), read once per process.
+"""Settings from the environment (and .env locally), then /run/secrets files; read once per process.
 
 Names are the upper-case field names with no prefix (APP_ENV, LOG_LEVEL, VESTAGRAPH_COMMIT, ...).
 From the founder's house-template-fastapi v0.11.1, without the database, storage and model settings.
@@ -58,8 +58,10 @@ class Settings(BaseSettings):
     report_problem_open: bool = False
     # The key that signs the bot-check challenges (ALTCHA); on the server it is the secret file
     # /run/secrets/altcha_hmac_secret (deploy/compose.yml), never in the repository. At least
-    # 32 characters; shorter stops the app at start. An empty value means unset (the deploy
-    # file may carry the name with no value). hide_input_in_errors keeps it out of the error.
+    # 32 characters; shorter stops the app at start. An empty value (or an empty file) means
+    # unset. An empty ALTCHA_HMAC_SECRET in the environment still wins over the file and leaves
+    # the key unset, so the deploy file must not name it. hide_input_in_errors keeps it out of
+    # the error.
     altcha_hmac_secret: SecretStr | None = Field(default=None, min_length=32)
     # The overall cap for the whole site: at most this many reports in any window (the API never
     # sees a person's address, so per-person limiting is Cloudflare's /api/ rule, infra D9).

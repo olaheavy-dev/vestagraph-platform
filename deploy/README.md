@@ -6,7 +6,7 @@ These files run the pilot on the server: the API (#93), which replaced the place
 |---|---|
 | `api.Dockerfile` | Builds the API image in two stages, with the base images pinned by digest. Build from the repository root with `--build-arg VESTAGRAPH_COMMIT=<sha>`. The image runs as user `10001`, listens on port 8080 and holds only the API, its workspace packages (`vestagraph-area`, `vestagraph-engine`) and the fixture data, not the tests or uv. |
 | `web.Dockerfile` | Builds the web app's image in two stages, with the base image pinned by digest. Build with `frontend/` as the context: `docker build -f deploy/web.Dockerfile --build-arg GIT_COMMIT=<sha> frontend` (`frontend/.dockerignore` sets what is sent). The image runs as user `10001`, listens on port 3000 and holds only Next.js's standalone server, `.next/static` and `public/` (the photos), not the tests, sharp or libvips. |
-| `compose.yml` | The Compose services `api` and `web` for the server. It has one placeholder: `<CADDY_NETWORK>` (the name of the existing reverse-proxy network). Neither service needs a secret. The web app reaches the API at `http://api:8080`. |
+| `compose.yml` | The Compose services `api` and `web` for the server. It has two placeholders: `<CADDY_NETWORK>` (the name of the existing reverse-proxy network) and `<SECRETS_DIR>` (the folder where the infrastructure repository's secrets play writes the secret files). The API needs one secret, the bot-check key for Report a problem: Compose mounts the file `altcha_hmac_secret` at `/run/secrets/altcha_hmac_secret`, and the API reads it from there, never from the environment (#507). The web service needs no secret. The web app reaches the API at `http://api:8080`. |
 
 ## How requests reach them
 
@@ -42,4 +42,4 @@ No `vestagraph-web-live:production` image exists until a web release passes the 
 
 ## Where the server copy lives
 
-The real server copy of `compose.yml`, with the placeholder filled in, lives in the private infrastructure repository. This folder holds only the public template.
+The real server copy of `compose.yml`, with the placeholders filled in, lives in the private infrastructure repository. This folder holds only the public template.

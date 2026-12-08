@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 from vestagraph_api.settings import SECRETS_DIR, Settings, secrets_dir_if_present
 
 KEY = "k" * 40
@@ -44,10 +45,30 @@ def test_settings_short_secret_file_stops_the_app(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("ALTCHA_HMAC_SECRET", raising=False)
-    (tmp_path / "altcha_hmac_secret").write_text("short", encoding="utf-8")
+    (tmp_path / "altcha_hmac_secret").write_text("tiny-key-value", encoding="utf-8")
 
-    with pytest.raises(ValueError, match="altcha_hmac_secret"):
+    with pytest.raises(ValidationError, match="altcha_hmac_secret") as caught:
         Settings(_secrets_dir=tmp_path)
+    assert "tiny-key-value" not in str(caught.value)
+
+
+def test_settings_empty_secret_file_is_unset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ALTCHA_HMAC_SECRET", raising=False)
+    (tmp_path / "altcha_hmac_secret").write_text("\n", encoding="utf-8")
+
+    assert Settings(_secrets_dir=tmp_path).altcha_hmac_secret is None
+
+
+def test_settings_empty_environment_variable_hides_the_secret_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Why deploy/compose.yml must not name ALTCHA_HMAC_SECRET: an empty value still wins.
+    (tmp_path / "altcha_hmac_secret").write_text(KEY, encoding="utf-8")
+    monkeypatch.setenv("ALTCHA_HMAC_SECRET", "")
+
+    assert Settings(_secrets_dir=tmp_path).altcha_hmac_secret is None
 
 
 def test_secrets_dir_if_present_missing_folder_is_none(tmp_path: Path) -> None:
