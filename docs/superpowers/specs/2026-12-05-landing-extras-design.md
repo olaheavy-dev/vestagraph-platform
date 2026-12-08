@@ -151,7 +151,7 @@ The request body, and nothing else (REPORT-20):
 
 ## Dependencies for going live (not for merging)
 
-1. **Infrastructure service request** (`olaheavy-dev/infra`, "Service request" template): the secret `ALTCHA_HMAC_SECRET` (32 or more random bytes) in the API container's environment, tracked as #185 in that repository. The Cloudflare rate-limiting rule item is withdrawn (#484, 6 Dec 2026): both routes stay under the existing `/api/` rule (60 in 10 seconds).
+1. **Infrastructure service request** (`olaheavy-dev/infra`, "Service request" template): the secret `ALTCHA_HMAC_SECRET` (32 or more random bytes) in the API container's environment, tracked as #185 in that repository. The Cloudflare rate-limiting rule item is withdrawn (#484, 6 Dec 2026): both routes stay under the existing `/api/` rule (60 in 10 seconds). *8 Dec 2026: done as a secret file, not an environment variable: infra passes secrets only as files, so the API reads `/run/secrets/altcha_hmac_secret` (#507, infra PR #197).*
 2. D2's notice sections published; then the founder sets `REPORT_PROBLEM_OPEN=true`.
 
 ## Words for the end-of-batch copy review
