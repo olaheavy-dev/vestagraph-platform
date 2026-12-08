@@ -330,4 +330,4 @@ Why it matters: 0070 says "No sample data is shown publicly", so the "Try a samp
 - **Question 4, Neon terms:** "Neon's standard DPA (Recommended)".
 - **Question 5, samples:** "Remove; illustration instead (Recommended)".
 - **A postcode not in our list:** "Say it may be too new (Recommended)": for example "We don't know this postcode yet. New postcodes can take a few months to reach the list we use"; the exact words go to the copy review. This changes AREA-05's card on the board and the AREA-05 specification (plan task B1 and F1).
-- **Question 1, approving this design:** asked after the design review's fixes (this version).
+- **Question 1, approving this design:** "Approve (Recommended)" (8 Dec 2026, prompt window, asked after the design review's fixes, on this version).
