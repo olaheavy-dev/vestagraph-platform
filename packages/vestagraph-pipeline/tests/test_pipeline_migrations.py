@@ -228,3 +228,29 @@ def test_migrations_upgrade_two_at_once_both_succeed(database_url: str) -> None:
     assert _tables(engines[0], "area") == {"editions", "source_state", "alembic_version"}
     for engine in engines:
         engine.dispose()
+
+
+def test_migrations_downgrade_lock_held_waits_then_runs(database_url: str) -> None:
+    # Downgrade takes the same lock as upgrade, so it never runs beside another migration.
+    plain = (
+        make_url(database_url).set(drivername="postgresql").render_as_string(hide_password=False)
+    )
+    engine = engine_from_url(database_url)
+    upgrade(engine)
+    finished = threading.Event()
+
+    def migrate() -> None:
+        downgrade(engine)
+        finished.set()
+
+    with psycopg.connect(plain, autocommit=True) as holder:
+        holder.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (MIGRATION_LOCK_NAME,))
+        thread = threading.Thread(target=migrate)
+        thread.start()
+        assert not finished.wait(timeout=1.5)
+        assert "editions" in _tables(engine, "area")
+        holder.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (MIGRATION_LOCK_NAME,))
+        assert finished.wait(timeout=30)
+        thread.join()
+    assert "editions" not in _tables(engine, "area")
+    engine.dispose()

@@ -45,6 +45,7 @@ COLUMN_TYPES = frozenset(
 )
 # The view adds this column; a source table may not have one of its own.
 EDITION_COLUMN = "edition"
+# Editions that passed every check; only these are counted and pruned (never a candidate).
 _PASSED_STATUSES = ("live", "retired", "rejected")
 
 Connection = psycopg.Connection[Any]
@@ -190,8 +191,8 @@ def _prune(conn: Connection, source: str, big_source: bool) -> None:
     keep = 2 if big_source else 3
     rows = conn.execute(
         "SELECT edition, status FROM area.editions WHERE source = %s "
-        "AND status IN ('live', 'retired', 'rejected') ORDER BY edition DESC",
-        (source,),
+        "AND status = ANY(%s) ORDER BY edition DESC",
+        (source, list(_PASSED_STATUSES)),
     ).fetchall()
     kept = 0
     for edition, status in rows:
