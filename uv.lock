@@ -2170,7 +2170,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = ">=1.16,<2" },
-    { name = "boto3", specifier = ">=1.44.17" },
+    { name = "boto3", specifier = ">=1.44.17,<2" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3,<4" },
     { name = "sqlalchemy", specifier = ">=2.0,<3" },
 ]

@@ -6,13 +6,15 @@ them in a Cloudflare R2 bucket through boto3's S3 client:
 https://docs.aws.amazon.com/boto3/latest/guide/s3.html and
 https://developers.cloudflare.com/r2/examples/aws/boto3/.
 
-No credentials appear in this module: boto3 reads the R2 keys from the environment
-(`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, filled from the server's secret files at run
-time).
+No credentials appear in this module: boto3 finds the R2 keys through its default credential
+chain. On the server they are the environment variables `AWS_ACCESS_KEY_ID` and
+`AWS_SECRET_ACCESS_KEY`, filled from the server's secret files at run time; boto3 would also
+read an AWS shared credentials file if one existed, so the server must not have one:
+https://docs.aws.amazon.com/boto3/latest/guide/credentials.html.
 """
 
 import hashlib
-import shutil
+import os
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -71,24 +73,30 @@ class LocalRawStore:
         directory = self._dir(source)
         directory.mkdir(parents=True, exist_ok=True)
         digest = hashlib.sha256()
-        with (
-            path.open("rb") as src,
-            tempfile.NamedTemporaryFile(dir=directory, prefix=".tmp-", delete=False) as tmp,
-        ):
-            try:
+        tmp_path: Path | None = None
+        try:
+            with (
+                path.open("rb") as src,
+                tempfile.NamedTemporaryFile(dir=directory, prefix=".tmp-", delete=False) as tmp,
+            ):
+                tmp_path = Path(tmp.name)
                 while chunk := src.read(_CHUNK):
                     digest.update(chunk)
                     tmp.write(chunk)
-            except BaseException:
-                Path(tmp.name).unlink(missing_ok=True)
-                raise
-        sha256 = digest.hexdigest()
-        target = directory / sha256
-        if target.exists():
-            Path(tmp.name).unlink()
-            target.touch()  # stored again: it counts as the newest
-        else:
-            shutil.move(tmp.name, target)
+                # On disk before the rename, so a crash never leaves a short file under its hash.
+                tmp.flush()
+                os.fsync(tmp.fileno())
+            sha256 = digest.hexdigest()
+            target = directory / sha256
+            if target.is_file():
+                tmp_path.unlink()
+                os.utime(target)  # stored again: it counts as the newest
+            else:
+                os.replace(tmp_path, target)  # atomic on one file system
+        except BaseException:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+            raise
         return sha256
 
     def has(self, source: str, sha256: str) -> bool:
@@ -121,6 +129,8 @@ class R2RawStore:
     """
 
     def __init__(self, bucket: str, endpoint: str, client: Any = None) -> None:
+        if not endpoint.startswith("https://"):
+            raise ValueError("the R2 endpoint must be an https:// URL")
         self._bucket = bucket
         # `region_name="auto"` is what Cloudflare documents; keys come from the environment.
         self._client = client or boto3.client("s3", endpoint_url=endpoint, region_name="auto")
