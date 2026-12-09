@@ -9,21 +9,26 @@ Northern Ireland rows (`CTRY` N92000002) are not loaded: they have their own lic
 0061 and 0070). A Channel Islands or Isle of Man row keeps only its postcode and country code
 (the plan: "loaded with their country code and no other fields").
 
-No error here holds a URL or a value: a `FetchError`'s message is never stored, and a
-`TidyError` names a column, never a cell.
+No error message here holds a URL or a value (a `FetchError`'s is fixed and a `TidyError` names
+a column, never a cell). An error's `__context__` may hold the underlying one, which can repeat
+the address, so callers must not log it.
+
+Size caps (register line BE-53): a download over `MAX_DOWNLOAD_BYTES` is a `FetchError`, and a zip
+member over `MAX_UNCOMPRESSED_BYTES` (declared, or counted while read) is a `TidyError`, so a
+broken or hostile file fails fast instead of filling the disk.
 """
 
 import csv
 import http.client
 import io
 import re
-import shutil
 import urllib.error
 import urllib.request
 import zipfile
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
+from typing import IO, Any
 
 from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
 
@@ -44,6 +49,9 @@ COLUMNS = (
 _NORTHERN_IRELAND = "N92000002"
 _CROWN_DEPENDENCIES = frozenset({"L93000001", "M83000003"})
 _TIMEOUT_SECONDS = 120
+MAX_DOWNLOAD_BYTES = 4 * 1024**3
+MAX_UNCOMPRESSED_BYTES = 8 * 1024**3
+_CHUNK = 1024 * 1024
 # The directory's own file (User Guide, Annex B: "ONSPD_MMM_YYYY_UK"). The download also holds
 # the same rows split by postcode area (`..._UK_AB.csv`) and name lookups in `Documents/`, so
 # only this one member is read.
@@ -67,7 +75,12 @@ class OnsPostcodeDirectory:
                 # urllib follows a redirect to plain HTTP; nothing read that way is kept.
                 if not response.geturl().startswith("https://"):
                     raise FetchError("the download address must be HTTPS")
-                shutil.copyfileobj(response, out)
+                copied = 0
+                while chunk := response.read(_CHUNK):
+                    copied += len(chunk)
+                    if copied > MAX_DOWNLOAD_BYTES:
+                        raise FetchError("the download is larger than the allowed size")
+                    out.write(chunk)
         except urllib.error.URLError, OSError, ValueError, http.client.HTTPException:
             raise FetchError("download failed") from None
 
@@ -82,11 +95,36 @@ def _readers(raw: Path) -> Iterator[csv.DictReader[str]]:
             names = [name for name in archive.namelist() if _MAIN_MEMBER.fullmatch(name)]
             if len(names) != 1:
                 raise TidyError("the zip does not hold exactly one directory file")
+            if _declared_size(archive.getinfo(names[0])) > MAX_UNCOMPRESSED_BYTES:
+                raise TidyError("the directory file is larger than the allowed size")
             with archive.open(names[0]) as member:
-                yield _dict_reader(io.TextIOWrapper(member, encoding="utf-8-sig", newline=""))
+                counted = io.BufferedReader(_CappedReader(member))
+                yield _dict_reader(io.TextIOWrapper(counted, encoding="utf-8-sig", newline=""))
     else:
         with raw.open(encoding="utf-8-sig", newline="") as handle:
             yield _dict_reader(handle)
+
+
+def _declared_size(info: zipfile.ZipInfo) -> int:
+    return info.file_size
+
+
+class _CappedReader(io.RawIOBase):
+    """Passes bytes through and fails once more than `MAX_UNCOMPRESSED_BYTES` have been read."""
+
+    def __init__(self, source: IO[bytes]) -> None:
+        self._source = source
+        self._count = 0
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Any) -> int:
+        size = self._source.readinto(buffer)  # type: ignore[attr-defined]
+        self._count += size
+        if self._count > MAX_UNCOMPRESSED_BYTES:
+            raise TidyError("the directory file is larger than the allowed size")
+        return int(size)
 
 
 def _dict_reader(handle: io.TextIOBase) -> csv.DictReader[str]:

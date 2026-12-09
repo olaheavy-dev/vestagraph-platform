@@ -382,3 +382,62 @@ def test_onspd_fetch_cut_short_fetch_error(monkeypatch: pytest.MonkeyPatch, tmp_
     )
     with pytest.raises(FetchError):
         OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
+
+
+class _Big(_Response):
+    """A download of exactly 100 bytes."""
+
+    def __init__(self, url: str) -> None:
+        super().__init__(url)
+        self.seek(0)
+        self.write(b"x" * 100)
+        self.seek(0)
+
+
+def test_onspd_fetch_over_download_cap_fetch_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from vestagraph_pipeline.sources import ons_postcode_directory as module
+
+    monkeypatch.setattr(module, "MAX_DOWNLOAD_BYTES", 50)
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *a, **k: _Big("https://example.invalid/x")
+    )
+    with pytest.raises(FetchError):
+        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
+
+
+def test_onspd_fetch_at_download_cap_kept(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from vestagraph_pipeline.sources import ons_postcode_directory as module
+
+    monkeypatch.setattr(module, "MAX_DOWNLOAD_BYTES", 100)
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *a, **k: _Big("https://example.invalid/x")
+    )
+    OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
+    assert (tmp_path / "raw").stat().st_size == 100
+
+
+def test_onspd_tidy_zip_declared_size_over_cap_tidy_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from vestagraph_pipeline.sources import ons_postcode_directory as module
+
+    monkeypatch.setattr(module, "MAX_UNCOMPRESSED_BYTES", 10)
+    raw = _zip(tmp_path / "raw", {"Data/ONSPD_FEB_2025_UK.csv": SAMPLE.read_bytes()})
+    with pytest.raises(TidyError):
+        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(raw).rows)
+
+
+def test_onspd_tidy_zip_counted_size_over_cap_tidy_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # The header can lie about the size, so the bytes read are counted too.
+    from vestagraph_pipeline.sources import ons_postcode_directory as module
+
+    size = len(SAMPLE.read_bytes())
+    monkeypatch.setattr(module, "MAX_UNCOMPRESSED_BYTES", size - 1)
+    monkeypatch.setattr(module, "_declared_size", lambda info: 0)
+    raw = _zip(tmp_path / "raw", {"Data/ONSPD_FEB_2025_UK.csv": SAMPLE.read_bytes()})
+    with pytest.raises(TidyError):
+        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(raw).rows)
