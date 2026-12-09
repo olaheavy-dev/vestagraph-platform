@@ -142,6 +142,55 @@ def test_tidy_street_file_without_crimes_fails(tmp_path: Path) -> None:
     assert "no crimes" in str(raised.value)
 
 
+def test_tidy_zero_byte_street_file_fails(tmp_path: Path) -> None:
+    path = tmp_path / "raw"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("2026-10/2026-10-nb-alpha-street.csv", b"")
+    with pytest.raises(TidyError) as raised:
+        source.ADAPTER.tidy(path)
+    assert "empty" in str(raised.value)
+
+
+def test_tidy_odd_member_names_ignored(tmp_path: Path) -> None:
+    # Only `<month>/<month>-<force>-street.csv` counts: a street file in the wrong folder, one
+    # with a path before the month, an upper-case force and a newer folder holding only another
+    # kind of file are all ignored, so the newest month is still 2026-10 with the two forces.
+    files = {
+        "2026-10/2026-10-nb-alpha-street.csv": sample("alpha"),
+        "2026-10/2026-10-nb-beta-street.csv": sample("beta"),
+        "2026-10/2026-09-nb-gamma-street.csv": sample("older"),
+        "../2026-12/2026-12-nb-gamma-street.csv": sample("alpha"),
+        "x/2026-12/2026-12-nb-gamma-street.csv": sample("alpha"),
+        "2026-12/2026-12-NB-GAMMA-street.csv": sample("alpha"),
+        "2026-11/2026-11-nb-alpha-outcomes.csv": sample("alpha"),
+    }
+    result = source.ADAPTER.tidy(make_zip(tmp_path / "raw", files))
+    assert result.publisher_date == date(2026, 10, 1)
+    assert {row[0] for row in result.rows} == {"nb-alpha", "nb-beta"}
+
+
+def test_tidy_invalid_newest_month_fails(tmp_path: Path) -> None:
+    files = {
+        "2026-10/2026-10-nb-alpha-street.csv": sample("alpha"),
+        "2026-13/2026-13-nb-alpha-street.csv": sample("alpha"),
+    }
+    with pytest.raises(TidyError) as raised:
+        source.ADAPTER.tidy(make_zip(tmp_path / "raw", files))
+    assert "not a valid month" in str(raised.value)
+
+
+def test_tidy_force_twice_in_the_newest_month_fails(tmp_path: Path) -> None:
+    path = tmp_path / "raw"
+    name = "2026-10/2026-10-nb-alpha-street.csv"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(name, sample("alpha").encode("utf-8"))
+        with pytest.warns(UserWarning, match="Duplicate name"):
+            archive.writestr(name, sample("alpha").encode("utf-8"))
+    with pytest.raises(TidyError) as raised:
+        source.ADAPTER.tidy(path)
+    assert "two street files" in str(raised.value)
+
+
 def test_tidy_no_street_files_fails(tmp_path: Path) -> None:
     path = tmp_path / "raw"
     with zipfile.ZipFile(path, "w") as archive:
@@ -279,6 +328,8 @@ def test_register_table_schema_names_match_the_adapter_columns() -> None:
     required = {f.name for f in fields if f.required}
     assert required == {"force", "month", "crime_type"}
     assert register_record().cadence == "monthly"
+    # About 1.7 GB a month: the raw file is kept only until its edition is live.
+    assert register_record().big_source is True
 
 
 class ZipAdapter:
