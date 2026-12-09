@@ -178,7 +178,7 @@ class _OneRow:
     def __init__(self, row: tuple[Any, ...]) -> None:
         self._row = row
 
-    def execute(self, query: object, params: tuple[str, ...]) -> "_OneRow":
+    def execute(self, query: object, params: tuple[str, ...]) -> _OneRow:
         return self
 
     def fetchone(self) -> tuple[Any, ...]:
