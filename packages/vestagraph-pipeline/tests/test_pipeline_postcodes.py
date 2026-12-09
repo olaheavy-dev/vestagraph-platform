@@ -11,10 +11,13 @@ The sample file `data/ons_postcode_directory_SYNTHETIC_sample.csv` is made up: i
 real ONSPD content, and its postcodes use the unused `NB` area.
 """
 
+import http.client
+import io
 import json
 import logging
 import traceback
 import urllib.request
+import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -273,3 +276,61 @@ def test_onspd_fetch_network_failure_fetch_error(
 def test_onspd_fetch_plain_http_fetch_error(tmp_path: Path) -> None:
     with pytest.raises(FetchError):
         OnsPostcodeDirectory("http://example.invalid/x").fetch(tmp_path / "raw")
+
+
+def _zip(path: Path, members: dict[str, bytes]) -> Path:
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, data in members.items():
+            archive.writestr(name, data)
+    return path
+
+
+def test_onspd_tidy_zip_reads_only_the_directory_file(tmp_path: Path) -> None:
+    # User Guide, Annex B: the file is "ONSPD_MMM_YYYY_UK"; name lookups sit in "Documents".
+    raw = _zip(
+        tmp_path / "raw",
+        {
+            "Data/ONSPD_FEB_2025_UK.csv": SAMPLE.read_bytes(),
+            "Data/multi_csv/ONSPD_FEB_2025_UK_NB.csv": SAMPLE.read_bytes(),
+            "Documents/Country names and codes UK.csv": b"CTRY25CD,CTRY25NM\nE92000001,England\n",
+        },
+    )
+    rows = list(OnsPostcodeDirectory("https://example.invalid/x").tidy(raw).rows)
+    assert len(rows) == 9  # the sample's ten rows less Northern Ireland, read once
+
+
+def test_onspd_tidy_zip_without_directory_file_tidy_error(tmp_path: Path) -> None:
+    raw = _zip(tmp_path / "raw", {"Documents/names.csv": b"a,b\n1,2\n"})
+    with pytest.raises(TidyError):
+        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(raw).rows)
+
+
+class _Response(io.BytesIO):
+    def __init__(self, url: str) -> None:
+        super().__init__(b"pcds\n")
+        self._url = url
+
+    def geturl(self) -> str:
+        return self._url
+
+
+def test_onspd_fetch_redirect_to_plain_http_fetch_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *a, **k: _Response("http://example.invalid/x")
+    )
+    with pytest.raises(FetchError):
+        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
+
+
+def test_onspd_fetch_cut_short_fetch_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    class _CutShort(_Response):
+        def read(self, size: int | None = -1) -> bytes:
+            raise http.client.IncompleteRead(b"", 10)
+
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *a, **k: _CutShort("https://example.invalid/x")
+    )
+    with pytest.raises(FetchError):
+        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
