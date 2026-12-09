@@ -81,6 +81,11 @@ class OnsPostcodeDirectory:
                     if copied > MAX_DOWNLOAD_BYTES:
                         raise FetchError("the download is larger than the allowed size")
                     out.write(chunk)
+                declared = getattr(response, "headers", None)
+                declared = declared.get("Content-Length") if declared is not None else None
+                # A closed-early download can read as a clean EOF, not IncompleteRead.
+                if declared is not None and declared.isdigit() and copied != int(declared):
+                    raise FetchError("the download is shorter than its declared length")
         except urllib.error.URLError, OSError, ValueError, http.client.HTTPException:
             raise FetchError("download failed") from None
 

@@ -468,3 +468,49 @@ def test_onspd_load_bad_value_not_live(conn: Conn, tmp_path: Path, row: str) -> 
     source = load_register(REGISTER)[SOURCE]
     adapter = _TextAdapter(_HEADER + row + "\n")
     assert run_source(conn, LocalRawStore(tmp_path / "raw"), source, adapter, NOW) != "live"
+
+
+class _RealResponse(http.client.HTTPResponse):
+    """A real `http.client.HTTPResponse` read from bytes, with the `geturl` urllib adds."""
+
+    def __init__(self, head_length: int | None, body: bytes) -> None:
+        length = b"" if head_length is None else b"Content-Length: %d\r\n" % head_length
+        raw = b"HTTP/1.1 200 OK\r\n" + length + b"\r\n" + body
+
+        class _Socket:
+            def makefile(self, *_: object, **__: object) -> io.BytesIO:
+                return io.BytesIO(raw)
+
+        super().__init__(_Socket())  # type: ignore[arg-type]
+        self.begin()
+
+    def geturl(self) -> str:
+        return "https://example.invalid/x"
+
+
+def test_onspd_fetch_closed_early_without_incomplete_read_is_fetch_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Real HTTPResponse: 10 bytes sent, 20 declared; read() ends cleanly, no IncompleteRead.
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(20, b"0123456789"))
+    with pytest.raises(FetchError) as raised:
+        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
+    assert "example.invalid" not in str(raised.value)
+
+
+def test_onspd_fetch_matching_declared_length_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(10, b"0123456789"))
+    OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
+    assert (tmp_path / "raw").read_bytes() == b"0123456789"
+
+
+def test_onspd_fetch_without_declared_length_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *a, **k: _RealResponse(None, b"0123456789")
+    )
+    OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
+    assert (tmp_path / "raw").read_bytes() == b"0123456789"
