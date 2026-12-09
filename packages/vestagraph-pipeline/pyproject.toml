@@ -5,6 +5,7 @@ description = "The data pipeline core: database connection, identifiers and migr
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.16,<2",
+    "boto3>=1.44.17,<2",
     "psycopg[binary,pool]>=3.3,<4",
     "sqlalchemy>=2.0,<3",
 ]
