@@ -66,6 +66,10 @@ class EditionStateError(EditionError):
 class EditionLoadError(EditionError):
     """The database refused the rows. The message has only the SQLSTATE, never a value."""
 
+    def __init__(self, sqlstate: str) -> None:
+        super().__init__(f"the database refused the rows (SQLSTATE {sqlstate})")
+        self.sqlstate = sqlstate
+
 
 @contextmanager
 def source_lock(conn: Connection, source: str) -> Iterator[None]:
@@ -162,7 +166,7 @@ def load_candidate(
             database_failure = error.sqlstate or "unknown"
         if database_failure is None:
             return edition
-    raise EditionLoadError(f"the database refused the rows (SQLSTATE {database_failure})")
+    raise EditionLoadError(database_failure)
 
 
 def _passed(conn: Connection, source: str, edition: int) -> bool:

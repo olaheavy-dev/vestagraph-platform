@@ -15,6 +15,7 @@ edition's raw file. That is accepted: the live edition is its own table, and a r
 live bytes only needs the hash recorded on the edition, not the file.
 """
 
+import contextlib
 import tempfile
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -60,6 +61,11 @@ class TidyResult:
 
 
 class Adapter(Protocol):
+    """`fetch` must raise `FetchError` for any download failure (not an `httpx` or `OSError`).
+
+    Any other exception is still recorded, as `unexpected-error`, and then re-raised.
+    """
+
     def fetch(self, dest: Path) -> None: ...
 
     def tidy(self, raw: Path) -> TidyResult: ...
@@ -147,15 +153,23 @@ def run_source(
         # A naive time would be read in the database session's time zone, silently shifted.
         raise ValueError("now must carry a time zone")
     source = record.id
-    with tempfile.TemporaryDirectory(prefix="vestagraph-fetch-") as directory:
-        raw = Path(directory) / "raw"
-        try:
-            adapter.fetch(raw)
-        except FetchError:
-            return _fail(conn, source, "fetch-error")
-        sha256 = file_sha256(raw)
-        with source_lock(conn, source):
-            return _run_locked(conn, store, record, adapter, now, raw, sha256)
+    try:
+        with tempfile.TemporaryDirectory(prefix="vestagraph-fetch-") as directory:
+            raw = Path(directory) / "raw"
+            try:
+                adapter.fetch(raw)
+            except FetchError:
+                return _fail(conn, source, "fetch-error")
+            sha256 = file_sha256(raw)
+            with source_lock(conn, source):
+                return _run_locked(conn, store, record, adapter, now, raw, sha256)
+    except Exception:
+        # Record it so the source stops reading as fresh, then let the original go up. The
+        # record is best effort: its own failure must not hide the original, and no message
+        # or value is stored.
+        with contextlib.suppress(Exception):
+            _fail(conn, source, "unexpected-error")
+        raise
 
 
 def _run_locked(
@@ -204,7 +218,7 @@ def _run_locked(
     except TidyError as error:
         return _fail(conn, source, f"tidy-error: {error}")
     except EditionLoadError as error:
-        return _fail(conn, source, f"load-error: {str(error)[-30:]}")
+        return _fail(conn, source, f"load-error:{error.sqlstate}")
 
     if not all(result.passed for result in run_checks(conn, source, edition, record)):
         return _fail(conn, source, "checks-failed")

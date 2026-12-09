@@ -167,3 +167,42 @@ def test_freshness_across_clock_change_counts_real_time(conn: Conn) -> None:
     _state(conn, datetime(2026, 10, 1, tzinfo=london), True, None)
     now = datetime(2026, 11, 15, tzinfo=london)
     assert freshness(conn, REGISTER, now) == {SOURCE: "late"}
+
+
+def test_freshness_unreadable_allowed_age_that_source_late_others_unaffected(conn: Conn) -> None:
+    other = "other-source"
+    _live(conn)
+    _state(conn, CONFIRMED, True, None)
+    conn.execute(
+        "INSERT INTO area.editions (source, edition, fetched_at, row_count, raw_sha256, "
+        "checks, status) VALUES (%s, 1, now(), 1, %s, '[]'::jsonb, 'live')",
+        (other, "b" * 64),
+    )
+    register = {SOURCE: replace(record(), allowed_age="P1Y"), other: record(source=other)}
+    conn.execute(
+        "INSERT INTO area.source_state (source, last_confirmed_at, last_run_ok) "
+        "VALUES (%s, %s, true)",
+        (other, CONFIRMED),
+    )
+    states = source_states(conn, register, CONFIRMED + timedelta(days=1))
+    assert states[SOURCE].state == "late"
+    assert states[SOURCE].late is True
+    assert states[other].state == "fresh"
+
+
+def test_freshness_condition_unmet_source_not_listed(conn: Conn) -> None:
+    _live(conn)
+    _state(conn, CONFIRMED, True, None)
+    register = {SOURCE: replace(record(), condition_unmet=True)}
+    assert freshness(conn, register, CONFIRMED) == {}
+
+
+def test_register_allowed_ages_all_readable() -> None:
+    register = Path(__file__).parents[2] / "fixtures" / "reference" / "source-register.json"
+    sources = json.loads(register.read_text(encoding="utf-8"))["sources"]
+    assert sources
+    for raw in sources:
+        try:
+            parse_allowed_age(raw["allowedAge"])
+        except ValueError as error:
+            raise AssertionError(f"source {raw['id']}: {error}") from error

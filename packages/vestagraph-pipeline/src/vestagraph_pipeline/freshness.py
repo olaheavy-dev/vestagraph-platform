@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Literal
 
 from vestagraph_pipeline.editions import Connection
-from vestagraph_pipeline.register import SourceRecord
+from vestagraph_pipeline.register import SourceNotCleared, SourceRecord, require_cleared
 
 State = Literal["fresh", "late", "failing"]
 
@@ -63,12 +63,22 @@ def source_states(
     result: dict[str, SourceStatus] = {}
     for source, edition, publisher_date, confirmed, run_ok in rows:
         record = register.get(source)
-        if record is None or record.status != "cleared":
+        if record is None:
+            continue
+        try:
+            require_cleared(record)
+        except SourceNotCleared:
             continue
         # Both in UTC first: Python subtracts two times that share a tzinfo by their wall
         # clocks, which is an hour out across a clock change (say both in Europe/London).
-        late = confirmed is None or (
-            now.astimezone(UTC) - confirmed.astimezone(UTC) > parse_allowed_age(record.allowed_age)
+        try:
+            allowed = parse_allowed_age(record.allowed_age)
+        except ValueError:
+            allowed = None  # an unreadable allowed age makes this source late, never fresh
+        late = (
+            confirmed is None
+            or allowed is None
+            or now.astimezone(UTC) - confirmed.astimezone(UTC) > allowed
         )
         state: State = "failing" if run_ok is False else ("late" if late else "fresh")
         result[source] = SourceStatus(state, late, int(edition), publisher_date, confirmed)

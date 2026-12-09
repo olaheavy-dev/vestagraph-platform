@@ -221,6 +221,7 @@ def test_load_candidate_bad_value_error_has_no_value(conn: Conn) -> None:
         )
     assert "NB1" not in str(raised.value)
     assert "22P02" in str(raised.value)
+    assert raised.value.sqlstate == "22P02"
     assert raised.value.__cause__ is None
     assert raised.value.__context__ is None
     assert _tables(conn) == set()

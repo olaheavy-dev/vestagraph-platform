@@ -1,6 +1,7 @@
 """Running one source end to end (plan Task 5, decisions 0061 and 0062)."""
 
 import hashlib
+import re
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -208,7 +209,7 @@ def test_run_source_database_refuses_rows_failed(conn: Conn, store: LocalRawStor
     assert run_source(conn, store, record(), WrongShape(b"a"), NOW) == "failed"
     assert _editions(conn) == {}
     assert _state(conn)[1] is False
-    assert _state(conn)[2].startswith("load-error")
+    assert re.fullmatch(r"load-error:[0-9A-Z]{5}", _state(conn)[2])
 
 
 def test_run_source_checks_fail_edition_failed_live_kept(conn: Conn, store: LocalRawStore) -> None:
@@ -320,3 +321,27 @@ def test_run_source_lock_held_while_checks_run(
     monkeypatch.setattr(run_module, "run_checks", probing_checks)
     assert run_source(conn, store, record(), FakeAdapter(b"a"), NOW) == "live"
     assert seen == [False]
+
+
+def test_run_source_unexpected_error_recorded_and_reraised(
+    conn: Conn, store: LocalRawStore
+) -> None:
+    with pytest.raises(OSError, match="secret-host"):
+        run_source(conn, store, record(), FakeAdapter(OSError("secret-host")), NOW)
+    _, ok, failure = _state(conn)
+    assert ok is False
+    assert failure == "unexpected-error"
+
+
+def test_run_source_unexpected_error_while_loading_recorded(
+    conn: Conn, store: LocalRawStore
+) -> None:
+    adapter = FakeAdapter(b"a")
+
+    def boom() -> None:
+        raise RuntimeError("secret-value")
+
+    adapter.row_hook = boom
+    with pytest.raises(RuntimeError, match="secret-value"):
+        run_source(conn, store, record(), adapter, NOW)
+    assert _state(conn)[1:] == (False, "unexpected-error")
