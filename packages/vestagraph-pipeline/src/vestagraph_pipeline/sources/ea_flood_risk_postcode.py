@@ -1,7 +1,7 @@
 """Environment Agency "Risk of Flooding from Rivers and Sea, Postcodes in Areas at Risk".
 
 Register id `ea-flood-risk-postcode` (decisions 0061 and 0070, plan Task 6). Licence: Open
-Government Licence v3.0; the publisher's attribution statement is on the register record.
+Government Licence v3.0, as the register record states; the record has no attribution wording yet.
 
 What the publisher's download is (read from the data.gov.uk page and from the file's own
 `RoFRS Product Description.pdf` on 9 Dec 2026):
@@ -36,11 +36,13 @@ edition loader; the register's Table Schema holds the integer and minimum checks
 """
 
 import csv
+import http.client
 import io
 import re
 import urllib.error
 import urllib.request
 import zipfile
+import zlib
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -82,6 +84,11 @@ COUNT_COLUMNS: tuple[str, ...] = tuple(ours for _, ours in COLUMNS[1:])
 
 _WHOLE_NUMBER = re.compile(r"[0-9]+")
 
+# What a damaged or truncated ZIP member raises while it is read, and, when it is opened, what an
+# encrypted member or an unsupported compression method raises as well.
+_ZIP_READ_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError)
+_ZIP_OPEN_ERRORS = (*_ZIP_READ_ERRORS, RuntimeError, NotImplementedError)
+
 
 class EaFloodRiskPostcodeAdapter:
     def fetch(self, dest: Path) -> None:
@@ -96,13 +103,16 @@ class EaFloodRiskPostcodeAdapter:
                 urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response,  # noqa: S310
                 dest.open("wb") as out,
             ):
+                # A redirect must not take the download off https.
+                if not response.geturl().startswith("https://"):
+                    raise FetchError("the download was redirected away from https")
                 size = 0
                 while chunk := response.read(_CHUNK):
                     size += len(chunk)
                     if size > _MAX_DOWNLOAD_BYTES:
                         raise FetchError("the download is larger than allowed")
                     out.write(chunk)
-        except urllib.error.URLError, OSError, ValueError:
+        except urllib.error.URLError, http.client.HTTPException, OSError, ValueError:
             raise FetchError("the download failed") from None
 
     def tidy(self, raw: Path) -> TidyResult:
@@ -134,7 +144,7 @@ class EaFloodRiskPostcodeAdapter:
                 with archive.open(member) as binary:
                     text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
                     header = next(csv.reader(text), None)
-        except zipfile.BadZipFile, UnicodeDecodeError, csv.Error:
+        except (*_ZIP_OPEN_ERRORS, UnicodeDecodeError, csv.Error):
             raise TidyError("the file is not a readable ZIP with a CSV") from None
         if header is None:
             raise TidyError("the CSV is empty")
@@ -147,17 +157,19 @@ class EaFloodRiskPostcodeAdapter:
         return [names.index(theirs) for theirs, _ in COLUMNS]
 
     def _rows(self, raw: Path, positions: list[int]) -> Iterator[tuple[str | None, ...]]:
-        with zipfile.ZipFile(raw) as archive:
-            member = self._open_csv(archive)
-            with archive.open(member) as binary:
-                text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
-                reader = csv.reader(text)
-                next(reader)
-                try:
+        try:
+            with zipfile.ZipFile(raw) as archive:
+                member = self._open_csv(archive)
+                with archive.open(member) as binary:
+                    text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
+                    reader = csv.reader(text)
+                    next(reader)
                     for number, line in enumerate(reader, start=2):
                         yield self._row(line, positions, number)
-                except UnicodeDecodeError, csv.Error:
-                    raise TidyError("the CSV could not be read") from None
+        except (*_ZIP_READ_ERRORS, UnicodeDecodeError, csv.Error):
+            # A damaged member is found only while it is read (for example a CRC mismatch at
+            # its end), so it is a tidy failure here too, never an unexpected error.
+            raise TidyError("the CSV could not be read") from None
 
     @staticmethod
     def _row(line: list[str], positions: list[int], number: int) -> tuple[str | None, ...]:

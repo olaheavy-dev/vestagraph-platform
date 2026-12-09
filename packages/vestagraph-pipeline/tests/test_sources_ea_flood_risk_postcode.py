@@ -149,20 +149,84 @@ def test_fetch_any_failure_is_fetch_error(tmp_path: Path, monkeypatch: pytest.Mo
     assert "example.invalid" not in str(raised.value)
 
 
+class Response(io.BytesIO):
+    """Stands in for `urlopen`'s response: the body and the address it finally came from."""
+
+    def __init__(self, body: bytes, url: str = source.DOWNLOAD_URL) -> None:
+        super().__init__(body)
+        self.url = url
+
+    def geturl(self) -> str:
+        return self.url
+
+    def __enter__(self) -> Response:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+
 def test_fetch_writes_the_response_to_the_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    class Response(io.BytesIO):
-        def __enter__(self) -> Response:
-            return self
-
-        def __exit__(self, *_: object) -> None:
-            self.close()
-
     monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(b"zip bytes"))
     dest = tmp_path / "raw"
     source.ADAPTER.fetch(dest)
     assert dest.read_bytes() == b"zip bytes"
+
+
+def test_fetch_larger_than_allowed_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 9 bytes against a limit of 4: refused once the running total passes the limit.
+    monkeypatch.setattr(source, "_MAX_DOWNLOAD_BYTES", 4)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(b"zip bytes"))
+    with pytest.raises(FetchError) as raised:
+        source.ADAPTER.fetch(tmp_path / "raw")
+    assert "larger" in str(raised.value)
+
+
+def test_fetch_redirect_off_https_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    downgraded = Response(b"zip bytes", url="http://example.invalid/secret-path")
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: downgraded)
+    dest = tmp_path / "raw"
+    with pytest.raises(FetchError) as raised:
+        source.ADAPTER.fetch(dest)
+    assert "example.invalid" not in str(raised.value)
+    assert dest.read_bytes() == b""
+
+
+def test_tidy_damaged_member_fails_as_tidy_error(tmp_path: Path) -> None:
+    # Stored, not compressed, so one byte of the last row can be changed in place. Many rows
+    # come first, so the header read does not reach the end: the CRC mismatch shows only while
+    # the rows stream.
+    lines = sample_text().split("\r\n")
+    padding = "\r\n".join([lines[1]] * 5000)
+    text = "\r\n".join([lines[0], padding, lines[3]]) + "\r\n"
+    path = tmp_path / "raw"
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_STORED) as archive:
+        archive.writestr(INNER, text.encode("utf-8"))
+    data = path.read_bytes()
+    assert data.count(b"NB2 1AA") == 1
+    path.write_bytes(data.replace(b"NB2 1AA", b"NB2 1AB"))
+    with pytest.raises(TidyError):
+        rows_of(path)
+
+
+def test_tidy_csv_larger_than_allowed_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(source, "_MAX_CSV_BYTES", 10)
+    with pytest.raises(TidyError) as raised:
+        source.ADAPTER.tidy(make_zip(tmp_path / "raw", sample_text()))
+    assert "larger" in str(raised.value)
+
+
+def test_tidy_two_csv_files_fails(tmp_path: Path) -> None:
+    path = make_zip(tmp_path / "raw", sample_text())
+    with zipfile.ZipFile(path, "a") as archive:
+        archive.writestr("other.csv", b"a,b\r\n")
+    with pytest.raises(TidyError) as raised:
+        source.ADAPTER.tidy(path)
+    assert "2 CSV files" in str(raised.value)
 
 
 # -- the register record and the loader -----------------------------------------------------------
