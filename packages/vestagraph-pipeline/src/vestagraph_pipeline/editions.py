@@ -66,6 +66,10 @@ class EditionStateError(EditionError):
 class EditionLoadError(EditionError):
     """The database refused the rows. The message has only the SQLSTATE, never a value."""
 
+    def __init__(self, sqlstate: str) -> None:
+        super().__init__(f"the database refused the rows (SQLSTATE {sqlstate})")
+        self.sqlstate = sqlstate
+
 
 @contextmanager
 def source_lock(conn: Connection, source: str) -> Iterator[None]:
@@ -162,7 +166,7 @@ def load_candidate(
             database_failure = error.sqlstate or "unknown"
         if database_failure is None:
             return edition
-    raise EditionLoadError(f"the database refused the rows (SQLSTATE {database_failure})")
+    raise EditionLoadError(database_failure)
 
 
 def _passed(conn: Connection, source: str, edition: int) -> bool:
@@ -241,6 +245,18 @@ def _switch(
 ) -> None:
     with source_lock(conn, source):
         _require(conn, source, edition, allowed)
+        if allowed == "candidate":
+            # A candidate numbered below the live edition is older data (a crashed or slow run);
+            # switching to it would quietly go backwards. A roll-back is the deliberate way.
+            newer = conn.execute(
+                "SELECT 1 FROM area.editions WHERE source = %s AND status = 'live' "
+                "AND edition > %s",
+                (source, edition),
+            ).fetchone()
+            if newer is not None:
+                raise EditionStateError(
+                    f"edition {edition} of {source} is older than the live edition"
+                )
         _make_live(conn, source, edition, replaced_status, big_source)
 
 

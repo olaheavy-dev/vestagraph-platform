@@ -221,6 +221,7 @@ def test_load_candidate_bad_value_error_has_no_value(conn: Conn) -> None:
         )
     assert "NB1" not in str(raised.value)
     assert "22P02" in str(raised.value)
+    assert raised.value.sqlstate == "22P02"
     assert raised.value.__cause__ is None
     assert raised.value.__context__ is None
     assert _tables(conn) == set()
@@ -348,3 +349,12 @@ def test_load_candidate_concurrent_runs_numbers_distinct(psycopg_url: str) -> No
     assert sorted(numbers) == [2, 3, 4, 5, 6, 7]  # all distinct, none reused (1 was the setup)
     assert missing == []  # the view was never missing
     assert issubclass(EditionNotPassed, EditionError)
+
+
+def test_switch_live_candidate_older_than_live_refused(conn: Conn) -> None:
+    older = _passed(conn)
+    newer = _passed(conn)
+    switch_live(conn, SOURCE, newer, big_source=False)
+    with pytest.raises(EditionStateError):
+        switch_live(conn, SOURCE, older, big_source=False)
+    assert _view_edition(conn) == newer
