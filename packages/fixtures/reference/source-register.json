@@ -62,7 +62,177 @@
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "postcode",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          }
+        ]
+      },
       "notes": "Bulk ZIP (RoFRS_Postcodes_in_Areas_at_Risk.zip), no API. The likelihood categories and dates are to confirm from the download (data-sources.md). No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
     },
     {
