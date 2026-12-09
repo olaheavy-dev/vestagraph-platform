@@ -1,17 +1,20 @@
 """Run one source from fetch to live (decisions 0061 and 0062, plan Task 5).
 
-Steps: refuse a source that is not cleared; fetch to a temporary file; store the raw file;
-then, holding the source's lock from start to finish, compare its hash with the live and
-rejected editions, tidy, load a candidate edition, run the checks and switch it live. The
-lock is one hold across load, checks and switch (it is re-entrant, so the functions take it
-again), so the row-change check compares with the edition that is live at the switch.
+Steps: refuse a source that is not cleared; then, holding the source's lock from start to
+finish, fetch to a temporary file, compare its hash with the live and rejected editions, store
+the raw file, tidy, load a candidate edition, run the checks and switch it live. The lock is
+taken before the fetch (Codex P1 on #538: a stalled run that downloaded an older publication
+must not load it after a newer run went live) and is one hold across the whole run (it is
+re-entrant, so the functions take it again), so the row-change check compares with the
+edition that is live at the switch. A fetch error is recorded under the lock too.
 
 Nothing here writes a value or a URL into an error or a log: `last_failure` holds a fixed
 code, plus an adapter's `TidyError` reason, which an adapter must write without values.
 
 Raw files: the three newest are kept (`PRUNE_KEEP`). The prune runs after a new file is
 stored, so three new downloads in a row that fail tidying or checks can remove the live
-edition's raw file. That is accepted: the live edition is its own table, and a repeat of the
+edition's raw file. Storing bytes again prunes too, so at most three files stay. That is
+accepted: the live edition is its own table, and a repeat of the
 live bytes only needs the hash recorded on the edition, not the file.
 """
 
@@ -139,6 +142,7 @@ def _store_again(store: RawStore, record: SourceRecord, raw: Path) -> None:
     """
     if not record.big_source:
         store.put_file(record.id, raw)
+        store.prune(record.id, PRUNE_KEEP)
 
 
 def run_source(
@@ -154,15 +158,19 @@ def run_source(
         raise ValueError("now must carry a time zone")
     source = record.id
     try:
-        with tempfile.TemporaryDirectory(prefix="vestagraph-fetch-") as directory:
+        # The lock comes first and covers the fetch: a run that stalled while downloading an
+        # older publication cannot load it after a newer run has gone live.
+        with (
+            source_lock(conn, source),
+            tempfile.TemporaryDirectory(prefix="vestagraph-fetch-") as directory,
+        ):
             raw = Path(directory) / "raw"
             try:
                 adapter.fetch(raw)
             except FetchError:
                 return _fail(conn, source, "fetch-error")
             sha256 = file_sha256(raw)
-            with source_lock(conn, source):
-                return _run_locked(conn, store, record, adapter, now, raw, sha256)
+            return _run_locked(conn, store, record, adapter, now, raw, sha256)
     except Exception:
         # Record it so the source stops reading as fresh, then let the original go up. The
         # record is best effort: its own failure must not hide the original, and no message
