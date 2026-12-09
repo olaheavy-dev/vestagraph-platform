@@ -115,6 +115,29 @@ def test_run_checks_enum_minimum_maximum_violations_counted(
     }
 
 
+def test_run_checks_numeric_enum_different_decimal_scale_passes(
+    conn: psycopg.Connection[Any],
+) -> None:
+    # Codex P1 on #534: a numeric column prints 1.00 as "1.00", so a text comparison with enum 1
+    # wrongly failed a valid edition. Worked by hand: 1.00 = 1 and 2.50 = 2.5 are in [1, 2.5];
+    # 1 = 1 is in it too; 3.0 is not, so exactly 1 row is out of the list.
+    fields = (FieldSpec("band", "number", enum=(1, 2.5)),)
+    rows = [("1.00",), ("2.50",), ("1",), ("3.0",)]
+    edition = load_candidate(
+        conn,
+        SOURCE,
+        rows,
+        ("band",),
+        "b" * 64,
+        None,
+        None,
+        column_types={"band": "numeric"},
+    )
+    results = run_checks(conn, SOURCE, edition, record(fields))
+    failed = {r.name: r.detail for r in results if not r.passed}
+    assert failed == {"band:enum": "1 not in the list"}
+
+
 def test_run_checks_missing_column_fails_naming_it(conn: psycopg.Connection[Any]) -> None:
     fields = (FieldSpec("code", "string"), FieldSpec("renamed", "string"))
     edition = _load(conn, [("a",)])

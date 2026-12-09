@@ -30,6 +30,10 @@ class CheckResult:
     detail: str
 
 
+# Table Schema types whose enum members are compared as numbers, not as text.
+_NUMERIC_TYPES = frozenset({"number", "integer"})
+
+
 def _enum_text(value: str | int | float | bool) -> str:
     """How PostgreSQL prints the value as text."""
     if isinstance(value, bool):
@@ -56,10 +60,19 @@ def _violations(conn: Connection, table: sql.Composable, field: FieldSpec) -> li
         bad = count_where(sql.SQL("{} IS NULL").format(col))
         results.append(CheckResult(f"{field.name}:required", bad == 0, f"{bad} missing"))
     if field.enum is not None:
-        values = sql.SQL(", ").join([sql.Literal(_enum_text(v)) for v in field.enum])
-        bad = count_where(
-            sql.SQL("{c} IS NOT NULL AND {c}::text NOT IN ({v})").format(c=col, v=values)
-        )
+        if field.type in _NUMERIC_TYPES:
+            # Compared as numbers, so 1.00 matches enum 1 whatever the column's decimal scale
+            # (Codex P1 on #534).
+            numbers = sql.SQL(", ").join(
+                [sql.Literal(Decimal(str(v))) for v in field.enum if not isinstance(v, bool)]
+            )
+            condition = sql.SQL("{c} IS NOT NULL AND CAST({c} AS numeric) NOT IN ({v})").format(
+                c=col, v=numbers
+            )
+        else:
+            texts = sql.SQL(", ").join([sql.Literal(_enum_text(v)) for v in field.enum])
+            condition = sql.SQL("{c} IS NOT NULL AND {c}::text NOT IN ({v})").format(c=col, v=texts)
+        bad = count_where(condition)
         results.append(CheckResult(f"{field.name}:enum", bad == 0, f"{bad} not in the list"))
     if field.minimum is not None:
         bad = count_where(
