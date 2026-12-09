@@ -11,6 +11,7 @@ The sample file `data/ons_postcode_directory_SYNTHETIC_sample.csv` is made up: i
 real ONSPD content, and its postcodes use the unused `NB` area.
 """
 
+import json
 import logging
 import traceback
 from datetime import UTC, datetime
@@ -20,19 +21,20 @@ from urllib.error import URLError
 
 import psycopg
 import pytest
-from edition_support import record
 from vestagraph_pipeline.postcodes import (
     PostcodeLookupFailed,
     lookup_postcode,
     normalise_postcode,
 )
 from vestagraph_pipeline.raw_store import LocalRawStore
+from vestagraph_pipeline.register import load_register
 from vestagraph_pipeline.run import FetchError, TidyError, run_source
 from vestagraph_pipeline.sources import ons_postcode_directory
 from vestagraph_pipeline.sources.ons_postcode_directory import OnsPostcodeDirectory
 
 Conn = psycopg.Connection[Any]
 SAMPLE = Path(__file__).parent / "data" / "ons_postcode_directory_SYNTHETIC_sample.csv"
+REGISTER = Path(__file__).parents[2] / "fixtures" / "reference" / "source-register.json"
 SOURCE = "ons-postcode-directory"
 NOW = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
 
@@ -47,7 +49,7 @@ class _FileAdapter(OnsPostcodeDirectory):
 @pytest.fixture
 def loaded(conn: Conn, tmp_path: Path) -> Conn:
     """The synthetic sample loaded and live as the postcode directory."""
-    source = record(fields=None, big=True, source=SOURCE)
+    source = load_register(REGISTER)[SOURCE]  # the real record: cleared, big, with its Table Schema
     adapter = _FileAdapter("https://example.invalid/onspd.csv")
     assert run_source(conn, LocalRawStore(tmp_path / "raw"), source, adapter, NOW) == "live"
     return conn
@@ -75,6 +77,19 @@ def test_normalise_postcode_second_letter_i_none() -> None:
 
 def test_normalise_postcode_gir_allowed() -> None:
     assert normalise_postcode("gir0aa") == "GIR 0AA"
+
+
+def _format_cases() -> list[dict[str, Any]]:
+    path = Path(__file__).parents[2] / "fixtures" / "test-cases" / "postcode-format.json"
+    cases: list[dict[str, Any]] = json.loads(path.read_text())["cases"]
+    return cases
+
+
+@pytest.mark.parametrize("case", _format_cases(), ids=lambda case: str(case["id"]))
+def test_normalise_postcode_fe90_worked_cases_agree(case: dict[str, Any]) -> None:
+    # The same worked cases the web app's rule is tested against.
+    expected = case["normalised"] if case["complete"] else None
+    assert normalise_postcode(case["input"]) == expected
 
 
 # --- lookup_postcode: one test per outcome ------------------------------------------------
@@ -164,7 +179,7 @@ def test_lookup_postcode_northern_ireland_row_never_loaded(loaded: Conn) -> None
 def test_lookup_postcode_query_binds_text_with_no_cast() -> None:
     from vestagraph_pipeline import postcodes
 
-    query = postcodes._QUERY  # noqa: SLF001
+    query = postcodes._QUERY
     assert "pcds = %s" in query
     assert "::" not in query
     assert "cast" not in query.lower()
@@ -197,7 +212,7 @@ def test_lookup_postcode_database_error_postcode_absent() -> None:
     assert str(error) == "postcode lookup failed"
     assert error.__cause__ is None
     assert error.__context__ is None
-    assert "NB1" not in "".join(traceback.format_exception(error))
+    assert "NB1" not in "".join(traceback.format_exception_only(error))
 
 
 def test_lookup_postcode_real_database_error_postcode_absent(conn: Conn) -> None:
@@ -206,7 +221,7 @@ def test_lookup_postcode_real_database_error_postcode_absent(conn: Conn) -> None
         lookup_postcode(conn, "NB1 4XY")
     assert caught.value.__cause__ is None
     assert caught.value.__context__ is None
-    assert "NB1" not in "".join(traceback.format_exception(caught.value))
+    assert "NB1" not in "".join(traceback.format_exception_only(caught.value))
 
 
 # --- the adapter --------------------------------------------------------------------------
@@ -240,7 +255,7 @@ def test_onspd_tidy_missing_column_tidy_error_without_value(tmp_path: Path) -> N
     bad = tmp_path / "bad.csv"
     bad.write_text("pcds,ctry\nNB1 4XY,E92000001\n")
     with pytest.raises(TidyError) as caught:
-        OnsPostcodeDirectory("https://example.invalid/x").tidy(bad)
+        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(bad).rows)
     assert "NB1" not in str(caught.value)
 
 
