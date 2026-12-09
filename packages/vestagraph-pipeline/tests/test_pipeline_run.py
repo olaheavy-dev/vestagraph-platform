@@ -270,3 +270,53 @@ def test_run_source_lock_held_while_rows_load(
     adapter.row_hook = probe
     run_source(conn, store, record(), adapter, NOW)
     assert seen == [False]
+
+
+def test_run_source_big_source_unchanged_raw_not_stored_again(
+    conn: Conn, store: LocalRawStore
+) -> None:
+    big = record(big=True)
+    run_source(conn, store, big, FakeAdapter(b"a"), NOW)
+    assert run_source(conn, store, big, FakeAdapter(b"a"), LATER) == "unchanged"
+    # Design: a big source keeps its raw file only until its edition is live.
+    assert not store.has(SOURCE, sha(b"a"))
+    assert _state(conn) == (LATER, True, None)
+
+
+def test_run_source_naive_now_refused_before_fetch(conn: Conn, store: LocalRawStore) -> None:
+    adapter = FakeAdapter(b"a")
+    with pytest.raises(ValueError, match="time zone"):
+        run_source(conn, store, record(), adapter, datetime(2026, 12, 9))  # noqa: DTZ001
+    assert adapter.fetches == 0
+
+
+def test_run_source_older_now_keeps_newer_confirmation(conn: Conn, store: LocalRawStore) -> None:
+    # A slow run that waited for the lock finishes after a newer one: last-confirmed stays.
+    run_source(conn, store, record(), FakeAdapter(b"a"), LATER)
+    assert run_source(conn, store, record(), FakeAdapter(b"a"), NOW) == "unchanged"
+    assert _state(conn) == (LATER, True, None)
+
+
+def test_run_source_lock_held_while_checks_run(
+    conn: Conn, store: LocalRawStore, psycopg_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # load_candidate takes the lock itself, so the probe during loading alone does not prove
+    # one hold across load, checks and switch; this probe runs between load and checks.
+    from vestagraph_pipeline import run as run_module
+    from vestagraph_pipeline.checks import run_checks
+
+    seen: list[bool] = []
+
+    def probing_checks(*args: Any, **kwargs: Any) -> Any:
+        with psycopg.connect(psycopg_url, autocommit=True) as other:
+            row = other.execute(
+                "SELECT pg_try_advisory_lock(hashtextextended(%s, 0))",
+                (f"vestagraph-pipeline:{SOURCE}",),
+            ).fetchone()
+            assert row is not None
+            seen.append(bool(row[0]))
+        return run_checks(*args, **kwargs)
+
+    monkeypatch.setattr(run_module, "run_checks", probing_checks)
+    assert run_source(conn, store, record(), FakeAdapter(b"a"), NOW) == "live"
+    assert seen == [False]

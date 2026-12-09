@@ -10,9 +10,9 @@ Nothing here writes a value or a URL into an error or a log: `last_failure` hold
 code, plus an adapter's `TidyError` reason, which an adapter must write without values.
 
 Raw files: the three newest are kept (`PRUNE_KEEP`). The prune runs after a new file is
-stored, so three rejected downloads in a row can remove the live edition's raw file. That is
-accepted: the live edition is its own table, and a repeat of the live bytes only needs the
-hash recorded on the edition, not the file.
+stored, so three new downloads in a row that fail tidying or checks can remove the live
+edition's raw file. That is accepted: the live edition is its own table, and a repeat of the
+live bytes only needs the hash recorded on the edition, not the file.
 """
 
 import tempfile
@@ -21,6 +21,9 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
+
+from psycopg import sql
+from psycopg.types.json import Jsonb
 
 from vestagraph_pipeline.checks import run_checks
 from vestagraph_pipeline.editions import (
@@ -36,6 +39,7 @@ from vestagraph_pipeline.register import SourceRecord, require_cleared
 
 PRUNE_KEEP = 3
 _REASON_LIMIT = 200
+_SUPERSEDED_DETAIL = "a newer run found this candidate unfinished"
 
 RunOutcome = Literal["unchanged", "live", "rejected-content", "failed"]
 
@@ -69,11 +73,16 @@ def _set_state(
     failure: str | None,
     confirmed_at: datetime | None,
 ) -> None:
-    """Write the source's state row; a `None` confirmed time leaves the old one."""
+    """Write the source's state row.
+
+    A `None` confirmed time leaves the old one, and an older one never replaces a newer one
+    (PostgreSQL's `greatest` ignores NULLs), so a slow run that waited for the lock cannot move
+    the last-confirmed time backwards.
+    """
     conn.execute(
         "INSERT INTO area.source_state (source, last_confirmed_at, last_run_ok, last_failure) "
         "VALUES (%s, %s, %s, %s) ON CONFLICT (source) DO UPDATE SET "
-        "last_confirmed_at = coalesce(EXCLUDED.last_confirmed_at, "
+        "last_confirmed_at = greatest(EXCLUDED.last_confirmed_at, "
         "area.source_state.last_confirmed_at), "
         "last_run_ok = EXCLUDED.last_run_ok, last_failure = EXCLUDED.last_failure",
         (source, confirmed_at, ok, failure),
@@ -94,18 +103,18 @@ def _supersede_candidates(conn: Connection, source: str) -> None:
     rows = conn.execute(
         "SELECT edition FROM area.editions WHERE source = %s AND status = 'candidate'", (source,)
     ).fetchall()
+    superseded = Jsonb([{"name": "superseded", "passed": False, "detail": _SUPERSEDED_DETAIL}])
     for (edition,) in rows:
-        conn.execute(
-            "UPDATE area.editions SET status = 'failed', checks = %s::jsonb "
-            "WHERE source = %s AND edition = %s",
-            (
-                '[{"name": "superseded", "passed": false, '
-                '"detail": "a newer run found this candidate unfinished"}]',
-                source,
-                edition,
-            ),
-        )
-        conn.execute(f"DROP TABLE IF EXISTS {qualified_table(source, edition).as_string(conn)}")
+        # One transaction, so a crash never leaves a `failed` row whose table nothing drops.
+        with conn.transaction():
+            conn.execute(
+                "UPDATE area.editions SET status = 'failed', checks = %s "
+                "WHERE source = %s AND edition = %s",
+                (superseded, source, edition),
+            )
+            conn.execute(
+                sql.SQL("DROP TABLE IF EXISTS {}").format(qualified_table(source, edition))
+            )
 
 
 def _has_status(conn: Connection, source: str, sha256: str, status: str) -> bool:
@@ -116,6 +125,16 @@ def _has_status(conn: Connection, source: str, sha256: str, status: str) -> bool
     return row is not None
 
 
+def _store_again(store: RawStore, record: SourceRecord, raw: Path) -> None:
+    """Store bytes an edition already has, so they count as the newest raw file.
+
+    A big source keeps its raw file only until its edition is live (5b design), and these bytes
+    already went live once, so a big source's file is not stored again.
+    """
+    if not record.big_source:
+        store.put_file(record.id, raw)
+
+
 def run_source(
     conn: Connection,
     store: RawStore,
@@ -124,6 +143,9 @@ def run_source(
     now: datetime,
 ) -> RunOutcome:
     require_cleared(record)
+    if now.tzinfo is None:
+        # A naive time would be read in the database session's time zone, silently shifted.
+        raise ValueError("now must carry a time zone")
     source = record.id
     with tempfile.TemporaryDirectory(prefix="vestagraph-fetch-") as directory:
         raw = Path(directory) / "raw"
@@ -149,12 +171,12 @@ def _run_locked(
     _supersede_candidates(conn, source)
 
     if _has_status(conn, source, sha256, "live"):
-        store.put_file(source, raw)
+        _store_again(store, record, raw)
         _set_state(conn, source, ok=True, failure=None, confirmed_at=now)
         return "unchanged"
 
     if _has_status(conn, source, sha256, "rejected"):
-        store.put_file(source, raw)
+        _store_again(store, record, raw)
         marker = f"rejected-content:{sha256}"
         row = conn.execute(
             "SELECT last_failure FROM area.source_state WHERE source = %s", (source,)

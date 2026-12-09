@@ -5,6 +5,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import psycopg
 import pytest
@@ -153,3 +154,16 @@ def test_write_state_file_replaces_whole_file(tmp_path: Path) -> None:
     path.write_text("not json", encoding="utf-8")
     write_state_file(path, {})
     assert json.loads(path.read_text(encoding="utf-8")) == {}
+
+
+def test_freshness_across_clock_change_counts_real_time(conn: Conn) -> None:
+    # Worked example: confirmed 1 Oct 2026 00:00 in London (BST, UTC+1, so 30 Sep 23:00 UTC);
+    # now 15 Nov 2026 00:00 in London (GMT, so 15 Nov 00:00 UTC). The clocks went back on
+    # 25 Oct, so 45 days and 1 hour have really passed: late. Subtracting wall clocks would
+    # give exactly 45 days and say fresh.
+    london = ZoneInfo("Europe/London")
+    conn.execute("SET TIME ZONE 'Europe/London'")  # psycopg returns times in this zone
+    _live(conn)
+    _state(conn, datetime(2026, 10, 1, tzinfo=london), True, None)
+    now = datetime(2026, 11, 15, tzinfo=london)
+    assert freshness(conn, REGISTER, now) == {SOURCE: "late"}

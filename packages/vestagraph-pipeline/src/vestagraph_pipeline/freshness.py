@@ -18,7 +18,7 @@ import re
 import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -65,7 +65,11 @@ def source_states(
         record = register.get(source)
         if record is None or record.status != "cleared":
             continue
-        late = confirmed is None or now - confirmed > parse_allowed_age(record.allowed_age)
+        # Both in UTC first: Python subtracts two times that share a tzinfo by their wall
+        # clocks, which is an hour out across a clock change (say both in Europe/London).
+        late = confirmed is None or (
+            now.astimezone(UTC) - confirmed.astimezone(UTC) > parse_allowed_age(record.allowed_age)
+        )
         state: State = "failing" if run_ok is False else ("late" if late else "fresh")
         result[source] = SourceStatus(state, late, int(edition), publisher_date, confirmed)
     return result
@@ -96,6 +100,8 @@ def write_state_file(path: Path, states: Mapping[str, SourceStatus]) -> None:
         with os.fdopen(handle, "w", encoding="utf-8") as out:
             json.dump(document, out, indent=2)
             out.write("\n")
+            out.flush()
+            os.fsync(out.fileno())  # on disk before the rename, so a crash never leaves it short
         Path(temporary).chmod(0o644)
         os.replace(temporary, path)
     except BaseException:
