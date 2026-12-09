@@ -14,6 +14,7 @@ real ONSPD content, and its postcodes use the unused `NB` area.
 import json
 import logging
 import traceback
+import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,6 @@ from vestagraph_pipeline.postcodes import (
 from vestagraph_pipeline.raw_store import LocalRawStore
 from vestagraph_pipeline.register import load_register
 from vestagraph_pipeline.run import FetchError, TidyError, run_source
-from vestagraph_pipeline.sources import ons_postcode_directory
 from vestagraph_pipeline.sources.ons_postcode_directory import OnsPostcodeDirectory
 
 Conn = psycopg.Connection[Any]
@@ -265,7 +265,7 @@ def test_onspd_fetch_network_failure_fetch_error(
     def refuse(*args: object, **kwargs: object) -> None:
         raise URLError("https://secret.example/onspd")
 
-    monkeypatch.setattr(ons_postcode_directory.urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
     with pytest.raises(FetchError):
         OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
 

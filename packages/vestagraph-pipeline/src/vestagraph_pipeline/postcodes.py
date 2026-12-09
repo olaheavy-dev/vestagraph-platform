@@ -36,8 +36,8 @@ Outcome = Literal[
 Nation = Literal["wales", "scotland", "northern-ireland", "crown-dependency"]
 
 # FE-90's pattern ("UKPostCodeType" in GOV.UK's bulk data transfer XML schema,
-# BulkDataCommon-v2.1.xsd; see frontend/src/lib/postcode.ts), in upper case. The second letter of an outward code is A to H
-# or J to Y; GIR 0AA is allowed on its own.
+# BulkDataCommon-v2.1.xsd; see frontend/src/lib/postcode.ts), in upper case.
+# The second letter of an outward code is A to H or J to Y; GIR 0AA is allowed on its own.
 _COMPLETE = re.compile(
     r"(GIR 0AA|([A-Z][0-9]{1,2}|[A-Z][A-HJ-Y][0-9]{1,2}|[A-Z][0-9][A-Z]|[A-Z][A-HJ-Y][0-9]?[A-Z])"
     r" [0-9][A-Z]{2})"
