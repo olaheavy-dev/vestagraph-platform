@@ -28,10 +28,10 @@ Overwritten at the end of every session (decision 0050). Last updated: **9 Dec 2
 | #541 | B2-6 postcode lookup (ONSPD adapter, `lookup_postcode`, nation first) | Codex clean, CI green | Founder ("merge #541, I approve"): changes the licence register |
 | #543 | B2-7a flood risk by postcode adapter | Codex clean, CI green | Founder: changes the licence register. Merge after #541; both add `sources/__init__.py` and `tests/samples/README.md`, so update #543 from main first |
 
-**Built, not yet a pull request:** B2-7b, the police crime adapter, on `feat/source-police-crime` (worktree `.claude/worktrees/b2-7b`). Reviewed with no P0 or P1 findings; Codex's short-download fix is in; its full `make check` was running at handover. Next: confirm the check, push, open the PR (founder merge: licence register).
+**Also open:** #545, B2-7b, the police crime adapter (full `make check` passed; reviewed with no P0 or P1 findings; Codex review requested at handover). A founder merge (licence register); merge after #541 and #543, updating it from main first.
 
 **Next, in order (batch 2, plan `docs/superpowers/plans/2026-12-08-batch-2-pipeline.md`):**
-1. Merge #541 and #543, then B2-7b's PR.
+1. Merge #541, #543 and #545.
 2. B2-8: the small spreadsheet sources (DfT connectivity, IoD 2025 once its licence is found stated, MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
 3. B2-7c (#525): the nightly contract-test workflow (founder merge).
 4. Then batch 3 per the approved real-data plan (`docs/superpowers/plans/2026-12-08-area-check-real-data.md`): boards first (B1), Neon created by the founder, a one-off first load from the founder's PC (0070), the read package, and measured timing and memory (R10).
@@ -43,7 +43,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **9 Dec 2
 **Blockers:** none in this repository. Report a problem can be switched on after the infrastructure steps below.
 
 **Founder to-dos (new or changed this session)**
-- Merge #541 and #543 (and B2-7b's PR when it opens).
+- Merge #541, #543 and #545 ("merge #541, #543 and #545, I approve").
 - Infrastructure: #151 (deploy allows the web service), then approve the secrets play and the deploy, then set `REPORT_PROBLEM_OPEN`; #198 (logs kept 30 days, then the notice wording changes); #200 (bigger sandbox: decide on infrastructure's cost).
 - Your PC: the launch blockers #512 to #515 (printable summary, photo policy, trade mark, batch 1 copy review).
 - Older ones remain in "Founder to-dos" below (privacy@ mailbox, reject the queued web releases, delete `vestagraph-placeholder-live`, token renewals).
