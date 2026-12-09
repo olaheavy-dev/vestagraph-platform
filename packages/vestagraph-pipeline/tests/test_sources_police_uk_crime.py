@@ -13,6 +13,7 @@ Worked by hand from the samples (newest month 2026-10):
 * The publisher's month is October 2026, so `publisher_date` is 2026-10-01.
 """
 
+import http.client
 import io
 import urllib.error
 import urllib.request
@@ -382,3 +383,49 @@ def test_run_source_unknown_crime_type_fails_the_checks(
         "SELECT last_failure FROM area.source_state WHERE source = %s", (source.SOURCE_ID,)
     ).fetchone()
     assert failure == ("checks-failed",)
+
+
+class _RealResponse(http.client.HTTPResponse):
+    """A real `http.client.HTTPResponse` read from bytes, with the `geturl` urllib adds."""
+
+    def __init__(self, head_length: int | None, body: bytes) -> None:
+        length = b"" if head_length is None else b"Content-Length: %d\r\n" % head_length
+        raw = b"HTTP/1.1 200 OK\r\n" + length + b"\r\n" + body
+
+        class _Socket:
+            def makefile(self, *_: object, **__: object) -> io.BytesIO:
+                return io.BytesIO(raw)
+
+        super().__init__(_Socket())  # type: ignore[arg-type]
+        self.begin()
+
+    def geturl(self) -> str:
+        return "https://example.invalid/x"
+
+
+def test_police_fetch_closed_early_without_incomplete_read_is_fetch_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Real HTTPResponse: 10 bytes sent, 20 declared; read() ends cleanly, no IncompleteRead.
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(20, b"0123456789"))
+    with pytest.raises(FetchError) as raised:
+        source.ADAPTER.fetch(tmp_path / "raw")
+    assert "example.invalid" not in str(raised.value)
+
+
+def test_police_fetch_matching_declared_length_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(10, b"0123456789"))
+    source.ADAPTER.fetch(tmp_path / "raw")
+    assert (tmp_path / "raw").read_bytes() == b"0123456789"
+
+
+def test_police_fetch_without_declared_length_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *a, **k: _RealResponse(None, b"0123456789")
+    )
+    source.ADAPTER.fetch(tmp_path / "raw")
+    assert (tmp_path / "raw").read_bytes() == b"0123456789"

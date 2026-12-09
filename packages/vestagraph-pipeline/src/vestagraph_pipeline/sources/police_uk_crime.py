@@ -144,6 +144,11 @@ class PoliceUkCrimeAdapter:
                     if size > _MAX_DOWNLOAD_BYTES:
                         raise FetchError("the download is larger than allowed")
                     out.write(chunk)
+                declared = getattr(response, "headers", None)
+                declared = declared.get("Content-Length") if declared is not None else None
+                # A closed-early download can read as a clean EOF, not IncompleteRead.
+                if declared is not None and declared.isdigit() and size != int(declared):
+                    raise FetchError("the download is shorter than its declared length")
         except urllib.error.URLError, http.client.HTTPException, OSError, ValueError:
             raise FetchError("the download failed") from None
 
