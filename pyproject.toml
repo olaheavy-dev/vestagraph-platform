@@ -15,11 +15,11 @@ members = ["packages/vestagraph-*"]
 [dependency-groups]
 dev = [
   "asgi-lifespan>=2.1.0",
-  "coverage>=7.17.5,<8",
+  "coverage>=7.18.0,<8",
   "httpx>=0.29.0",
-  "hypothesis>=6.170.23,<7",
+  "hypothesis>=6.170.27,<7",
   "import-linter>=2.15",
-  "mutmut>=3.8,<4",
+  "mutmut>=3.9.0,<4",
   "mypy>=2.4,<3",
   "pytest>=9.2,<10",
   "pytest-bdd>=9.0.1,<10",
