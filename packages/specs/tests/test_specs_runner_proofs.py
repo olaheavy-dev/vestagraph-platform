@@ -177,7 +177,7 @@ def test_marker_filter_excludes_the_tag(tmp_path: Path, excluded: str) -> None:
 
 
 def test_excluded_gherkin_tags_select_only_pytest_bdd_scenarios() -> None:
-    """``make test`` runs ``-m "not ui and not mcp and not withdrawn"`` over every Python test."""
+    """``make test`` runs ``-m "not ui and not mcp and not withdrawn and not live"`` everywhere."""
     result = _pytest("-m", "ui or mcp or withdrawn", "--collect-only", "-q", own_path=False)
 
     selected = [line for line in result.stdout.splitlines() if "::test_" in line]
@@ -186,3 +186,12 @@ def test_excluded_gherkin_tags_select_only_pytest_bdd_scenarios() -> None:
     ]
     assert result.returncode in {0, 5}, result.stdout
     assert selected == scenario_tests, selected
+
+
+def test_live_marker_gherkin_scenarios_none_selected() -> None:
+    """``live`` marks Python tests that call a real outside service (0029), never a scenario."""
+    result = _pytest("-m", "live", "--collect-only", "-q", own_path=False)
+
+    selected = [line for line in result.stdout.splitlines() if "::test_" in line]
+    assert result.returncode in {0, 5}, result.stdout
+    assert not [line for line in selected if line.startswith("packages/specs/")], selected

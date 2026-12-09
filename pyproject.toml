@@ -88,6 +88,12 @@ files = [
   "tools",
 ]
 
+# boto3 and botocore ship no type information (the separate boto3-stubs package is not on the approved list, WW-25),
+# so the raw store types the client as Any (register line BE-41).
+[[tool.mypy.overrides]]
+module = ["boto3", "botocore.*"]
+ignore_missing_imports = true
+
 [tool.pytest]
 minversion = "9.0"
 strict = true
@@ -106,8 +112,9 @@ pythonpath = [
 ]
 filterwarnings = ["error"]
 # Gherkin tags become pytest markers (pytest-bdd); `strict = true` above makes an unregistered tag fail, as the C# runner's
-# categories did not. These are Gherkin tags only (docs/specs/README.md): never put them on an ordinary Python test, because
-# `make test` runs `-m "not ui and not mcp and not withdrawn"` over the whole run.
+# categories did not. All but `live` are Gherkin tags only (docs/specs/README.md): never put them on an ordinary Python
+# test, because `make test` runs `-m "not ui and not mcp and not withdrawn and not live"` over the whole run. `live` is the
+# one marker for ordinary Python tests (a call to a real outside service, decision 0029); never use it as a Gherkin tag.
 markers = [
   "screen: a screen specification",
   "story: a story specification",
@@ -117,6 +124,7 @@ markers = [
   "mcp: Gherkin tag, MCP server steps, not run by make test (decision 0043)",
   "withdrawn: Gherkin tag, a scenario that is no longer needed, kept for its ID",
   "ai03: Gherkin tag, a scenario the AI-03 evaluation set must cover",
+  "live: calls a real outside service, run by hand or nightly, never by make test or CI (decision 0029)",
 ]
 
 [tool.coverage.run]
