@@ -441,3 +441,30 @@ def test_onspd_tidy_zip_counted_size_over_cap_tidy_error(
     raw = _zip(tmp_path / "raw", {"Data/ONSPD_FEB_2025_UK.csv": SAMPLE.read_bytes()})
     with pytest.raises(TidyError):
         list(OnsPostcodeDirectory("https://example.invalid/x").tidy(raw).rows)
+
+
+class _TextAdapter(OnsPostcodeDirectory):
+    def __init__(self, text: str) -> None:
+        super().__init__("https://example.invalid/onspd.csv")
+        self._text = text
+
+    def fetch(self, dest: Path) -> None:
+        dest.write_text(self._text)
+
+
+_HEADER = "pcds,dointr,doterm,oseast1m,osnrth1m,osgrdind,ctry,oslaua,lsoa01,lsoa11,lsoa21,pfa\n"
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "NB1 4XY,198001,,400000,300000,1,X99999999,E06999001,,,,",  # unknown country code
+        "NB1 4XY,198001,,400000,300000,7,E92000001,E06999001,,,,",  # marker 7 is not in the guide
+        "NB1 4XY,198001,,4000000x,300000,1,E92000001,E06999001,,,,",  # easting not digits
+        "NB1 4XY,198001,,400000,30000000,1,E92000001,E06999001,,,,",  # northing too long
+    ],
+)
+def test_onspd_load_bad_value_not_live(conn: Conn, tmp_path: Path, row: str) -> None:
+    source = load_register(REGISTER)[SOURCE]
+    adapter = _TextAdapter(_HEADER + row + "\n")
+    assert run_source(conn, LocalRawStore(tmp_path / "raw"), source, adapter, NOW) != "live"
