@@ -89,9 +89,9 @@ def pg_url() -> Iterator[str]:
         _wait_until_ready(url)
         yield url
     finally:
-        subprocess.run(
-            ["docker", "rm", "--force", "--volumes", container], check=False, capture_output=True
-        )  # noqa: S603, S607
+        # --volumes: the image's data volume would otherwise be left behind on every run.
+        remove = ["docker", "rm", "--force", "--volumes", container]
+        subprocess.run(remove, check=False, capture_output=True)  # noqa: S603, S607
 
 
 @pytest.fixture
