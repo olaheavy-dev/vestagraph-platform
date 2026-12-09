@@ -2,6 +2,7 @@
 
 import hashlib
 import re
+import threading
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -345,3 +346,79 @@ def test_run_source_unexpected_error_while_loading_recorded(
     with pytest.raises(RuntimeError, match="secret-value"):
         run_source(conn, store, record(), adapter, NOW)
     assert _state(conn)[1:] == (False, "unexpected-error")
+
+
+def test_run_source_overlapping_runs_older_download_never_replaces_newer(
+    conn: Conn, store: LocalRawStore, psycopg_url: str, tmp_path: Path
+) -> None:
+    # Codex P1 on #538: run A starts downloading the old publication and stalls; run B downloads
+    # the new one. The lock now covers the fetch, so B waits for A, and live data ends as B's.
+    order: list[str] = []
+    a_started = threading.Event()
+    a_release = threading.Event()
+
+    class SlowOld(FakeAdapter):
+        def fetch(self, dest: Path) -> None:
+            a_started.set()
+            assert a_release.wait(30)
+            super().fetch(dest)
+            order.append("A-fetched")
+
+    class Newer(FakeAdapter):
+        def fetch(self, dest: Path) -> None:
+            order.append("B-fetching")
+            super().fetch(dest)
+
+    def run(adapter: FakeAdapter, root: str) -> None:
+        with psycopg.connect(psycopg_url, autocommit=True) as own:
+            run_source(own, LocalRawStore(tmp_path / root), record(), adapter, NOW)
+
+    first = threading.Thread(target=run, args=(SlowOld(b"old"), "a"))
+    second = threading.Thread(target=run, args=(Newer(b"new"), "b"))
+    first.start()
+    assert a_started.wait(30)
+    second.start()
+    second.join(1)  # B must still be waiting for A's lock
+    a_release.set()
+    first.join(30)
+    second.join(30)
+    assert order == ["A-fetched", "B-fetching"]
+    live = conn.execute("SELECT code FROM area.test_source_current").fetchall()
+    assert live == [("new",)]
+    assert _editions(conn) == {1: "retired", 2: "live"}
+
+
+def test_run_source_lock_held_while_fetching(
+    conn: Conn, store: LocalRawStore, psycopg_url: str
+) -> None:
+    seen: list[bool] = []
+
+    class Probing(FakeAdapter):
+        def fetch(self, dest: Path) -> None:
+            with psycopg.connect(psycopg_url, autocommit=True) as other:
+                row = other.execute(
+                    "SELECT pg_try_advisory_lock(hashtextextended(%s, 0))",
+                    (f"vestagraph-pipeline:{SOURCE}",),
+                ).fetchone()
+                assert row is not None
+                seen.append(bool(row[0]))
+            super().fetch(dest)
+
+    run_source(conn, store, record(), Probing(b"a"), NOW)
+    assert seen == [False]
+
+
+def test_run_source_unchanged_fetch_after_failed_downloads_keeps_three_raw_files(
+    conn: Conn, store: LocalRawStore
+) -> None:
+    # Codex P2 on #538: three different failed downloads prune the live edition's raw file; an
+    # unchanged fetch stores it again, which must prune too, so no more than three files stay.
+    run_source(conn, store, record(), FakeAdapter(b"a"), NOW)
+    for content in (b"b", b"c", b"d"):
+        failing = FakeAdapter(content, tidy_error="bad")
+        assert run_source(conn, store, record(), failing, NOW) == "failed"
+    assert not store.has(SOURCE, sha(b"a"))
+    assert run_source(conn, store, record(), FakeAdapter(b"a"), LATER) == "unchanged"
+    kept = [c for c in (b"a", b"b", b"c", b"d") if store.has(SOURCE, sha(c))]
+    assert len(kept) <= 3
+    assert store.has(SOURCE, sha(b"a"))
