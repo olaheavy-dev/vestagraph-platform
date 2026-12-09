@@ -27,7 +27,7 @@ from vestagraph_pipeline.run import FetchError, TidyError, run_source
 from vestagraph_pipeline.sources import ea_flood_risk_postcode as source
 
 SAMPLE = Path(__file__).parent / "samples" / "ea_flood_risk_postcode_synthetic.csv"
-REGISTER = Path(__file__).parents[3] / "fixtures" / "reference" / "source-register.json"
+REGISTER = Path(__file__).parents[2] / "fixtures" / "reference" / "source-register.json"
 INNER = "RoFRS_Postcodes_in_Areas_at_Risk/DATA/RoFRS_PostcodesAtRisk.csv"
 NOW = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
 Conn = psycopg.Connection[Any]
