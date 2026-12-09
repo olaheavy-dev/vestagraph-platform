@@ -30,3 +30,23 @@ def table_name(source_id: str, edition: int) -> sql.Identifier:
 def view_name(source_id: str) -> sql.Identifier:
     """`police-uk-crime` gives `police_uk_crime_current`."""
     return sql.Identifier(f"{_slug(source_id)}_current")
+
+
+_COLUMN = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
+
+
+def qualified_table(source_id: str, edition: int) -> sql.Composed:
+    """`area.police_uk_crime_e7`, ready to put in a statement."""
+    return sql.SQL("{}.{}").format(sql.Identifier("area"), table_name(source_id, edition))
+
+
+def qualified_view(source_id: str) -> sql.Composed:
+    """`area.police_uk_crime_current`, ready to put in a statement."""
+    return sql.SQL("{}.{}").format(sql.Identifier("area"), view_name(source_id))
+
+
+def column_name(name: str) -> sql.Identifier:
+    """A column name from a Table Schema or an adapter: lower-case letters, digits, `_`."""
+    if not _COLUMN.fullmatch(name):
+        raise ValueError("column name must match ^[a-z_][a-z0-9_]{0,62}$")
+    return sql.Identifier(name)

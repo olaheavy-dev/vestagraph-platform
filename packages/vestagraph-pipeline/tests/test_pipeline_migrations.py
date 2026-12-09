@@ -1,3 +1,4 @@
+import threading
 import uuid
 
 import psycopg
@@ -6,7 +7,7 @@ from psycopg import sql
 from sqlalchemy import MetaData, inspect, text
 from sqlalchemy.engine import Engine, make_url
 from vestagraph_pipeline.db import engine_from_url
-from vestagraph_pipeline.migrate import _config, downgrade, upgrade
+from vestagraph_pipeline.migrate import MIGRATION_LOCK_NAME, _config, downgrade, upgrade
 
 
 def _tables(engine: Engine, schema: str) -> set[str]:
@@ -181,3 +182,49 @@ def test_tables_metadata_declared_tables_listed() -> None:
 
     assert isinstance(metadata, MetaData)
     assert {t.fullname for t in metadata.sorted_tables} == {"area.editions", "area.source_state"}
+
+
+def test_migrations_upgrade_lock_held_waits_then_runs(database_url: str) -> None:
+    # Someone else (the API, say) holds the migration lock: upgrade must wait, not run beside it.
+    plain = (
+        make_url(database_url).set(drivername="postgresql").render_as_string(hide_password=False)
+    )
+    engine = engine_from_url(database_url)
+    finished = threading.Event()
+
+    def migrate() -> None:
+        upgrade(engine)
+        finished.set()
+
+    with psycopg.connect(plain, autocommit=True) as holder:
+        holder.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", (MIGRATION_LOCK_NAME,))
+        thread = threading.Thread(target=migrate)
+        thread.start()
+        assert not finished.wait(timeout=1.5)
+        assert "editions" not in _tables(engine, "area")
+        holder.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (MIGRATION_LOCK_NAME,))
+        assert finished.wait(timeout=30)
+        thread.join()
+    assert _tables(engine, "area") == {"editions", "source_state", "alembic_version"}
+    engine.dispose()
+
+
+def test_migrations_upgrade_two_at_once_both_succeed(database_url: str) -> None:
+    engines = [engine_from_url(database_url) for _ in range(2)]
+    errors: list[BaseException] = []
+
+    def migrate(engine: Engine) -> None:
+        try:
+            upgrade(engine)
+        except BaseException as error:  # surfaced by the assertion below
+            errors.append(error)
+
+    threads = [threading.Thread(target=migrate, args=(e,)) for e in engines]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=60)
+    assert errors == []
+    assert _tables(engines[0], "area") == {"editions", "source_state", "alembic_version"}
+    for engine in engines:
+        engine.dispose()

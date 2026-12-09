@@ -4,7 +4,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Engine
+from sqlalchemy import Connection, Engine, text
 
 _MIGRATIONS = Path(__file__).parent / "migrations"
 
@@ -17,11 +17,26 @@ def _config(connection: object) -> Config:
     return config
 
 
+# The API and the pipeline both run migrations. A transaction-level advisory lock on this name
+# makes the second one wait until the first commits, then find nothing left to do. The lock is
+# released by the commit or rollback of the migration's own transaction.
+MIGRATION_LOCK_NAME = "vestagraph-migrations"
+
+
+def _lock(connection: Connection) -> None:
+    connection.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:name, 0))"),
+        {"name": MIGRATION_LOCK_NAME},
+    )
+
+
 def upgrade(engine: Engine, revision: str = "head") -> None:
     with engine.begin() as connection:
+        _lock(connection)
         command.upgrade(_config(connection), revision)
 
 
 def downgrade(engine: Engine, revision: str = "base") -> None:
     with engine.begin() as connection:
+        _lock(connection)
         command.downgrade(_config(connection), revision)
