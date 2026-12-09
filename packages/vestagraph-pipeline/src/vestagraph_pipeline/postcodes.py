@@ -126,19 +126,20 @@ def lookup_postcode(conn: psycopg.Connection[Any], text: str) -> PostcodeResult:
     dointr, doterm, east, north, indicator, country, council, lsoa01, lsoa11, lsoa21, force = row
     if doterm is not None and (dointr is None or doterm >= dointr):
         return PostcodeResult("retired", postcode, retired_on=_year_month(doterm))
-    quality = _integer(indicator)
-    if quality in _NO_POINT:
-        return PostcodeResult("no-location", postcode, quality=quality)
     nation = _NATIONS.get(country)
     if nation is not None:
+        # Nation before no-location (founder, 9 Dec 2026, "Nation first (Recommended)"): a Welsh,
+        # Scottish or crown dependency postcode is not covered whatever its grid marker.
         outcome: Outcome = (
             "not-covered-crown-dependency" if nation == "crown-dependency" else "not-covered-nation"
         )
         return PostcodeResult(outcome, postcode, nation=nation)
     if country != _ENGLAND:
-        # A country code this lookup does not know is never shown as a clean answer (rule 7).
-        return PostcodeResult("unknown", postcode)
-    if east is None or north is None or quality is None:
+        # The load's schema allows no other code. One here is a fault, never "unknown" (the web
+        # app words that as "may be too new") and never a clean answer (rule 7).
+        raise PostcodeLookupFailed("postcode lookup failed")
+    quality = _integer(indicator)
+    if quality in _NO_POINT or east is None or north is None or quality is None:
         return PostcodeResult("no-location", postcode, quality=quality)
     return PostcodeResult(
         "found",

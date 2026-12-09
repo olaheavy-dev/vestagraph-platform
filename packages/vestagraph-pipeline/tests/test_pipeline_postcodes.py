@@ -145,6 +145,54 @@ def test_lookup_postcode_scotland_not_covered_nation(loaded: Conn) -> None:
     assert (result.outcome, result.nation) == ("not-covered-nation", "scotland")
 
 
+def test_lookup_postcode_wales_sector_mean_not_covered_nation(loaded: Conn) -> None:
+    # Founder, 9 Dec 2026, "Nation first (Recommended)": the nation is checked before no-location,
+    # so a Welsh postcode with marker 6 is "not covered", never "no location".
+    result = lookup_postcode(loaded, "NB10 1AA")
+    assert (result.outcome, result.nation) == ("not-covered-nation", "wales")
+
+
+def test_lookup_postcode_scotland_no_grid_reference_not_covered_nation(loaded: Conn) -> None:
+    result = lookup_postcode(loaded, "NB11 1AA")
+    assert (result.outcome, result.nation) == ("not-covered-nation", "scotland")
+
+
+def test_lookup_postcode_doterm_equal_to_dointr_retired(loaded: Conn) -> None:
+    result = lookup_postcode(loaded, "NB12 1AA")
+    assert (result.outcome, result.retired_on) == ("retired", "2020-01")
+
+
+def test_lookup_postcode_england_point_blank_marker_no_location(loaded: Conn) -> None:
+    result = lookup_postcode(loaded, "NB13 1AA")
+    assert result.outcome == "no-location"
+    assert result.easting is None
+
+
+def test_lookup_postcode_england_marker_1_blank_easting_no_location(loaded: Conn) -> None:
+    result = lookup_postcode(loaded, "NB14 1AA")
+    assert result.outcome == "no-location"
+    assert result.northing is None
+
+
+class _OneRow:
+    def __init__(self, row: tuple[Any, ...]) -> None:
+        self._row = row
+
+    def execute(self, query: object, params: tuple[str, ...]) -> "_OneRow":
+        return self
+
+    def fetchone(self) -> tuple[Any, ...]:
+        return self._row
+
+
+def test_lookup_postcode_unexpected_country_code_lookup_failed() -> None:
+    # Not "unknown": the web app words that as "may be too new", which is untrue here.
+    row = (None, None, "400000", "300000", "1", "X99999999", None, None, None, None, None)
+    with pytest.raises(PostcodeLookupFailed) as caught:
+        lookup_postcode(_OneRow(row), "NB1 4XY")  # type: ignore[arg-type]
+    assert str(caught.value) == "postcode lookup failed"
+
+
 def test_lookup_postcode_bt_not_covered_ni(loaded: Conn) -> None:
     # Northern Ireland rows are never loaded, so the prefix alone decides.
     result = lookup_postcode(loaded, "BT1 1AA")
@@ -296,7 +344,7 @@ def test_onspd_tidy_zip_reads_only_the_directory_file(tmp_path: Path) -> None:
         },
     )
     rows = list(OnsPostcodeDirectory("https://example.invalid/x").tidy(raw).rows)
-    assert len(rows) == 9  # the sample's ten rows less Northern Ireland, read once
+    assert len(rows) == 14  # the sample's fifteen rows less Northern Ireland, read once
 
 
 def test_onspd_tidy_zip_without_directory_file_tidy_error(tmp_path: Path) -> None:

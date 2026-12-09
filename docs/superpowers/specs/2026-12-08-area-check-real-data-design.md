@@ -106,10 +106,10 @@ typed text
   → lookup in ons_postcode_directory_current (one query, postcode as a bound parameter)
        unknown        → {state: notFound}            ("too new" wording, founder 8 Dec 2026)
        retired        → {state: retired, retiredOn}  (DOTERM set and not older than DOINTR)
-       quality 6 or 9 → {state: noLocation}
        Wales/Scotland → {state: notCovered, nation}
        BT             → {state: notCovered, nation: northern-ireland}   (no NI rows loaded)
        GY/JE/IM       → {state: notCovered, nation: crown-dependency}   (by ONSPD's country code)
+       quality 6 or 9, or no point → {state: noLocation}   (England only)
        database error → 503 postcode-lookup-unavailable (AREA-28: Try again)
        found          → point (easting, northing), quality marker, LSOA21/LSOA11/LSOA01,
                         council (OSLAUA, as at the preceding May), PFA and other area codes
@@ -124,6 +124,9 @@ typed text
        then postcode_result (glance, topics, priorities, nearby places)
   → {state: found, postcode, nation: england, place, sources, result, records}
 ```
+
+*Order changed, 9 Dec 2026 (B2-6 review).* The nation is now checked before no-location (retired stays first), so a Welsh, Scottish or crown dependency postcode answers not covered whatever its `OSGRDIND`. Founder's answer in the prompt window: "Nation first (Recommended)". A `CTRY` code the load's schema does not allow, met at lookup, is a lookup failure (503), never "unknown".
+
 
 **Postcode lookup.** The group B plan's `normalise_postcode` and `lookup_postcode` (plan Task 7, built in B2-6) are reused as they are, including their rule that a database error raises `PostcodeLookupFailed("postcode lookup failed")` with neither `__cause__` nor `__context__` set. *Agent's call:* they move into a new small read package (below), so the API never imports the pipeline (which carries boto3, githubkit and the adapters). **For B2-6:** write `postcodes.py` importing only the standard library, psycopg and SQLAlchemy, so the move in batch 3 is a file move.
 
