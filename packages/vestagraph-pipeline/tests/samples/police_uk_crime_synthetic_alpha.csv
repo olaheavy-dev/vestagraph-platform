@@ -1,0 +1,4 @@
+Crime ID,Month,Reported by,Falls within,Longitude,Latitude,Location,LSOA code,LSOA name,Crime type,Last outcome category,Context
+SYN-A1,2026-10,Synthetic Police A,Synthetic Police A,-1.500001,52.000002,On or near Example Street,E01999991,Synthetic 001A,Burglary,Under investigation,
+SYN-A2,2026-10,Synthetic Police A,Synthetic Police A,-1.500500,52.000100,On or near Example Road,E01999991,Synthetic 001A,Shoplifting,Under investigation,
+SYN-A3,2026-10,Synthetic Police A,Synthetic Police A,,,No Location,,,Anti-social behaviour,,

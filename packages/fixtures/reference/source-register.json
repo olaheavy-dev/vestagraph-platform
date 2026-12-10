@@ -331,11 +331,69 @@
       "featureSwitch": "source:police-uk-crime",
       "cadence": "monthly",
       "allowedAge": "P45D",
-      "bigSource": false,
+      "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
-      "notes": "No attribution wording is given on the publisher's page (data-sources.md). Counts lag by about two months; freshness counts from the fetch. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "force",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[a-z0-9-]+"
+            }
+          },
+          {
+            "name": "month",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[0-9]{4}-(0[1-9]|1[0-2])"
+            }
+          },
+          {
+            "name": "crime_type",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "Anti-social behaviour",
+                "Bicycle theft",
+                "Burglary",
+                "Criminal damage and arson",
+                "Drugs",
+                "Other crime",
+                "Other theft",
+                "Possession of weapons",
+                "Public order",
+                "Robbery",
+                "Shoplifting",
+                "Theft from the person",
+                "Vehicle crime",
+                "Violence and sexual offences"
+              ]
+            }
+          },
+          {
+            "name": "longitude",
+            "type": "number",
+            "constraints": {
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          {
+            "name": "latitude",
+            "type": "number",
+            "constraints": {
+              "minimum": -90,
+              "maximum": 90
+            }
+          }
+        ]
+      },
+      "notes": "No attribution wording is given on the publisher's page (data-sources.md). Counts lag by about two months; freshness counts from the fetch. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40). Adapter read on 9 Dec 2026 (B2-7b): the archive (latest.zip, about 1.7 GB, 36 months) shows which forces supplied a month by its own file names; see sources/police_uk_crime.py. The publisher's page states 'Frequency: Monthly'. Crimes with no location keep empty co-ordinates; zeroed ones are left out of counts by the read path. bigSource true (set by the agent in the B2-7b review, 9 Dec 2026, for the founder's review like every bigSource value): the monthly archive is about 1.7 GB, so keeping three raw copies would cost about 5 GB; as a big source its raw file is kept only until its edition is live, and two edition tables are kept."
     },
     {
       "id": "naptan-stops",
