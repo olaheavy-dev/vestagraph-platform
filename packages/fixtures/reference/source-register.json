@@ -29,8 +29,77 @@
       "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
-      "notes": "Own copy of the directory, loaded quarterly (ONS releases in February, May, August and November; DA-06). The attribution lines are the ones the ONS geography licences page requires for boundary and postcode products, as quoted in docs/reviews/2026-11-16-city-explorer-sources.md; the ONSPD download's own licence file is read before the first live load. The research recorded no ONSPD page address (sourceUrl null); the agent records it, and the date read, before the first live load (decision 0070). A big source (2 editions kept; the design's rollback point 7 and the group B plan Task 7). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "pcds",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[A-Z0-9]{2,4} [0-9][A-Z]{2}"
+            }
+          },
+          {
+            "name": "dointr",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{6}"
+            }
+          },
+          {
+            "name": "doterm",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{6}"
+            }
+          },
+          {
+            "name": "oseast1m",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{1,7}"
+            }
+          },
+          {
+            "name": "osnrth1m",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{1,7}"
+            }
+          },
+          {
+            "name": "osgrdind",
+            "type": "string",
+            "constraints": {
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "8",
+                "9"
+              ]
+            }
+          },
+          {
+            "name": "ctry",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "E92000001",
+                "W92000004",
+                "S92000003",
+                "L93000001",
+                "M83000003"
+              ]
+            }
+          }
+        ]
+      },
+      "notes": "Own copy of the directory, loaded quarterly (ONS releases in February, May, August and November; DA-06). The attribution lines are the ones the ONS geography licences page requires for boundary and postcode products, as quoted in docs/reviews/2026-11-16-city-explorer-sources.md; the ONSPD download's own licence file is read before the first live load. The research recorded no ONSPD page address (sourceUrl null); the agent records it, and the date read, before the first live load (decision 0070). A big source (2 editions kept; the design's rollback point 7 and the group B plan Task 7). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40). Table Schema added by B2-6 (the checks the first load runs; `ctry` and `osgrdind` are lists from the ONSPD February 2025 guide, and Northern Ireland's code is not listed because those rows are dropped in the tidy step); the lookup also reads the other columns (plan Task 7), which the schema does not constrain."
     },
     {
       "id": "ea-flood-risk-postcode",
@@ -57,13 +126,183 @@
         "flood-risk-postcode"
       ],
       "featureSwitch": "source:ea-flood-risk-postcode",
-      "cadence": "unknown",
+      "cadence": "irregular",
       "allowedAge": "P400D",
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
-      "notes": "Bulk ZIP (RoFRS_Postcodes_in_Areas_at_Risk.zip), no API. The likelihood categories and dates are to confirm from the download (data-sources.md). No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "postcode",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cntpc",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_verylow",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_low",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_medium",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "res_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "nrp_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "unc_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "tot_cnt_high",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          }
+        ]
+      },
+      "notes": "Bulk ZIP (RoFRS_Postcodes_in_Areas_at_Risk.zip), no API. Read from the publisher's page and the download on 9 Dec 2026 (ticket B2-7a): the ZIP holds one CSV (DATA/RoFRS_PostcodesAtRisk.csv, UTF-8 with a byte-order mark), one row per postcode, with property counts (cntpc and residential, non-residential and unclassified counts) and, for each of the four likelihood categories VeryLow, Low, Medium and High, the counts RES_CNT_, NRP_CNT_, UNC_CNT_ and TOT_CNT_ (the product description says TOTAL_CNT_; the file's header is followed). The file carries no date. Only postcodes in areas at risk are listed, and some appear only in a starred form (for example a sector followed by *), so a postcode missing from the file is no-record-in-source, never none at risk. No attribution wording is recorded. Cadence irregular: the publisher's page says \"Frequency of update: asNeeded\" (read 9 Dec 2026), so the allowed age stays P400D (DA-40)."
     },
     {
       "id": "police-uk-crime",

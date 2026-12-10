@@ -1,1 +1,1 @@
-"""One module per source: an adapter (`fetch`, `tidy`) and the register id it serves."""
+"""Source adapters: one module per register source (plan Task 6 onward), with fetch and tidy."""
