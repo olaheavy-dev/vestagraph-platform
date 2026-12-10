@@ -131,10 +131,12 @@ EXPECTED_CADENCE = {
     "defra-noise-round-4": "five-yearly",
     # "asNeeded" (Environment Agency surface water): no schedule.
     "ea-surface-water": "irregular",
+    # "Frequency of update: asNeeded" on the publisher's page, read at its adapter ticket
+    # (B2-7a, 9 Dec 2026): no schedule.
+    "ea-flood-risk-postcode": "irregular",
 }
 # No update rate recorded in the research: read from the publisher's page at the adapter ticket.
 UNKNOWN_RATE = {
-    "ea-flood-risk-postcode",
     "naptan-stops",
     "bgs-ukhsa-radon",
     "bods-timetables",

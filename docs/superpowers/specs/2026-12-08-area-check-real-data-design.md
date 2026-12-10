@@ -165,7 +165,7 @@ The outcome rule, the same for every topic:
 
 | Record topic | Joins on | Coverage test | Ticket must confirm |
 |---|---|---|---|
-| `flood-risk-postcode`, `broadband-coverage` | `PCDS` (the postcode) | the source's nations; England for flood | whether the file lists postcodes with no properties at risk (so "no row" means "none at risk") or leaves them out (then a missing postcode is `no-record-in-source`, never "none") |
+| `flood-risk-postcode`, `broadband-coverage` | `PCDS` (the postcode) | the source's nations; England for flood | whether the file lists postcodes with no properties at risk (so "no row" means "none at risk") or leaves them out (then a missing postcode is `no-record-in-source`, never "none"). *Answered for flood, 9 Dec 2026 (ticket B2-7a, read from the Environment Agency's download): the file lists only postcodes in areas at risk, and postcodes with no property in any category appear only in a starred form (for example a sector followed by `*`), which never matches a real postcode. So a postcode absent from the file is `no-record-in-source`, never "none at risk". Broadband is still to confirm at its own ticket.* |
 | `deprivation-rank`, `transport-connectivity`, `green-space` | the LSOA field matching the publisher's census year: `LSOA21`, `LSOA11` or `LSOA01` (all three are in ONSPD) | the codes present in the edition | which LSOA year the file uses; for IoD 2025 and the DfT metric, read from the file, not assumed |
 | `air-quality` | the publisher's unit (the sample uses `neighbourhood`; Defra's background maps are gridded, to confirm) | the grid's extent | the unit and how the postcode's point maps to it |
 | `radon` | the 1 km grid square holding the postcode's point | the atlas's extent | the square's reference form |
