@@ -44,6 +44,9 @@ test("/ with Recent postcodes on and a list passes the page checks", async ({
     theme,
     width,
 }) => {
+    // About 20 s of its 30 s limit when the machine is quiet (it measures every control on the landing); under load it ran out once
+    // (B2-6's make check, 9 Dec 2026). test.slow() triples the limit; the checks are unchanged.
+    test.slow();
     await page.addInitScript(() => {
         if (window.localStorage.getItem("vestagraph.recent-postcodes") !== null) return;
         const today = new Date();

@@ -29,8 +29,77 @@
       "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
-      "notes": "Own copy of the directory, loaded quarterly (ONS releases in February, May, August and November; DA-06). The attribution lines are the ones the ONS geography licences page requires for boundary and postcode products, as quoted in docs/reviews/2026-11-16-city-explorer-sources.md; the ONSPD download's own licence file is read before the first live load. The research recorded no ONSPD page address (sourceUrl null); the agent records it, and the date read, before the first live load (decision 0070). A big source (2 editions kept; the design's rollback point 7 and the group B plan Task 7). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "pcds",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[A-Z0-9]{2,4} [0-9][A-Z]{2}"
+            }
+          },
+          {
+            "name": "dointr",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{6}"
+            }
+          },
+          {
+            "name": "doterm",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{6}"
+            }
+          },
+          {
+            "name": "oseast1m",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{1,7}"
+            }
+          },
+          {
+            "name": "osnrth1m",
+            "type": "string",
+            "constraints": {
+              "pattern": "[0-9]{1,7}"
+            }
+          },
+          {
+            "name": "osgrdind",
+            "type": "string",
+            "constraints": {
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "8",
+                "9"
+              ]
+            }
+          },
+          {
+            "name": "ctry",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "E92000001",
+                "W92000004",
+                "S92000003",
+                "L93000001",
+                "M83000003"
+              ]
+            }
+          }
+        ]
+      },
+      "notes": "Own copy of the directory, loaded quarterly (ONS releases in February, May, August and November; DA-06). The attribution lines are the ones the ONS geography licences page requires for boundary and postcode products, as quoted in docs/reviews/2026-11-16-city-explorer-sources.md; the ONSPD download's own licence file is read before the first live load. The research recorded no ONSPD page address (sourceUrl null); the agent records it, and the date read, before the first live load (decision 0070). A big source (2 editions kept; the design's rollback point 7 and the group B plan Task 7). Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40). Table Schema added by B2-6 (the checks the first load runs; `ctry` and `osgrdind` are lists from the ONSPD February 2025 guide, and Northern Ireland's code is not listed because those rows are dropped in the tidy step); the lookup also reads the other columns (plan Task 7), which the schema does not constrain."
     },
     {
       "id": "ea-flood-risk-postcode",
