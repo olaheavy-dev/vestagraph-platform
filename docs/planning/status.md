@@ -25,7 +25,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **11 Dec 
 
 | PR | What | State | Who merges |
 |---|---|---|---|
-| (to come) `feat/b2-8-small-sources` | B2-8 (#526): adapters for DfT connectivity, IoD 2025, MHCLG council tax, ONS affordability and ONS private rents, with `python-calamine`; one real fetch and tidy checked per adapter | Built; pull request to come | Founder (the licence register changes). IoD 2025 is cleared on 0070's condition: the OGL v3.0 line is quoted from the statistical release page (read 11 Dec 2026); the founder is told in the batch summary |
+| #550 (`feat/b2-8-small-sources`) | B2-8 (#526): adapters for DfT connectivity, IoD 2025, MHCLG council tax, ONS affordability and ONS private rents, with `python-calamine`; one real fetch and tidy checked per adapter | Built; pull request to come | Founder (the licence register changes). IoD 2025 is cleared on 0070's condition: the OGL v3.0 line is quoted from the statistical release page (read 11 Dec 2026); the founder is told in the batch summary |
 
 #540 (the shared download helper) is built on `feat/b2-8-small-sources` (Task 1) and closes with B2-8. #541, #543 and #545 (B2-6, B2-7a and B2-7b) merged on 10 Dec 2026 on the founder's approval. #548 (`make check-fast`) merged on 11 Dec 2026.
 
@@ -33,7 +33,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **11 Dec 
 
 **Next, in order (batch 2, plan `docs/superpowers/plans/2026-12-08-batch-2-pipeline.md`):**
 1. Done 10 Dec 2026: #541, #543 and #545 merged.
-2. In review (built on `feat/b2-8-small-sources`, pull request to come): B2-8, the small spreadsheet sources (DfT connectivity, IoD 2025 (licence found stated on the statistical release page, cleared on 0070's condition, 11 Dec 2026), MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
+2. In review (built on `feat/b2-8-small-sources`, pull request #550): B2-8, the small spreadsheet sources (DfT connectivity, IoD 2025 (licence found stated on the statistical release page, cleared on 0070's condition, 11 Dec 2026), MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
 3. B2-7c (#525): the nightly contract-test workflow (founder merge).
 4. Then batch 3 per the approved real-data plan (`docs/superpowers/plans/2026-12-08-area-check-real-data.md`): boards first (B1), Neon created by the founder, a one-off first load from the founder's PC (0070), the read package, and measured timing and memory (R10).
 
