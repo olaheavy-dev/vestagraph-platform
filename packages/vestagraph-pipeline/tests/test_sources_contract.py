@@ -1,0 +1,75 @@
+"""Contract tests: each adapter against the publisher's real, current file (B2-7c, #525).
+
+The adapters' other tests use synthetic samples, so they cannot notice a publisher renaming a
+column, moving a sheet or changing a marker. These download the real file, run the adapter's own
+`tidy` and read every row. A format change fails here, naming its source.
+
+Marked `live` (decision 0029): `make test` and CI never run them. The workflow
+`.github/workflows/contract-tests.yml` runs the small set nightly and the big set weekly (founder,
+11 Dec 2026: "Small nightly, big weekly (Recommended)"), selected by test name:
+`pytest -m live -k contract_small` or `-k contract_big`. By hand, run one set at a time: the big
+set downloads several GB.
+
+Not here: the postcode directory (its adapter takes the edition's address from the caller; it
+joins the big set once #537 settles a stable download address) and the R2 raw store (it needs a
+key; `test_pipeline_raw_store_r2_contract.py`).
+"""
+
+from pathlib import Path
+
+import pytest
+from vestagraph_pipeline.run import Adapter
+from vestagraph_pipeline.sources import (
+    dft_connectivity,
+    ea_flood_risk_postcode,
+    iod_2025,
+    mhclg_council_tax,
+    ons_affordability,
+    ons_private_rents,
+    police_uk_crime,
+)
+
+pytestmark = pytest.mark.live
+
+# Each under 70 MB on 11 Dec 2026.
+SMALL: dict[str, Adapter] = {
+    ea_flood_risk_postcode.SOURCE_ID: ea_flood_risk_postcode.ADAPTER,
+    iod_2025.SOURCE_ID: iod_2025.ADAPTER,
+    mhclg_council_tax.SOURCE_ID: mhclg_council_tax.ADAPTER,
+    ons_affordability.SOURCE_ID: ons_affordability.ADAPTER,
+    ons_private_rents.SOURCE_ID: ons_private_rents.ADAPTER,
+    dft_connectivity.SOURCE_ID: dft_connectivity.ADAPTER,
+}
+# Several GB.
+BIG: dict[str, Adapter] = {
+    police_uk_crime.SOURCE_ID: police_uk_crime.ADAPTER,
+}
+
+
+def _fetch_and_tidy(adapter: Adapter, tmp_path: Path) -> tuple[int, int]:
+    """Download the real file, tidy it and read every row; return (columns, rows)."""
+    raw = tmp_path / "raw"
+    adapter.fetch(raw)
+    tidied = adapter.tidy(raw)
+    rows = 0
+    for row in tidied.rows:
+        # A row that does not fit the declared columns is a format change too.
+        assert len(row) == len(tidied.columns)
+        rows += 1
+    return len(tidied.columns), rows
+
+
+@pytest.mark.parametrize("source", sorted(SMALL))
+def test_contract_small_source_tidies(source: str, tmp_path: Path) -> None:
+    columns, rows = _fetch_and_tidy(SMALL[source], tmp_path)
+
+    assert columns > 0
+    assert rows > 0
+
+
+@pytest.mark.parametrize("source", sorted(BIG))
+def test_contract_big_source_tidies(source: str, tmp_path: Path) -> None:
+    columns, rows = _fetch_and_tidy(BIG[source], tmp_path)
+
+    assert columns > 0
+    assert rows > 0

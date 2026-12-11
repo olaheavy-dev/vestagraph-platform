@@ -1,0 +1,120 @@
+# Contract tests: each source adapter against the publisher's real, current file (B2-7c, #525;
+# design docs/superpowers/specs/2026-12-11-contract-tests-design.md). The adapters' own tests use
+# synthetic samples, so only this notices a publisher renaming a column or changing a marker.
+#
+# Founder, 11 Dec 2026: "Small nightly, big weekly (Recommended)". The small set (six sources,
+# each under 70 MB) runs nightly; the big set (police.uk's crime archive, several GB) weekly,
+# so we do not pull several GB a night from a monthly publication. Both run on demand too.
+#
+# Outside the merge gate (decision 0029): it never runs on pull requests and is not a required
+# check. No secrets. The tests are read-only; only the `report` job, which runs when a test job
+# fails, may write issues: as decision 0029 says, "a failure opens an issue" (founder, 11 Dec 2026:
+# "Open an issue, as 0029 says (Recommended)"). It opens one issue titled "Contract tests failing"
+# and comments on it while it stays open, so failures do not pile up.
+#
+# A failed scheduled run makes GitHub email the account that committed this file, then whoever
+# later changes a `cron` line or re-enables the workflow: keep that the founder's account, with
+# Actions email notifications on (GitHub, Settings, Notifications, Actions). GitHub disables
+# scheduled workflows in a public repository after 60 days with no repository activity, and then
+# no email comes: re-enable it from the Actions tab (as the founder).
+name: Contract tests
+
+on:
+  schedule:
+    # Off the hour: GitHub delays, and may drop, scheduled runs at the start of each hour.
+    - cron: "37 2 * * *" # small set, nightly
+    - cron: "53 3 * * 0" # big set, Sunday night
+  workflow_dispatch:
+    inputs:
+      set:
+        description: Which sources to check
+        type: choice
+        options: [small, big, both]
+        default: small
+
+permissions: {}
+
+concurrency:
+  group: contract-tests-${{ github.event_name }}-${{ github.event.schedule || inputs.set }}
+  cancel-in-progress: false
+
+jobs:
+  small:
+    name: Small sources
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '37 2 * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.set != 'big')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv (lowest version in pyproject.toml's range; no cache, decision 0039)
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+          resolution-strategy: lowest
+
+      - name: Install the Python workspace (as make restore does, without the web app)
+        run: uv sync --locked --all-packages
+
+      - name: Fetch and tidy each small source
+        run: uv run --locked pytest packages/vestagraph-pipeline/tests/test_sources_contract.py -m live -k contract_small --no-cov -p no:cacheprovider -v
+
+  big:
+    name: Big sources
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '53 3 * * 0') ||
+      (github.event_name == 'workflow_dispatch' && inputs.set != 'small')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv (lowest version in pyproject.toml's range; no cache, decision 0039)
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+          resolution-strategy: lowest
+
+      - name: Install the Python workspace (as make restore does, without the web app)
+        run: uv sync --locked --all-packages
+
+      - name: Fetch and tidy each big source
+        run: uv run --locked pytest packages/vestagraph-pipeline/tests/test_sources_contract.py -m live -k contract_big --no-cov -p no:cacheprovider -v
+
+  report:
+    name: Open or update the failure issue
+    needs: [small, big]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Contract tests failing"
+          body="A contract test failed: a publisher's file may have changed format (decision 0029). Run: ${RUN_URL}"
+          existing="$(gh issue list --state open --search "in:title \"${title}\"" --json number,title \
+            --jq "map(select(.title == \"${title}\")) | .[0].number // empty")"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
