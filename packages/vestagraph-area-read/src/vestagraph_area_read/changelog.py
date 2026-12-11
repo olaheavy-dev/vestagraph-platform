@@ -5,8 +5,9 @@ crime in the newest month heading, and its publisher date is the first day of th
 month that names no force is an edition with no rows, still dated). This turns the live edition
 into R6's `ChangelogForces`, which the crime topic compares with its own edition's month.
 
-No live edition, one without a publisher date or row count, or rows that do not match the edition (row count, month) give `None`: the crime topic then reads "Not
-known right now" (rule 7), never "recorded". R7 calls this inside the request's snapshot, with the
+No live edition, one without a publisher date or row count, or rows that do not match the
+edition (row count, month) give `None`: the crime topic then reads "Not known right now" (rule 7),
+never "recorded". R7 calls this inside the request's snapshot, with the
 live editions it has already read, and so inside its per-topic savepoint and time limit; a missing
 view is an error for that savepoint to catch, not something to hide here.
 """

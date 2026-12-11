@@ -49,7 +49,10 @@ export type SourceRecord = {
   allowedAge: string;
   bigSource: boolean;
   emptyIsValid: boolean;
-  rowChangeLimit: number;
+  /**
+   * The most the row count may move against the live edition, as a fraction of it. null means no row-change check for this source (DA-46: only the police.uk changelog, whose list is two to six forces); the source's adapter must then fail closed on its own.
+   */
+  rowChangeLimit: number | null;
   /**
    * The Frictionless Table Schema subset the checks read. null until the source's adapter is built, which writes it.
    */
@@ -109,7 +112,10 @@ export type SourceRecord = {
   allowedAge: string;
   bigSource: boolean;
   emptyIsValid: boolean;
-  rowChangeLimit: number;
+  /**
+   * The most the row count may move against the live edition, as a fraction of it. null means no row-change check for this source (DA-46: only the police.uk changelog, whose list is two to six forces); the source's adapter must then fail closed on its own.
+   */
+  rowChangeLimit: number | null;
   /**
    * The Frictionless Table Schema subset the checks read. null until the source's adapter is built, which writes it.
    */
@@ -145,6 +151,9 @@ export interface Licence {
  * The decision that set the status, and the founder's words. For an open record with a condition (decision 0070, cleared on condition) it says what the agent must still find.
  */
 export interface StatusDecision {
+  /**
+   * The decision record's number, or its register line (for example DA-45) when the founder decided in a prompt window and no record was written.
+   */
   decision: string;
   register: string;
   date: IsoDate;
