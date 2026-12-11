@@ -1,6 +1,6 @@
-"""The database store's postcode lookup and border inputs (R5; topics come in R6, found answers in
-R7). Run against the pipeline's PostGIS test database with the synthetic postcode directory
-loaded through the pipeline's own load and switch.
+"""The database store's postcode lookup and the found postcode's own point and codes (R5; topics
+come in R6, found answers in R7). Run against the pipeline's PostGIS test database with the
+synthetic postcode directory loaded through the pipeline's own load and switch.
 
 Each outcome of the lookup becomes one store answer; the typed postcode appears in no SQL text,
 no exception and no log line (decisions 0014 and 0046).
