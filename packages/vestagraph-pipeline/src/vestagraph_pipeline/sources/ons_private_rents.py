@@ -19,9 +19,11 @@ Assumptions (points a contract test must keep watching):
    zero (rule 7). `[z]` in `Area code` (Northern Ireland rows) and in `Region or country name`
    (the United Kingdom row) also becomes `None`; the row is kept.
 3. Every row is kept; England first is applied by the read path later.
-4. `publisher_date` is the release date in the chosen link's path. It is set by `fetch` on the
-   adapter instance and read by `tidy` in the same run; a `tidy` without a fetch gives `None`.
-   The newest month in the data is about two months earlier; freshness counts from the fetch.
+4. `publisher_date` is read by `tidy` from the file itself: the `Cover sheet` says "originally
+   published at 9:30am on 18 November 2026". If that sentence is missing or the date is
+   impossible, it is `None` (tidy does not fail for it), so tidy works on a stored raw file with
+   no fetch. The newest month in the data is about two months earlier; freshness counts from
+   the fetch.
 5. The link form on the page is `/file?uri=<path>/<date>/<name>.xlsx`, relative to
    `https://www.ons.gov.uk`.
 
@@ -35,6 +37,8 @@ from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
+
+from python_calamine import CalamineError, CalamineWorkbook
 
 from vestagraph_pipeline.download import download_https, fetch_text
 from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
@@ -156,21 +160,45 @@ def _month(cell: str) -> str | None:
     return f"{day.year:04d}-{day.month:02d}"
 
 
-class OnsPrivateRentsAdapter:
-    def __init__(self) -> None:
-        self._publisher_date: date | None = None
+_COVER_DATE = re.compile(
+    r"published at [0-9]{1,2}[:.][0-9]{2} ?[ap]m on ([0-9]{1,2}) ([A-Za-z]+) ([0-9]{4})",
+    re.IGNORECASE,
+)
 
+
+def _cover_date(raw: Path) -> date | None:
+    """The date in the `Cover sheet`'s "published at <time> on <day> <Month> <year>", or None.
+
+    A missing sheet, a missing sentence or an impossible date gives None; it never fails tidy.
+    """
+    try:
+        workbook = CalamineWorkbook.from_path(str(raw))
+        try:
+            rows = workbook.get_sheet_by_name("Cover sheet").iter_rows()
+            for row in rows:
+                for cell in row:
+                    found = _COVER_DATE.search(str(cell))
+                    month = _MONTHS.get(found.group(2).lower()) if found else None
+                    if found and month:
+                        return date(int(found.group(3)), month, int(found.group(1)))
+        finally:
+            workbook.close()
+    except CalamineError, OSError, ValueError:
+        return None
+    return None
+
+
+class OnsPrivateRentsAdapter:
     def fetch(self, dest: Path) -> None:
         page = fetch_text(PAGE_URL, max_bytes=_PAGE_MAX_BYTES, timeout=_TIMEOUT_SECONDS)
         url = newest_edition_link(page)
         download_https(url, dest, max_bytes=_FILE_MAX_BYTES, timeout=_TIMEOUT_SECONDS)
-        self._publisher_date = release_date(url)
 
     def tidy(self, raw: Path) -> TidyResult:
         sheet = read_sheet(raw, SHEET, [theirs for theirs, _ in COLUMNS])
         columns = tuple(ours for _, ours in COLUMNS)
         return TidyResult(
-            columns=columns, rows=self._rows(sheet.rows), publisher_date=self._publisher_date
+            columns=columns, rows=self._rows(sheet.rows), publisher_date=_cover_date(raw)
         )
 
     @staticmethod

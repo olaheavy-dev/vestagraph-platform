@@ -6,6 +6,7 @@ values. The page the links come from is faked with a small HTML string.
 
 from __future__ import annotations
 
+import zipfile
 from datetime import date
 from pathlib import Path
 
@@ -100,7 +101,7 @@ def test_tidy_good_sample_keeps_rows_and_values(tmp_path: Path) -> None:
     assert rows[0][5] is None  # monthly change "[x]"
     assert rows[0][6] is None
     assert rows[1][1] == "W06"
-    assert result.publisher_date is None  # no fetch happened on this adapter instance
+    assert result.publisher_date is None  # no cover sheet in this workbook
 
 
 def test_tidy_excel_serial_becomes_month(tmp_path: Path) -> None:
@@ -170,7 +171,68 @@ def test_fetch_downloads_newest_edition(tmp_path: Path, monkeypatch: pytest.Monk
     file_url, cap, timeout = file_call
     assert file_url.endswith("/18november2026/b.xlsx")
     assert (cap, timeout) == (100 * 1024 * 1024, 300)
-    adapter = source.OnsPrivateRentsAdapter()
-    adapter.fetch(dest)
-    xlsx = write(tmp_path, row(46296))
-    assert adapter.tidy(xlsx).publisher_date == date(2026, 11, 18)
+
+
+def with_cover(path: Path, text: str | None) -> Path:
+    """Add a `Cover sheet` (one inline-string cell, or empty) before `Table 1` in a workbook."""
+    with zipfile.ZipFile(path) as archive:
+        parts = {name: archive.read(name) for name in archive.namelist()}
+    cell = f'<c r="A1" t="inlineStr"><is><t>{text}</t></is></c>' if text else ""
+    parts["xl/worksheets/sheet2.xml"] = (
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        f'<sheetData><row r="1">{cell}</row></sheetData></worksheet>'
+    ).encode()
+    workbook = (
+        parts["xl/workbook.xml"]
+        .decode()
+        .replace("<sheets>", '<sheets><sheet name="Cover sheet" sheetId="2" r:id="rId2"/>')
+    )
+    parts["xl/workbook.xml"] = workbook.encode()
+    parts["xl/_rels/workbook.xml.rels"] = (
+        parts["xl/_rels/workbook.xml.rels"]
+        .decode()
+        .replace(
+            "</Relationships>",
+            '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+            'relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>',
+        )
+        .encode()
+    )
+    parts["[Content_Types].xml"] = (
+        parts["[Content_Types].xml"]
+        .decode()
+        .replace(
+            "</Types>",
+            '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.'
+            'openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+        )
+        .encode()
+    )
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, data in parts.items():
+            archive.writestr(name, data)
+    return path
+
+
+def test_tidy_publisher_date_from_cover_sheet(tmp_path: Path) -> None:
+    path = with_cover(
+        write(tmp_path, row(46296)),
+        "This dataset was originally published at 9:30am on 18 November 2026.",
+    )
+    assert source.ADAPTER.tidy(path).publisher_date == date(2026, 11, 18)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        None,
+        "No date here",
+        "published at 9:30am on 31 Febtober 2026",
+        "published at 9:30am on 31 February 2026",
+    ],
+)
+def test_tidy_no_cover_date_is_none(tmp_path: Path, text: str | None) -> None:
+    path = with_cover(write(tmp_path, row(46296)), text)
+    result = source.ADAPTER.tidy(path)
+    assert result.publisher_date is None
+    assert len(list(result.rows)) == 1
