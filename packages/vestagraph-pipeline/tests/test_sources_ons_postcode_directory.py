@@ -8,8 +8,9 @@ What the publisher's files looked like, read on 11 Dec 2026 from the ONS Open Ge
 * the zip holds `Data/ONSPD_NOV_2026_UK.csv`, the same rows as `Data/ONSPD_NOV_2026_UK.txt`, the
   same rows split by postcode area in `Data/multi_csv/ONSPD_NOV_2026_UK_<AREA>.csv`, name lookups
   in `Documents/` and the User Guide in `User Guide/`;
-* the CSV header is lower case and names the edition's year in each code column (`ctry26cd`,
-  `lad26cd`, `pfa23cd`); the grid columns are `east1m`, `north1m` and `gridind`.
+* the CSV header is lower case and names the geography's year in some code columns (`ctry26cd`,
+  `lad26cd`, `pfa23cd`: the police force areas are 2023);
+  the grid columns are `east1m`, `north1m` and `gridind`.
 
 The CSV lines below are made up (`NB` is an unused postcode area); only the shape is real.
 """
@@ -289,3 +290,22 @@ def test_tidy_november_2026_zip_layout_reads_only_the_csv_directory_file(tmp_pat
         archive.writestr("Documents/CTRY Country names and codes UK as at 05_25.csv", b"a,b\n1,2\n")
         archive.writestr("User Guide/ONSPD User Guide Nov 2026.pdf", b"%PDF")
     assert len(_tidy_rows(raw)) == 1
+
+
+def test_tidy_name_columns_next_to_the_code_columns_are_ignored(tmp_path: Path) -> None:
+    raw = tmp_path / "raw.csv"
+    header = _NOV_HEADER.rstrip("\n") + ",lad26nm,ctry26nm\n"
+    raw.write_text(header + _nov_row().rstrip("\n") + ",Somewhere,England\n")
+    (row,) = _tidy_rows(raw)
+    assert row[6] == "E92000001"
+    assert row[7] == "E06999001"
+
+
+def test_tidy_old_and_new_names_together_tidy_error(tmp_path: Path) -> None:
+    raw = tmp_path / "raw.csv"
+    raw.write_text(
+        _NOV_HEADER.rstrip("\n") + ",oslaua\n" + _nov_row().rstrip("\n") + ",E06999002\n"
+    )
+    with pytest.raises(TidyError) as caught:
+        _tidy_rows(raw)
+    assert str(caught.value) == "ambiguous column oslaua"
