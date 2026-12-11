@@ -45,7 +45,8 @@ class SheetRows:
     rows: Iterator[tuple[int, tuple[str | None, ...]]]
 
 
-def _text(value: Any) -> str | None:
+def cell_text(value: Any) -> str | None:
+    """A cell as the publisher's text: stripped, blank as None, whole floats without \".0\"."""
     if value is None:
         return None
     if isinstance(value, bool):
@@ -76,10 +77,10 @@ def read_sheet(
     wanted = list(columns)
     best_missing = wanted
     for index, row in enumerate(itertools.islice(data.iter_rows(), header_search_rows)):
-        names = {_text(cell) for cell in row}
+        names = {cell_text(cell) for cell in row}
         missing = [name for name in wanted if name not in names]
         if not missing:
-            positions = [[_text(cell) for cell in row].index(name) for name in wanted]
+            positions = [[cell_text(cell) for cell in row].index(name) for name in wanted]
             return SheetRows(index + 1, _project(data.iter_rows(), index + 1, positions))
         if len(missing) < len(best_missing):
             best_missing = missing
@@ -94,4 +95,4 @@ def _project(
 ) -> Iterator[tuple[int, tuple[str | None, ...]]]:
     """Yield `(1-based row number, cells)` for each row from 0-based index `start`."""
     for index, row in itertools.islice(enumerate(rows), start, None):
-        yield index + 1, tuple(_text(row[p]) if p < len(row) else None for p in positions)
+        yield index + 1, tuple(cell_text(row[p]) if p < len(row) else None for p in positions)

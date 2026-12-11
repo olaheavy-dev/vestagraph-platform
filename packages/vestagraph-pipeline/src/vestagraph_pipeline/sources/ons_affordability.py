@@ -34,7 +34,7 @@ from python_calamine import CalamineError, CalamineWorkbook, WorksheetNotFound
 
 from vestagraph_pipeline.download import download_https
 from vestagraph_pipeline.run import TidyError, TidyResult
-from vestagraph_pipeline.spreadsheet import SheetRows, _text, read_sheet
+from vestagraph_pipeline.spreadsheet import SheetRows, cell_text, read_sheet
 
 SOURCE_ID = "ons-affordability"
 
@@ -76,7 +76,7 @@ class OnsAffordabilityAdapter:
         # the whole sheet is read here too, by the same 1-based row numbers.
         fixed = read_sheet(raw, SHEET, _FIXED)
         sheet_rows = _all_rows(raw)
-        header = [_text(cell) for cell in sheet_rows[fixed.header_row - 1]]
+        header = [cell_text(cell) for cell in sheet_rows[fixed.header_row - 1]]
         years = [(i, t) for i, t in enumerate(header) if t is not None and _YEAR.fullmatch(t)]
         if not years:
             raise TidyError(f"sheet {SHEET!r}: no year column in the header row")
@@ -90,7 +90,7 @@ def _rows(
 ) -> Iterator[tuple[str | None, ...]]:
     for number, cells in fixed.rows:
         full = sheet_rows[number - 1]
-        year_cells = [_text(full[i]) if i < len(full) else None for i, _ in years]
+        year_cells = [cell_text(full[i]) if i < len(full) else None for i, _ in years]
         if all(c is None for c in cells) and all(c is None for c in year_cells):
             continue
         for (_, year), cell in zip(years, year_cells, strict=True):
