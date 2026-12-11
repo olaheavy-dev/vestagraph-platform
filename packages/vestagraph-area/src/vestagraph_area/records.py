@@ -83,10 +83,6 @@ class AreaRecord:
     value: dict[str, Any] | None
     # The area name of a local-authority level; None for any other level or an unnamed one.
     council_name: str | None = None
-    # The record's level kind (``from-postcode-centre``, ``radius``, ...) and, for a radius, its
-    # exact length in metres: which search a gap record covered.
-    level_kind: str | None = None
-    radius_metres: Fraction | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,14 +188,6 @@ def _record(raw: dict[str, Any]) -> AreaRecord:
         _check_departures_value(value, where)
     level = raw.get("level")
     council_name = None
-    level_kind: str | None = None
-    radius_metres: Fraction | None = None
-    if isinstance(level, dict):
-        kind = level.get("kind")
-        level_kind = kind if isinstance(kind, str) else None
-        radius = level.get("radiusMetres")
-        if isinstance(radius, int | Fraction) and not isinstance(radius, bool):
-            radius_metres = Fraction(radius)
     if isinstance(level, dict) and level.get("kind") == "local-authority":
         name = level.get("areaName")
         council_name = name if isinstance(name, str) and name != "" else None
@@ -212,8 +200,6 @@ def _record(raw: dict[str, Any]) -> AreaRecord:
         label=get_field(raw, "label", str, where),
         value=value,
         council_name=council_name,
-        level_kind=level_kind,
-        radius_metres=radius_metres,
     )
 
 

@@ -16,7 +16,7 @@ from vestagraph_area.council_records import CouncilArea
 from vestagraph_area.distance import display_distance
 from vestagraph_area.glance import at_a_glance
 from vestagraph_area.hero_places import HERO_RING_METRES, nearby_places
-from vestagraph_area.priorities import SEARCH_LIMIT_METRES, priority_result
+from vestagraph_area.priorities import PLACE_SEARCH_LIMITS, priority_result
 from vestagraph_area.records import (
     AreaRecord,
     InvalidAreaDataError,
@@ -164,30 +164,11 @@ def _council_rent(
     }
 
 
-def _gap_search_distances(records: Sequence[AreaRecord]) -> list[dict[str, Any]]:
-    """For each no-record-in-source record of a search, how far the search looked.
-
-    A record at "from postcode centre" was searched to the place search limit; a radius record
-    to its own radius. Any other level is not a search and has none.
-    """
-    found: list[dict[str, Any]] = []
-    for record in sorted(records, key=lambda r: r.id):
-        if record.status != "no-record-in-source":
-            continue
-        if record.level_kind == "from-postcode-centre":
-            metres = SEARCH_LIMIT_METRES
-        elif record.level_kind == "radius" and record.radius_metres is not None:
-            metres = record.radius_metres
-        else:
-            continue
-        found.append(
-            {
-                "recordId": record.id,
-                "metres": json_number(metres),
-                "display": display_distance(metres),
-            }
-        )
-    return found
+def _search_distances(records: Sequence[AreaRecord]) -> list[dict[str, Any]]:
+    return [
+        {"recordId": d.record_id, "metres": json_number(d.metres), "display": d.display}
+        for d in search_distances(records, PLACE_SEARCH_LIMITS)
+    ]
 
 
 def postcode_result(
@@ -232,7 +213,7 @@ def postcode_result(
         "busesPerHour": _buses(records),
         "priorities": postcode_priorities,
         "nearbyPlaces": _nearby_places(records),
-        "searchDistances": _gap_search_distances(records),
+        "searchDistances": _search_distances(records),
         "councilRent": _council_rent(records, councils, council_code_of(records)),
         # The sample postcodes have no point beside another nation; the database path decides
         # this from ONSPD inputs (design, "Border crossing").

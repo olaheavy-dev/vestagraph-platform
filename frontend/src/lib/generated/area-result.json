@@ -957,16 +957,6 @@
           "recordId": "NB7-1RR-AREA-AMENITY-2",
           "metres": 5000,
           "display": "3.1 miles"
-        },
-        {
-          "recordId": "NB7-1RR-AREA-BUS-DEPARTURES-1",
-          "metres": 5000,
-          "display": "3.1 miles"
-        },
-        {
-          "recordId": "NB7-1RR-AREA-SOLD-PRICE-1",
-          "metres": 500,
-          "display": "500 m"
         }
       ],
       "councilRent": {
