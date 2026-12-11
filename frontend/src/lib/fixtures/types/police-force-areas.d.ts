@@ -43,6 +43,10 @@ export interface Force {
   policeUkId: string;
   policeUkName: string;
   sources: SourceKeys;
+  /**
+   * Why a row that the match rule does not cover is matched, and who confirmed it.
+   */
+  note?: string;
 }
 export interface Unmatched {
   pfaCode: PfaCode;
