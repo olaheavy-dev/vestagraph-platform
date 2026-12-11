@@ -14,7 +14,7 @@
 
 - `make check` and CI do not change. CI's full check stays the merge gate.
 - Fast variant: Playwright projects `light-390`, `pages-light-390`, `parity-light-390` and `plain` (the one project with no variant).
-- Web-app paths: anything under `frontend/` or `docs/specs/`.
+- Web-app paths: anything under `frontend/` or `docs/specs/`, plus the root `Makefile` and `.node-version` (added after the pre-push review). The tool exits 10 to skip; any other code runs the browser tests.
 - When the tool cannot decide (no `origin/main`, git fails), it says so and the browser tests run.
 - No new packages. Branch `chore/check-fast`. Commit prefix `chore:`/`test:`/`docs:`. No agent attribution.
 - Test names `test_<method>_<condition>_<result>`.

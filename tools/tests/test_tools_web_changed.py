@@ -4,7 +4,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from web_changed import changed_paths, main, web_app_changed
+from web_changed import SKIP, changed_paths, main, web_app_changed
 
 
 def _git(root: Path, *args: str) -> None:
@@ -48,7 +48,17 @@ def test_web_app_changed_spec_path_is_true() -> None:
 
 
 def test_web_app_changed_python_only_is_false() -> None:
-    assert web_app_changed(["packages/p/x.py", "docs/planning/status.md", "Makefile"]) is False
+    assert web_app_changed(["packages/p/x.py", "docs/planning/status.md", "tools/x.py"]) is False
+
+
+@pytest.mark.parametrize("path", ["Makefile", ".node-version"])
+def test_web_app_changed_root_build_file_is_true(path: str) -> None:
+    assert web_app_changed([path]) is True
+
+
+@pytest.mark.parametrize("path", ["docs/Makefile", ".node-version.bak", "Makefile.local"])
+def test_web_app_changed_similar_root_name_is_false(path: str) -> None:
+    assert web_app_changed([path]) is False
 
 
 @pytest.mark.parametrize("path", ["frontend-notes.md", "docs/specsheet.md", "docs/frontend/a.md"])
@@ -114,13 +124,13 @@ def test_main_web_change_returns_0(repo: Path, capsys: pytest.CaptureFixture[str
     _write(repo, "frontend/src/page.tsx", "y\n")
 
     assert main([str(repo)]) == 0
-    assert "Web app changed (1 file under frontend/ or docs/specs/)" in capsys.readouterr().out
+    assert "Web app changed (1 file," in capsys.readouterr().out
 
 
-def test_main_python_change_returns_1(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_python_change_returns_skip(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _write(repo, "packages/p/x.py", "y\n")
 
-    assert main([str(repo)]) == 1
+    assert main([str(repo)]) == SKIP
     assert "browser tests skipped" in capsys.readouterr().out
 
 
@@ -129,3 +139,8 @@ def test_main_no_base_ref_says_run(repo: Path, capsys: pytest.CaptureFixture[str
 
     assert main([str(repo)]) == 0
     assert "Could not compare with origin/main" in capsys.readouterr().out
+
+
+def test_skip_code_is_not_a_crash_code() -> None:
+    # Python exits 1 on an uncaught exception; make runs the browser tests on any code but SKIP.
+    assert SKIP not in (0, 1, 2)
