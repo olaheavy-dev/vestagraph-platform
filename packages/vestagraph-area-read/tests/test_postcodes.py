@@ -225,3 +225,16 @@ def test_lookup_postcode_real_database_error_postcode_absent(conn: Conn) -> None
     assert caught.value.__cause__ is None
     assert caught.value.__context__ is None
     assert "NB1" not in "".join(traceback.format_exception_only(caught.value))
+
+
+def test_lookup_postcode_query_uses_the_pcds_unique_index(loaded: Conn) -> None:
+    # With sequential scans switched off the planner must pick an index if the predicate can use
+    # one; a cast or function on `pcds` would force a sequential scan and fail this. (psycopg
+    # puts the value into the statement here, so this proves the plan, not the wire format; the
+    # wire format is proved by the recorded-SQL tests.)
+    loaded.execute("SET enable_seqscan = off")
+    plan = "\n".join(
+        str(row[0]) for row in loaded.execute("EXPLAIN " + postcodes._QUERY, ("NB1 4XY",))
+    )
+    assert "Index Scan" in plan or "Index Only Scan" in plan
+    assert "Seq Scan" not in plan

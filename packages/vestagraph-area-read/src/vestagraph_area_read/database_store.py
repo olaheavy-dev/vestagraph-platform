@@ -41,8 +41,6 @@ class DatabaseAreaStore:
         try:
             with self._connect() as conn:
                 result = lookup_postcode(conn, typed)
-        except PostcodeLookupFailed:
-            raise
         except psycopg.Error:
             failed = True
         if failed or result is None:

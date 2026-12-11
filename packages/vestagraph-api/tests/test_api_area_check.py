@@ -16,6 +16,7 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 from vestagraph_api.main import create_app
 from vestagraph_api.settings import Settings
+from vestagraph_area_read import store as area_store
 
 pytestmark = pytest.mark.anyio
 
@@ -241,10 +242,54 @@ async def test_lifespan_database_source_refuses_to_start() -> None:
     assert not hasattr(app.state, "area_store")
 
 
-async def test_area_check_database_error_503_lookup_unavailable_postcode_absent(
-    caplog: pytest.LogCaptureFixture,
+async def _post_with_store(store: object, postcode: str) -> httpx.Response:
+    app = create_app(Settings(_env_file=None, app_env="test", area_check_open=True))
+    async with LifespanManager(app) as manager:
+        app.state.area_store = store
+        transport = httpx.ASGITransport(app=manager.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            return await client.post("/api/area-check", json={"postcode": postcode})
+
+
+class _StubStore:
+    def __init__(self, answer: object) -> None:
+        self._answer = answer
+
+    def check(self, typed: str) -> object:
+        return self._answer
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        (area_store.NotFound(), {"state": "notFound"}),
+        (area_store.Retired("2020-03"), {"state": "retired", "retiredOn": "2020-03"}),
+        (area_store.NoLocation(), {"state": "noLocation"}),
+        (area_store.NotCovered("wales"), {"state": "notCovered", "nation": "wales"}),
+        (area_store.NotCovered("scotland"), {"state": "notCovered", "nation": "scotland"}),
+        (
+            area_store.NotCovered("northern-ireland"),
+            {"state": "notCovered", "nation": "northern-ireland"},
+        ),
+        (
+            area_store.NotCovered("crown-dependency"),
+            {"state": "notCovered", "nation": "crown-dependency"},
+        ),
+    ],
+    ids=["not-found", "retired", "no-location", "wales", "scotland", "ni", "crown-dependency"],
+)
+async def test_area_check_each_lookup_outcome_one_api_answer(
+    answer: object, expected: dict[str, str]
 ) -> None:
-    """A database error is a 503 of its own type; the postcode is in no reply, log or cause."""
+    response = await _post_with_store(_StubStore(answer), "NB1 4XY")
+    assert response.status_code == 200
+    assert response.json() == expected
+
+
+async def test_area_check_database_error_503_lookup_unavailable_postcode_absent(
+    capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    """A database error is a 503 of its own type; the postcode is in no reply or log line."""
     from vestagraph_area_read.postcodes import PostcodeLookupFailed
 
     class _Failing:
@@ -258,16 +303,14 @@ async def test_area_check_database_error_503_lookup_unavailable_postcode_absent(
                 raise PostcodeLookupFailed("postcode lookup failed")
             raise AssertionError
 
-    app = create_app(Settings(_env_file=None, app_env="test", area_check_open=True))
     caplog.set_level("DEBUG")
-    async with LifespanManager(app) as manager:
-        app.state.area_store = _Failing()
-        transport = httpx.ASGITransport(app=manager.app)
-        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-            response = await client.post("/api/area-check", json={"postcode": "NB1 4XY"})
+    response = await _post_with_store(_Failing(), "NB1 4XY")
     assert response.status_code == 503
-    body = response.json()
-    assert body["type"] == "https://vestagraph.com/problems/postcode-lookup-unavailable"
+    assert response.json()["type"] == "https://vestagraph.com/problems/postcode-lookup-unavailable"
     assert "NB1" not in response.text
     assert "4XY" not in response.text
-    assert "NB1" not in caplog.text
+    # structlog prints to stdout (the root handler is replaced), so read that, not only caplog.
+    logged = capsys.readouterr().out + caplog.text
+    assert "/api/area-check" in logged  # the access line is there: the capture works
+    assert "NB1" not in logged
+    assert "4XY" not in logged
