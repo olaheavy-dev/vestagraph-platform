@@ -5,9 +5,10 @@ text from ``display_distance`` (FE-27 as amended: metres under 1,610 m, miles to
 there, 1 mile = 1,609.344 m exactly, halves away from zero). Expected values are worked by hand.
 """
 
+import json
 from fractions import Fraction
 
-from area_support import make_record
+from area_support import fixtures_directory, make_record
 from vestagraph_area.area_check import SearchDistance, search_distances
 from vestagraph_area.priorities import PLACE_SEARCH_LIMITS
 
@@ -82,3 +83,14 @@ def test_place_search_limits_each_topic_its_own_limit() -> None:
         "planning": Fraction(500),
     }
     assert expected == PLACE_SEARCH_LIMITS
+
+
+def test_place_search_limits_radius_topics_equal_the_wording_files_level_radius() -> None:
+    """The 500 m radius is typed in the wording file (each record's level) and as the limit the
+    gap's search distance quotes; they must be the same number, or a gap would say "within 500 m"
+    for a record whose level says another radius."""
+    wording = json.loads(
+        (fixtures_directory() / "reference" / "area-record-wording.json").read_text("utf-8")
+    )["topics"]
+    for topic in ("sold-price", "planning"):
+        assert Fraction(wording[topic]["level"]["radiusMetres"]) == PLACE_SEARCH_LIMITS[topic]

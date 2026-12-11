@@ -21,7 +21,8 @@ class GridPoint:
     def __post_init__(self) -> None:
         for value in (self.easting, self.northing):
             if type(value) is not int:  # also refuses bool, a subclass of int
-                message = f"a grid point is in whole metres, not {value!r}"
+                # The type only: a coordinate is a location and never goes into a message.
+                message = f"a grid point is in whole metres, not a {type(value).__name__}"
                 raise TypeError(message)
 
 

@@ -61,7 +61,10 @@ async def test_sample_found_sources_confirmed_and_freshness_null(
     """One entry per source the answer's records use, sorted by id. NB7 1RR's 19 records come
     from the 18 sources below (two share one source; record-sources.json maps each record topic
     to one source id); every record's source date is 2026-10-23. A sample is never fetched, so
-    `confirmedOn` and `freshness` are null, never "fresh". NB1 4XY has a 19th source, Ofsted, whose
+    `confirmedOn` and `freshness` are null, never "fresh". NB7 1RR's flood risk, transport
+    connectivity and radon records are all `source-failed` (each from its own source), so those
+    three sources are "unavailable" with no edition date: a failed source is never "cached"
+    with a date (rule 7). NB1 4XY has a 19th source, Ofsted, whose
     two records are dated 2025-01 and 2026-10-23: the later date is the edition date."""
     nb7 = await _found(client, "NB7 1RR")
     ids = [
@@ -84,11 +87,12 @@ async def test_sample_found_sources_confirmed_and_freshness_null(
         "planning-data-platform",
         "police-uk",
     ]
+    failed = {"bgs-ukhsa-radon", "dft-transport-connectivity", "environment-agency"}
     assert nb7["sources"] == [
         {
             "sourceId": source_id,
-            "provenance": "cached",
-            "editionDate": "2026-10-23",
+            "provenance": "unavailable" if source_id in failed else "cached",
+            "editionDate": None if source_id in failed else "2026-10-23",
             "confirmedOn": None,
             "freshness": None,
         }

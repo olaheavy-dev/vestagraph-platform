@@ -118,3 +118,12 @@ def test_grid_point_non_whole_metres_raises_type_error() -> None:
     """Grid points are whole metres; a non-whole value is refused rather than rounded."""
     with pytest.raises(TypeError, match="whole metres"):
         GridPoint(Fraction(1, 2), 0)  # type: ignore[arg-type]
+
+
+def test_grid_point_error_message_names_the_type_not_the_value() -> None:
+    """A coordinate is a location; the message says what kind of value was wrong, never the
+    number (no digit may appear in it)."""
+    with pytest.raises(TypeError) as raised:
+        GridPoint(Fraction(123456, 7), 654321)  # type: ignore[arg-type]
+    assert not any(character.isdigit() for character in str(raised.value))
+    assert "Fraction" in str(raised.value)

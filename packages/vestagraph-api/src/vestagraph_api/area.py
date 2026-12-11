@@ -98,7 +98,13 @@ class SourceUse(BaseModel):
     """One source an answer used. A sample is never fetched, so `confirmedOn` and `freshness`
     are null there; null never reads as fresh."""
 
-    sourceId: str  # noqa: N815 - the contract's JSON name
+    sourceId: str = Field(  # noqa: N815 - the contract's JSON name
+        description=(
+            "On the sample path a key of record-sources.json (for example police-uk); on the "
+            "database path the id of the source register (for example police-uk-crime). Do not "
+            "look sample ids up in the register."
+        )
+    )
     provenance: Literal["cached", "unavailable"]
     editionDate: str | None  # noqa: N815 - the contract's JSON name
     confirmedOn: str | None  # noqa: N815 - the contract's JSON name
