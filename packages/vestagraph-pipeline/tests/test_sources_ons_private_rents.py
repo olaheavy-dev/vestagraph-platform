@@ -62,7 +62,7 @@ def test_newest_edition_link_http_fails() -> None:
         source.newest_edition_link(html)
 
 
-def test_publisher_date_from_link_is_iso_date() -> None:
+def test_release_date_reads_path_date() -> None:
     assert source.release_date("https://www.ons.gov.uk/x/18november2026/a.xlsx") == date(
         2026, 11, 18
     )
@@ -91,17 +91,49 @@ def test_header_has_forty_columns_in_snake_case() -> None:
     assert names[-1] == "rental_price_flat_maisonette"
 
 
-def test_tidy_good_sample_keeps_rows_and_values(tmp_path: Path) -> None:
-    result = source.ADAPTER.tidy(write(tmp_path, row("2026-10-01"), row("2026-09-01", code="W06")))
-    rows = list(result.rows)
+def test_tidy_good_sample_expected_rows(tmp_path: Path) -> None:
+    # Worked by hand. Each of the nine groups (all homes, then the eight breakdowns) has four
+    # cells: Index, Monthly change, Annual change, Rental price. In the sample every group is
+    # (index, "[x]", "[z]", rent) except the second row's first group, which has a monthly
+    # change of 0.5. Time periods: 2026-10-01 and 2026-09-01 give "2026-10" and "2026-09"; the
+    # Northern Ireland row has area code "[z]", kept as None. Values stay as calamine's text:
+    # 81.25 -> "81.25", 900.0 -> "900" (a whole float has no ".0").
+    first = [81.25, "[x]", "[z]", 900.0] + [90.5, "[x]", "[z]", 800.0] * 8
+    second = [82.5, 0.5, "[z]", 910.0] + [91.5, "[x]", "[z]", 810.0] * 8
+    sheet = write(
+        tmp_path,
+        ["2026-10-01", "E06000001", "Hartlepool", "North East", *first],
+        ["2026-09-01", "[z]", "Antrim", "[z]", *second],
+    )
+    result = source.ADAPTER.tidy(sheet)
     assert len(result.columns) == 40
-    assert len(rows) == 2
-    assert rows[0][:4] == ("2026-10", "E06000001", "Hartlepool", "North East")
-    assert rows[0][4] == "100.5"  # index (decimal text as calamine gives it)
-    assert rows[0][5] is None  # monthly change "[x]"
-    assert rows[0][6] is None
-    assert rows[1][1] == "W06"
     assert result.publisher_date is None  # no cover sheet in this workbook
+    assert list(result.rows) == [
+        ("2026-10", "E06000001", "Hartlepool", "North East", "81.25", None, None, "900")
+        + ("90.5", None, None, "800") * 8,
+        ("2026-09", None, "Antrim", None, "82.5", "0.5", None, "910")
+        + ("91.5", None, None, "810") * 8,
+    ]
+
+
+def test_tidy_missing_value_stays_none(tmp_path: Path) -> None:
+    cells = ["[x]", "[z]", None, 7.5] * 9
+    out = list(
+        source.ADAPTER.tidy(
+            write(tmp_path, ["2026-10-01", "E06000001", "Hartlepool", "North East", *cells])
+        ).rows
+    )
+    assert out[0][4:8] == (None, None, None, "7.5")
+    assert out[0][4:].count(None) == 27
+
+
+def test_tidy_renamed_column_fails_naming_it(tmp_path: Path) -> None:
+    renamed = [("Area" if name == "Area code" else name) for name in header()]
+    path = write_xlsx(
+        tmp_path / "raw.xlsx", "Table 1", [["Title"], ["About"], renamed, [None] * 40]
+    )
+    with pytest.raises(TidyError, match=r"Table 1.*Area code"):
+        source.ADAPTER.tidy(path)
 
 
 def test_tidy_excel_serial_becomes_month(tmp_path: Path) -> None:

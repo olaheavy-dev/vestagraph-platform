@@ -128,7 +128,7 @@ def newest_edition_link(html: str) -> str:
     for href in parser.hrefs:
         absolute = urljoin(f"https://{HOST}/", href.strip())
         parts = urlsplit(absolute)
-        if not (parts.query or parts.path).lower().endswith(".xlsx"):
+        if not (parts.path.lower().endswith(".xlsx") or parts.query.lower().endswith(".xlsx")):
             continue
         released = release_date(absolute)
         if released is not None and (best is None or released > best[0]):
