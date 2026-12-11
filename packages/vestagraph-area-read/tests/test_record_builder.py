@@ -135,28 +135,33 @@ def _pfa() -> dict[str, Any]:
 
 
 def test_police_force_areas_rows_follow_the_match_rule() -> None:
-    """Every matched row: the police.uk name is the ONS name, one space, then Police,
-    Constabulary, Service or Police Service. Codes and ids are each listed once."""
+    """Every matched row without a note: the police.uk name is the ONS name, one space, then
+    Police, Constabulary, Service or Police Service. A row with a note (confirmed by hand) is the
+    City of London only. All 43 England and Wales codes are listed once, each id once."""
     document = _pfa()
     suffixes = {"Police", "Constabulary", "Service", "Police Service"}
+    confirmed = []
     for row in document["forces"]:
+        assert set(row["sources"]) <= set(document["sources"])
+        if "note" in row:
+            confirmed.append(row["pfaCode"])
+            continue
         ons, police = row["onsName"], row["policeUkName"]
         assert police.lower().startswith(ons.lower() + " ")
         assert police[len(ons) + 1 :] in suffixes
-        assert set(row["sources"]) <= set(document["sources"])
+    assert confirmed == ["E23000034"]
     codes = [row["pfaCode"] for row in document["forces"]]
     ids = [row["policeUkId"] for row in document["forces"]]
-    assert len(codes) == len(set(codes)) == 42
+    assert len(codes) == len(set(codes)) == 43
     assert len(ids) == len(set(ids))
+    assert document["unmatched"] == []
 
 
-def test_police_force_areas_city_of_london_left_unmatched() -> None:
-    """The ONS name "London, City of" matches no police.uk name by the rule, so it is listed as
-    unmatched and the read path treats its code as unknown (crime reads not known there)."""
-    document = _pfa()
-    assert [row["pfaCode"] for row in document["unmatched"]] == ["E23000034"]
+def test_police_force_areas_city_of_london_confirmed() -> None:
+    """ONS "London, City of" and police.uk "City of London Police" differ only in form; the row
+    was confirmed from both lists (controller ruling, 11 Dec 2026)."""
     mapping = read_police_force_areas(REFERENCE / "police-force-areas.json")
-    assert "E23000034" not in mapping
+    assert mapping["E23000034"] == "city-of-london"
     assert mapping["E23000001"] == "metropolitan"
     assert mapping["W15000004"] == "dyfed-powys"
 

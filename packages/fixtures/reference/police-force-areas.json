@@ -16,7 +16,7 @@
       "note": "44 forces. The id is the force name in the crime archive's file names (<month>/<month>-<force>-street.csv)."
     }
   },
-  "matchRule": "A row is matched when exactly one police.uk force name is the ONS name followed by one space and \"Police\", \"Constabulary\", \"Service\" or \"Police Service\" (letter case ignored). Nothing is matched by hand.",
+  "matchRule": "A row is matched when exactly one police.uk force name is the ONS name followed by one space and \"Police\", \"Constabulary\", \"Service\" or \"Police Service\" (letter case ignored). One row is confirmed instead, with its note: E23000034 (controller ruling on R6, 11 Dec 2026).",
   "forces": [
     {
       "pfaCode": "E23000001",
@@ -349,6 +349,17 @@
       ]
     },
     {
+      "pfaCode": "E23000034",
+      "onsName": "London, City of",
+      "policeUkId": "city-of-london",
+      "policeUkName": "City of London Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ],
+      "note": "Confirmed from both lists, read 11 Dec 2026: the names differ only in form (ONS writes \"London, City of\"; police.uk \"City of London Police\"). The City of London's police force area is policed by the City of London Police. Not matched by the rule above."
+    },
+    {
       "pfaCode": "E23000035",
       "onsName": "Devon & Cornwall",
       "policeUkId": "devon-and-cornwall",
@@ -439,15 +450,5 @@
       ]
     }
   ],
-  "unmatched": [
-    {
-      "pfaCode": "E23000034",
-      "onsName": "London, City of",
-      "reason": "No police.uk name matches by the rule. police.uk lists \"City of London Police\" (id city-of-london), but the ONS name is written the other way round, so the match is left for the founder to confirm, not guessed. Until then a crime search that touches this area reads \"Not known right now\".",
-      "sources": [
-        "ons",
-        "policeUk"
-      ]
-    }
-  ]
+  "unmatched": []
 }

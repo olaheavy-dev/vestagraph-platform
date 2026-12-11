@@ -8,8 +8,8 @@ counts), mapped to police.uk ids by `police-force-areas.json`. Coverage: England
 The outcome, in this order:
 
 1. a place outside England and Wales: `not-covered`;
-2. a touched force code the mapping does not hold (City of London until its row is confirmed,
-   Scotland near the border): unknown code, `source-failed`, counted;
+2. a touched force code the mapping does not hold (Scotland near the border, a new
+   code): unknown code, `source-failed`, counted;
 3. a touched force with no rows in the month (it did not supply it, B2-7b): `source-failed`,
    counted as `force-missing`;
 4. DA-41: no changelog list for the edition's month, or a touched force the list names (late,

@@ -140,8 +140,8 @@ def test_crime_points_outside_mile_not_counted(loaded: Conn, tmp_path: Path) -> 
 
 
 def test_crime_unknown_code_source_failed_counted(loaded: Conn, tmp_path: Path) -> None:
-    """The postcode's own force code is not in the mapping (as City of London is until its row is
-    confirmed): not known, counted as an unknown code."""
+    """The postcode's own force code is not in the mapping (as a Scottish code near the border
+    is): not known, counted as an unknown code."""
     _load(loaded, tmp_path, _three_crimes(loaded))
     records, counter = check_topic(
         loaded, topic, place(postcode="NC1 1AA", point=P, police_force="E23999999"), CONTEXT

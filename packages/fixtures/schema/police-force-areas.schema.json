@@ -62,7 +62,12 @@
         "onsName": { "type": "string", "minLength": 1 },
         "policeUkId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
         "policeUkName": { "type": "string", "minLength": 1 },
-        "sources": { "$ref": "#/$defs/sourceKeys" }
+        "sources": { "$ref": "#/$defs/sourceKeys" },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why a row that the match rule does not cover is matched, and who confirmed it."
+        }
       }
     },
     "unmatched": {
