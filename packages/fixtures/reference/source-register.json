@@ -920,7 +920,7 @@
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded at decision 0070: 'OGL on the GOV.UK release, licence to confirm'; the licence was then found stated on the statistical release page (see licenceEvidence, read 11 Dec 2026). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence stays unknown: the research records no update rate and the B2-8 adapter (11 Dec 2026) read none from the release page or the file; the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
+      "notes": "Recorded at decision 0070: 'OGL on the GOV.UK release, licence to confirm'; the licence was then found stated on the statistical release page (see licenceEvidence, read 11 Dec 2026). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence stays unknown: the research records no update rate and the update rate is not confirmed (the B2-8 adapter, 11 Dec 2026, did not check the release page for it); the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
     },
     {
       "id": "ofsted-inspections",

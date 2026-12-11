@@ -36,7 +36,7 @@ from collections.abc import Iterator
 from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import SplitResult, parse_qsl, urljoin, urlsplit
 
 from python_calamine import CalamineError, CalamineWorkbook
 
@@ -52,7 +52,9 @@ PAGE_URL = (
     "priceindexofprivaterentsukmonthlypricestatistics"
 )
 SHEET = "Table 1"
-_DATASET_PATH = "/datasets/priceindexofprivaterentsukmonthlypricestatistics/"
+_DATASET_PATH = (
+    "/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics"
+)
 _PAGE_MAX_BYTES = 2 * 1024 * 1024
 _FILE_MAX_BYTES = 100 * 1024 * 1024
 _TIMEOUT_SECONDS = 300
@@ -120,6 +122,30 @@ class _Hrefs(HTMLParser):
             self.hrefs.extend(value for name, value in attrs if name == "href" and value)
 
 
+def _in_dataset(parts: SplitResult) -> bool:
+    """True if the link's own file path is under this dataset's path.
+
+    For `/file?uri=<path>` only the single `uri` value is checked (no fragment, no other `uri`);
+    for a direct link only the URL path. The dataset path must be a prefix on a segment boundary;
+    `.` and `..` segments and percent-encoding are refused.
+    """
+    if parts.fragment:
+        return False
+    if parts.path.lower() == "/file":
+        values = [value for name, value in parse_qsl(parts.query) if name == "uri"]
+        if len(values) != 1 or "%" in parts.query:
+            return False
+        target = values[0]
+    else:
+        if "%" in parts.path:
+            return False
+        target = parts.path
+    target = target.lower()
+    if any(segment in (".", "..") for segment in target.split("/")):
+        return False
+    return target.startswith(_DATASET_PATH + "/")
+
+
 def newest_edition_link(html: str) -> str:
     """The `.xlsx` link with the latest release date in its path, as an https ONS address."""
     parser = _Hrefs()
@@ -131,7 +157,7 @@ def newest_edition_link(html: str) -> str:
         parts = urlsplit(absolute)
         if not (parts.path.lower().endswith(".xlsx") or parts.query.lower().endswith(".xlsx")):
             continue
-        if _DATASET_PATH not in absolute.lower():
+        if not _in_dataset(parts):
             continue  # another dataset's file linked from the same page
         released = release_date(absolute)
         if released is not None and (best is None or released > best[0]):

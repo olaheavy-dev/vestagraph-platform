@@ -46,6 +46,29 @@ def test_newest_edition_link_other_dataset_path_is_ignored() -> None:
         source.newest_edition_link(other)
 
 
+@pytest.mark.parametrize(
+    "href",
+    [
+        f"/file?uri=/economy/other/datasets/x/19december2026/a.xlsx&note={PATH}/",
+        f"/file?uri=/economy/other/datasets/x/19december2026/a.xlsx#{PATH}/",
+        f"/file?uri={PATH}/../../other/19december2026/a.xlsx",
+        f"/file?uri={PATH}/%2e%2e/other/19december2026/a.xlsx",
+        f"/file?uri=/economy/other/19december2026/a.xlsx&uri={PATH}/18november2026/b.xlsx",
+        f"{PATH}x/19december2026/a.xlsx",
+    ],
+)
+def test_newest_edition_link_path_check_bypasses_are_refused(href: str) -> None:
+    good = link("18november2026", "a.xlsx")
+    assert "/18november2026/a.xlsx" in source.newest_edition_link(good + f'<a href="{href}">x</a>')
+    with pytest.raises(FetchError):
+        source.newest_edition_link(f'<a href="{href}">x</a>')
+
+
+def test_newest_edition_link_direct_link_under_dataset_path_is_accepted() -> None:
+    html = f'<a href="{PATH}/18november2026/a.xlsx">x</a>'
+    assert source.newest_edition_link(html) == f"https://www.ons.gov.uk{PATH}/18november2026/a.xlsx"
+
+
 def test_newest_edition_link_dates_compare_as_dates_not_text() -> None:
     html = link("9december2026", "a.xlsx") + link("18november2026", "b.xlsx")
     assert "/9december2026/" in source.newest_edition_link(html)
