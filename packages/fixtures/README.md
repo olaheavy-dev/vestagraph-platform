@@ -107,6 +107,6 @@ Items that only describe a home (`council-tax-band`, `energy-certificate`, `ener
 
 ## Fictional placeholders
 
-WALES-1 ("7 Harbour Mews, Afonbryn", postcode `ZZ1 0AA`) is invented. A web search found no place called Afonbryn, and `ZZ` is not a geographic postcode area. Northbridge and the `NB` postcodes are also fictional (`NB` is not a UK postcode area).
+WALES-1 ("7 Harbour Mews, Afonbryn", postcode `NB4 2WL`) is invented. A web search found no place called Afonbryn. Northbridge and the `NB` postcodes (this one too) are fictional: `NB` is not a UK postcode area, and the postcode is complete under FE-90, so the API treats it like any typed postcode. (It was `ZZ1 0AA` until 11 Dec 2026; FE-90 refuses a second letter Z, so the API had to answer it as an exception.)
 
 `data/record-sources.json` (`schema/record-sources.schema.json`; BE-50, REPORT-31) is Vestagraph's own table from each record topic of `data/postcode-area.json` to the source key that Report a problem counts it under (a key of `schema/problem-report-counts.schema.json`'s `source` list); each value comes from the record's own `source.label`. It lives in `data/` because the API image copies only `data/` (`deploy/api.Dockerfile`). The API reads it to build its record-exists index, and `make frontend-generate` copies it into the web app (`frontend/src/lib/generated/record-sources.json`), so the two cannot disagree. A test checks that its topics equal the record topics of `schema/postcode-area.schema.json`.

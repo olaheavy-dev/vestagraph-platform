@@ -5,16 +5,18 @@ There is no ``float`` anywhere: a whole ``Fraction`` is written as an integer an
 number as an exact decimal string (for example ``"1.5"``).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any, Literal
 
 from vestagraph_area.buses import buses_in_hour
+from vestagraph_area.captions import series_caption
+from vestagraph_area.council_records import CouncilArea
 from vestagraph_area.distance import display_distance
 from vestagraph_area.glance import at_a_glance
 from vestagraph_area.hero_places import HERO_RING_METRES, nearby_places
-from vestagraph_area.priorities import priority_result
+from vestagraph_area.priorities import PLACE_SEARCH_LIMITS, priority_result
 from vestagraph_area.records import (
     AreaRecord,
     InvalidAreaDataError,
@@ -64,6 +66,34 @@ def _distances(records: list[AreaRecord]) -> list[dict[str, Any]]:
     return found
 
 
+@dataclass(frozen=True, slots=True)
+class SearchDistance:
+    """How far a place topic searched before reporting nothing found (TOPIC-09)."""
+
+    record_id: str
+    metres: Fraction
+    display: str
+
+
+def search_distances(
+    records: Sequence[AreaRecord], limits: Mapping[str, Fraction]
+) -> list[SearchDistance]:
+    """For each ``no-record-in-source`` record of a topic in ``limits``, its search distance.
+
+    Other statuses get none: a recorded place has its own distance, and the gap labels of
+    ``source-failed`` and ``not-covered`` carry no distance (DA-20). Sorted by record id.
+    """
+    return [
+        SearchDistance(
+            record_id=record.id,
+            metres=limits[record.topic],
+            display=display_distance(limits[record.topic]),
+        )
+        for record in sorted(records, key=lambda r: r.id)
+        if record.status == "no-record-in-source" and record.topic in limits
+    ]
+
+
 def _buses(records: list[AreaRecord]) -> list[dict[str, Any]]:
     found: list[dict[str, Any]] = []
     for record in records:
@@ -103,8 +133,51 @@ def _nearby_places(records: list[AreaRecord]) -> dict[str, Any]:
     }
 
 
+def council_code_of(records: Sequence[AreaRecord]) -> str | None:
+    """The council a postcode's council-rent record names, or ``None`` when it names none."""
+    for record in records:
+        if record.topic == "council-rent" and record.value is not None:
+            code = record.value.get("councilCode")
+            if isinstance(code, str):
+                return code
+    return None
+
+
+def _council_rent(
+    records: Sequence[AreaRecord], councils: CouncilArea, code: str | None
+) -> dict[str, Any]:
+    """The council-wide rent caption (the one ``council-result.json`` holds), or a gap.
+
+    A gap has no council and no figure (rule 7); its reason is the council-rent record's own
+    gap status, or ``not-known`` when the postcode has no such record or the record is not a gap.
+    """
+    council = next((c for c in councils.councils if c.code == code), None)
+    if code is not None and council is not None:
+        caption = series_caption("rent", council.rent_series)
+        return {"councilCode": code, "kind": caption.kind, "values": caption.values}
+    rent = next((r for r in records if r.topic == "council-rent"), None)
+    # Only a gap status is a reason; a "recorded" record whose council is unknown is not known.
+    reason = rent.status if rent is not None and rent.status != "recorded" else "not-known"
+    return {
+        "councilCode": None,
+        "kind": "missing",
+        "values": {"topic": "rent", "pattern": "missing", "reason": reason},
+    }
+
+
+def _search_distances(records: Sequence[AreaRecord]) -> list[dict[str, Any]]:
+    return [
+        {"recordId": d.record_id, "metres": json_number(d.metres), "display": d.display}
+        for d in search_distances(records, PLACE_SEARCH_LIMITS)
+    ]
+
+
 def postcode_result(
-    registry: Registry, area: PostcodeArea, priorities: Sequence[Priority], postcode: str
+    registry: Registry,
+    area: PostcodeArea,
+    priorities: Sequence[Priority],
+    postcode: str,
+    councils: CouncilArea,
 ) -> dict[str, Any]:
     """Exactly one entry of ``area-result.json``'s ``postcodes`` list."""
     topics = {t.key: t for t in registry.topics}
@@ -141,6 +214,11 @@ def postcode_result(
         "busesPerHour": _buses(records),
         "priorities": postcode_priorities,
         "nearbyPlaces": _nearby_places(records),
+        "searchDistances": _search_distances(records),
+        "councilRent": _council_rent(records, councils, council_code_of(records)),
+        # The sample postcodes have no point beside another nation; the database path decides
+        # this from ONSPD inputs (design, "Border crossing").
+        "crossesBorder": False,
     }
 
 

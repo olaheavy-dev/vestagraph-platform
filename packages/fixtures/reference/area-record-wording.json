@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema/area-record-wording.schema.json",
+  "topics": {
+    "transport-stop": {
+      "coverage": "Great Britain (not Northern Ireland)",
+      "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
+      "level": {
+        "kind": "from-postcode-centre"
+      },
+      "distanceMethod": "straight-line from the postcode centre",
+      "walkingMethod": "routing over paths"
+    },
+    "school": {
+      "coverage": "England",
+      "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
+      "level": {
+        "kind": "from-postcode-centre"
+      },
+      "distanceMethod": "straight-line from the postcode centre",
+      "walkingMethod": "routing over paths"
+    },
+    "school-inspection": {
+      "coverage": "England, state-funded schools only",
+      "doesNotEstablish": "Outcomes under different frameworks are not comparable and there is no single overall grade. The inspection date shows how old the judgement is.",
+      "level": {
+        "kind": "named-place"
+      }
+    },
+    "crime": {
+      "coverage": "England, Wales and Northern Ireland police forces (not Scotland)",
+      "doesNotEstablish": "Counts of recorded incidents by category and month. Not a safety rating or a crime rate, and not the risk at this home: counts depend on reporting, force and recording, locations are approximate and moved to the nearest anonymous map point, and the data lags by months.",
+      "level": {
+        "kind": "radius",
+        "radiusMetres": 1609.344
+      },
+      "unlocatedNote": "This police force publishes some crimes without a location, so this count may be lower than the real figure."
+    },
+    "sold-price": {
+      "coverage": "England and Wales",
+      "doesNotEstablish": "A past sale price is not a current valuation. No recent sale in this source does not mean none happened: registration lags a sale by up to two months.",
+      "level": {
+        "kind": "radius",
+        "radiusMetres": 500
+      },
+      "distanceMethod": "straight-line from the postcode centre",
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No sold prices nearby in this source",
+          "doesNotEstablish": "No matching record in this source does not mean no home has sold nearby."
+        }
+      }
+    },
+    "amenity": {
+      "coverage": "Volunteer-mapped; completeness varies",
+      "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
+      "level": {
+        "kind": "from-postcode-centre"
+      },
+      "distanceMethod": "straight-line from the postcode centre",
+      "walkingMethod": "routing over paths",
+      "doesNotEstablishBySubtype": {
+        "place-of-worship": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete."
+      }
+    },
+    "planning": {
+      "coverage": "England, partial",
+      "doesNotEstablish": "No record in this source does not mean no application exists: the source's coverage is incomplete.",
+      "level": {
+        "kind": "radius",
+        "radiusMetres": 500
+      },
+      "distanceMethod": "straight-line from the postcode centre"
+    },
+    "deprivation-rank": {
+      "coverage": "England",
+      "doesNotEstablish": "A published position for a small neighbourhood area. It does not describe any one home, street or person, and is not a verdict on the area.",
+      "level": {
+        "kind": "neighbourhood"
+      }
+    },
+    "transport-connectivity": {
+      "coverage": "England",
+      "doesNotEstablish": "A published position for an area. It does not establish journey times, frequency or whether a service runs when you need it.",
+      "level": {
+        "kind": "neighbourhood"
+      },
+      "gapLabels": {
+        "source-failed": {
+          "label": "Transport connectivity lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean connectivity is poor or good."
+        }
+      }
+    },
+    "green-space": {
+      "coverage": "England",
+      "doesNotEstablish": "A published figure for an area. It does not establish that a particular green space is open, safe, clean or pleasant to use.",
+      "level": {
+        "kind": "neighbourhood"
+      },
+      "gapLabels": {
+        "not-covered": {
+          "label": "Accessible Greenspace Standard not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish whether green space is nearby."
+        }
+      }
+    },
+    "air-quality": {
+      "coverage": "England",
+      "doesNotEstablish": "A yearly average for an area. It does not establish the air at this street on a given day or at busy times.",
+      "level": {
+        "kind": "neighbourhood"
+      },
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No air quality figure for this area in this source",
+          "doesNotEstablish": "No matching record in this source does not mean the air is clean."
+        }
+      }
+    },
+    "council-tax": {
+      "coverage": "England",
+      "doesNotEstablish": "Charges by band for the whole council. They do not establish which band any one home is in or the bill for it.",
+      "level": {
+        "kind": "local-authority"
+      }
+    },
+    "affordability": {
+      "coverage": "England",
+      "doesNotEstablish": "A published ratio for a whole local authority. It does not establish whether any one home is affordable for any one household.",
+      "level": {
+        "kind": "local-authority"
+      },
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No affordability ratio for this area in this source",
+          "doesNotEstablish": "No matching record in this source does not mean homes there are affordable or unaffordable."
+        }
+      }
+    },
+    "flood-risk-postcode": {
+      "coverage": "England only",
+      "doesNotEstablish": "Published counts of properties per likelihood category are not a property-level result and not one verdict for the postcode. They do not establish whether this home floods, and each flood type is kept separate.",
+      "level": {
+        "kind": "postcode"
+      },
+      "gapLabels": {
+        "source-failed": {
+          "label": "Flood-risk postcode lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there is no flood risk."
+        }
+      }
+    },
+    "school-demand": {
+      "coverage": "England",
+      "doesNotEstablish": "Published admissions figures describe a past year. They do not establish a place, the chance of a place, or what a future year will look like.",
+      "level": {
+        "kind": "from-postcode-centre"
+      }
+    },
+    "bus-departures": {
+      "coverage": "Great Britain (not Northern Ireland)",
+      "doesNotEstablish": "Departure times do not establish that a bus runs on time, is not full, or runs on a bank holiday or school holiday. The timetable can change.",
+      "level": {
+        "kind": "from-postcode-centre"
+      }
+    },
+    "radon": {
+      "coverage": "Great Britain and Northern Ireland",
+      "doesNotEstablish": "Indicative, not definitive: the class is the highest found anywhere in this 1 km square, not a test of this home. Only a measurement in the home gives its radon level. A low class does not mean no radon.",
+      "level": {
+        "kind": "grid-square",
+        "sideMetres": 1000
+      },
+      "gapLabels": {
+        "source-failed": {
+          "label": "Radon lookup failed; not known right now",
+          "doesNotEstablish": "Indicative, not definitive: the class is the highest found anywhere in this 1 km square, not a test of this home. Only a measurement in the home gives its radon level. A low class does not mean no radon."
+        }
+      }
+    },
+    "broadband-coverage": {
+      "coverage": "United Kingdom",
+      "doesNotEstablish": "The share of premises in this postcode where providers say gigabit-capable broadband is available. It can't say whether a home has full fibre or a working connection, or what speed you would get.",
+      "level": {
+        "kind": "postcode"
+      },
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No broadband coverage figure for this postcode in this source",
+          "doesNotEstablish": "The share of premises in this postcode where providers say gigabit-capable broadband is available. It can't say whether a home has full fibre or a working connection, or what speed you would get."
+        }
+      }
+    },
+    "council-rent": {
+      "coverage": "England and Wales (council level)",
+      "doesNotEstablish": "A council-wide average, not this street. It does not say what any one home would rent for.",
+      "level": {
+        "kind": "local-authority"
+      },
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No average private rent for this area in this source",
+          "doesNotEstablish": "A council-wide average, not this street. It does not say what any one home would rent for."
+        }
+      }
+    }
+  }
+}

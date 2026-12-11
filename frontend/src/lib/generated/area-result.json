@@ -519,7 +519,31 @@
           }
         ],
         "moreNearby": 4
-      }
+      },
+      "searchDistances": [
+        {
+          "recordId": "NB1-4XY-AREA-AMENITY-6",
+          "metres": 5000,
+          "display": "3.1 miles"
+        }
+      ],
+      "councilRent": {
+        "councilCode": "E06999001",
+        "kind": "trend",
+        "values": {
+          "topic": "rent",
+          "pattern": "trend-rose",
+          "direction": "rose",
+          "fromPeriod": "2025-10",
+          "toPeriod": "2026-10",
+          "fromValue": "1279",
+          "toValue": "1387",
+          "amount": "108",
+          "percent": "8.4",
+          "provisionalPoints": "2"
+        }
+      },
+      "crossesBorder": false
     },
     {
       "postcode": "NB7 1RR",
@@ -927,7 +951,29 @@
           }
         ],
         "moreNearby": 0
-      }
+      },
+      "searchDistances": [
+        {
+          "recordId": "NB7-1RR-AREA-AMENITY-2",
+          "metres": 5000,
+          "display": "3.1 miles"
+        },
+        {
+          "recordId": "NB7-1RR-AREA-SOLD-PRICE-1",
+          "metres": 500,
+          "display": "500 m"
+        }
+      ],
+      "councilRent": {
+        "councilCode": null,
+        "kind": "missing",
+        "values": {
+          "topic": "rent",
+          "pattern": "missing",
+          "reason": "no-record-in-source"
+        }
+      },
+      "crossesBorder": false
     }
   ]
 }

@@ -98,15 +98,15 @@ async def test_area_check_unknown_returns_not_found(client: httpx.AsyncClient) -
 
 
 async def test_area_check_wales_returns_not_covered(client: httpx.AsyncClient) -> None:
-    response = await client.post("/api/area-check", json={"postcode": "ZZ1 0AA"})
+    response = await client.post("/api/area-check", json={"postcode": "NB4 2WL"})
     assert response.status_code == 200
     assert response.json() == {"state": "notCovered", "nation": "wales"}
 
 
-def test_openapi_not_covered_nation_is_one_of_the_other_nations() -> None:
+def test_openapi_not_covered_nation_is_one_of_the_other_nations_or_a_crown_dependency() -> None:
     app = create_app(Settings(_env_file=None, app_env="test"))
     nation = app.openapi()["components"]["schemas"]["NotCovered"]["properties"]["nation"]
-    assert nation["enum"] == ["wales", "scotland", "northern-ireland"]
+    assert nation["enum"] == ["wales", "scotland", "northern-ireland", "crown-dependency"]
 
 
 @pytest.mark.parametrize(

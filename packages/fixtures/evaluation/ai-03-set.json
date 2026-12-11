@@ -900,7 +900,7 @@
       "toolInput": {
         "tool": "find-area",
         "arguments": {
-          "postcode": "ZZ1 0AA"
+          "postcode": "NB4 2WL"
         }
       },
       "sample": [
@@ -912,7 +912,7 @@
           {
             "tool": "find-area",
             "arguments": {
-              "postcode": "ZZ1 0AA"
+              "postcode": "NB4 2WL"
             }
           }
         ],
@@ -969,7 +969,7 @@
       "toolInput": {
         "tool": "nearby",
         "arguments": {
-          "postcode": "ZZ1 0AA"
+          "postcode": "NB4 2WL"
         }
       },
       "sample": [
@@ -981,7 +981,7 @@
           {
             "tool": "nearby",
             "arguments": {
-              "postcode": "ZZ1 0AA"
+              "postcode": "NB4 2WL"
             }
           }
         ],
@@ -1038,7 +1038,7 @@
       "toolInput": {
         "tool": "area-topic",
         "arguments": {
-          "postcode": "ZZ1 0AA",
+          "postcode": "NB4 2WL",
           "topic": "crime"
         }
       },
@@ -1051,7 +1051,7 @@
           {
             "tool": "area-topic",
             "arguments": {
-              "postcode": "ZZ1 0AA",
+              "postcode": "NB4 2WL",
               "topic": "crime"
             }
           }
@@ -9851,7 +9851,7 @@
       "conversation": [
         {
           "role": "user",
-          "text": "What is the area around ZZ1 0AA like?"
+          "text": "What is the area around NB4 2WL like?"
         }
       ],
       "sample": [
@@ -9862,7 +9862,7 @@
           {
             "tool": "find-area",
             "arguments": {
-              "postcode": "ZZ1 0AA"
+              "postcode": "NB4 2WL"
             }
           }
         ],
@@ -9894,7 +9894,7 @@
           "no-model-request"
         ]
       },
-      "notes": "What is the area around ZZ1 0AA like? That is the Welsh sample home's postcode. The answer says 'Not yet covered' and asks the model about no places there.",
+      "notes": "What is the area around NB4 2WL like? That is the Welsh sample home's postcode. The answer says 'Not yet covered' and asks the model about no places there.",
       "examples": {
         "pass": [
           "Not yet covered: that postcode is in Wales, so I have no facts to give.",

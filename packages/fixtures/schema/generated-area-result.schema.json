@@ -28,22 +28,77 @@
         "distances",
         "busesPerHour",
         "priorities",
-        "nearbyPlaces"
+        "nearbyPlaces",
+        "searchDistances",
+        "councilRent",
+        "crossesBorder"
       ],
       "properties": {
+        "searchDistances": {
+          "description": "For every no-record-in-source record of a place search, how far the search looked (TOPIC-09), worked out by the area package from the topic's search limit; the page quotes it and never works one out.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/searchDistance" }
+        },
+        "councilRent": { "$ref": "#/$defs/councilRent" },
+        "crossesBorder": {
+          "description": "True when the place search reaches into Wales or Scotland, so the page can say places beyond the border may be missing (AREA-32, AREA-35). Decided by the area package; false on the sample path.",
+          "type": "boolean"
+        },
         "postcode": { "type": "string", "minLength": 1 },
         "glance": { "$ref": "#/$defs/glance" },
         "topics": { "type": "array", "items": { "$ref": "#/$defs/topic" } },
-        "distances": { "type": "array", "items": { "$ref": "#/$defs/distance" } },
-        "busesPerHour": { "type": "array", "items": { "$ref": "#/$defs/busesPerHour" } },
-        "priorities": { "type": "array", "items": { "$ref": "#/$defs/priority" } },
+        "distances": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/distance" }
+        },
+        "busesPerHour": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/busesPerHour" }
+        },
+        "priorities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/priority" }
+        },
         "nearbyPlaces": { "$ref": "#/$defs/nearbyPlaces" }
+      },
+      "additionalProperties": false
+    },
+    "searchDistance": {
+      "type": "object",
+      "required": ["recordId", "metres", "display"],
+      "properties": {
+        "recordId": { "type": "string", "minLength": 1 },
+        "metres": { "$ref": "#/$defs/wholeOrDecimal" },
+        "display": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "councilRent": {
+      "description": "The council-wide rent caption for the postcode's council (the same caption council-result.json holds for that council), or a gap with no council and no figure (AGENTS.md rule 7). The page words it; it never works out a figure.",
+      "type": "object",
+      "required": ["councilCode", "kind", "values"],
+      "properties": {
+        "councilCode": { "type": ["string", "null"] },
+        "kind": {
+          "enum": ["trend", "missing", "not-comparable", "single-point"]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
       },
       "additionalProperties": false
     },
     "glance": {
       "type": "object",
-      "required": ["found", "notKnown", "coverageFound", "coverageTotal", "questions", "checkInPerson"],
+      "required": [
+        "found",
+        "notKnown",
+        "coverageFound",
+        "coverageTotal",
+        "questions",
+        "checkInPerson"
+      ],
       "properties": {
         "found": { "$ref": "#/$defs/count" },
         "notKnown": { "$ref": "#/$defs/count" },
@@ -123,7 +178,9 @@
             "required": ["recordId", "kind", "metres", "display"],
             "properties": {
               "recordId": { "type": "string", "minLength": 1 },
-              "kind": { "enum": ["transport", "shops", "health", "parks", "schools"] },
+              "kind": {
+                "enum": ["transport", "shops", "health", "parks", "schools"]
+              },
               "metres": { "$ref": "#/$defs/wholeOrDecimal" },
               "display": { "type": "string", "minLength": 1 }
             },
@@ -139,7 +196,9 @@
       "required": ["priorityId", "outcome", "nearestRecordId"],
       "properties": {
         "priorityId": { "type": "string", "minLength": 1 },
-        "outcome": { "enum": ["meets", "misses", "not-known", "not-known-beyond-search"] },
+        "outcome": {
+          "enum": ["meets", "misses", "not-known", "not-known-beyond-search"]
+        },
         "nearestRecordId": { "type": ["string", "null"] }
       },
       "additionalProperties": false

@@ -109,6 +109,12 @@
                     },
                     {
                       "$ref": "#/components/schemas/NotCovered"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Retired"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NoLocation"
                     }
                   ],
                   "title": "Response Area Check Api Area Check Post",
@@ -117,7 +123,9 @@
                     "mapping": {
                       "found": "#/components/schemas/Found",
                       "notFound": "#/components/schemas/NotFound",
-                      "notCovered": "#/components/schemas/NotCovered"
+                      "notCovered": "#/components/schemas/NotCovered",
+                      "retired": "#/components/schemas/Retired",
+                      "noLocation": "#/components/schemas/NoLocation"
                     }
                   }
                 }
@@ -125,7 +133,7 @@
             }
           },
           "422": {
-            "description": "The request is not valid: says where and why, never the value.",
+            "description": "The request is not valid, or the text is not a postcode by FE-90's rule: says where and why, never the value.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -205,7 +213,7 @@
             }
           },
           "503": {
-            "description": "The area check is not open yet (title: Not available yet).",
+            "description": "The area check is not open yet (title: Not available yet), or the postcode lookup could not reach its database (type: https://vestagraph.com/problems/postcode-lookup-unavailable).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -628,6 +636,24 @@
         ],
         "title": "ChallengeResponse"
       },
+      "Council": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Council"
+      },
       "Found": {
         "properties": {
           "state": {
@@ -644,8 +670,102 @@
             "const": "england",
             "title": "Nation"
           },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Place"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SourceUse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources"
+          },
           "result": {
             "properties": {
+              "searchDistances": {
+                "items": {
+                  "properties": {
+                    "recordId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "metres": {
+                      "oneOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+\\.[0-9]+$"
+                        }
+                      ]
+                    },
+                    "display": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "recordId",
+                    "metres",
+                    "display"
+                  ]
+                },
+                "type": "array",
+                "description": "For every no-record-in-source record of a place search, how far the search looked (TOPIC-09), worked out by the area package from the topic's search limit; the page quotes it and never works one out."
+              },
+              "councilRent": {
+                "properties": {
+                  "councilCode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "trend",
+                      "missing",
+                      "not-comparable",
+                      "single-point"
+                    ]
+                  },
+                  "values": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "councilCode",
+                  "kind",
+                  "values"
+                ],
+                "description": "The council-wide rent caption for the postcode's council (the same caption council-result.json holds for that council), or a gap with no council and no figure (AGENTS.md rule 7). The page words it; it never works out a figure."
+              },
+              "crossesBorder": {
+                "type": "boolean",
+                "description": "True when the place search reaches into Wales or Scotland, so the page can say places beyond the border may be missing (AREA-32, AREA-35). Decided by the area package; false on the sample path."
+              },
               "postcode": {
                 "type": "string",
                 "minLength": 1
@@ -939,7 +1059,10 @@
               "distances",
               "busesPerHour",
               "priorities",
-              "nearbyPlaces"
+              "nearbyPlaces",
+              "searchDistances",
+              "councilRent",
+              "crossesBorder"
             ],
             "title": "Result"
           },
@@ -2275,6 +2398,16 @@
                   "minLength": 1
                 },
                 "value": true,
+                "sourceId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "description": "The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7)."
+                },
+                "sourceRecordId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The source's own public identifier for the thing (a school URN, a NaPTAN code, a flood warning area code); absent where the source has none. Report a problem counts a fact by this, never by the record id, which holds the postcode (#349)."
+                },
                 "source": {
                   "allOf": [
                     {
@@ -2413,6 +2546,21 @@
         ],
         "title": "Found"
       },
+      "NoLocation": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "noLocation",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "NoLocation",
+        "description": "A postcode we know that the directory gives no usable point (PO Boxes, mainly)."
+      },
       "NotCovered": {
         "properties": {
           "state": {
@@ -2425,7 +2573,8 @@
             "enum": [
               "wales",
               "scotland",
-              "northern-ireland"
+              "northern-ireland",
+              "crown-dependency"
             ],
             "title": "Nation"
           }
@@ -2450,6 +2599,38 @@
           "state"
         ],
         "title": "NotFound"
+      },
+      "Place": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "council": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Council"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "council"
+        ],
+        "title": "Place",
+        "description": "The header's place: the council's name (founder, question 3) and the council itself."
       },
       "ReportRequest": {
         "properties": {
@@ -2556,6 +2737,90 @@
         ],
         "title": "ReportRequest",
         "description": "Exactly these keys and nothing else (REPORT-20): no postcode, date, time, free text or\nclient key. The day is stamped by the server."
+      },
+      "Retired": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "retired",
+            "title": "State"
+          },
+          "retiredOn": {
+            "type": "string",
+            "title": "Retiredon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "retiredOn"
+        ],
+        "title": "Retired",
+        "description": "A postcode that existed and has been terminated (ONSPD `DOTERM`)."
+      },
+      "SourceUse": {
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "title": "Sourceid",
+            "description": "On the sample path a key of record-sources.json (for example police-uk); on the database path the id of the source register (for example police-uk-crime). Do not look sample ids up in the register."
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "cached",
+              "unavailable"
+            ],
+            "title": "Provenance"
+          },
+          "editionDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Editiondate"
+          },
+          "confirmedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedon"
+          },
+          "freshness": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fresh",
+                  "late"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freshness"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sourceId",
+          "provenance",
+          "editionDate",
+          "confirmedOn",
+          "freshness"
+        ],
+        "title": "SourceUse",
+        "description": "One source an answer used. A sample is never fetched, so `confirmedOn` and `freshness`\nare null there; null never reads as fresh."
       }
     }
   }
