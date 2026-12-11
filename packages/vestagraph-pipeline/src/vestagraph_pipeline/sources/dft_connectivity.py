@@ -32,14 +32,14 @@ peak is `ru_maxrss` of the child processes, read by a small wrapper):
   while the rows are consumed, not inside `tidy()` itself. That is safe: `run.py` runs `tidy`
   and `load_candidate` in one `try/except TidyError`, and `load_candidate` writes in one
   transaction, so nothing is left behind. Header problems (a missing sheet or column) still
-  fail inside `tidy()`. A first full tidy that kept a list peaked at 674 MB; the streaming version, consumed
-  fully on the real file, peaked at 634 MB (two runs, same wrapper).
+  fail inside `tidy()`. A first full tidy that kept a list peaked at 674 MB; the streaming
+  version, consumed fully on the real file, peaked at 634 MB (two runs, same wrapper).
 
 Assumptions (the points a contract test must keep watching):
 
 1. A score cell is a decimal number (an exponent such as `1e-05`, which calamine writes for a
-   very small float, is accepted and kept as text). The text is kept as calamine gives it (no rounding,
-   no padding), so `99.03` stays "99.03" and a whole number `100.0` is "100" (rule 2: nothing is
+   very small float, is accepted and kept as text). The text is kept as calamine gives it (no
+   rounding, no padding), so `99.03` stays "99.03" and a whole number `100.0` is "100" (rule 2: nothing is
    calculated here). A blank cell is `None`, never zero (rule 7). Anything else fails the tidy,
    naming only the sheet, row and column.
 2. Every row with an LSOA code is kept as published (England first is applied later). A fully
