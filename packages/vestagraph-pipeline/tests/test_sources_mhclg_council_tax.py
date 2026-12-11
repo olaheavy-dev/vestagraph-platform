@@ -132,10 +132,29 @@ def test_tidy_missing_sheet_fails(tmp_path: Path) -> None:
         tidied(raw)
 
 
-def test_tidy_missing_column_fails_naming_it(tmp_path: Path) -> None:
+def test_tidy_renamed_column_fails_naming_it(tmp_path: Path) -> None:
     rows = sample_rows()
-    rows[2] = [("Band Z" if cell == "Band H" else cell) for cell in HEADER]
-    with pytest.raises(TidyError, match="Band H"):
+    rows[2] = [("Band D (£)" if cell == "Band D" else cell) for cell in HEADER]
+    with pytest.raises(TidyError) as error:
+        tidied(make_ods(tmp_path / "raw.ods", rows))
+    assert "Band D" in str(error.value)
+    assert "Table_9" in str(error.value)
+
+
+def test_tidy_missing_value_stays_none(tmp_path: Path) -> None:
+    rows = sample_rows()
+    # Otherton: band A blank, band C "[x]", band D "[z]" (band B stays 2).
+    rows[4][6] = None
+    _, tidy_rows = tidied(make_ods(tmp_path / "raw.ods", rows))
+    otherton = tidy_rows[1]
+    assert otherton[3:7] == (None, "2", None, None)
+    assert "0" not in otherton[3:7]
+
+
+def test_tidy_authority_without_ons_code_fails(tmp_path: Path) -> None:
+    rows = sample_rows()
+    rows.insert(5, data_row("E0000003", None, "Nameless", [None] * 8))
+    with pytest.raises(TidyError, match="row 6"):
         tidied(make_ods(tmp_path / "raw.ods", rows))
 
 

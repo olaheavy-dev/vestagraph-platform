@@ -28,7 +28,7 @@ Assumptions (the points a contract test must keep watching):
    sheet, row and column. The `Notes` column is kept as text, markers included.
 4. Every row under the header with an ONS code is kept as published (England first is applied
    later). A fully blank row, or a row with no ONS code and no money value (a footnote line), is
-   skipped; a row with money but no ONS code fails rather than losing data.
+   skipped; a row with an authority name or money but no ONS code fails (no silent loss).
 5. `publisher_date` comes only from the raw file: the `Cover` sheet has a line such as
    `Published 25 March 2026`. It is matched strictly (`Published`, an optional colon, day,
    English month name, four-digit year). If the sheet or the line is missing or is not a real
@@ -116,8 +116,8 @@ def _rows(
             continue
         bands = cells[_BAND_START:_BAND_END]
         if cells[_ONS] is None:
-            if any(band is not None for band in bands):
-                raise TidyError(f"sheet {SHEET}, row {number}: money but no ONS code")
+            if cells[2] is not None or any(band is not None for band in bands):
+                raise TidyError(f"sheet {SHEET}, row {number}: authority or money but no ONS code")
             continue
         money = [_money(cell, number, COLUMNS[_BAND_START + i][1]) for i, cell in enumerate(bands)]
         out.append((*cells[:_BAND_START], *money, *cells[_BAND_END:]))
