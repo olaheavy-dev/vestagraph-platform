@@ -28,6 +28,12 @@ from vestagraph_area.distance import METRES_PER_MILE
 from vestagraph_area.records import MEASURE_RECORD_TOPICS, AreaRecord, Priority
 
 SEARCH_LIMIT_METRES = Fraction(5000)
+# Each place topic's search limit, for the "none found within <distance>" gap (TOPIC-09, #490).
+PLACE_SEARCH_LIMITS: dict[str, Fraction] = {
+    "transport-stop": SEARCH_LIMIT_METRES,
+    "school": SEARCH_LIMIT_METRES,
+    "amenity": SEARCH_LIMIT_METRES,
+}
 
 Outcome = Literal["meets", "misses", "not-known", "not-known-beyond-search"]
 
