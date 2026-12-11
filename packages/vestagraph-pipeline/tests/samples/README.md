@@ -17,3 +17,7 @@ The B2-8 tests (IoD 2025, council tax, ONS affordability, ONS private rents, DfT
 - `tests/test_sources_iod_2025.py` has `make_row` and `write_csv`, which write the IoD 2025 CSV.
 
 The sheet names, headers and cover wording in them follow what each adapter's module docstring records from the publisher's file; the values are made up.
+
+## Police changelog samples
+
+- `police_uk_changelog_synthetic_good.html` and `police_uk_changelog_synthetic_forces.json`: shaped like the page https://data.police.uk/changelog/ (a menu list, a "Known Issues" heading, then one heading per month with a list of `<force name>: <entry>` items) and the forces list https://data.police.uk/api/forces (`id` and `name`). The forces, names and entries are made up; the other pages the tests need are built from this one in code. The module docstring of `sources/police_uk_changelog.py` records what the real page looks like.

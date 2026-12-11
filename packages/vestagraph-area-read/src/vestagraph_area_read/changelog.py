@@ -1,0 +1,36 @@
+"""The forces police.uk's changelog names for its newest month, read back for a request (DA-43).
+
+The pipeline's `police-uk-changelog` edition holds one row `(month, force)` per force named for
+crime in the newest month heading, and its publisher date is the first day of that month (so a
+month that names no force is an edition with no rows, still dated). This turns the live edition
+into R6's `ChangelogForces`, which the crime topic compares with its own edition's month.
+
+No live edition, or one without a publisher date, gives `None`: the crime topic then reads "Not
+known right now" (rule 7), never "recorded". R7 calls this inside the request's snapshot, with the
+live editions it has already read, and so inside its per-topic savepoint and time limit; a missing
+view is an error for that savepoint to catch, not something to hide here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+import psycopg
+
+from vestagraph_area_read.topics import ChangelogForces, Edition
+
+SOURCE_ID = "police-uk-changelog"
+
+_FORCES = "SELECT DISTINCT force FROM area.police_uk_changelog_current WHERE month = %s"
+
+
+def read_changelog_forces(
+    conn: psycopg.Connection[Any], editions: Mapping[str, Edition]
+) -> ChangelogForces | None:
+    edition = editions.get(SOURCE_ID)
+    if edition is None or edition.publisher_date is None:
+        return None
+    month = f"{edition.publisher_date:%Y-%m}"
+    forces = frozenset(force for (force,) in conn.execute(_FORCES, (month,)))
+    return ChangelogForces(month, forces)

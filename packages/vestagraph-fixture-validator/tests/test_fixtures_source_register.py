@@ -76,6 +76,8 @@ STILL_TO_DECIDE = {
 # (docs/references/data-sources.md and docs/reviews/2026-11-16-city-explorer-sources.md);
 # 0070 did not ask about them, so they stay open with no decision.
 OPEN_EXTRAS = {
+    # R6b (11 Dec 2026): the changelog's own record; its page carries no licence line.
+    "police-uk-changelog",
     "epc-register",
     "uk-house-price-index",
     "census-2021-tenure",
@@ -113,6 +115,8 @@ EXPECTED_CADENCE = {
     # "Monthly updates" (police.uk), monthly CSV (Ofsted), monthly files (Price Paid), monthly
     # (ONS private rents, UK HPI, Bank of England).
     "police-uk-crime": "monthly",
+    # The changelog is read each month with the archive (DA-43).
+    "police-uk-changelog": "monthly",
     "ofsted-inspections": "monthly",
     "hmlr-price-paid": "monthly",
     "ons-private-rents": "monthly",

@@ -1,0 +1,144 @@
+"""The changelog's forces, from the pipeline's own edition, through the crime topic (R6b, DA-43).
+
+The changelog page is the synthetic page of the pipeline's tests, built here in code: its newest
+month is October 2026 and the forces list is `force-a` ("Force A Police"), `force-b` ("Force B
+Constabulary") and `force-c` ("Force C & D Police"). The crime edition is the same month
+(2026-10) with force-a's three crimes of `test_topic_crime`, around the made-up point
+P = (500000, 200000); the postcode is in force-a (ONS code E23999101).
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from area_read_topics_support import (
+    NOW,
+    REGISTER_FILE,
+    Conn,
+    add_postcodes,
+    check_topic,
+    load_source,
+    longitude_latitude,
+    place,
+)
+from vestagraph_area.grid import GridPoint
+from vestagraph_area_read.changelog import read_changelog_forces
+from vestagraph_area_read.editions import read_live_editions
+from vestagraph_area_read.topics import ChangelogForces, TopicContext
+from vestagraph_area_read.topics import crime as topic
+from vestagraph_pipeline.raw_store import LocalRawStore
+from vestagraph_pipeline.register import load_register
+from vestagraph_pipeline.run import TidyResult, run_source
+from vestagraph_pipeline.sources import police_uk_changelog as changelog
+from vestagraph_pipeline.sources import police_uk_crime
+
+P = GridPoint(500_000, 200_000)
+FORCES = {"E23999101": "force-a", "E23999102": "force-b", "E23999103": "force-c"}
+HERE = place(postcode="NC1 1AA", point=P, police_force="E23999101")
+FORCES_LIST = json.dumps(
+    [
+        {"id": "force-a", "name": "Force A Police"},
+        {"id": "force-b", "name": "Force B Constabulary"},
+        {"id": "force-c", "name": "Force C & D Police"},
+    ]
+)
+
+
+def _page(*entries: str) -> str:
+    items = "".join(f"<li>{entry}</li>" for entry in entries)
+    return f'<h2 id="known-issues">Known Issues</h2><h2>October 2026</h2><ul>{items}</ul>'
+
+
+class PageAdapter:
+    """The real adapter's `tidy`, with `fetch` writing a prepared page instead of downloading."""
+
+    def __init__(self, page: str) -> None:
+        self.page = page
+
+    def fetch(self, dest: Path) -> None:
+        dest.write_text(json.dumps({"changelog": self.page, "forces": FORCES_LIST}))
+
+    def tidy(self, raw: Path) -> TidyResult:
+        return changelog.ADAPTER.tidy(raw)
+
+
+def _load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
+    # The register keeps this record open until the founder clears it; the pipeline refuses an
+    # open source, so the test clears its own copy.
+    record = replace(load_register(REGISTER_FILE)[changelog.SOURCE_ID], status="cleared")
+    store = LocalRawStore(tmp_path / "raw" / changelog.SOURCE_ID)
+    outcome = run_source(conn, store, record, PageAdapter(_page(*entries)), NOW)
+    assert outcome == "live"
+
+
+def _load_crime(conn: Conn, tmp_path: Path) -> None:
+    row: tuple[Any, ...] = ("NC1 1AA", "198001", None, P.easting, P.northing, 1, "E92000001")
+    row += ("E06999001", "E01999001", "E01999011", "E01999021", "E23999101")
+    add_postcodes(conn, [row])
+    crimes: list[tuple[Any, ...]] = []
+    for east, north, crime_type in (
+        (100, 0, "Burglary"),
+        (0, 200, "Burglary"),
+        (300, 400, "Drugs"),
+    ):
+        point = GridPoint(P.easting + east, P.northing + north)
+        longitude, latitude = longitude_latitude(conn, point)
+        crimes.append(("force-a", "2026-10", crime_type, longitude, latitude))
+    load_source(
+        conn,
+        tmp_path,
+        "police-uk-crime",
+        police_uk_crime.COLUMNS,
+        crimes,
+        police_uk_crime.COLUMN_TYPES,
+        date(2026, 10, 1),
+    )
+
+
+def _crime_status(conn: Conn) -> str:
+    forces = read_changelog_forces(conn, read_live_editions(conn))
+    context = TopicContext(police_force_areas=FORCES, changelog_forces=forces)
+    records, counter = check_topic(conn, topic, HERE, context)
+    assert counter.counts == []
+    (record,) = records
+    return str(record["status"])
+
+
+def test_changelog_force_named_for_latest_month_crime_not_known(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """The page names force-a (crime not provided) and force-c (crime and outcome refresh), and
+    force-b only for other data. The adapter's list reaches the crime topic: a search touching
+    force-a reads "Not known right now"."""
+    _load_crime(loaded, tmp_path)
+    _load_changelog(
+        loaded,
+        tmp_path,
+        "Force A Police: Crime data not provided for October 2026.",
+        "Force B Constabulary: Stop and search data not provided for October 2026.",
+        "Force C and D Police: Crime and outcome data refresh for September 2026.",
+    )
+    forces = read_changelog_forces(loaded, read_live_editions(loaded))
+    assert forces == ChangelogForces("2026-10", frozenset({"force-a", "force-c"}))
+    assert _crime_status(loaded) == "source-failed"
+
+
+def test_changelog_month_without_entry_leaves_crime_recorded(loaded: Conn, tmp_path: Path) -> None:
+    """A month that names no force for crime is an edition with no rows: read, and none named."""
+    _load_crime(loaded, tmp_path)
+    _load_changelog(
+        loaded, tmp_path, "Force B Constabulary: Outcome data refresh for September 2026."
+    )
+    forces = read_changelog_forces(loaded, read_live_editions(loaded))
+    assert forces == ChangelogForces("2026-10", frozenset())
+    assert _crime_status(loaded) == "recorded"
+
+
+def test_changelog_no_edition_reads_none_and_crime_not_known(loaded: Conn, tmp_path: Path) -> None:
+    _load_crime(loaded, tmp_path)
+    assert read_changelog_forces(loaded, read_live_editions(loaded)) is None
+    assert _crime_status(loaded) == "source-failed"

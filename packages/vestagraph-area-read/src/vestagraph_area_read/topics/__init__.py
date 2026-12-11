@@ -87,8 +87,9 @@ class Place:
 @dataclass(frozen=True, slots=True)
 class ChangelogForces:
     """DA-41: the police.uk ids of the forces that police.uk's changelog names for one month
-    (late, partial or refreshed data). Who reads the changelog is decided by batch 3's crime
-    task; until a list is supplied for the edition's month, crime reads "Not known right now"."""
+    (late, partial or refreshed data), read by the pipeline's `police-uk-changelog` adapter
+    (DA-43) and turned into this by `vestagraph_area_read.changelog.read_changelog_forces`. Until a
+    list is supplied for the edition's month, crime reads "Not known right now"."""
 
     month: str  # "YYYY-MM"
     forces: frozenset[str]
