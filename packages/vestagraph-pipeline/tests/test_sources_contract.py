@@ -10,9 +10,9 @@ Marked `live` (decision 0029): `make test` and CI never run them. The workflow
 `pytest -m live -k contract_small` or `-k contract_big`. By hand, run one set at a time: the big
 set downloads several GB.
 
-Not here: the postcode directory (its adapter takes the edition's address from the caller; it
-joins the big set once #537 settles a stable download address) and the R2 raw store (it needs a
-key; `test_pipeline_raw_store_r2_contract.py`).
+Not here: the R2 raw store (it needs a key; `test_pipeline_raw_store_r2_contract.py`). The
+postcode directory is in the big set: its adapter finds the newest edition from the ONS Open
+Geography Portal's listing, so this also notices a change to that listing (#537).
 """
 
 from pathlib import Path
@@ -26,6 +26,7 @@ from vestagraph_pipeline.sources import (
     iod_2025,
     mhclg_council_tax,
     ons_affordability,
+    ons_postcode_directory,
     ons_private_rents,
     police_uk_crime,
 )
@@ -41,8 +42,9 @@ SMALL: dict[str, Adapter] = {
     ons_private_rents.SOURCE_ID: ons_private_rents.ADAPTER,
     dft_connectivity.SOURCE_ID: dft_connectivity.ADAPTER,
 }
-# Several GB.
+# Several GB (the postcode directory's zip is 254 MB, its CSV 1.5 GB).
 BIG: dict[str, Adapter] = {
+    ons_postcode_directory.SOURCE_ID: ons_postcode_directory.ADAPTER,
     police_uk_crime.SOURCE_ID: police_uk_crime.ADAPTER,
 }
 

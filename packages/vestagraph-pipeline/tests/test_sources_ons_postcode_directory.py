@@ -16,6 +16,7 @@ The CSV lines below are made up (`NB` is an unused postcode area); only the shap
 
 import json
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -130,14 +131,20 @@ def test_newest_onspd_download_reads_the_portal_listing_over_https(
     assert OWNER in seen[0]
 
 
+def _recorder(calls: list[str]) -> Callable[..., None]:
+    def download(url: str, dest: Path, **_: object) -> None:
+        calls.append(url)
+        dest.write_bytes(b"")
+
+    return download
+
+
 def test_fetch_without_an_address_finds_the_newest_edition(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     calls: list[str] = []
     monkeypatch.setattr(module, "newest_onspd_download", lambda: "https://found.invalid/zip")
-    monkeypatch.setattr(
-        module, "download_https", lambda url, dest, **kw: calls.append(url) or dest.write_bytes(b"")
-    )
+    monkeypatch.setattr(module, "download_https", _recorder(calls))
     ADAPTER.fetch(tmp_path / "raw")
     assert calls == ["https://found.invalid/zip"]
 
@@ -150,9 +157,7 @@ def test_fetch_with_an_address_does_not_look_one_up(
 
     calls: list[str] = []
     monkeypatch.setattr(module, "newest_onspd_download", fail)
-    monkeypatch.setattr(
-        module, "download_https", lambda url, dest, **kw: calls.append(url) or dest.write_bytes(b"")
-    )
+    monkeypatch.setattr(module, "download_https", _recorder(calls))
     OnsPostcodeDirectory("https://given.invalid/x.csv").fetch(tmp_path / "raw")
     assert calls == ["https://given.invalid/x.csv"]
 
@@ -239,7 +244,7 @@ def test_tidy_november_2026_crown_dependency_and_northern_ireland_rows(tmp_path:
         + _nov_row("NB0 1AA", country="N92000002")
     )
     rows = {row[0]: row for row in _tidy_rows(raw)}
-    assert sorted(rows) == ["NB1 4XY", "NB8 1AA", "NB9 1AA"]  # Northern Ireland is not loaded
+    assert set(rows) == {"NB1 4XY", "NB8 1AA", "NB9 1AA"}  # Northern Ireland is not loaded
     assert rows["NB8 1AA"] == ("NB8 1AA", None, None, None, None, None, "L93000001", *[None] * 5)
     assert rows["NB9 1AA"][6] == "M83000003"
 
