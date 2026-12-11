@@ -55,15 +55,14 @@ def _fetch_and_tidy(adapter: Adapter, tmp_path: Path) -> tuple[int, int]:
     rows = 0
     for row in tidied.rows:
         # A row that does not fit the declared columns is a format change too.
-        assert len(row) == len(tidied.columns), (
-            f"row {rows + 1}: {len(row)} cells, {len(tidied.columns)} columns"
-        )
+        if len(row) != len(tidied.columns):
+            pytest.fail(f"row {rows + 1}: {len(row)} cells, {len(tidied.columns)} columns")
         for name, kind in tidied.column_types.items():
             value = row[tidied.columns.index(name)]
             # The database would refuse it as an unnamed load error; name the place, not the value.
-            assert value is None or check_value(kind, value), (
-                f"row {rows + 1}, column {name}: does not fit {kind}"
-            )
+            # `pytest.fail` prints only the message; an `assert` would show both sides of the call.
+            if value is not None and not check_value(kind, value):
+                pytest.fail(f"row {rows + 1}, column {name}: does not fit {kind}")
         rows += 1
     return len(tidied.columns), rows
 

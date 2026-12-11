@@ -64,3 +64,40 @@ def test_check_value_follows_postgresql_input(kind: str, text: str, expected: bo
 def test_check_value_unknown_type_raises() -> None:
     with pytest.raises(ValueError, match="unsupported"):
         check_value("money", "1")
+
+
+@pytest.mark.parametrize("kind", ["integer", "bigint"])
+def test_check_value_very_long_digit_string_is_false_not_error(kind: str) -> None:
+    # Python's int() refuses more than 4,300 digits with its own ValueError.
+    assert check_value(kind, "9" * 5000) is False
+    assert check_value(kind, "-" + "1" * 5000) is False
+
+
+def test_check_value_long_run_of_leading_zeros_still_fits() -> None:
+    # PostgreSQL reads the value, not the width.
+    assert check_value("integer", "0" * 5000 + "7") is True
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "expected"),
+    [
+        # PostgreSQL 17 numeric: 131072 digits before, 16383 after the decimal point.
+        ("numeric", "1e131071", True),
+        ("numeric", "1e131072", False),
+        ("numeric", "1e200000", False),
+        ("numeric", "1e-16383", True),
+        ("numeric", "1e-16384", False),
+        ("numeric", "1e" + "9" * 5000, False),
+        ("numeric", "1e-" + "9" * 5000, False),
+        ("numeric", "1e+0003", True),
+        ("double precision", "1e308", True),
+        ("double precision", "1e309", False),
+        ("double precision", "1e999", False),
+        ("double precision", "1e-307", True),
+        ("double precision", "1e-400", False),
+    ],
+)
+def test_check_value_exponent_outside_postgresql_range_is_false(
+    kind: str, text: str, expected: bool
+) -> None:
+    assert check_value(kind, text) is expected

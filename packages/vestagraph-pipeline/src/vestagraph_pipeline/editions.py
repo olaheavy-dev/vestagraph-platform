@@ -127,7 +127,7 @@ def load_candidate(
     After the COPY (faster than indexing while loading) it creates one UNIQUE index over
     `unique_columns` (a repeated value fails the load with SQLSTATE 23505 and leaves nothing) and
     one plain index per entry of `index_columns`. Index names are `<table>_uq` and
-    `<table>_ix<n>`: deterministic, and at most 52 bytes since a source id has at most 41.
+    `<table>_ix<n>`: deterministic, and at most 58 bytes (see `index_name`), under PostgreSQL's 63.
     """
     types = column_types or {}
     if EDITION_COLUMN in columns:
