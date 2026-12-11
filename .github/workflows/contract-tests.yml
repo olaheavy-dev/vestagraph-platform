@@ -3,7 +3,7 @@
 # synthetic samples, so only this notices a publisher renaming a column or changing a marker.
 #
 # Founder, 11 Dec 2026: "Small nightly, big weekly (Recommended)". The small set (six sources,
-# each under 70 MB) runs nightly; the big set (police.uk's crime archive, several GB) weekly,
+# each under 70 MB) runs nightly; the big set (police.uk's crime archive, several GB, and the ONS Postcode Directory, a 254 MB zip) weekly,
 # so we do not pull several GB a night from a monthly publication. Both run on demand too.
 #
 # Outside the merge gate (decision 0029): it never runs on pull requests and is not a required

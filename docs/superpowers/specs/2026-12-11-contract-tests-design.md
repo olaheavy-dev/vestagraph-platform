@@ -15,12 +15,12 @@ Each adapter checks a publisher's file format with tests built on synthetic samp
 ## Non-goals
 
 - The R2 raw-store contract test (it needs a key; it stays a by-hand run).
-- The postcode directory: its adapter takes the edition's download address from the caller, and #537 is open to confirm the download layout and `sourceUrl`. It joins the weekly set once #537 settles a stable address (named in #537).
+- The postcode directory: its adapter takes the edition's download address from the caller, and #537 is open to confirm the download layout and `sourceUrl`. It joins the weekly set once #537 settles a stable address (named in #537). *Note, 11 Dec 2026 (#537, pull request B): it has joined the big set. The adapter now finds the newest edition itself from the ONS Open Geography Portal's listing, so the weekly test also notices a change to that listing.*
 - Loading anything into a database.
 
 ## Approaches
 
-1. **Small nightly, big weekly** (chosen). Six small sources (flood risk by postcode, IoD 2025, council tax, affordability, private rents, DfT connectivity; each under 70 MB) every night; the big crime archive (several GB) weekly.
+1. **Small nightly, big weekly** (chosen). Six small sources (flood risk by postcode, IoD 2025, council tax, affordability, private rents, DfT connectivity; each under 70 MB) every night; the big set weekly (the crime archive, several GB, and from #537 the ONS Postcode Directory, a 254 MB zip holding a 1.5 GB CSV).
 2. Everything nightly: simplest, but pulls several GB a night from police.uk for a monthly publication.
 3. Everything weekly: lightest, but a change could go unseen for a week.
 
