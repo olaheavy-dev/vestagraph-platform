@@ -32,6 +32,11 @@ _PLACES: dict[str, dict[str, Any]] = {
     },
     "NB7 1RR": {"name": "Northbridge Fells (synthetic)", "council": None},
 }
+# Sources whose records all carry status `source-failed` (rule 7: never "cached" with a date).
+_FAILED_SOURCES: dict[str, set[str]] = {
+    "NB1 4XY": set(),
+    "NB7 1RR": {"bgs-ukhsa-radon", "dft-transport-connectivity", "environment-agency"},
+}
 _SOURCE_IDS: dict[str, str] = json.loads(
     (FIXTURES / "data" / "record-sources.json").read_text("utf-8")
 )["sources"]
@@ -54,7 +59,9 @@ def test_sample_store_matches_previous_answers_found(store: AreaStore, postcode:
     assert ids == sorted(set(ids)), "one entry per source, sorted by id"
     assert set(ids) == {_SOURCE_IDS[r["topic"]] for r in answer.records}
     for source in answer.sources:
-        assert source["provenance"] == "cached"
+        failed = source["sourceId"] in _FAILED_SOURCES[postcode]
+        assert source["provenance"] == ("unavailable" if failed else "cached")
+        assert (source["editionDate"] is None) == failed, "a failed source has no edition date"
         assert source["confirmedOn"] is None
         assert source["freshness"] is None
 
