@@ -98,7 +98,9 @@ def _violations(conn: Connection, table: sql.Composable, field: FieldSpec) -> li
     return results
 
 
-def _row_change(new_count: int, live_count: int | None, limit: float) -> CheckResult:
+def _row_change(new_count: int, live_count: int | None, limit: float | None) -> CheckResult:
+    if limit is None:
+        return CheckResult("row-change", True, "not checked for this source")
     if live_count is None:
         return CheckResult("row-change", True, "no live edition to compare with")
     if live_count == 0:

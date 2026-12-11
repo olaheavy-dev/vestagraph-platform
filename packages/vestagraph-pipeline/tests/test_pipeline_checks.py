@@ -187,6 +187,20 @@ def test_run_checks_row_change_boundary(
     assert _status(conn, second) == ("candidate" if passes else "failed")
 
 
+def test_run_checks_null_row_change_limit_skips_the_check(conn: psycopg.Connection[Any]) -> None:
+    """DA-46: a source with no row-change limit passes however far the count moves (here 1,000
+    rows to 5, a fall of 99.5%, which a 20% limit would fail) and says why."""
+    first = _load(conn, [(str(i),) for i in range(1000)])
+    assert _passes(run_checks(conn, SOURCE, first, record(limit=None)))
+    switch_live(conn, SOURCE, first, big_source=False)
+    second = _load(conn, [(str(i),) for i in range(5)])
+    results = run_checks(conn, SOURCE, second, record(limit=None))
+    assert _passes(results)
+    change = next(r for r in results if r.name == "row-change")
+    assert change.passed
+    assert "not checked" in change.detail
+
+
 def test_run_checks_first_edition_no_live_row_change_passes(
     conn: psycopg.Connection[Any],
 ) -> None:

@@ -293,6 +293,22 @@ def test_source_register_row_change_limit_above_one_rejected() -> None:
     assert _problems(_with_record(_cleared_id(), too_big))
 
 
+def test_source_register_row_change_limit_null_accepted() -> None:
+    """DA-46: null means no row-change check for that source."""
+
+    def none(record: Json) -> None:
+        record["rowChangeLimit"] = None
+
+    assert _problems(_with_record(_cleared_id(), none)) == []
+
+
+def test_source_register_only_the_changelog_has_no_row_change_limit() -> None:
+    """The schema cannot say which record may use null, so this test does (DA-46: founder, 11 Dec
+    2026, "No row-change check for it (Recommended)", for the changelog's tiny list only)."""
+    without = {i for i, r in _records().items() if r["rowChangeLimit"] is None}
+    assert without == {"police-uk-changelog"}
+
+
 def test_source_register_licence_evidence_missing_quote_rejected() -> None:
     def partial(record: Json) -> None:
         record["licenceEvidence"] = {
@@ -380,10 +396,10 @@ def test_source_register_status_follows_decisions_0061_and_0070() -> None:
 
 def test_source_register_cleared_records_cite_their_decision() -> None:
     records = _records()
-    for source_id in (
-        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_ON_CONDITION_MET | CLEARED_BY_DA45
-    ):
+    for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_ON_CONDITION_MET:
         assert records[source_id]["statusDecision"]["decision"] == "0070", source_id
+    for source_id in CLEARED_BY_DA45:  # decided in a prompt window; no decision record
+        assert records[source_id]["statusDecision"]["decision"] == "DA-45", source_id
     for source_id in CLEARED_BY_0061:
         assert records[source_id]["statusDecision"]["decision"] == "0061", source_id
     for source_id in CLEARED_BY_DA45:
