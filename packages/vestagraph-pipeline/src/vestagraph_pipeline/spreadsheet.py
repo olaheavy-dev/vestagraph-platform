@@ -80,7 +80,12 @@ def read_sheet(
         names = {cell_text(cell) for cell in row}
         missing = [name for name in wanted if name not in names]
         if not missing:
-            positions = [[cell_text(cell) for cell in row].index(name) for name in wanted]
+            texts = [cell_text(cell) for cell in row]
+            if any(texts.count(name) > 1 for name in wanted):
+                raise TidyError(
+                    f"sheet {sheet!r}: a wanted column name appears twice in the header"
+                )
+            positions = [texts.index(name) for name in wanted]
             return SheetRows(index + 1, _project(data.iter_rows(), index + 1, positions))
         if len(missing) < len(best_missing):
             best_missing = missing

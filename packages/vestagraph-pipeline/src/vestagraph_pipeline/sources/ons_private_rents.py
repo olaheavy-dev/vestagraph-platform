@@ -52,6 +52,7 @@ PAGE_URL = (
     "priceindexofprivaterentsukmonthlypricestatistics"
 )
 SHEET = "Table 1"
+_DATASET_PATH = "/datasets/priceindexofprivaterentsukmonthlypricestatistics/"
 _PAGE_MAX_BYTES = 2 * 1024 * 1024
 _FILE_MAX_BYTES = 100 * 1024 * 1024
 _TIMEOUT_SECONDS = 300
@@ -130,6 +131,8 @@ def newest_edition_link(html: str) -> str:
         parts = urlsplit(absolute)
         if not (parts.path.lower().endswith(".xlsx") or parts.query.lower().endswith(".xlsx")):
             continue
+        if _DATASET_PATH not in absolute.lower():
+            continue  # another dataset's file linked from the same page
         released = release_date(absolute)
         if released is not None and (best is None or released > best[0]):
             best = (released, absolute)

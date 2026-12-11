@@ -35,6 +35,17 @@ def test_newest_edition_link_picks_latest_date() -> None:
     )
 
 
+def test_newest_edition_link_other_dataset_path_is_ignored() -> None:
+    other = (
+        '<a href="/file?uri=/economy/inflationandpriceindices/datasets/otherdataset/'
+        '19december2026/x.xlsx">x</a>'
+    )
+    html = link("18november2026", "a.xlsx") + other
+    assert "/18november2026/" in source.newest_edition_link(html)
+    with pytest.raises(FetchError):
+        source.newest_edition_link(other)
+
+
 def test_newest_edition_link_dates_compare_as_dates_not_text() -> None:
     html = link("9december2026", "a.xlsx") + link("18november2026", "b.xlsx")
     assert "/9december2026/" in source.newest_edition_link(html)

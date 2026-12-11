@@ -136,7 +136,8 @@ EXPECTED_CADENCE = {
     # (B2-7a, 9 Dec 2026): no schedule.
     "ea-flood-risk-postcode": "irregular",
 }
-# No update rate recorded in the research: read from the publisher's page at the adapter ticket.
+# Cadence unknown (the research records none). Most are read from the publisher's page at the
+# source's adapter ticket; the two in ADAPTER_READ had theirs checked (B2-8, 11 Dec 2026).
 UNKNOWN_RATE = {
     "naptan-stops",
     "bgs-ukhsa-radon",
@@ -154,6 +155,9 @@ UNKNOWN_RATE = {
     "ons-open-geography",
     "commons-library-msoa-names",
 }
+
+# Adapter built: its note says what was found; the cadence stays unknown (founder's call, DA-40).
+ADAPTER_READ = {"dft-connectivity", "indices-of-deprivation-2025"}
 
 SCHEMA_NAME = "source-register.schema.json"
 
@@ -451,11 +455,14 @@ def test_source_register_allowed_age_follows_the_cadence() -> None:
 
 def test_source_register_unknown_rate_notes_say_where_it_is_read() -> None:
     records = _records()
-    for source_id in UNKNOWN_RATE:
+    for source_id in UNKNOWN_RATE - ADAPTER_READ:
         assert (
             "update rate to read from the publisher's page at its adapter ticket"
             in (records[source_id]["notes"])
         ), source_id
+    for source_id in ADAPTER_READ:
+        assert "Cadence stays unknown" in records[source_id]["notes"], source_id
+        assert "adapter ticket" not in records[source_id]["notes"], source_id
 
 
 def test_source_register_notes_no_longer_call_the_rates_a_proposal() -> None:

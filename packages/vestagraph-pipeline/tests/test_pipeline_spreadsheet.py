@@ -111,3 +111,18 @@ def test_read_sheet_row_numbers_are_spreadsheet_rows(
     result = read_sheet(path, SHEET, ["Area", "Count"])
     assert result.header_row == 5
     assert list(result.rows) == [(6, ("x", "1"))]
+
+
+def test_read_sheet_repeated_wanted_header_fails_naming_sheet(tmp_path: Path) -> None:
+    path = write_xlsx(tmp_path / "a.xlsx", SHEET, [["Area", "Count", "Area"], ["Alpha", 1, "x"]])
+    with pytest.raises(TidyError) as error:
+        read_sheet(path, SHEET, ["Area", "Count"])
+    assert SHEET in str(error.value)
+    assert "Alpha" not in str(error.value)
+
+
+def test_read_sheet_repeated_unwanted_header_is_fine(tmp_path: Path) -> None:
+    path = write_xlsx(
+        tmp_path / "a.xlsx", SHEET, [["Area", "Count", "Note", "Note"], ["A", 1, 2, 3]]
+    )
+    assert list(read_sheet(path, SHEET, ["Area", "Count"]).rows) == [(2, ("A", "1"))]

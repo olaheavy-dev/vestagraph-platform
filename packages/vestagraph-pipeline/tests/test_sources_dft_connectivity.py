@@ -278,18 +278,22 @@ def test_columns_are_snake_case_of_the_published_headers() -> None:
 
 class Recorder:
     def __init__(self) -> None:
+        self.years: list[int] = [2025]
         self.pages: list[str] = []
         self.patterns: list[re.Pattern[str]] = []
         self.downloads: list[tuple[str, dict[str, Any]]] = []
 
-    def current_attachment(self, page: str, *, title_pattern: re.Pattern[str]) -> Attachment:
+    def attachments(self, page: str, *, title_pattern: re.Pattern[str]) -> list[Attachment]:
         self.pages.append(page)
         self.patterns.append(title_pattern)
-        return Attachment(
-            url="https://assets.publishing.service.gov.uk/media/abc/connectivity_metrics_2025.ods",
-            title="Connectivity metrics 2025",
-            public_updated_at="2025-09-29T09:30:00+00:00",
-        )
+        return [
+            Attachment(
+                url=f"https://assets.publishing.service.gov.uk/media/abc/c{year}.ods",
+                title=f"Connectivity metrics {year}",
+                public_updated_at="2025-09-29T09:30:00+00:00",
+            )
+            for year in self.years
+        ]
 
     def download(self, url: str, dest: Path, **limits: Any) -> None:
         self.downloads.append((url, limits))
@@ -299,7 +303,7 @@ def test_fetch_downloads_the_ods_attachment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     recorder = Recorder()
-    monkeypatch.setattr(source, "current_attachment", recorder.current_attachment)
+    monkeypatch.setattr(source, "attachments", recorder.attachments)
     monkeypatch.setattr(source, "download_https", recorder.download)
     source.ADAPTER.fetch(tmp_path / "raw.ods")
     assert recorder.pages == ["government/publications/transport-connectivity-metric"]
@@ -307,17 +311,58 @@ def test_fetch_downloads_the_ods_attachment(
     assert not recorder.patterns[0].search("Transport connectivity metric")
     assert recorder.downloads == [
         (
-            "https://assets.publishing.service.gov.uk/media/abc/connectivity_metrics_2025.ods",
+            "https://assets.publishing.service.gov.uk/media/abc/c2025.ods",
             {"max_bytes": 200 * 1024 * 1024, "timeout": 600},
         )
     ]
 
 
+def test_fetch_several_years_picks_the_newest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = Recorder()
+    recorder.years = [2024, 2026, 2025]
+    monkeypatch.setattr(source, "attachments", recorder.attachments)
+    monkeypatch.setattr(source, "download_https", recorder.download)
+    source.ADAPTER.fetch(tmp_path / "raw.ods")
+    assert [url for url, _ in recorder.downloads] == [
+        "https://assets.publishing.service.gov.uk/media/abc/c2026.ods"
+    ]
+
+
+@pytest.mark.parametrize("years", [[], [2026, 2026]])
+def test_fetch_none_or_tied_years_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, years: list[int]
+) -> None:
+    recorder = Recorder()
+    recorder.years = years
+    monkeypatch.setattr(source, "attachments", recorder.attachments)
+    monkeypatch.setattr(source, "download_https", recorder.download)
+    with pytest.raises(FetchError):
+        source.ADAPTER.fetch(tmp_path / "raw.ods")
+    assert recorder.downloads == []
+
+
+def test_fetch_title_without_a_year_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def undated(page: str, *, title_pattern: re.Pattern[str]) -> list[Attachment]:
+        return [
+            Attachment(
+                url="https://assets.publishing.service.gov.uk/media/abc/c.ods",
+                title="Connectivity metrics",
+                public_updated_at="2025-09-29T09:30:00+00:00",
+            )
+        ]
+
+    monkeypatch.setattr(source, "attachments", undated)
+    with pytest.raises(FetchError):
+        source.ADAPTER.fetch(tmp_path / "raw.ods")
+
+
 def test_fetch_page_failure_passes_through(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def missing(page: str, *, title_pattern: re.Pattern[str]) -> Attachment:
+    def missing(page: str, *, title_pattern: re.Pattern[str]) -> list[Attachment]:
         raise FetchNotFound("not found")
 
-    monkeypatch.setattr(source, "current_attachment", missing)
+    monkeypatch.setattr(source, "attachments", missing)
     with pytest.raises(FetchError):
         source.ADAPTER.fetch(tmp_path / "raw.ods")
 

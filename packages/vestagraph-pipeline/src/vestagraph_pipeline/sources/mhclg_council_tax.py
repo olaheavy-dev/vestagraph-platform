@@ -74,7 +74,8 @@ _BAND_START = 3
 _BAND_END = _BAND_START + len(_BANDS)
 _ONS = 1
 
-_DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?")
+# Thousands commas only between groups of exactly three digits ("1,471.70", never "14,71.70").
+_GROUPED = re.compile(r"[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?|[0-9]+(\.[0-9]+)?")
 _MARKERS = frozenset({"[x]", "[z]"})
 
 
@@ -167,11 +168,10 @@ def _cover_date(raw: Path) -> date | None:
 def _money(cell: str | None, row: int, column: str) -> str | None:
     if cell is None or cell in _MARKERS:
         return None
-    text = cell.replace(",", "")
-    if not _DECIMAL.fullmatch(text):
+    if not _GROUPED.fullmatch(cell):
         # The cell's text is a value, so only its place is named.
         raise TidyError(f"sheet {SHEET}, row {row}, column {column}: not a plain amount")
-    return text
+    return cell.replace(",", "")
 
 
 ADAPTER = MhclgCouncilTaxAdapter()

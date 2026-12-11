@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from vestagraph_pipeline import govuk
 from vestagraph_pipeline.download import FetchNotFound
-from vestagraph_pipeline.govuk import Attachment, current_attachment
+from vestagraph_pipeline.govuk import Attachment, attachments, current_attachment
 from vestagraph_pipeline.run import FetchError
 
 HOST = "https://assets.publishing.service.gov.uk"
@@ -111,3 +111,24 @@ def test_current_attachment_match_without_url_fails(monkeypatch: pytest.MonkeyPa
     fake_fetch(monkeypatch, answer(attachment("Rents table A"), {"title": "Rents table B"}))
     with pytest.raises(FetchError):
         current_attachment("p", title_pattern=PATTERN)
+
+
+def test_attachments_several_matches_are_all_returned(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_fetch(
+        monkeypatch,
+        answer(attachment("Rents table 2025"), attachment("Guide"), attachment("Rents table 2026")),
+    )
+    found = attachments("p", title_pattern=PATTERN)
+    assert [item.title for item in found] == ["Rents table 2025", "Rents table 2026"]
+    assert found[0].public_updated_at == "2026-03-05T09:30:00.000+00:00"
+
+
+def test_attachments_no_match_is_empty(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_fetch(monkeypatch, answer(attachment("Guide")))
+    assert attachments("p", title_pattern=PATTERN) == []
+
+
+def test_attachments_other_host_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_fetch(monkeypatch, answer(attachment("Rents table", "https://example.invalid/a.xlsx")))
+    with pytest.raises(FetchError):
+        attachments("p", title_pattern=PATTERN)

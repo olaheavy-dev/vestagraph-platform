@@ -820,7 +820,7 @@
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Adapter notes (11 Dec 2026): the Metadata sheet says \"Annual (tentative)\" with next update \"TBD\" (read 11 Dec 2026), so cadence stays unknown. The 2022 sheet that holds council names only (a local authority district sheet) is not used. Measured memory: reading the LSOA sheet peaks at about 598 MB and the full tidy at about 634 MB (11 Dec 2026). Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+      "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Adapter notes (11 Dec 2026): the Metadata sheet says \"Annual (tentative)\" with next update \"TBD\" (read 11 Dec 2026), so cadence stays unknown. The 2022 sheet that holds council names only (a local authority district sheet) is not used. Measured memory: reading the LSOA sheet peaks at about 598 MB and the full tidy at about 634 MB (11 Dec 2026). Cadence stays unknown: the file's Metadata gives \"Annual (tentative)\" with the next update \"TBD\" (read 11 Dec 2026), not a firm schedule; the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
     },
     {
       "id": "ea-flood-zones",
@@ -920,7 +920,7 @@
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded at decision 0070: 'OGL on the GOV.UK release, licence to confirm'; the licence was then found stated on the statistical release page (see licenceEvidence, read 11 Dec 2026). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+      "notes": "Recorded at decision 0070: 'OGL on the GOV.UK release, licence to confirm'; the licence was then found stated on the statistical release page (see licenceEvidence, read 11 Dec 2026). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence stays unknown: the research records no update rate and the B2-8 adapter (11 Dec 2026) read none from the release page or the file; the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
     },
     {
       "id": "ofsted-inspections",

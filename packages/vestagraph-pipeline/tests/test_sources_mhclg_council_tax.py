@@ -314,3 +314,20 @@ def test_tidy_no_cover_date_is_none(tmp_path: Path, cover: list[list[Cell]]) -> 
     assert source.MhclgCouncilTaxAdapter().tidy(raw).publisher_date is None
     # A workbook with no Cover sheet at all is also fine.
     assert source.ADAPTER.tidy(make_ods(tmp_path / "plain.ods")).publisher_date is None
+
+
+@pytest.mark.parametrize("cell", ["14,71.70", "1,47,1.70", "1,4711.70", ",471.70", "1,471,.70"])
+def test_tidy_misplaced_thousands_comma_fails(tmp_path: Path, cell: str) -> None:
+    rows = sample_rows()
+    rows[3][6] = cell
+    with pytest.raises(TidyError) as error:
+        tidied(make_ods(tmp_path / "raw.ods", rows))
+    assert "band_a" in str(error.value)
+    assert cell not in str(error.value)
+
+
+def test_tidy_valid_thousands_comma_is_removed(tmp_path: Path) -> None:
+    rows = sample_rows()
+    rows[3][6] = "1,471.70"
+    _, tidy_rows = tidied(make_ods(tmp_path / "raw.ods", rows))
+    assert "1471.70" in tidy_rows[0]

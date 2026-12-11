@@ -37,6 +37,10 @@ peak is `ru_maxrss` of the child processes, read by a small wrapper):
 
 Assumptions (the points a contract test must keep watching):
 
+0. If the page later carries several "Connectivity metrics <year>" files, fetch takes the one
+   with the highest year in its title. A tie, or a title without exactly one year, is a
+   `FetchError` (fail closed).
+
 1. A score cell is a decimal number (an exponent such as `1e-05`, which calamine writes for a
    very small float, is accepted and kept as text). The text is kept as calamine gives it (no
    rounding, no padding), so `99.03` stays "99.03" and a whole number `100.0` is "100" (rule 2:
@@ -65,8 +69,8 @@ from datetime import date
 from pathlib import Path
 
 from vestagraph_pipeline.download import download_https
-from vestagraph_pipeline.govuk import current_attachment
-from vestagraph_pipeline.run import TidyError, TidyResult
+from vestagraph_pipeline.govuk import Attachment, attachments
+from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
 from vestagraph_pipeline.spreadsheet import read_sheet
 
 SOURCE_ID = "dft-connectivity"
@@ -132,6 +136,7 @@ COLUMNS: tuple[tuple[str, str], ...] = (
 _EXTRA = ("time_period", "version_date")
 
 _DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?")
+_YEAR = re.compile(r"\b(20[0-9]{2})\b")
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})(T00:00:00)?")
 _UK_DATE = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
 
@@ -139,7 +144,7 @@ _UK_DATE = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
 class DftConnectivityAdapter:
     def fetch(self, dest: Path) -> None:
         """Download the ODS attachment. Failures are `FetchError`."""
-        found = current_attachment(_PAGE, title_pattern=_TITLE)
+        found = _newest(attachments(_PAGE, title_pattern=_TITLE))
         download_https(found.url, dest, max_bytes=_MAX_DOWNLOAD_BYTES, timeout=_TIMEOUT_SECONDS)
 
     def tidy(self, raw: Path) -> TidyResult:
@@ -153,6 +158,22 @@ class DftConnectivityAdapter:
         )
         columns = (*(ours for _, ours in COLUMNS), *_EXTRA)
         return TidyResult(columns=columns, rows=_rows(sheet.rows, tail), publisher_date=published)
+
+
+def _newest(found: list[Attachment]) -> Attachment:
+    """The attachment with the highest year in its title; none, no year or a tie is `FetchError`."""
+    dated: list[tuple[int, Attachment]] = []
+    for item in found:
+        years = _YEAR.findall(item.title)
+        if len(years) != 1:
+            raise FetchError("a connectivity attachment title does not carry exactly one year")
+        dated.append((int(years[0]), item))
+    if not dated:
+        raise FetchError("no connectivity attachment found")
+    dated.sort(key=lambda pair: pair[0])
+    if len(dated) > 1 and dated[-1][0] == dated[-2][0]:
+        raise FetchError("two connectivity attachments carry the newest year")
+    return dated[-1][1]
 
 
 def _rows(
