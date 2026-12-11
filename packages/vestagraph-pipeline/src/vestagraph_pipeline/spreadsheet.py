@@ -28,7 +28,7 @@ from datetime import date, datetime, time
 from pathlib import Path
 from typing import Any
 
-from python_calamine import CalamineError, CalamineWorkbook, WorksheetNotFound
+from python_calamine import CalamineError, CalamineSheet, CalamineWorkbook, WorksheetNotFound
 
 from vestagraph_pipeline.run import TidyError
 
@@ -59,20 +59,33 @@ def cell_text(value: Any) -> str | None:
     return text or None
 
 
-def read_sheet(
-    path: Path, sheet: str, columns: Sequence[str], *, header_search_rows: int = 10
-) -> SheetRows:
-    """Find the header row within `header_search_rows` and return the `columns`, in that order."""
+def sheet_rows(path: Path, sheet: str) -> list[list[Any]]:
+    """Every row of the sheet named exactly `sheet`, as calamine gives them (raw cell values).
+
+    Fails with `TidyError` naming the sheet (never a cell value) if the file cannot be read or
+    has no such sheet.
+    """
+    return list(_open_sheet(path, sheet).iter_rows())
+
+
+def _open_sheet(path: Path, sheet: str) -> CalamineSheet:
     try:
         workbook = CalamineWorkbook.from_path(str(path))
         try:
-            data = workbook.get_sheet_by_name(sheet)
+            return workbook.get_sheet_by_name(sheet)
         finally:
             workbook.close()
     except WorksheetNotFound:
         raise TidyError(f"the file has no sheet named {sheet!r}") from None
     except CalamineError, OSError, ValueError:
         raise TidyError("the file could not be read as a spreadsheet") from None
+
+
+def read_sheet(
+    path: Path, sheet: str, columns: Sequence[str], *, header_search_rows: int = 10
+) -> SheetRows:
+    """Find the header row within `header_search_rows` and return the `columns`, in that order."""
+    data = _open_sheet(path, sheet)
 
     wanted = list(columns)
     best_missing = wanted

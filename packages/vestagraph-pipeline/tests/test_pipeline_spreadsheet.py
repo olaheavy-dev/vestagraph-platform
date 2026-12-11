@@ -5,13 +5,16 @@ Sample files are made by `sheet_support`; nothing is copied from a publisher.
 
 from __future__ import annotations
 
+import calendar
+import locale
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from sheet_support import Rows, write_ods, write_xlsx
+from vestagraph_pipeline.dates import MONTHS
 from vestagraph_pipeline.run import TidyError
-from vestagraph_pipeline.spreadsheet import read_sheet
+from vestagraph_pipeline.spreadsheet import read_sheet, sheet_rows
 
 SHEET = "Data"
 ROWS: Rows = [
@@ -126,3 +129,49 @@ def test_read_sheet_repeated_unwanted_header_is_fine(tmp_path: Path) -> None:
         tmp_path / "a.xlsx", SHEET, [["Area", "Count", "Note", "Note"], ["A", 1, 2, 3]]
     )
     assert list(read_sheet(path, SHEET, ["Area", "Count"]).rows) == [(2, ("A", "1"))]
+
+
+def test_sheet_rows_returns_rows(tmp_path: Path) -> None:
+    path = write_xlsx(tmp_path / "a.xlsx", SHEET, ROWS)
+    assert sheet_rows(path, SHEET) == [
+        ["Area", "Count", "Note"],
+        ["Alpha", 3.0, "x"],
+        ["Beta", 4.0, "y"],
+    ]
+
+
+def test_sheet_rows_missing_sheet_fails_naming_it(tmp_path: Path) -> None:
+    path = write_xlsx(tmp_path / "a.xlsx", SHEET, ROWS)
+    with pytest.raises(TidyError, match="'Other'"):
+        sheet_rows(path, "Other")
+
+
+def test_months_english_names_map_to_numbers() -> None:
+    assert list(MONTHS) == [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+    ]
+    assert list(MONTHS.values()) == list(range(1, 13))
+
+
+def test_months_ignore_the_process_locale() -> None:
+    saved = locale.setlocale(locale.LC_TIME)
+    try:
+        try:
+            locale.setlocale(locale.LC_TIME, "de_DE.UTF-8")
+        except locale.Error:
+            pytest.skip("no German locale installed")
+        assert calendar.month_name[3] != "March"  # the process locale does change calendar
+        assert MONTHS["march"] == 3
+    finally:
+        locale.setlocale(locale.LC_TIME, saved)

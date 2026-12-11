@@ -30,7 +30,6 @@ Assumptions (points a contract test must keep watching):
 Values are kept as the text calamine gives (no rounding, no sums: rule 2).
 """
 
-import calendar
 import re
 from collections.abc import Iterator
 from datetime import date, timedelta
@@ -38,11 +37,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import SplitResult, parse_qsl, urljoin, urlsplit
 
-from python_calamine import CalamineError, CalamineWorkbook
-
+from vestagraph_pipeline.dates import MONTHS
 from vestagraph_pipeline.download import download_https, fetch_text
 from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
-from vestagraph_pipeline.spreadsheet import read_sheet
+from vestagraph_pipeline.spreadsheet import read_sheet, sheet_rows
 
 SOURCE_ID = "ons-private-rents"
 
@@ -93,7 +91,6 @@ _DECIMAL = re.compile(r"-?[0-9]+(\.[0-9]+)?(e-?[0-9]+)?", re.IGNORECASE)
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-[0-9]{2}(T.*)?")
 _SERIAL = re.compile(r"[0-9]+")
 _RELEASE_IN_PATH = re.compile(r"/([0-9]{1,2})([a-z]+)([0-9]{4})/")
-_MONTHS = {name.lower(): number for number, name in enumerate(calendar.month_name) if name}
 
 
 def release_date(url: str) -> date | None:
@@ -102,7 +99,7 @@ def release_date(url: str) -> date | None:
     # The ONS file link keeps the real path in its `uri` query value.
     for text in (parts.path, parts.query):
         for found in _RELEASE_IN_PATH.finditer(text):
-            month = _MONTHS.get(found.group(2))
+            month = MONTHS.get(found.group(2))
             if month is None:
                 continue
             try:
@@ -201,19 +198,18 @@ def _cover_date(raw: Path) -> date | None:
     A missing sheet, a missing sentence or an impossible date gives None; it never fails tidy.
     """
     try:
-        workbook = CalamineWorkbook.from_path(str(raw))
-        try:
-            rows = workbook.get_sheet_by_name("Cover sheet").iter_rows()
-            for row in rows:
-                for cell in row:
-                    found = _COVER_DATE.search(str(cell))
-                    month = _MONTHS.get(found.group(2).lower()) if found else None
-                    if found and month:
-                        return date(int(found.group(3)), month, int(found.group(1)))
-        finally:
-            workbook.close()
-    except CalamineError, OSError, ValueError:
+        rows = sheet_rows(raw, "Cover sheet")
+    except TidyError:
         return None
+    for row in rows:
+        for cell in row:
+            found = _COVER_DATE.search(str(cell))
+            month = MONTHS.get(found.group(2).lower()) if found else None
+            if found and month:
+                try:
+                    return date(int(found.group(3)), month, int(found.group(1)))
+                except ValueError:
+                    return None
     return None
 
 

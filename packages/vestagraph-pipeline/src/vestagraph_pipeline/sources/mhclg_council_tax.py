@@ -42,12 +42,11 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from python_calamine import CalamineError, CalamineWorkbook, WorksheetNotFound
-
+from vestagraph_pipeline.dates import MONTHS
 from vestagraph_pipeline.download import FetchNotFound, download_https
 from vestagraph_pipeline.govuk import current_attachment
 from vestagraph_pipeline.run import TidyError, TidyResult
-from vestagraph_pipeline.spreadsheet import read_sheet
+from vestagraph_pipeline.spreadsheet import read_sheet, sheet_rows
 
 SOURCE_ID = "mhclg-council-tax"
 
@@ -126,20 +125,6 @@ def _rows(
     return out
 
 
-_MONTHS = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-]
 _PUBLISHED = re.compile(
     r"Published by the Ministry of Housing, Communities and Local Government \(MHCLG\) "
     r"on ([0-9]{1,2}) ([A-Z][a-z]+) ([0-9]{4})"
@@ -149,19 +134,18 @@ _PUBLISHED = re.compile(
 def _cover_date(raw: Path) -> date | None:
     """The date on the `Cover` sheet's "Published by ... on <date>" line, or None (assumption 5)."""
     try:
-        workbook = CalamineWorkbook.from_path(str(raw))
-        try:
-            cover = workbook.get_sheet_by_name("Cover")
-        finally:
-            workbook.close()
-        for row in cover.iter_rows():
-            for cell in row:
-                found = _PUBLISHED.fullmatch(cell.strip()) if isinstance(cell, str) else None
-                if found and found[2] in _MONTHS:
-                    day, year = int(found[1]), int(found[3])
-                    return date(year, _MONTHS.index(found[2]) + 1, day)
-    except WorksheetNotFound, CalamineError, OSError, ValueError:
+        rows = sheet_rows(raw, "Cover")
+    except TidyError:
         return None
+    for row in rows:
+        for cell in row:
+            found = _PUBLISHED.fullmatch(cell.strip()) if isinstance(cell, str) else None
+            month = MONTHS.get(found[2].lower()) if found else None
+            if found and month:
+                try:
+                    return date(int(found[3]), month, int(found[1]))
+                except ValueError:
+                    return None
     return None
 
 
