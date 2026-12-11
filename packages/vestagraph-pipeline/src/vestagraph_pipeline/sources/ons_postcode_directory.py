@@ -75,6 +75,7 @@ class OnsPostcodeDirectory:
             rows=_rows(raw),
             publisher_date=self._publisher_date,
             column_types=COLUMN_TYPES,
+            unique_columns=("pcds",),
         )
 
 

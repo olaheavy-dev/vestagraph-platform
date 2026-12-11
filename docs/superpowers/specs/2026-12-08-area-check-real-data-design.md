@@ -135,7 +135,7 @@ typed text
 - **Crown dependencies:** keyed on `CTRY`: "L93000001 = Channel Islands; M83000003 = Isle of Man".
 - **No usable point:** `OSGRDIND` 9 or 6 answers `noLocation` (contract table above).
 - **The areas are "as at the preceding May":** the guide says ONSPD "relates postcodes … to administrative and electoral areas as at the preceding May". A source keyed on a council code from another year can therefore hold codes ONSPD does not (see "Joining each topic to the postcode").
-- **The parameter is text:** the normalised postcode is bound as text and compared with a text column of the same form (`PCDS`, the postcode with one space), with no cast or function on either side, so the primary-key index is used and no expression holds the value.
+- **The parameter is text:** the normalised postcode is bound as text and compared with a text column of the same form (`PCDS`, the postcode with one space), with no cast or function on either side, so the unique index on `pcds` is used and no expression holds the value. *Note, 11 Dec 2026 (#535): the table has no primary key; the load makes a unique index on `pcds` instead, and `EXPLAIN` shows an index scan through the `_current` view.*
 
 **A new read package, `packages/vestagraph-area-read`** (*agent's call*). It holds the postcode lookup, one query module per topic, the record builder and two stores behind one interface:
 

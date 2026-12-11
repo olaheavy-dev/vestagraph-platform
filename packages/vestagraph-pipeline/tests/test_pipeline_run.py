@@ -468,3 +468,20 @@ def test_load_candidate_bad_value_in_typed_column_fails_and_leaves_nothing(
 def test_tidy_result_column_types_default_is_empty() -> None:
     result = TidyResult(columns=("a",), rows=iter([]), publisher_date=None)
     assert dict(result.column_types) == {}
+
+
+class UniqueAdapter(FakeAdapter):
+    def tidy(self, raw: Path) -> TidyResult:
+        rows = iter([(line,) for line in raw.read_bytes().decode().splitlines()])
+        return TidyResult(
+            columns=("code",), rows=rows, publisher_date=None, unique_columns=("code",)
+        )
+
+
+def test_run_source_repeated_unique_value_load_error_23505(
+    conn: Conn, store: LocalRawStore
+) -> None:
+    assert run_source(conn, store, record(), UniqueAdapter(b"a\na"), NOW) == "failed"
+    assert _state(conn)[2] == "load-error:23505"
+    assert _editions(conn) == {}
+    assert _tables(conn) == set()

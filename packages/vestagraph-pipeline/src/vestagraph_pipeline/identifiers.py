@@ -27,6 +27,13 @@ def table_name(source_id: str, edition: int) -> sql.Identifier:
     return sql.Identifier(f"{_slug(source_id)}_e{edition}")
 
 
+def index_name(source_id: str, edition: int, suffix: str) -> sql.Identifier:
+    """`police-uk-crime`, 7, `uq` gives `police_uk_crime_e7_uq` (at most 52 bytes, under 63)."""
+    if edition < 1:
+        raise ValueError("edition must be 1 or more")
+    return sql.Identifier(f"{_slug(source_id)}_e{edition}_{suffix}")
+
+
 def view_name(source_id: str) -> sql.Identifier:
     """`police-uk-crime` gives `police_uk_crime_current`."""
     return sql.Identifier(f"{_slug(source_id)}_current")

@@ -25,6 +25,7 @@ from psycopg.types.json import Jsonb
 
 from vestagraph_pipeline.identifiers import (
     column_name,
+    index_name,
     qualified_table,
     qualified_view,
 )
@@ -113,6 +114,8 @@ def load_candidate(
     run_ref: str | None,
     *,
     column_types: Mapping[str, str] | None = None,
+    unique_columns: Sequence[str] = (),
+    index_columns: Sequence[str] = (),
 ) -> int:
     """Make the next edition's table, stream the rows into it and record it as a candidate.
 
@@ -120,6 +123,11 @@ def load_candidate(
     is stored as NULL, never as zero or an empty string (rule 7). Everything happens in one
     transaction: on any exception (a `TidyError` raised while rows stream in included) nothing is
     left behind. Returns the new edition number.
+
+    After the COPY (faster than indexing while loading) it creates one UNIQUE index over
+    `unique_columns` (a repeated value fails the load with SQLSTATE 23505 and leaves nothing) and
+    one plain index per entry of `index_columns`. Index names are `<table>_uq` and
+    `<table>_ix<n>`: deterministic, and at most 52 bytes since a source id has at most 41.
     """
     types = column_types or {}
     if EDITION_COLUMN in columns:
@@ -129,6 +137,9 @@ def load_candidate(
     for name, kind in types.items():
         if name not in columns or kind not in COLUMN_TYPES:
             raise ValueError("column_types names an unknown column or an unsupported type")
+    for name in (*unique_columns, *index_columns):
+        if name not in columns:
+            raise ValueError("an index names an unknown column")
     definitions = sql.SQL(", ").join(
         [sql.SQL("{} {}").format(column_name(c), sql.SQL(types.get(c, "text"))) for c in columns]
     )
@@ -156,6 +167,23 @@ def load_candidate(
                         for row in rows:
                             copy.write_row(row)
                             count += 1
+                table = qualified_table(source, edition)
+                if unique_columns:
+                    conn.execute(
+                        sql.SQL("CREATE UNIQUE INDEX {} ON {} ({})").format(
+                            index_name(source, edition, "uq"),
+                            table,
+                            sql.SQL(", ").join([column_name(c) for c in unique_columns]),
+                        )
+                    )
+                for position, indexed in enumerate(index_columns):
+                    conn.execute(
+                        sql.SQL("CREATE INDEX {} ON {} ({})").format(
+                            index_name(source, edition, f"ix{position}"),
+                            table,
+                            column_name(indexed),
+                        )
+                    )
                 conn.execute(
                     "INSERT INTO area.editions (source, edition, fetched_at, publisher_date, "
                     "row_count, raw_sha256, run_ref, checks, status) "

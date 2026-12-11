@@ -93,6 +93,17 @@ def test_normalise_postcode_fe90_worked_cases_agree(case: dict[str, Any]) -> Non
     assert normalise_postcode(case["input"]) == expected
 
 
+def test_run_source_postcode_directory_pcds_is_unique_indexed(loaded: Conn) -> None:
+    definitions = [
+        str(row[0])
+        for row in loaded.execute(
+            "SELECT indexdef FROM pg_indexes WHERE schemaname = 'area' "
+            "AND tablename = 'ons_postcode_directory_e1'"
+        ).fetchall()
+    ]
+    assert any("CREATE UNIQUE INDEX" in d and "(pcds)" in d for d in definitions)
+
+
 # --- lookup_postcode: one test per outcome ------------------------------------------------
 
 

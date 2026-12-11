@@ -64,12 +64,18 @@ class TidyResult:
     BE-54: the adapter declares them). A column not named is `text`. A value that does not parse
     as its column's type fails the load (`load-error:22P02`) inside `load_candidate`'s
     transaction, so no edition is left behind.
+
+    `unique_columns` gets one UNIQUE index and each of `index_columns` a plain index, made after
+    the rows load, in the same transaction. A repeated unique value fails the load
+    (`load-error:23505`) and leaves nothing behind.
     """
 
     columns: Sequence[str]
     rows: Iterator[tuple[Any, ...]]
     publisher_date: date | None
     column_types: Mapping[str, str] = field(default_factory=dict)
+    unique_columns: Sequence[str] = ()
+    index_columns: Sequence[str] = ()
 
 
 class Adapter(Protocol):
@@ -232,6 +238,8 @@ def _run_locked(
             tidied.publisher_date,
             None,
             column_types=tidied.column_types,
+            unique_columns=tidied.unique_columns,
+            index_columns=tidied.index_columns,
         )
     except TidyError as error:
         return _fail(conn, source, f"tidy-error: {error}")

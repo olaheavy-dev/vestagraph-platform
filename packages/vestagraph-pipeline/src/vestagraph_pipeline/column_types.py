@@ -22,16 +22,18 @@ _BOOLEAN = frozenset(
     {"t", "tr", "tru", "true", "f", "fa", "fal", "fals", "false", "y", "ye", "yes", "n", "no"}
     | {"on", "of", "off", "1", "0"}
 )
+# PostgreSQL trims only these (its `isspace`): not a no-break space or other Unicode white space.
+_PG_WHITE_SPACE = " \t\n\r\f\v"
 _INT_RANGE = {"integer": 2**31, "bigint": 2**63}
 
 
 def check_value(kind: str, text: str) -> bool:
     """True if PostgreSQL would store `text` in a column of type `kind`.
 
-    Leading and trailing white space is allowed, as PostgreSQL allows it. Raises `ValueError` for a
-    `kind` that is not in `editions.COLUMN_TYPES`.
+    Leading and trailing ASCII white space is allowed, as PostgreSQL allows it. Raises
+    `ValueError` for a `kind` that is not in `editions.COLUMN_TYPES`.
     """
-    value = text.strip()
+    value = text.strip(_PG_WHITE_SPACE)
     if kind == "text":
         return True
     if kind in _INT_RANGE:
