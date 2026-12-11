@@ -41,6 +41,10 @@ export interface Entry {
   doesNotEstablishBySubtype?: {
     [k: string]: Words;
   };
+  /**
+   * The label of a recorded record of an area-figure topic (batch 3 R6). The read path adds ", " and the area's name or the data month where the topic has one; a place topic's label is the place's own name instead.
+   */
+  recordedLabel?: string;
   distanceMethod?: Words;
   walkingMethod?: Words;
   /**

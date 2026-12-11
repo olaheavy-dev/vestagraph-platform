@@ -34,3 +34,19 @@ The fixed words a real area record carries, one entry per record topic of `schem
 - Every entry is the sample wording carried over, not yet reviewed as wording for real records.
 - **Crime `doesNotEstablish`, draft:** adds "locations are approximate" to the sample sentence. Source: police.uk [About](https://data.police.uk/about/) says crime locations "always represent the approximate location of a crime — not the exact place that it happened", read 11 Dec 2026.
 - **Crime `unlocatedNote`, draft (DA-42, #552, founder 11 Dec 2026):** "This police force publishes some crimes without a location, so this count may be lower than the real figure." Shown only when a force's share of crimes with no location is 1% or more (R6). The page above lists "the number of crimes that have been uploaded with no location" among its checks; it does not say how many.
+- **`recordedLabel`, drafts (batch 3 R6):** the fixed part of a recorded record's label for the seven batch 2 topics, taken from the sample labels without "(synthetic)"; the read path adds ", " and the area's name or the data month. Transport connectivity reads "score", not "position": DfT publishes a score from 0 to 100, not a rank.
+- **New gap labels, drafts (batch 3 R6):** every gap status the seven batch 2 topics can give (crime, flood risk, deprivation, connectivity, council tax, affordability, council rent), and place-free gap labels for bus departures, school demand and amenities, whose sample gap labels name a stop, a school or a subtype (R2 review). The crime "no record" label carries no distance (DA-20). The "failed lookup" lines follow the sample's pattern.
+- **Crime note with two forces:** the note says "This police force"; a search can touch two forces. The record lists each touched force (`value.forces`) with whether its share reaches 1%, so the page can name the force; the wording may need a plural form.
+
+## `police-force-areas.json` (batch 3 R6; design "Crime: forces missing a month")
+
+ONS police force area codes (the `PFA` ONSPD gives each postcode) to police.uk force ids (the force names in the crime archive's file names), checked by `schema/police-force-areas.schema.json`. The crime topic uses it to learn which forces its 1-mile search touches, and so whether every one of them supplied the month.
+
+| List | Source | Read |
+|---|---|---|
+| ONS codes and names | Open Geography Portal, "Police Force Areas (December 2023) Names and Codes in the UK" (`PFA_DEC_2023_UK_NC`), the year ONSPD's `PFA23CD` column uses | 11 Dec 2026 |
+| police.uk ids and names | `https://data.police.uk/api/forces` (44 forces) | 11 Dec 2026 |
+
+- **Match rule:** a row is matched only when exactly one police.uk name is the ONS name followed by one space and "Police", "Constabulary", "Service" or "Police Service" (letter case ignored). Nothing is matched by hand. 42 of the 43 England and Wales rows match (the Metropolitan Police is "Metropolitan Police Service", id `metropolitan`).
+- **Unmatched, for the founder:** `E23000034`, ONS name "London, City of". police.uk lists "City of London Police" (id `city-of-london`), but the names do not match by the rule, so the row is left out rather than guessed. Until it is confirmed, a crime search that touches the City of London reads "Not known right now" (rule 7).
+- Left out on purpose: Scotland (`S23000009`; police.uk publishes no street files for it), Northern Ireland (its postcodes are not loaded) and the two placeholder rows. The British Transport Police has no police force area. A crime search near the Scottish border touches Scottish postcodes, so it reads "Not known right now" rather than a count that leaves Scotland out.

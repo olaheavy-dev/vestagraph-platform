@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from vestagraph_area.distance import METRES_PER_MILE
 from vestagraph_area.grid import GridPoint
 from vestagraph_area.records import InvalidAreaDataError
 
@@ -32,6 +33,10 @@ CRIME_CATEGORIES: tuple[str, ...] = (
     "violent-crime",
     "other-crime",
 )
+
+# The crime search: 1 mile from the postcode's point (the design's crime limit; the record's level
+# says radius 1609.344 m). Whether a crime or a postcode point is inside is decided with within().
+CRIME_SEARCH_LIMIT_METRES = METRES_PER_MILE
 
 # DA-42: the note shows when a force's unlocated share is 1% or more.
 UNLOCATED_NOTE_THRESHOLD = Fraction(1, 100)

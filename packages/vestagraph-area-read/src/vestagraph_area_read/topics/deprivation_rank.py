@@ -1,0 +1,77 @@
+"""Deprivation by neighbourhood: English Indices of Deprivation 2025, File 7 (`deprivation-rank`).
+
+Join: ONSPD's `LSOA21`. B2-8 read the file's header "LSOA code (2021)" on 11 Dec 2026 (design,
+"Joining each topic to the postcode"). Coverage: England (the file is England only). Key check: the
+edition holds the 2021 LSOA code; one it does not hold is an unknown code. A held code with no IMD
+rank or decile is `no-record-in-source`.
+
+Value: the Index of Multiple Deprivation's rank and decile as published (`imd_rank`,
+`imd_decile`), with `ofAreas` the number of rows the pipeline recorded for the edition
+(`area.editions.row_count`): File 7 has one row per 2021 LSOA in England. Nothing is ranked here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
+
+from vestagraph_area.records import InvalidAreaDataError
+
+from vestagraph_area_read.topics import (
+    ENGLAND,
+    Connection,
+    Coverage,
+    Edition,
+    Entry,
+    Place,
+    TopicContext,
+    code_known,
+    read_with,
+)
+
+RECORD_TOPIC = "deprivation-rank"
+SOURCE_ID = "indices-of-deprivation-2025"
+JOIN = "LSOA21"
+
+_KNOWN = "SELECT 1 FROM area.indices_of_deprivation_2025_current WHERE lsoa_code = %s LIMIT 1"
+_ROWS = (
+    "SELECT lsoa_name, imd_rank, imd_decile "
+    "FROM area.indices_of_deprivation_2025_current WHERE lsoa_code = %s"
+)
+
+
+def coverage(conn: Connection, place: Place, context: TopicContext) -> Coverage:
+    if place.country != ENGLAND:
+        return "not-covered"
+    return "covered" if code_known(conn, _KNOWN, place.lsoa21) else "unknown-code"
+
+
+def fetch(conn: Connection, place: Place, context: TopicContext) -> list[Any]:
+    return list(conn.execute(_ROWS, (place.lsoa21,)).fetchall())
+
+
+def read(conn: Connection, place: Place, context: TopicContext) -> tuple[Coverage, list[Any]]:
+    return read_with(coverage, fetch, conn, place, context)
+
+
+def area_name(place: Place, rows: Sequence[Any]) -> str | None:
+    names = {row[0] for row in rows if row[0]}
+    return names.pop() if len(names) == 1 else place.lsoa21
+
+
+def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
+    if len(rows) != 1:
+        raise InvalidAreaDataError("the edition holds the neighbourhood more than once")
+    name, rank, decile = rows[0]
+    if rank is None or decile is None:
+        return []
+    if edition.row_count is None:
+        raise InvalidAreaDataError("the edition has no row count")
+    value = {
+        "decile": decile,
+        "rank": rank,
+        "ofAreas": edition.row_count,
+        "edition": "2025",
+        "domain": "overall",
+    }
+    return [Entry(value=value, label_suffix=name or place.lsoa21, source_record_id=place.lsoa21)]

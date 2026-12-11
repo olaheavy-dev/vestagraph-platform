@@ -1,0 +1,50 @@
+"""The bundled reference files the record builder reads (batch 3, R6), each checked by its schema
+in `packages/fixtures/schema/` (`make validate`):
+
+- `source-register.json`: a record's `source.label` (the register's `name`) and `citationUrl`
+  (`sourceUrl`);
+- `area-record-wording.json`: every fixed word a record carries (never typed in code);
+- `police-force-areas.json`: ONS police force area codes to police.uk force ids, built from the
+  two publishers' own lists. A code in its `unmatched` list, or in neither, is unknown.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class RegisterEntry:
+    source_id: str
+    name: str
+    source_url: str
+
+
+def _read(path: Path) -> dict[str, Any]:
+    document: dict[str, Any] = json.loads(path.read_text("utf-8"))
+    return document
+
+
+def read_register(path: Path) -> dict[str, RegisterEntry]:
+    return {
+        source["id"]: RegisterEntry(source["id"], source["name"], source["sourceUrl"])
+        for source in _read(path)["sources"]
+    }
+
+
+def read_wording(path: Path) -> dict[str, dict[str, Any]]:
+    topics: dict[str, dict[str, Any]] = _read(path)["topics"]
+    return topics
+
+
+def read_police_force_areas(path: Path) -> dict[str, str]:
+    """ONS PFA code -> police.uk force id, for the matched rows only."""
+    mapping: dict[str, str] = {}
+    for row in _read(path)["forces"]:
+        if row["pfaCode"] in mapping:
+            raise ValueError("a police force area code is listed twice")
+        mapping[row["pfaCode"]] = row["policeUkId"]
+    return mapping
