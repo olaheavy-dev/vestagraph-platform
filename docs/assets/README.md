@@ -117,7 +117,7 @@ Exported on 1 December 2026 from the project's design canvas boards (canvas vers
 
 ## Landing design review (`docs/assets/reviews/2026-12-11-landing/`)
 
-Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the revised forest-and-paper design using the existing Vestagraph artwork and synthetic sample data. The full-page captures include the project's illustrative photos by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
+Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the revised forest-and-paper design and the artwork and icons recommended for the landing page. They use the existing Vestagraph artwork and synthetic sample data. The full-page captures include the project's illustrative photography by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
 
 | File | What it shows |
 | --- | --- |
