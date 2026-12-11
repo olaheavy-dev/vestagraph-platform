@@ -43,7 +43,7 @@ def _rows() -> list[TopicRows]:
             "deprivation-rank",
             "indices-of-deprivation-2025",
             "covered",
-            (("Northbridge Central 003", 2, 3),),
+            (("Northbridge Central 003", 2, 3, 3, 3),),
         ),
         TopicRows("affordability", "ons-affordability", "source-failed"),
         TopicRows("crime", "police-uk-crime", "not-covered"),
@@ -174,3 +174,30 @@ def test_crime_category_ids_are_the_schemas_categories() -> None:
     field = next(f for f in crime["tableSchema"]["fields"] if f["name"] == "crime_type")
     assert sorted(crime_topic.CATEGORY_IDS) == sorted(field["constraints"]["enum"])
     assert sorted(crime_topic.CATEGORY_IDS.values()) == sorted(CRIME_CATEGORIES)
+
+
+def _one(rows: TopicRows, editions: dict[str, Edition]) -> dict[str, Any]:
+    (record,) = build_records(HERE, [rows], REGISTER, editions, WORDING, checked_on=FETCHED_ON)
+    assert_valid_record(record)
+    return record
+
+
+def test_deprivation_rank_ranked_rows_not_the_highest_rank_source_failed() -> None:
+    """`ofAreas` is the number of ranked rows; it is believed only when it equals the edition's
+    highest published rank. 3 ranked rows with a highest rank of 4 means a row is missing or
+    extra: not known, never "rank 2 of 3"."""
+    rows = TopicRows(
+        "deprivation-rank",
+        "indices-of-deprivation-2025",
+        "covered",
+        (("Northbridge Central 003", 2, 3, 4, 3),),
+    )
+    assert _one(rows, EDITIONS)["status"] == "source-failed"
+
+
+def test_flood_risk_postcode_listed_with_every_count_empty_source_failed() -> None:
+    """A listed postcode is in an area at risk, so a row with no usable count is a broken input:
+    not known, never "not listed" (R6 review M4)."""
+    edition = Edition("ea-flood-risk-postcode", 1, None, FETCHED_ON, 1)
+    rows = TopicRows("flood-risk-postcode", "ea-flood-risk-postcode", "covered", ((None,) * 12,))
+    assert _one(rows, {"ea-flood-risk-postcode": edition})["status"] == "source-failed"

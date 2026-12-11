@@ -132,6 +132,10 @@ COLUMN_TYPES = {
     if ours not in _TEXT_COLUMNS
 }
 
+# Indexes made with every edition (R6 review I2): the read path looks a neighbourhood up by its code
+# and reads the highest rank.
+INDEX_COLUMNS: tuple[str, ...] = ("lsoa_code", "imd_rank")
+
 _WHOLE_NUMBER = re.compile(r"[0-9]+")
 _DECIMAL = re.compile(r"-?[0-9]+(?:\.[0-9]+)?")
 
@@ -157,6 +161,7 @@ class IodAdapter:
             rows=self._rows(raw, positions),
             publisher_date=None,
             column_types=COLUMN_TYPES,
+            index_columns=INDEX_COLUMNS,
         )
 
     # -- internals ---------------------------------------------------------------------------

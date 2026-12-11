@@ -141,6 +141,10 @@ _EXTRA = ("time_period", "version_date")
 # the published text when the cell is not a date, and a `date` column would then fail the load.
 COLUMN_TYPES = {ours: "numeric" for _, ours in COLUMNS[1:]}
 
+# Indexes made with every edition (R6 review I2): the read path looks a neighbourhood up by its
+# code.
+INDEX_COLUMNS: tuple[str, ...] = ("lsoa21_code",)
+
 _DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?")
 _YEAR = re.compile(r"\b(20[0-9]{2})\b")
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})(T00:00:00)?")
@@ -168,6 +172,7 @@ class DftConnectivityAdapter:
             rows=_rows(sheet.rows, tail),
             publisher_date=published,
             column_types=COLUMN_TYPES,
+            index_columns=INDEX_COLUMNS,
         )
 
 

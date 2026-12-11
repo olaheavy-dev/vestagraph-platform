@@ -6,8 +6,10 @@ edition holds the 2021 LSOA code; one it does not hold is an unknown code. A hel
 rank or decile is `no-record-in-source`.
 
 Value: the Index of Multiple Deprivation's rank and decile as published (`imd_rank`,
-`imd_decile`), with `ofAreas` the number of rows the pipeline recorded for the edition
-(`area.editions.row_count`): File 7 has one row per 2021 LSOA in England. Nothing is ranked here.
+`imd_decile`), with `ofAreas` the number of ranked rows in the edition: File 7 ranks every 2021
+LSOA in England from 1 to N. That number is believed only when it equals the edition's highest
+published rank (both selected inputs); if they differ a row is missing or extra, and the topic is
+not known (R6 review M3). Nothing is ranked here.
 """
 
 from __future__ import annotations
@@ -35,7 +37,9 @@ JOIN = "LSOA21"
 
 _KNOWN = "SELECT 1 FROM area.indices_of_deprivation_2025_current WHERE lsoa_code = %s LIMIT 1"
 _ROWS = (
-    "SELECT lsoa_name, imd_rank, imd_decile "
+    "SELECT lsoa_name, imd_rank, imd_decile, "
+    "(SELECT max(imd_rank) FROM area.indices_of_deprivation_2025_current), "
+    "(SELECT count(imd_rank) FROM area.indices_of_deprivation_2025_current) "
     "FROM area.indices_of_deprivation_2025_current WHERE lsoa_code = %s"
 )
 
@@ -62,15 +66,15 @@ def area_name(place: Place, rows: Sequence[Any]) -> str | None:
 def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
     if len(rows) != 1:
         raise InvalidAreaDataError("the edition holds the neighbourhood more than once")
-    name, rank, decile = rows[0]
+    name, rank, decile, highest, ranked = rows[0]
     if rank is None or decile is None:
         return []
-    if edition.row_count is None:
-        raise InvalidAreaDataError("the edition has no row count")
+    if not ranked or ranked != highest:
+        raise InvalidAreaDataError("the edition's ranked rows are not ranked 1 to N")
     value = {
         "decile": decile,
         "rank": rank,
-        "ofAreas": edition.row_count,
+        "ofAreas": ranked,
         "edition": "2025",
         "domain": "overall",
     }

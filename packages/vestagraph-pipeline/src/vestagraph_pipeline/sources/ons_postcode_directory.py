@@ -65,6 +65,10 @@ COLUMNS = (
 # (the guide's metres and a 1 to 9 code), so `integer`. `dointr` and `doterm` are `YYYYMM` codes,
 # not ISO dates, and the lookup compares them as text, so they stay `text`; so do the codes.
 COLUMN_TYPES = {"oseast1m": "integer", "osnrth1m": "integer", "osgrdind": "integer"}
+
+# Indexes made with every edition (R6 review I2): the crime search selects the postcodes in an
+# easting band.
+INDEX_COLUMNS: tuple[str, ...] = ("oseast1m",)
 # Which header in the publisher's file feeds each of our columns (matched on the lower-cased
 # header). The November 2026 names come first; the February 2025 names are still accepted.
 _SOURCE_HEADERS = {
@@ -180,6 +184,7 @@ class OnsPostcodeDirectory:
             rows=_rows(raw),
             publisher_date=self._publisher_date,
             column_types=COLUMN_TYPES,
+            index_columns=INDEX_COLUMNS,
             unique_columns=("pcds",),
         )
 
