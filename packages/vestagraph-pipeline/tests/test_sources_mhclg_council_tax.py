@@ -288,7 +288,15 @@ def make_ods_with_cover(path: Path, cover: list[list[Cell]]) -> Path:
 
 def test_tidy_publisher_date_from_cover_sheet(tmp_path: Path) -> None:
     raw = make_ods_with_cover(
-        tmp_path / "raw.ods", [["Council Tax levels"], ["Published 25 March 2026"]]
+        tmp_path / "raw.ods",
+        [
+            ["Council Tax levels: Tables 1 - 9 for 2026-27"],
+            [
+                "Published by the Ministry of Housing, Communities and Local Government "
+                "(MHCLG) on 25 March 2026"
+            ],
+            ["Data from this workbook is in the release published on 26 March 2026."],
+        ],
     )
     assert source.MhclgCouncilTaxAdapter().tidy(raw).publisher_date == date(2026, 3, 25)
 

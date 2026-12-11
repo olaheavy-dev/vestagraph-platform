@@ -29,9 +29,10 @@ Assumptions (the points a contract test must keep watching):
 4. Every row under the header with an ONS code is kept as published (England first is applied
    later). A fully blank row, or a row with no ONS code and no money value (a footnote line), is
    skipped; a row with an authority name or money but no ONS code fails (no silent loss).
-5. `publisher_date` comes only from the raw file: the `Cover` sheet has a line such as
-   `Published 25 March 2026`. It is matched strictly (`Published`, an optional colon, day,
-   English month name, four-digit year). If the sheet or the line is missing or is not a real
+5. `publisher_date` comes only from the raw file: the `Cover` sheet has a line, read on
+   the real file on 11 Dec 2026: `Published by the Ministry of Housing, Communities and Local
+   Government (MHCLG) on 25 March 2026`. It is matched strictly (that whole line, with day,
+   English month name and four-digit year). If the sheet or the line is missing or is not a real
    date, `publisher_date` is `None` (the tidy does not fail for it) and freshness counts from
    the fetch.
 """
@@ -138,11 +139,14 @@ _MONTHS = [
     "November",
     "December",
 ]
-_PUBLISHED = re.compile(r"Published:? ([0-9]{1,2}) ([A-Z][a-z]+) ([0-9]{4})")
+_PUBLISHED = re.compile(
+    r"Published by the Ministry of Housing, Communities and Local Government \(MHCLG\) "
+    r"on ([0-9]{1,2}) ([A-Z][a-z]+) ([0-9]{4})"
+)
 
 
 def _cover_date(raw: Path) -> date | None:
-    """The date on the `Cover` sheet's "Published ..." line, or None (assumption 5)."""
+    """The date on the `Cover` sheet's "Published by ... on <date>" line, or None (assumption 5)."""
     try:
         workbook = CalamineWorkbook.from_path(str(raw))
         try:
