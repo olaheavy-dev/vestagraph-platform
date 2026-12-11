@@ -25,19 +25,17 @@ Overwritten at the end of every session (decision 0050). Last updated: **11 Dec 
 
 | PR | What | State | Who merges |
 |---|---|---|---|
-| #550 (`feat/b2-8-small-sources`) | B2-8 (#526): adapters for DfT connectivity, IoD 2025, MHCLG council tax, ONS affordability and ONS private rents, with `python-calamine`; one real fetch and tidy checked per adapter | Built; pull request to come | Founder (the licence register changes). IoD 2025 is cleared on 0070's condition: the OGL v3.0 line is quoted from the statistical release page (read 11 Dec 2026); the founder is told in the batch summary |
+| (this one, `feat/batch-2b-pipeline-core`) | Batch 2b pull request A: #549 (one calamine sheet reader, one English month table), #536 (editions load with the adapters' column types, BE-54; the contract tests check every typed value), #535 (unique and plain indexes; the postcode directory is unique on `pcds`) | Review, then Codex | Agent |
 
-#540 (the shared download helper) is built on `feat/b2-8-small-sources` (Task 1) and closes with B2-8. #541, #543 and #545 (B2-6, B2-7a and B2-7b) merged on 10 Dec 2026 on the founder's approval. #548 (`make check-fast`) merged on 11 Dec 2026.
+**Merged 11 Dec 2026:** #548 (`make check-fast`, WW-36), #550 (B2-8: five source adapters and the shared download helper, closing #526 and #540; IoD 2025 cleared on 0070's condition), #551 (B2-7c: contract tests, the six small sources nightly and crime weekly; a failure opens "Contract tests failing", decision 0029), #553 (batch 2b pull request C: R2's free tier and police.uk partial months, closing #531 and #539; DA-41). Batch 2's planned tickets are all merged.
 
-**Agents in the sandbox now run `make check-fast` before a push** (WW-36, merged in #548); CI's full `make check` stays the merge gate. Then answer #542 with a "Project reply", post it on infra#205, close #542, and close #547 (infra#200 was closed in favour of the fast check).
+**Batch 2b** ([plan](../superpowers/plans/2026-12-11-batch-2b-ready-for-first-load.md); founder, 11 Dec 2026: "All six, A→B→C (Recommended)", WW-37): C merged (#553); A in review (this pull request); B, #537 (the postcode directory confirmed against its current edition, its download address and `sourceUrl`, and the weekly contract test), starts after A merges and is a founder merge (register and workflow).
 
-**Next, in order (batch 2, plan `docs/superpowers/plans/2026-12-08-batch-2-pipeline.md`):**
-1. Done 10 Dec 2026: #541, #543 and #545 merged.
-2. In review (built on `feat/b2-8-small-sources`, pull request #550): B2-8, the small spreadsheet sources (DfT connectivity, IoD 2025 (licence found stated on the statistical release page, cleared on 0070's condition, 11 Dec 2026), MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
-3. In review (`feat/contract-tests`, 11 Dec 2026): B2-7c (#525), the contract-test workflow: the six small sources nightly, police crime weekly (founder, 11 Dec 2026: "Small nightly, big weekly (Recommended)"); a failure opens or updates the issue "Contract tests failing", as decision 0029 says ("Open an issue, as 0029 says (Recommended)"). The postcode directory joins once #537 settles its download address. Founder merge (workflow).
-4. Then batch 3 per the approved real-data plan (`docs/superpowers/plans/2026-12-08-area-check-real-data.md`): boards first (B1), Neon created by the founder, a one-off first load from the founder's PC (0070), the read package, and measured timing and memory (R10).
+**Next, in order:**
+1. Merge A; then build B (#537) and ask the founder for its "merge #N".
+2. Then batch 3 per the approved real-data plan (`docs/superpowers/plans/2026-12-08-area-check-real-data.md`): boards first (B1), Neon created by the founder, a one-off first load from the founder's PC (0070), the read package, and measured timing and memory (R10; DfT connectivity peaks at about 634 MB when tidied).
 
-**Issues opened this session to act on before the first live loads:** #535 (index on `pcds`), #536 (columns load as text), #537 (confirm ONSPD facts and `sourceUrl`), #539 and #531 are done on `docs/batch-2b-research` (11 Dec 2026, pull request to come): R2 free tier and EU jurisdiction recorded from Cloudflare's pages; police.uk names no partial months, and DA-41 is recorded (a force the changelog names for the latest month reads "Not known right now"); the question to police.uk is drafted, not sent; batch 3 chooses how the changelog list is kept.
+**Open issues for later:** #552 (Avon and Somerset publishes about 2,000 crimes a month with no location: a founder decision before the crime topic goes live), #554 (move adapter sample builders into a support module). The police.uk question for #539 is drafted in #553's description and is the founder's to send.
 
 **Process notes:** Codex found three P1s our pre-push review missed (concurrency before the lock, numbers compared as text, a cut-short download that raises no error); logged in agent-workflows #92. The sandbox disk filled from leftover worktrees and test volumes; cleared, and the test fixture now removes each container's volume (#538). Agents never chain `cd … && …` and never remove another agent's containers.
 
