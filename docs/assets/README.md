@@ -114,3 +114,17 @@ Exported on 1 December 2026 from the project's design canvas boards (canvas vers
 > SOFTWARE.
 
 **Colour variables.** `frontend/src/styles/art-palette.css` holds the light values on `:root` and the dark values in `[data-theme="dark"]` and in the `prefers-color-scheme: dark` block, like `tokens.css`. The hero pin chips use `--art-pin-<kind>`, `--art-pin-<kind>-ink`, `--art-pin-disc` and `--art-pin-edge`.
+
+## Landing design review (`docs/assets/reviews/2026-12-11-landing/`)
+
+Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the proposed layout using the existing Vestagraph artwork and synthetic sample data. The full-page captures include the project's illustrative photos by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
+
+| File | What it shows |
+| --- | --- |
+| `before-mobile.webp` | Current landing page at 390 px |
+| `after-mobile.webp` | Proposed landing page at 390 px |
+| `before-tablet.webp` | Current landing page at 768 px |
+| `after-tablet.webp` | Proposed landing page at 768 px |
+| `before-desktop.webp` | Current landing page at 1440 px |
+| `after-desktop.webp` | Proposed landing page at 1440 px |
+| `after-mobile-empty-search.webp` | Proposed empty-search message at 390 px |
