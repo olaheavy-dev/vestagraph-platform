@@ -40,8 +40,9 @@ Assumptions (the points a nightly contract test must keep watching):
    be negative. No empty cell was seen in the file, but an empty cell is kept as `None`.
 
 Tidy keeps each fact as published (rule 2): it never rounds, ranks or fills in a value, and an
-empty cell is `None`, never zero (rule 7). Values stay text; the edition loader stores text and
-the register's Table Schema holds the type checks.
+empty cell is `None`, never zero (rule 7). Tidy returns the published text; the edition loader
+stores ranks, deciles and populations as `integer` and scores as `numeric` (`COLUMN_TYPES`), and the
+register's Table Schema holds the range checks.
 """
 
 import csv
@@ -121,6 +122,16 @@ COLUMNS: tuple[tuple[str, str], ...] = (
 )
 _TEXT_COLUMNS = frozenset(ours for _, ours in _IDENTIFYING)
 
+# Column types (decision BE-54). Scores are published decimals (they can be negative), so
+# `numeric` (exact). Ranks, deciles and the mid-2022 population counts are whole numbers (ranks
+# reach about 33,000 and populations a few thousand per LSOA), so `integer`. Codes and names stay
+# text.
+COLUMN_TYPES = {
+    ours: "numeric" if ours.endswith("_score") else "integer"
+    for _, ours in COLUMNS
+    if ours not in _TEXT_COLUMNS
+}
+
 _WHOLE_NUMBER = re.compile(r"[0-9]+")
 _DECIMAL = re.compile(r"-?[0-9]+(?:\.[0-9]+)?")
 
@@ -141,7 +152,12 @@ class IodAdapter:
         """Check the header now (so a renamed column fails here) and stream the rows later."""
         positions = self._positions(raw)
         columns = tuple(ours for _, ours in COLUMNS)
-        return TidyResult(columns=columns, rows=self._rows(raw, positions), publisher_date=None)
+        return TidyResult(
+            columns=columns,
+            rows=self._rows(raw, positions),
+            publisher_date=None,
+            column_types=COLUMN_TYPES,
+        )
 
     # -- internals ---------------------------------------------------------------------------
 

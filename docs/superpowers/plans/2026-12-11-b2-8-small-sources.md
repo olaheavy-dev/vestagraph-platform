@@ -15,6 +15,7 @@
 - Test names `test_<method>_<condition>_<result>`. Every sample is synthetic, made by a test helper (no committed binary copied from a publisher), and listed in `tests/samples/README.md`.
 - Each adapter has Task 6's three tests: `test_tidy_good_sample_expected_rows` (rows worked by hand in the test), `test_tidy_renamed_column_fails_naming_it`, `test_tidy_missing_value_stays_none`. Plus the ones named per task.
 - A value is kept as the publisher's text (the loader stores text, #536); a missing or suppressed marker (`[x]`, `[z]`, blank) becomes `None`, never zero. Footnote markers such as `[note ad]` are never part of a value.
+- *Note (11 Dec 2026): columns now load with the adapters' types (#536, BE-54). Tidy still returns text; the loader stores the declared types.*
 - No address, postcode or cell value in an exception message; place only (`sheet Table_9, row 7, column band_d`).
 - Fetch: HTTPS only, redirects must stay HTTPS, a size cap per source, `FetchError` on any failure. The Content API and the ONS page are read with the same helper and their own small caps.
 - Sheets are chosen by exact name, never by position (council tax's Table 10 file has stale sheets).

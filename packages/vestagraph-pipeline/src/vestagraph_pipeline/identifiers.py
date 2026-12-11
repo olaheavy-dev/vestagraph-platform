@@ -27,6 +27,23 @@ def table_name(source_id: str, edition: int) -> sql.Identifier:
     return sql.Identifier(f"{_slug(source_id)}_e{edition}")
 
 
+# The two forms the loader uses: the unique index, and plain index number n.
+_INDEX_SUFFIX = re.compile(r"^(uq|ix[0-9]{1,3})$")
+
+
+def index_name(source_id: str, edition: int, suffix: str) -> sql.Identifier:
+    """`police-uk-crime`, 7, `uq` gives `police_uk_crime_e7_uq`.
+
+    `suffix` is `uq` or `ix<n>` (n up to 3 digits). PostgreSQL cuts a name at 63 bytes. A slug has
+    at most 41 bytes, `_e` and the edition (at most 9 digits) at most 11, `_ix999` 6: 58 bytes.
+    """
+    if edition < 1 or edition >= 10**9:
+        raise ValueError("edition must be from 1 to 999999999")
+    if not _INDEX_SUFFIX.fullmatch(suffix):
+        raise ValueError("index suffix must be uq or ix followed by 1 to 3 digits")
+    return sql.Identifier(f"{_slug(source_id)}_e{edition}_{suffix}")
+
+
 def view_name(source_id: str) -> sql.Identifier:
     """`police-uk-crime` gives `police_uk_crime_current`."""
     return sql.Identifier(f"{_slug(source_id)}_current")

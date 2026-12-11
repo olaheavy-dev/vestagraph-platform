@@ -27,6 +27,7 @@ from datetime import date
 from pathlib import Path
 from typing import IO, Any
 
+from vestagraph_pipeline.column_types import check_value
 from vestagraph_pipeline.download import download_https
 from vestagraph_pipeline.run import TidyError, TidyResult
 
@@ -44,6 +45,10 @@ COLUMNS = (
     "lsoa21",
     "pfa",
 )
+# Column types (decision BE-54). The easting, northing and grid-quality marker are whole numbers
+# (the guide's metres and a 1 to 9 code), so `integer`. `dointr` and `doterm` are `YYYYMM` codes,
+# not ISO dates, and the lookup compares them as text, so they stay `text`; so do the codes.
+COLUMN_TYPES = {"oseast1m": "integer", "osnrth1m": "integer", "osgrdind": "integer"}
 _NORTHERN_IRELAND = "N92000002"
 _CROWN_DEPENDENCIES = frozenset({"L93000001", "M83000003"})
 _TIMEOUT_SECONDS = 120
@@ -65,7 +70,13 @@ class OnsPostcodeDirectory:
         download_https(self._url, dest, max_bytes=MAX_DOWNLOAD_BYTES, timeout=_TIMEOUT_SECONDS)
 
     def tidy(self, raw: Path) -> TidyResult:
-        return TidyResult(columns=COLUMNS, rows=_rows(raw), publisher_date=self._publisher_date)
+        return TidyResult(
+            columns=COLUMNS,
+            rows=_rows(raw),
+            publisher_date=self._publisher_date,
+            column_types=COLUMN_TYPES,
+            unique_columns=("pcds",),
+        )
 
 
 def _readers(raw: Path) -> Iterator[csv.DictReader[str]]:
@@ -128,9 +139,22 @@ def _rows(raw: Path) -> Iterator[tuple[str | None, ...]]:
                     kept = {"pcds", "ctry"}
                     yield tuple(_cell(record[c]) if c in kept else None for c in COLUMNS)
                 else:
-                    yield tuple(_cell(record[c]) for c in COLUMNS)
+                    cells = tuple(_cell(record[c]) for c in COLUMNS)
+                    _check_integers(cells, reader.line_num)
+                    yield cells
     except csv.Error, zipfile.BadZipFile, UnicodeDecodeError:
         raise TidyError("the file is not a readable directory file") from None
+
+
+def _check_integers(cells: tuple[str | None, ...], line: int) -> None:
+    """A grid value that is not a whole number fails here, naming the column and never the value.
+
+    The database would refuse it too, but only as an unnamed `load-error` after the whole file.
+    """
+    for name in COLUMN_TYPES:
+        cell = cells[COLUMNS.index(name)]
+        if cell is not None and not check_value("integer", cell):
+            raise TidyError(f"line {line}, column {name}: not a whole number")
 
 
 def _cell(value: str | None) -> str | None:

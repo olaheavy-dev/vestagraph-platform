@@ -141,6 +141,8 @@ Founder: "we need to be able to use well established and well maintained package
 
 > *Note (B2-6, 9 Dec 2026), as built:* the lookup's outcomes are `found`, `retired`, `unknown`, `not-a-postcode`, `no-location` (OSGRDIND 6 or 9, or no point), `not-covered-nation` (Wales, Scotland), `not-covered-ni` and `not-covered-crown-dependency`. The result carries `nation`, `retired_on` (`YYYY-MM`), the point, the quality marker, `council` (`OSLAUA`), the three LSOA years and `police_force` (`PFA`). All columns load as text (`run_source` passes no column types), so the lookup converts the point and marker itself. `normalise_postcode` is FE-90's rule, tested on the same worked cases as the web app. The register record gained a Table Schema (the checks refuse a source without one). The adapter only downloads over HTTPS; the publisher's page address and the file's layout are confirmed before the first live load.
 
+> *Note (11 Dec 2026): columns now load with the adapters' types (#536, BE-54); `run_source` passes `column_types`, and the lookup reads the point and marker as integers.*
+
 ### Task 8: Walking times (DA-08): Sheffield, then England
 **Files:** Create `.github/workflows/walking-times.yml`, `tools/walking_times/` (graph build and matrix scripts), `sources/walking_times.py`, `src/vestagraph_pipeline/build_inputs.py`; Modify `packages/vestagraph-pipeline/pyproject.toml` and `uv.lock` (githubkit), `docs/references/third-party.md` (check the dependency review passes for githubkit's dependencies); Test `tests/test_sources_walking_times.py`, `tools/tests/test_tools_walking_times.py`.
 

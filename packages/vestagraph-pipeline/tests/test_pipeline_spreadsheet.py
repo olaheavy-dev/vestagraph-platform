@@ -5,13 +5,16 @@ Sample files are made by `sheet_support`; nothing is copied from a publisher.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+from python_calamine import CalamineError
 from sheet_support import Rows, write_ods, write_xlsx
+from vestagraph_pipeline import spreadsheet
+from vestagraph_pipeline.dates import MONTHS
 from vestagraph_pipeline.run import TidyError
-from vestagraph_pipeline.spreadsheet import read_sheet
+from vestagraph_pipeline.spreadsheet import read_sheet, sheet_rows
 
 SHEET = "Data"
 ROWS: Rows = [
@@ -126,3 +129,54 @@ def test_read_sheet_repeated_unwanted_header_is_fine(tmp_path: Path) -> None:
         tmp_path / "a.xlsx", SHEET, [["Area", "Count", "Note", "Note"], ["A", 1, 2, 3]]
     )
     assert list(read_sheet(path, SHEET, ["Area", "Count"]).rows) == [(2, ("A", "1"))]
+
+
+def test_sheet_rows_returns_rows(tmp_path: Path) -> None:
+    path = write_xlsx(tmp_path / "a.xlsx", SHEET, ROWS)
+    assert sheet_rows(path, SHEET) == [
+        ["Area", "Count", "Note"],
+        ["Alpha", 3.0, "x"],
+        ["Beta", 4.0, "y"],
+    ]
+
+
+def test_sheet_rows_missing_sheet_fails_naming_it(tmp_path: Path) -> None:
+    path = write_xlsx(tmp_path / "a.xlsx", SHEET, ROWS)
+    with pytest.raises(TidyError, match="'Other'"):
+        sheet_rows(path, "Other")
+
+
+def test_months_english_names_map_to_numbers() -> None:
+    assert list(MONTHS) == [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+    ]
+    assert list(MONTHS.values()) == list(range(1, 13))
+
+
+def test_read_sheet_damaged_rows_raise_tidy_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = write_xlsx(tmp_path / "a.xlsx", SHEET, ROWS)
+
+    class DamagedSheet:
+        def iter_rows(self) -> Iterator[list[object]]:
+            yield ["Area", "Count", "Note"]
+            yield ["Alpha", 3, "x"]
+            raise CalamineError("secret cell value")
+
+    monkeypatch.setattr(spreadsheet, "_open_sheet", lambda *_: DamagedSheet())
+    result = read_sheet(path, SHEET, ["Area"])
+    with pytest.raises(TidyError, match="could not be read") as error:
+        list(result.rows)
+    assert "secret" not in str(error.value)

@@ -20,8 +20,8 @@ live bytes only needs the hash recorded on the edition, not the file.
 
 import contextlib
 import tempfile
-from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -58,9 +58,24 @@ class FetchError(Exception):
 
 @dataclass(frozen=True)
 class TidyResult:
+    """What `tidy` returns.
+
+    `column_types` maps a column name to a database type from `editions.COLUMN_TYPES` (decision
+    BE-54: the adapter declares them). A column not named is `text`. A value that does not parse
+    as its column's type fails the load (`load-error:22P02`) inside `load_candidate`'s
+    transaction, so no edition is left behind.
+
+    `unique_columns` gets one UNIQUE index and each of `index_columns` a plain index, made after
+    the rows load, in the same transaction. A repeated unique value fails the load
+    (`load-error:23505`) and leaves nothing behind.
+    """
+
     columns: Sequence[str]
     rows: Iterator[tuple[Any, ...]]
     publisher_date: date | None
+    column_types: Mapping[str, str] = field(default_factory=dict)
+    unique_columns: Sequence[str] = ()
+    index_columns: Sequence[str] = ()
 
 
 class Adapter(Protocol):
@@ -222,6 +237,9 @@ def _run_locked(
             sha256,
             tidied.publisher_date,
             None,
+            column_types=tidied.column_types,
+            unique_columns=tidied.unique_columns,
+            index_columns=tidied.index_columns,
         )
     except TidyError as error:
         return _fail(conn, source, f"tidy-error: {error}")

@@ -358,3 +358,58 @@ def test_switch_live_candidate_older_than_live_refused(conn: Conn) -> None:
     with pytest.raises(EditionStateError):
         switch_live(conn, SOURCE, older, big_source=False)
     assert _view_edition(conn) == newer
+
+
+def _indexes(conn: Conn, edition: int) -> dict[str, str]:
+    rows = conn.execute(
+        "SELECT indexname, indexdef FROM pg_indexes WHERE schemaname = 'area' AND tablename = %s",
+        (f"test_source_e{edition}",),
+    ).fetchall()
+    return {str(n): str(d) for n, d in rows}
+
+
+def test_load_candidate_creates_unique_and_plain_indexes(conn: Conn) -> None:
+    edition = load_candidate(
+        conn,
+        SOURCE,
+        [("a", "x"), ("b", "x")],
+        ("code", "kind"),
+        "a" * 64,
+        None,
+        None,
+        unique_columns=("code",),
+        index_columns=("kind",),
+    )
+    definitions = list(_indexes(conn, edition).values())
+    assert any("CREATE UNIQUE INDEX" in d and "(code)" in d for d in definitions)
+    assert any("CREATE INDEX" in d and "UNIQUE" not in d and "(kind)" in d for d in definitions)
+    assert all(len(name) <= 63 for name in _indexes(conn, edition))
+
+
+def test_load_candidate_repeated_unique_value_fails_and_leaves_nothing(conn: Conn) -> None:
+    with pytest.raises(EditionLoadError) as raised:
+        load_candidate(
+            conn,
+            SOURCE,
+            [("a",), ("a",)],
+            ("code",),
+            "a" * 64,
+            None,
+            None,
+            unique_columns=("code",),
+        )
+    assert raised.value.sqlstate == "23505"
+    assert _tables(conn) == set()
+    assert _statuses(conn) == {}
+
+
+def test_load_candidate_index_on_unknown_column_is_refused(conn: Conn) -> None:
+    with pytest.raises(ValueError, match="unknown column"):
+        load_candidate(
+            conn, SOURCE, [("a",)], ("code",), "a" * 64, None, None, unique_columns=("nope",)
+        )
+    with pytest.raises(ValueError, match="unknown column"):
+        load_candidate(
+            conn, SOURCE, [("a",)], ("code",), "a" * 64, None, None, index_columns=("nope",)
+        )
+    assert _tables(conn) == set()

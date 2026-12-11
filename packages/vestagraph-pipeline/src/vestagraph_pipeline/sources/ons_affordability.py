@@ -30,11 +30,9 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from python_calamine import CalamineError, CalamineWorkbook, WorksheetNotFound
-
 from vestagraph_pipeline.download import download_https
 from vestagraph_pipeline.run import TidyError, TidyResult
-from vestagraph_pipeline.spreadsheet import SheetRows, cell_text, read_sheet
+from vestagraph_pipeline.spreadsheet import SheetRows, cell_text, read_sheet, sheet_rows
 
 SOURCE_ID = "ons-affordability"
 
@@ -61,6 +59,9 @@ COLUMNS = (
     "year",
     "ratio",
 )
+# Column types (decision BE-54): the year is four digits (`integer`) and the ratio a published
+# decimal (`numeric`, exact). Codes and names stay text.
+COLUMN_TYPES = {"year": "integer", "ratio": "numeric"}
 _YEAR = re.compile(r"[0-9]{4}")
 _RATIO = re.compile(r"[0-9]+(\.[0-9]+)?")
 _NO_DATA = "[x]"
@@ -81,7 +82,10 @@ class OnsAffordabilityAdapter:
         if not years:
             raise TidyError(f"sheet {SHEET!r}: no year column in the header row")
         return TidyResult(
-            columns=COLUMNS, rows=_rows(fixed, sheet_rows, years), publisher_date=None
+            columns=COLUMNS,
+            rows=_rows(fixed, sheet_rows, years),
+            publisher_date=None,
+            column_types=COLUMN_TYPES,
         )
 
 
@@ -104,16 +108,7 @@ def _rows(
 
 
 def _all_rows(raw: Path) -> list[list[Any]]:
-    try:
-        workbook = CalamineWorkbook.from_path(str(raw))
-        try:
-            return list(workbook.get_sheet_by_name(SHEET).iter_rows())
-        finally:
-            workbook.close()
-    except WorksheetNotFound:
-        raise TidyError(f"the file has no sheet named {SHEET!r}") from None
-    except CalamineError, OSError, ValueError:
-        raise TidyError("the file could not be read as a spreadsheet") from None
+    return sheet_rows(raw, SHEET)
 
 
 ADAPTER = OnsAffordabilityAdapter()

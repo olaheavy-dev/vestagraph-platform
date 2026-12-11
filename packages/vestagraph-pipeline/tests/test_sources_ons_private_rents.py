@@ -6,6 +6,7 @@ values. The page the links come from is faked with a small HTML string.
 
 from __future__ import annotations
 
+import calendar
 import zipfile
 from datetime import date
 from pathlib import Path
@@ -94,6 +95,14 @@ def test_newest_edition_link_http_fails() -> None:
     html = link("18november2026", "a.xlsx", prefix="http://www.ons.gov.uk")
     with pytest.raises(FetchError):
         source.newest_edition_link(html)
+
+
+def test_release_date_ignores_locale_month_names(monkeypatch: pytest.MonkeyPatch) -> None:
+    german = ["", "Januar", "Februar", "März", "April", "Mai", "Juni"]
+    german += ["Juli", "August", "September", "Oktober", "November", "Dezember"]
+    monkeypatch.setattr(calendar, "month_name", german)
+    url = "https://x/file?uri=/a/18march2026/b.xlsx"
+    assert source.release_date(url) == date(2026, 3, 18)
 
 
 def test_release_date_reads_path_date() -> None:

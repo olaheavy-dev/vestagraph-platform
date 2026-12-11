@@ -31,8 +31,8 @@ and are the points a nightly contract test must keep watching; see the pull requ
    so `publisher_date` is `None` and freshness counts from the fetch.
 
 Tidy keeps each fact as published: it never adds up, rounds or fills in a count (rule 2), and a
-cell with no value stays `None`, never zero (rule 7). Every column is stored as text by the
-edition loader; the register's Table Schema holds the integer and minimum checks.
+cell with no value stays `None`, never zero (rule 7). The counts are stored as `integer` (see
+`COLUMN_TYPES`); the register's Table Schema holds the minimum checks.
 """
 
 import csv
@@ -78,6 +78,9 @@ COLUMNS: tuple[tuple[str, str], ...] = (
     *((header, header.lower()) for header in _COUNT_HEADERS),
 )
 COUNT_COLUMNS: tuple[str, ...] = tuple(ours for _, ours in COLUMNS[1:])
+# Column types (decision BE-54): every count is a whole number of properties (far below 2^31), so
+# `integer`; the postcode stays text.
+COLUMN_TYPES = dict.fromkeys(COUNT_COLUMNS, "integer")
 
 _WHOLE_NUMBER = re.compile(r"[0-9]+")
 
@@ -96,7 +99,12 @@ class EaFloodRiskPostcodeAdapter:
         """Check the header now (so a renamed column fails here) and stream the rows later."""
         positions = self._positions(raw)
         columns = tuple(ours for _, ours in COLUMNS)
-        return TidyResult(columns=columns, rows=self._rows(raw, positions), publisher_date=None)
+        return TidyResult(
+            columns=columns,
+            rows=self._rows(raw, positions),
+            publisher_date=None,
+            column_types=COLUMN_TYPES,
+        )
 
     # -- internals ---------------------------------------------------------------------------
 
