@@ -11,7 +11,6 @@ The sample file `data/ons_postcode_directory_SYNTHETIC_sample.csv` is made up: i
 real ONSPD content, and its postcodes use the unused `NB` area.
 """
 
-import http.client
 import io
 import json
 import logging
@@ -21,7 +20,6 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from urllib.error import URLError
 
 import psycopg
 import pytest
@@ -310,22 +308,6 @@ def test_onspd_tidy_missing_column_tidy_error_without_value(tmp_path: Path) -> N
     assert "NB1" not in str(caught.value)
 
 
-def test_onspd_fetch_network_failure_fetch_error(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    def refuse(*args: object, **kwargs: object) -> None:
-        raise URLError("https://secret.example/onspd")
-
-    monkeypatch.setattr(urllib.request, "urlopen", refuse)
-    with pytest.raises(FetchError):
-        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
-
-
-def test_onspd_fetch_plain_http_fetch_error(tmp_path: Path) -> None:
-    with pytest.raises(FetchError):
-        OnsPostcodeDirectory("http://example.invalid/x").fetch(tmp_path / "raw")
-
-
 def _zip(path: Path, members: dict[str, bytes]) -> Path:
     with zipfile.ZipFile(path, "w") as archive:
         for name, data in members.items():
@@ -360,28 +342,6 @@ class _Response(io.BytesIO):
 
     def geturl(self) -> str:
         return self._url
-
-
-def test_onspd_fetch_redirect_to_plain_http_fetch_error(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    monkeypatch.setattr(
-        urllib.request, "urlopen", lambda *a, **k: _Response("http://example.invalid/x")
-    )
-    with pytest.raises(FetchError):
-        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
-
-
-def test_onspd_fetch_cut_short_fetch_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    class _CutShort(_Response):
-        def read(self, size: int | None = -1) -> bytes:
-            raise http.client.IncompleteRead(b"", 10)
-
-    monkeypatch.setattr(
-        urllib.request, "urlopen", lambda *a, **k: _CutShort("https://example.invalid/x")
-    )
-    with pytest.raises(FetchError):
-        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
 
 
 class _Big(_Response):
@@ -468,49 +428,3 @@ def test_onspd_load_bad_value_not_live(conn: Conn, tmp_path: Path, row: str) -> 
     source = load_register(REGISTER)[SOURCE]
     adapter = _TextAdapter(_HEADER + row + "\n")
     assert run_source(conn, LocalRawStore(tmp_path / "raw"), source, adapter, NOW) != "live"
-
-
-class _RealResponse(http.client.HTTPResponse):
-    """A real `http.client.HTTPResponse` read from bytes, with the `geturl` urllib adds."""
-
-    def __init__(self, head_length: int | None, body: bytes) -> None:
-        length = b"" if head_length is None else b"Content-Length: %d\r\n" % head_length
-        raw = b"HTTP/1.1 200 OK\r\n" + length + b"\r\n" + body
-
-        class _Socket:
-            def makefile(self, *_: object, **__: object) -> io.BytesIO:
-                return io.BytesIO(raw)
-
-        super().__init__(_Socket())  # type: ignore[arg-type]
-        self.begin()
-
-    def geturl(self) -> str:
-        return "https://example.invalid/x"
-
-
-def test_onspd_fetch_closed_early_without_incomplete_read_is_fetch_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Real HTTPResponse: 10 bytes sent, 20 declared; read() ends cleanly, no IncompleteRead.
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(20, b"0123456789"))
-    with pytest.raises(FetchError) as raised:
-        OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
-    assert "example.invalid" not in str(raised.value)
-
-
-def test_onspd_fetch_matching_declared_length_is_kept(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(10, b"0123456789"))
-    OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
-    assert (tmp_path / "raw").read_bytes() == b"0123456789"
-
-
-def test_onspd_fetch_without_declared_length_is_kept(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(
-        urllib.request, "urlopen", lambda *a, **k: _RealResponse(None, b"0123456789")
-    )
-    OnsPostcodeDirectory("https://example.invalid/x").fetch(tmp_path / "raw")
-    assert (tmp_path / "raw").read_bytes() == b"0123456789"

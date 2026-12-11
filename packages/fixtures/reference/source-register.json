@@ -591,7 +591,7 @@
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "No attribution wording is recorded. The 21 Oct 2026 workbook cover still says 'in development' while the bulletin says official statistics from 20 May 2026: recheck at build (data-gaps research). Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
+      "notes": "No attribution wording is recorded. The 21 Oct 2026 workbook cover still says 'in development' while the bulletin says official statistics from 20 May 2026: recheck at build (data-gaps research). Rechecked 11 Dec 2026: the cover still says \"official statistics in development\" on the 18 Nov 2026 edition. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
       "id": "hmlr-price-paid",
@@ -820,7 +820,7 @@
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+      "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Adapter notes (11 Dec 2026): the Metadata sheet says \"Annual (tentative)\" with next update \"TBD\" (read 11 Dec 2026), so cadence stays unknown. The 2022 sheet that holds council names only (a local authority district sheet) is not used. Measured memory: reading the LSOA sheet peaks at about 598 MB and the full tidy at about 634 MB (11 Dec 2026). Cadence stays unknown: the file's Metadata gives \"Annual (tentative)\" with the next update \"TBD\" (read 11 Dec 2026), not a firm schedule; the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
     },
     {
       "id": "ea-flood-zones",
@@ -890,22 +890,26 @@
       "publisher": "Ministry of Housing, Communities and Local Government",
       "sourceUrl": "https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025",
       "licence": {
-        "name": "Open Government Licence on the GOV.UK release (licence to confirm)",
+        "name": "Open Government Licence v3.0",
         "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
       },
       "licenceReadOn": "2026-11-14",
       "attribution": null,
       "restrictions": "England only. Relative, not absolute; describes a neighbourhood (LSOA), not a street or home. A change between editions is never shown as a change in the area.",
       "personalData": "Not assessed in the research.",
-      "status": "open",
+      "status": "cleared",
       "statusDecision": {
         "decision": "0070",
         "register": "DA-39",
         "date": "2026-12-08",
         "founderWords": "No typed words are recorded: in prompt windows \"Licences 1\" to \"Licences 4\" the founder ticked every option (decision 0070, DA-39), clearing this source on condition that the agent finds the licence stated on the publisher's own page or file.",
-        "condition": "Cleared on condition (decision 0070): the agent finds the licence stated on the publisher's own page or file. This record stays open until the agent records the publisher's address, the date read and the quoted licence line in licenceEvidence; it then becomes cleared with a statusDecision citing 0070 and that evidence, and the founder is told in the batch summary. If no licence is stated, the source stays off and comes back to the founder."
+        "condition": "Cleared on condition (decision 0070), condition met on 2026-12-11: the licence is stated on the publisher's own page; its address, the date read and the quoted line are in licenceEvidence."
       },
-      "licenceEvidence": null,
+      "licenceEvidence": {
+        "publisherUrl": "https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release",
+        "dateRead": "2026-12-11",
+        "quotedLicenceLine": "© Crown copyright 2025 This publication is licensed under the terms of the Open Government Licence v3.0 except where otherwise stated."
+      },
       "recordTopics": [
         "deprivation-rank"
       ],
@@ -916,7 +920,7 @@
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Recorded today: 'OGL on the GOV.UK release, licence to confirm' (decision 0070). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+      "notes": "Recorded at decision 0070: 'OGL on the GOV.UK release, licence to confirm'; the licence was then found stated on the statistical release page (see licenceEvidence, read 11 Dec 2026). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence stays unknown: the research records no update rate and the update rate is not confirmed (the B2-8 adapter, 11 Dec 2026, did not check the release page for it); the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
     },
     {
       "id": "ofsted-inspections",

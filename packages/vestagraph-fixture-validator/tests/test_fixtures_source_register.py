@@ -58,8 +58,9 @@ CLEARED_BY_0061 = {
     "ea-flood-zones",
     "defra-noise-round-4",
 }
+# Cleared on condition (0070) once the agent recorded licenceEvidence from the publisher's page.
+CLEARED_ON_CONDITION_MET = {"indices-of-deprivation-2025"}
 CONDITIONAL_0070 = {
-    "indices-of-deprivation-2025",
     "ofsted-inspections",
     "planning-data",
     "defra-air-quality",
@@ -135,7 +136,8 @@ EXPECTED_CADENCE = {
     # (B2-7a, 9 Dec 2026): no schedule.
     "ea-flood-risk-postcode": "irregular",
 }
-# No update rate recorded in the research: read from the publisher's page at the adapter ticket.
+# Cadence unknown (the research records none). Most are read from the publisher's page at the
+# source's adapter ticket; the two in ADAPTER_READ had theirs checked (B2-8, 11 Dec 2026).
 UNKNOWN_RATE = {
     "naptan-stops",
     "bgs-ukhsa-radon",
@@ -153,6 +155,9 @@ UNKNOWN_RATE = {
     "ons-open-geography",
     "commons-library-msoa-names",
 }
+
+# Adapter built: its note says what was found; the cadence stays unknown (founder's call, DA-40).
+ADAPTER_READ = {"dft-connectivity", "indices-of-deprivation-2025"}
 
 SCHEMA_NAME = "source-register.schema.json"
 
@@ -346,6 +351,7 @@ def test_source_register_sources_expected_set_matches() -> None:
         CLEARED_BY_0070
         | CLEARED_WITH_OSM
         | CLEARED_BY_0061
+        | CLEARED_ON_CONDITION_MET
         | CONDITIONAL_0070
         | STILL_TO_DECIDE
         | OPEN_EXTRAS
@@ -356,18 +362,33 @@ def test_source_register_sources_expected_set_matches() -> None:
 def test_source_register_status_follows_decisions_0061_and_0070() -> None:
     records = _records()
     cleared = {i for i, r in records.items() if r["status"] == "cleared"}
-    assert cleared == CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061
+    assert cleared == (
+        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061 | CLEARED_ON_CONDITION_MET
+    )
     assert not [i for i, r in records.items() if r["status"] == "blocked"]
 
 
 def test_source_register_cleared_records_cite_their_decision() -> None:
     records = _records()
-    for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM:
+    for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_ON_CONDITION_MET:
         assert records[source_id]["statusDecision"]["decision"] == "0070", source_id
     for source_id in CLEARED_BY_0061:
         assert records[source_id]["statusDecision"]["decision"] == "0061", source_id
-    for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061:
+    for source_id in (
+        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061 | CLEARED_ON_CONDITION_MET
+    ):
         assert records[source_id]["statusDecision"]["founderWords"].strip(), source_id
+
+
+def test_source_register_cleared_on_condition_records_carry_their_evidence() -> None:
+    records = _records()
+    for source_id in CLEARED_ON_CONDITION_MET:
+        record = records[source_id]
+        evidence = record["licenceEvidence"]
+        assert evidence["publisherUrl"].startswith("https://www.gov.uk/"), source_id
+        assert evidence["dateRead"], source_id
+        assert evidence["quotedLicenceLine"].strip(), source_id
+        assert record["statusDecision"]["condition"].strip(), source_id
 
 
 def test_source_register_conditional_sources_are_open_with_condition_and_no_evidence() -> None:
@@ -393,7 +414,7 @@ def test_source_register_only_conditional_open_sources_carry_a_condition() -> No
     for source_id, record in _records().items():
         decision = record["statusDecision"]
         if decision is not None and "condition" in decision:
-            assert source_id in CONDITIONAL_0070
+            assert source_id in CONDITIONAL_0070 | CLEARED_ON_CONDITION_MET
 
 
 def test_source_register_every_record_topic_has_a_register_record() -> None:
@@ -434,11 +455,14 @@ def test_source_register_allowed_age_follows_the_cadence() -> None:
 
 def test_source_register_unknown_rate_notes_say_where_it_is_read() -> None:
     records = _records()
-    for source_id in UNKNOWN_RATE:
+    for source_id in UNKNOWN_RATE - ADAPTER_READ:
         assert (
             "update rate to read from the publisher's page at its adapter ticket"
             in (records[source_id]["notes"])
         ), source_id
+    for source_id in ADAPTER_READ:
+        assert "Cadence stays unknown" in records[source_id]["notes"], source_id
+        assert "adapter ticket" not in records[source_id]["notes"], source_id
 
 
 def test_source_register_notes_no_longer_call_the_rates_a_proposal() -> None:

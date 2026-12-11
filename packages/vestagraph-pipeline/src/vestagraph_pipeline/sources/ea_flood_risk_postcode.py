@@ -36,17 +36,15 @@ edition loader; the register's Table Schema holds the integer and minimum checks
 """
 
 import csv
-import http.client
 import io
 import re
-import urllib.error
-import urllib.request
 import zipfile
 import zlib
 from collections.abc import Iterator
 from pathlib import Path
 
-from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
+from vestagraph_pipeline.download import download_https
+from vestagraph_pipeline.run import TidyError, TidyResult
 
 SOURCE_ID = "ea-flood-risk-postcode"
 
@@ -61,7 +59,6 @@ _TIMEOUT_SECONDS = 120
 # a wrong or hostile response from filling the disk or memory.
 _MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
 _MAX_CSV_BYTES = 1024 * 1024 * 1024
-_CHUNK = 1024 * 1024
 
 _BANDS = ("VeryLow", "Low", "Medium", "High")
 _KINDS = ("RES", "NRP", "UNC", "TOT")
@@ -93,32 +90,7 @@ _ZIP_OPEN_ERRORS = (*_ZIP_READ_ERRORS, RuntimeError, NotImplementedError)
 class EaFloodRiskPostcodeAdapter:
     def fetch(self, dest: Path) -> None:
         """Download the ZIP to `dest`. Any failure is a `FetchError` with no address in it."""
-        if not DOWNLOAD_URL.startswith("https://"):
-            raise FetchError("the download address is not https")
-        request = urllib.request.Request(  # https only, checked above
-            DOWNLOAD_URL, headers={"User-Agent": "vestagraph-pipeline"}
-        )
-        try:
-            with (
-                urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response,  # noqa: S310
-                dest.open("wb") as out,
-            ):
-                # A redirect must not take the download off https.
-                if not response.geturl().startswith("https://"):
-                    raise FetchError("the download was redirected away from https")
-                size = 0
-                while chunk := response.read(_CHUNK):
-                    size += len(chunk)
-                    if size > _MAX_DOWNLOAD_BYTES:
-                        raise FetchError("the download is larger than allowed")
-                    out.write(chunk)
-                declared = getattr(response, "headers", None)
-                declared = declared.get("Content-Length") if declared is not None else None
-                # A closed-early download can read as a clean EOF, not IncompleteRead.
-                if declared is not None and declared.isdigit() and size != int(declared):
-                    raise FetchError("the download is shorter than its declared length")
-        except urllib.error.URLError, http.client.HTTPException, OSError, ValueError:
-            raise FetchError("the download failed") from None
+        download_https(DOWNLOAD_URL, dest, max_bytes=_MAX_DOWNLOAD_BYTES, timeout=_TIMEOUT_SECONDS)
 
     def tidy(self, raw: Path) -> TidyResult:
         """Check the header now (so a renamed column fails here) and stream the rows later."""
