@@ -124,7 +124,7 @@ Founder: "we need to be able to use well established and well maintained package
 - [ ] **Step 2:** fail. **Step 3:** implement. **Step 4:** pass. **Step 5:** Commit `feat: run a source and track freshness`.
 
 ### Task 6: Model sources, crime and flood risk by postcode
-**Files:** Create `src/vestagraph_pipeline/sources/police_uk_crime.py`, `sources/ea_flood_risk_postcode.py`, samples under `tests/samples/` (synthetic, shaped like each format; or a few real rows with their licence in the sample's README); Test `tests/test_sources_police_uk_crime.py`, `tests/test_sources_ea_flood_risk_postcode.py`; `.github/workflows/contract-tests.yml` (nightly, `permissions: {}` apart from `contents: read`, outside the merge gate, failure emails the founder; founder merge).
+**Files:** Create `src/vestagraph_pipeline/sources/police_uk_crime.py`, `sources/ea_flood_risk_postcode.py`, samples under `tests/samples/` (synthetic, shaped like each format; or a few real rows with their licence in the sample's README); Test `tests/test_sources_police_uk_crime.py`, `tests/test_sources_ea_flood_risk_postcode.py`; `.github/workflows/contract-tests.yml` (nightly, `permissions: {}` apart from `contents: read`, outside the merge gate, failure emails the founder and opens or updates the issue "Contract tests failing" (`issues: write` on the report job only; founder, 11 Dec 2026, as decision 0029 says); founder merge).
 
 **Interfaces:** each module exports `ADAPTER: Adapter` and its register id. Tidy keeps each fact's official level (DA-14) and the publisher's date; it never computes a shown figure (rule 2).
 

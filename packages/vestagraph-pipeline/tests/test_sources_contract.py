@@ -54,7 +54,9 @@ def _fetch_and_tidy(adapter: Adapter, tmp_path: Path) -> tuple[int, int]:
     rows = 0
     for row in tidied.rows:
         # A row that does not fit the declared columns is a format change too.
-        assert len(row) == len(tidied.columns)
+        assert len(row) == len(tidied.columns), (
+            f"row {rows + 1}: {len(row)} cells, {len(tidied.columns)} columns"
+        )
         rows += 1
     return len(tidied.columns), rows
 
