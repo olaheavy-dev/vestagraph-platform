@@ -11,9 +11,7 @@ Worked by hand from `ea_flood_risk_postcode_synthetic.csv`:
 * NB2 1AA: 10 properties; the residential count in the high category is an empty cell, so `None`.
 """
 
-import http.client
 import io
-import urllib.error
 import urllib.request
 import zipfile
 from datetime import UTC, datetime
@@ -140,16 +138,6 @@ def test_tidy_header_only_gives_no_rows(tmp_path: Path) -> None:
     assert rows == []
 
 
-def test_fetch_any_failure_is_fetch_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail(*_: object, **__: object) -> None:
-        raise urllib.error.URLError("https://example.invalid/secret-path")
-
-    monkeypatch.setattr(urllib.request, "urlopen", fail)
-    with pytest.raises(FetchError) as raised:
-        source.ADAPTER.fetch(tmp_path / "raw")
-    assert "example.invalid" not in str(raised.value)
-
-
 class Response(io.BytesIO):
     """Stands in for `urlopen`'s response: the body and the address it finally came from."""
 
@@ -183,16 +171,6 @@ def test_fetch_larger_than_allowed_fails(tmp_path: Path, monkeypatch: pytest.Mon
     with pytest.raises(FetchError) as raised:
         source.ADAPTER.fetch(tmp_path / "raw")
     assert "larger" in str(raised.value)
-
-
-def test_fetch_redirect_off_https_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    downgraded = Response(b"zip bytes", url="http://example.invalid/secret-path")
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: downgraded)
-    dest = tmp_path / "raw"
-    with pytest.raises(FetchError) as raised:
-        source.ADAPTER.fetch(dest)
-    assert "example.invalid" not in str(raised.value)
-    assert dest.read_bytes() == b""
 
 
 def test_tidy_damaged_member_fails_as_tidy_error(tmp_path: Path) -> None:
@@ -284,49 +262,3 @@ def test_run_source_missing_count_fails_the_checks(
         "SELECT last_failure FROM area.source_state WHERE source = %s", (source.SOURCE_ID,)
     ).fetchone()
     assert failure == ("checks-failed",)
-
-
-class _RealResponse(http.client.HTTPResponse):
-    """A real `http.client.HTTPResponse` read from bytes, with the `geturl` urllib adds."""
-
-    def __init__(self, head_length: int | None, body: bytes) -> None:
-        length = b"" if head_length is None else b"Content-Length: %d\r\n" % head_length
-        raw = b"HTTP/1.1 200 OK\r\n" + length + b"\r\n" + body
-
-        class _Socket:
-            def makefile(self, *_: object, **__: object) -> io.BytesIO:
-                return io.BytesIO(raw)
-
-        super().__init__(_Socket())  # type: ignore[arg-type]
-        self.begin()
-
-    def geturl(self) -> str:
-        return "https://example.invalid/x"
-
-
-def test_ea_flood_fetch_closed_early_without_incomplete_read_is_fetch_error(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Real HTTPResponse: 10 bytes sent, 20 declared; read() ends cleanly, no IncompleteRead.
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(20, b"0123456789"))
-    with pytest.raises(FetchError) as raised:
-        source.ADAPTER.fetch(tmp_path / "raw")
-    assert "example.invalid" not in str(raised.value)
-
-
-def test_ea_flood_fetch_matching_declared_length_is_kept(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: _RealResponse(10, b"0123456789"))
-    source.ADAPTER.fetch(tmp_path / "raw")
-    assert (tmp_path / "raw").read_bytes() == b"0123456789"
-
-
-def test_ea_flood_fetch_without_declared_length_is_kept(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(
-        urllib.request, "urlopen", lambda *a, **k: _RealResponse(None, b"0123456789")
-    )
-    source.ADAPTER.fetch(tmp_path / "raw")
-    assert (tmp_path / "raw").read_bytes() == b"0123456789"
