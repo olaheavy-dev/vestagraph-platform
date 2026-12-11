@@ -49,3 +49,25 @@ def test_settings_production_open_with_database_allowed() -> None:
         _env_file=None, app_env="production", area_check_open=True, area_data_source="database"
     )
     assert settings.area_data_source == "database"
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("APP_ENV", "LOCAL"),
+        ("APP_ENV", "Test"),
+        ("APP_ENV", "staging"),
+        ("APP_ENV", ""),
+        ("AREA_DATA_SOURCE", "Sample"),
+        ("AREA_DATA_SOURCE", "databse"),
+        ("AREA_DATA_SOURCE", ""),
+    ],
+)
+def test_settings_mistyped_value_open_refused(
+    monkeypatch: pytest.MonkeyPatch, name: str, value: str
+) -> None:
+    monkeypatch.setenv("AREA_CHECK_OPEN", "true")
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)

@@ -23,6 +23,20 @@ def _file_records(postcode: str) -> list[dict[str, Any]]:
     return [r for r in document["area"] if r["postcode"] == postcode]
 
 
+# Worked from postcode-area.json and council-area.json: the placeName, and the council its
+# council-rent record names (NB7 1RR's record names none).
+_PLACES: dict[str, dict[str, Any]] = {
+    "NB1 4XY": {
+        "name": "Northbridge (synthetic)",
+        "council": {"code": "E06999001", "name": "Northbridge (synthetic)"},
+    },
+    "NB7 1RR": {"name": "Northbridge Fells (synthetic)", "council": None},
+}
+_SOURCE_IDS: dict[str, str] = json.loads(
+    (FIXTURES / "data" / "record-sources.json").read_text("utf-8")
+)["sources"]
+
+
 @pytest.fixture(scope="module")
 def store() -> AreaStore:
     return SampleAreaStore(FIXTURES)
@@ -35,8 +49,14 @@ def test_sample_store_matches_previous_answers_found(store: AreaStore, postcode:
     assert answer.postcode == postcode
     assert answer.result == _generated(postcode)
     assert answer.records == _file_records(postcode)
-    assert answer.place["council"] is not None or answer.place["name"] is not None
-    assert [s["sourceId"] for s in answer.sources] == sorted(s["sourceId"] for s in answer.sources)
+    assert answer.place == _PLACES[postcode]
+    ids = [s["sourceId"] for s in answer.sources]
+    assert ids == sorted(set(ids)), "one entry per source, sorted by id"
+    assert set(ids) == {_SOURCE_IDS[r["topic"]] for r in answer.records}
+    for source in answer.sources:
+        assert source["provenance"] == "cached"
+        assert source["confirmedOn"] is None
+        assert source["freshness"] is None
 
 
 def test_sample_store_matches_previous_answers_unknown_is_not_found(store: AreaStore) -> None:

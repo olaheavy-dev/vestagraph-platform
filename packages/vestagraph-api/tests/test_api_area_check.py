@@ -226,3 +226,16 @@ def test_settings_defaults_fixtures_dir_is_the_repository_fixtures() -> None:
     settings = Settings(_env_file=None)
     assert settings.fixtures_dir == FIXTURES
     assert (settings.fixtures_dir / "data" / "postcode-area.json").is_file()
+
+
+async def test_lifespan_database_source_refuses_to_start() -> None:
+    # R7 replaces this once the database store exists; until then no sample answer may stand in.
+    app = create_app(
+        Settings(
+            _env_file=None, app_env="production", area_check_open=True, area_data_source="database"
+        )
+    )
+    with pytest.raises(RuntimeError, match="AREA_DATA_SOURCE=database"):
+        async with LifespanManager(app):
+            pass
+    assert not hasattr(app.state, "area_store")

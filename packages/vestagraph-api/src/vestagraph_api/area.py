@@ -12,29 +12,12 @@ The route stays closed (503, before the body is read) until ``AREA_CHECK_OPEN`` 
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, assert_never
 
 from fastapi import APIRouter, Request, Response
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field, WithJsonSchema
-from vestagraph_area_read.store import (
-    AreaStore,
-)
-from vestagraph_area_read.store import (
-    Found as FoundAnswer,
-)
-from vestagraph_area_read.store import (
-    NoLocation as NoLocationAnswer,
-)
-from vestagraph_area_read.store import (
-    NotCovered as NotCoveredAnswer,
-)
-from vestagraph_area_read.store import (
-    NotFound as NotFoundAnswer,
-)
-from vestagraph_area_read.store import (
-    Retired as RetiredAnswer,
-)
+from vestagraph_area_read import store as area_store
 
 from vestagraph_api.contract_schemas import RECORD_SCHEMA, RESULT_SCHEMA
 from vestagraph_api.postcode_format import normalise_postcode
@@ -173,18 +156,18 @@ async def area_check(
                 {"loc": ["body", "postcode"], "msg": "Not a postcode.", "type": "not_a_postcode"}
             ],
         )
-    store: AreaStore = request.app.state.area_store
+    store: area_store.AreaStore = request.app.state.area_store
     answer = store.check(body.postcode)
     match answer:
-        case NotFoundAnswer():
+        case area_store.NotFound():
             return NotFound(state="notFound")
-        case NotCoveredAnswer(nation=nation):
+        case area_store.NotCovered(nation=nation):
             return NotCovered(state="notCovered", nation=nation)
-        case RetiredAnswer(retired_on=retired_on):
+        case area_store.Retired(retired_on=retired_on):
             return Retired(state="retired", retiredOn=retired_on)
-        case NoLocationAnswer():
+        case area_store.NoLocation():
             return NoLocation(state="noLocation")
-        case FoundAnswer():
+        case area_store.Found():
             return Found(
                 state="found",
                 postcode=answer.postcode,
@@ -194,3 +177,5 @@ async def area_check(
                 result=answer.result,
                 records=answer.records,
             )
+        case _:
+            assert_never(answer)

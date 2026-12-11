@@ -142,7 +142,7 @@ source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_
 root_packages = ["vestagraph_api", "vestagraph_area", "vestagraph_area_read", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 
 [[tool.importlinter.contracts]]
-name = "The area, engine, generator and pipeline packages do not import the API"
+name = "The area, area-read, engine, generator and pipeline packages do not import the API"
 type = "forbidden"
 source_modules = ["vestagraph_area", "vestagraph_area_read", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 forbidden_modules = ["vestagraph_api"]
