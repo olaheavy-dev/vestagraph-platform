@@ -1,8 +1,8 @@
 """The API's FE-90 rule agrees with every worked case in the shared format fixture.
 
 `packages/fixtures/test-cases/postcode-format.json` is also run by the web app's Vitest tests, so
-the API copy cannot drift from the box's rule. (R5 removes the duplicate of the pipeline's copy
-when the lookup moves to the read package.)
+the API's rule cannot drift from the box's rule. There is one copy of the rule, in the read package
+(`vestagraph_area_read.postcodes`), which the API imports.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from vestagraph_api.postcode_format import normalise_postcode
+from vestagraph_area_read.postcodes import normalise_postcode
 
 _CASES: list[dict[str, Any]] = json.loads(
     (

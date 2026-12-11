@@ -3,7 +3,7 @@ name = "vestagraph-area-read"
 version = "0.0.0"
 description = "Reads the area answer for one typed postcode behind one interface (AreaStore): the sample store from the fixture files today, the database store from the live editions in later tasks (decision 0049, batch 3)."
 requires-python = ">=3.14"
-dependencies = ["vestagraph-area"]
+dependencies = ["psycopg[binary]>=3.3,<4", "vestagraph-area"]
 
 [tool.uv.sources]
 vestagraph-area = { workspace = true }

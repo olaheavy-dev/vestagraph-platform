@@ -239,3 +239,35 @@ async def test_lifespan_database_source_refuses_to_start() -> None:
         async with LifespanManager(app):
             pass
     assert not hasattr(app.state, "area_store")
+
+
+async def test_area_check_database_error_503_lookup_unavailable_postcode_absent(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A database error is a 503 of its own type; the postcode is in no reply, log or cause."""
+    from vestagraph_area_read.postcodes import PostcodeLookupFailed
+
+    class _Failing:
+        def check(self, typed: str) -> object:
+            failed = False
+            try:
+                raise ValueError(f"database said no to {typed}")
+            except ValueError:
+                failed = True
+            if failed:
+                raise PostcodeLookupFailed("postcode lookup failed")
+            raise AssertionError
+
+    app = create_app(Settings(_env_file=None, app_env="test", area_check_open=True))
+    caplog.set_level("DEBUG")
+    async with LifespanManager(app) as manager:
+        app.state.area_store = _Failing()
+        transport = httpx.ASGITransport(app=manager.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post("/api/area-check", json={"postcode": "NB1 4XY"})
+    assert response.status_code == 503
+    body = response.json()
+    assert body["type"] == "https://vestagraph.com/problems/postcode-lookup-unavailable"
+    assert "NB1" not in response.text
+    assert "4XY" not in response.text
+    assert "NB1" not in caplog.text

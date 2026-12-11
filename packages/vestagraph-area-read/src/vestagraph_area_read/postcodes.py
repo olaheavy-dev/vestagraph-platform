@@ -1,7 +1,7 @@
 """Our own postcode lookup over the ONS Postcode Directory (decision 0061, DA-06; plan Task 7).
 
-Written to move into the read package in batch 3 as a file move: it imports only the standard
-library and psycopg, never the rest of this package or the API.
+Lives in the read package (moved from the pipeline in batch 3, R5): it imports only the standard
+library and psycopg, never the API, the generator or the pipeline.
 
 Facts about the directory are from the ONSPD User Guide, February 2025, as the real-data design
 records them (docs/superpowers/specs/2026-12-08-area-check-real-data-design.md, "Postcode
