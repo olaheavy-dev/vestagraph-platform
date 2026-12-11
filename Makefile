@@ -10,11 +10,12 @@ PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
 FRONTEND      := pnpm --dir frontend
 FRONTEND_GENERATED := frontend/src/lib/fixtures/types frontend/src/lib/api/schema.d.ts frontend/src/lib/generated
 
-.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity
+.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check check-fast generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity
 
 help:
-	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity"
+	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check check-fast generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity"
 	@echo "  check = restore + conflict-check + build + format-check + generated-check + validate + lint + test (same as CI)"
+	@echo "  check-fast = the agent sandbox's fast check (#542): check without next build; browser tests only when frontend/ or docs/specs/ changed, light at 390 px only"
 	@echo "  build = mypy and the web app's types and production build; format-check = ruff format --check and Prettier"
 	@echo "  lint = ruff check, import-linter, pnpm peers check and ESLint; test = pytest with coverage, Vitest and the Playwright e2e tests"
 	@echo "  frontend-generate = the web app's generated types and five data copies (make generate runs it); frontend-e2e = Playwright against the production build, which it builds itself"
@@ -72,8 +73,10 @@ lint: restore
 	$(FRONTEND) lint
 
 # pytest stops after 5 failures (register line BE-30); CI's job timeout is the only time limit.
+# Shared by test and check-fast, so the two cannot drift apart.
+PYTEST_RUN := uv run --locked pytest -m "$(SPEC_MARKERS)" --maxfail=5 --cov --cov-branch --cov-report=xml:$(PYTEST_XML) --cov-report=term
 test: build
-	uv run --locked pytest -m "$(SPEC_MARKERS)" --maxfail=5 --cov --cov-branch --cov-report=xml:$(PYTEST_XML) --cov-report=term
+	$(PYTEST_RUN)
 	$(FRONTEND) test
 	$(MAKE) frontend-e2e
 
@@ -82,14 +85,31 @@ test: build
 # server then runs `next build` and the standalone server, so this needs no earlier `make build`. No screenshot comparison
 # here (pixels differ by machine; web app shell plan). With E2E_DOCKER=1 (set in the agent sandbox, never in CI) the browser
 # is Chromium from Playwright's Docker image (frontend/scripts/e2e-docker.sh, #476); otherwise the one `restore` downloads.
+# E2E_ARGS (empty unless check-fast sets it) go to `playwright test` on both paths.
+E2E_ARGS :=
 frontend-e2e:
-	@if [ "$$E2E_DOCKER" = "1" ]; then cd frontend && ./scripts/e2e-docker.sh; else $(FRONTEND) e2e; fi
+	@if [ "$$E2E_DOCKER" = "1" ]; then cd frontend && ./scripts/e2e-docker.sh $(E2E_ARGS); else $(FRONTEND) e2e $(E2E_ARGS); fi
 
 # Fails on leftover merge-conflict markers in tracked or untracked (not ignored) files (#372).
 conflict-check: restore
 	uv run --locked python tools/conflict_markers.py
 
 check: restore conflict-check build format-check generated-check validate lint test
+
+# The fast check for the agent sandbox (#542, register line WW-36): agents run it before a push; CI runs the full
+# `make check`, which stays the merge gate. The same steps as `check`, except: no `next build` (the browser tests
+# build the site themselves when they run), and the browser tests run only when something under frontend/ or
+# docs/specs/ changed since origin/main (tools/web_changed.py; it runs them when it cannot tell), in one variant:
+# light at 390 px, plus the plain tests, which have no variant. The root Makefile and .node-version also count as web
+# changes. The tool exits 10 to skip; any other code (a crash is 1) runs the browser tests. CI finds dark-only or desktop-only failures.
+E2E_FAST_PROJECTS := --project=light-390 --project=pages-light-390 --project=parity-light-390 --project=plain
+check-fast: restore conflict-check format-check generated-check validate lint
+	uv run --locked mypy
+	$(FRONTEND) typecheck
+	$(PYTEST_RUN)
+	$(FRONTEND) test
+	@rc=0; uv run --locked python tools/web_changed.py || rc=$$?; \
+	if [ "$$rc" -ne 10 ]; then $(MAKE) frontend-e2e E2E_ARGS="$(E2E_FAST_PROJECTS)"; fi
 
 # Runs the Python generator (vestagraph_generator, decision 0049 step P4): it reads packages/fixtures/data and writes
 # packages/fixtures/generated/costs.json, area-result.json, council-result.json and energy-certificate-result.json, then writes the API's resolved contract schemas (package data, contract_schemas.json) and its contract (packages/vestagraph-api/openapi.json). Then runs frontend-generate for the web app's generated types and data copies (frontend/src/lib/). Commit the result. The generator deletes any other *.json in generated/.
