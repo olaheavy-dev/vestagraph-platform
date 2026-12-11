@@ -134,6 +134,11 @@ COLUMNS: tuple[tuple[str, str], ...] = (
     *((header, _snake(header)) for header in SCORE_HEADERS),
 )
 _EXTRA = ("time_period", "version_date")
+# Column types (decision BE-54). Every score is a published decimal, so `numeric` (exact; the
+# publisher's text, `1e-05` included, is stored as it is read). The LSOA code and `time_period`
+# are text. `version_date` stays `text` although it is usually an ISO date: assumption 4 keeps
+# the published text when the cell is not a date, and a `date` column would then fail the load.
+COLUMN_TYPES = {ours: "numeric" for _, ours in COLUMNS[1:]}
 
 _DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?")
 _YEAR = re.compile(r"\b(20[0-9]{2})\b")
@@ -157,7 +162,12 @@ class DftConnectivityAdapter:
             published.isoformat() if published else meta.get("version_date"),
         )
         columns = (*(ours for _, ours in COLUMNS), *_EXTRA)
-        return TidyResult(columns=columns, rows=_rows(sheet.rows, tail), publisher_date=published)
+        return TidyResult(
+            columns=columns,
+            rows=_rows(sheet.rows, tail),
+            publisher_date=published,
+            column_types=COLUMN_TYPES,
+        )
 
 
 def _newest(found: list[Attachment]) -> Attachment:

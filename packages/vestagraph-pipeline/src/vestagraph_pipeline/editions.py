@@ -14,7 +14,7 @@ bad value, so database errors while loading are re-raised as `EditionLoadError` 
 SQLSTATE code only, raised outside the `except` block so no original stays on `__context__`.
 """
 
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import date
 from typing import Any, Literal
@@ -112,7 +112,7 @@ def load_candidate(
     publisher_date: date | None,
     run_ref: str | None,
     *,
-    column_types: dict[str, str] | None = None,
+    column_types: Mapping[str, str] | None = None,
 ) -> int:
     """Make the next edition's table, stream the rows into it and record it as a candidate.
 

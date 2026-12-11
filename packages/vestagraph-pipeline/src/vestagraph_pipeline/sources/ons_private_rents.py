@@ -86,6 +86,11 @@ COLUMNS: tuple[tuple[str, str], ...] = tuple(
     (header, _snake(header)) for header in (TIME_HEADER, *_ID_HEADERS, *_MEASURE_HEADERS)
 )
 
+# Column types (decision BE-54): the index, the changes and the rental prices (columns 5 onwards)
+# are published decimals, so `numeric` (exact). `time_period` is the text `YYYY-MM` (no date type
+# fits a month), and the area code, area name and region stay text.
+COLUMN_TYPES = {ours: "numeric" for _, ours in COLUMNS[4:]}
+
 _MARKERS = frozenset({"[x]", "[z]"})
 _DECIMAL = re.compile(r"-?[0-9]+(\.[0-9]+)?(e-?[0-9]+)?", re.IGNORECASE)
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-[0-9]{2}(T.*)?")
@@ -223,7 +228,10 @@ class OnsPrivateRentsAdapter:
         sheet = read_sheet(raw, SHEET, [theirs for theirs, _ in COLUMNS])
         columns = tuple(ours for _, ours in COLUMNS)
         return TidyResult(
-            columns=columns, rows=self._rows(sheet.rows), publisher_date=_cover_date(raw)
+            columns=columns,
+            rows=self._rows(sheet.rows),
+            publisher_date=_cover_date(raw),
+            column_types=COLUMN_TYPES,
         )
 
     @staticmethod

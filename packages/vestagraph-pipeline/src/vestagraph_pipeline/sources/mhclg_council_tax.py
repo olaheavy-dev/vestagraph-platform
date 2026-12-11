@@ -69,6 +69,9 @@ COLUMNS: tuple[tuple[str, str], ...] = (
     *((f"Band {letter.upper()}", f"band_{letter}") for letter in _BANDS),
     ("Notes", "notes"),
 )
+# Column types (decision BE-54): each band charge is money in pounds as published (`1471.7`), so
+# `numeric` (exact, never binary). Codes, names and notes stay text.
+COLUMN_TYPES = {f"band_{letter}": "numeric" for letter in _BANDS}
 _BAND_START = 3
 _BAND_END = _BAND_START + len(_BANDS)
 _ONS = 1
@@ -105,7 +108,12 @@ class MhclgCouncilTaxAdapter:
         sheet = read_sheet(raw, SHEET, [theirs for theirs, _ in COLUMNS])
         rows = _rows(sheet.rows)
         columns = tuple(ours for _, ours in COLUMNS)
-        return TidyResult(columns=columns, rows=iter(rows), publisher_date=_cover_date(raw))
+        return TidyResult(
+            columns=columns,
+            rows=iter(rows),
+            publisher_date=_cover_date(raw),
+            column_types=COLUMN_TYPES,
+        )
 
 
 def _rows(

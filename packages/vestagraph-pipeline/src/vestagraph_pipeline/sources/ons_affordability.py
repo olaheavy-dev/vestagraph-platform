@@ -59,6 +59,9 @@ COLUMNS = (
     "year",
     "ratio",
 )
+# Column types (decision BE-54): the year is four digits (`integer`) and the ratio a published
+# decimal (`numeric`, exact). Codes and names stay text.
+COLUMN_TYPES = {"year": "integer", "ratio": "numeric"}
 _YEAR = re.compile(r"[0-9]{4}")
 _RATIO = re.compile(r"[0-9]+(\.[0-9]+)?")
 _NO_DATA = "[x]"
@@ -79,7 +82,10 @@ class OnsAffordabilityAdapter:
         if not years:
             raise TidyError(f"sheet {SHEET!r}: no year column in the header row")
         return TidyResult(
-            columns=COLUMNS, rows=_rows(fixed, sheet_rows, years), publisher_date=None
+            columns=COLUMNS,
+            rows=_rows(fixed, sheet_rows, years),
+            publisher_date=None,
+            column_types=COLUMN_TYPES,
         )
 
 

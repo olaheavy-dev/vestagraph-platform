@@ -422,3 +422,49 @@ def test_run_source_unchanged_fetch_after_failed_downloads_keeps_three_raw_files
     kept = [c for c in (b"a", b"b", b"c", b"d") if store.has(SOURCE, sha(c))]
     assert len(kept) <= 3
     assert store.has(SOURCE, sha(b"a"))
+
+
+class TypedAdapter(FakeAdapter):
+    """Two columns with declared types; each line is `<code>,<number>`."""
+
+    def tidy(self, raw: Path) -> TidyResult:
+        lines = raw.read_bytes().decode().splitlines()
+        rows = iter([tuple(line.split(",")) for line in lines])
+        return TidyResult(
+            columns=("code", "count", "ratio"),
+            rows=rows,
+            publisher_date=None,
+            column_types={"count": "integer", "ratio": "numeric"},
+        )
+
+
+def test_run_source_passes_adapter_column_types(conn: Conn, store: LocalRawStore) -> None:
+    outcome = run_source(conn, store, record(), TypedAdapter(b"a,7,1e-05\nb,8,2.50"), NOW)
+    assert outcome == "live"
+    types = conn.execute(
+        "SELECT column_name, data_type FROM information_schema.columns "
+        "WHERE table_schema = 'area' AND table_name = 'test_source_e1' ORDER BY ordinal_position"
+    ).fetchall()
+    assert types == [("code", "text"), ("count", "integer"), ("ratio", "numeric")]
+    # numeric keeps the published text's scale: 2.50 is not turned into 2.5 or a binary float.
+    assert conn.execute(
+        "SELECT ratio::text FROM area.test_source_current ORDER BY code"
+    ).fetchall() == [
+        ("0.00001",),
+        ("2.50",),
+    ]
+
+
+def test_load_candidate_bad_value_in_typed_column_fails_and_leaves_nothing(
+    conn: Conn, store: LocalRawStore
+) -> None:
+    outcome = run_source(conn, store, record(), TypedAdapter(b"a,7,1.5\nb,seven,2.5"), NOW)
+    assert outcome == "failed"
+    assert _state(conn)[2] == "load-error:22P02"
+    assert _editions(conn) == {}
+    assert _tables(conn) == set()
+
+
+def test_tidy_result_column_types_default_is_empty() -> None:
+    result = TidyResult(columns=("a",), rows=iter([]), publisher_date=None)
+    assert dict(result.column_types) == {}

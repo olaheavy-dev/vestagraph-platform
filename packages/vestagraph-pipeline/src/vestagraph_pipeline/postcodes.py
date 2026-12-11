@@ -95,10 +95,6 @@ def normalise_postcode(text: str) -> str | None:
     return tidy if _COMPLETE.fullmatch(tidy) else None
 
 
-def _integer(value: str | None) -> int | None:
-    return None if value is None else int(value)
-
-
 def _year_month(value: str) -> str:
     return f"{value[:4]}-{value[4:6]}"
 
@@ -138,14 +134,14 @@ def lookup_postcode(conn: psycopg.Connection[Any], text: str) -> PostcodeResult:
         # The load's schema allows no other code. One here is a fault, never "unknown" (the web
         # app words that as "may be too new") and never a clean answer (rule 7).
         raise PostcodeLookupFailed("postcode lookup failed")
-    quality = _integer(indicator)
+    quality = indicator
     if quality in _NO_POINT or east is None or north is None or quality is None:
         return PostcodeResult("no-location", postcode, quality=quality)
     return PostcodeResult(
         "found",
         postcode,
-        easting=int(east),
-        northing=int(north),
+        easting=east,
+        northing=north,
         quality=quality,
         council=council,
         lsoa01=lsoa01,
