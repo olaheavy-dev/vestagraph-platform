@@ -10,7 +10,6 @@ P = (500000, 200000); the postcode is in force-a (ONS code E23999101).
 from __future__ import annotations
 
 import json
-from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -67,9 +66,7 @@ class PageAdapter:
 
 
 def _load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
-    # The register keeps this record open until the founder clears it; the pipeline refuses an
-    # open source, so the test clears its own copy.
-    record = replace(load_register(REGISTER_FILE)[changelog.SOURCE_ID], status="cleared")
+    record = load_register(REGISTER_FILE)[changelog.SOURCE_ID]
     store = LocalRawStore(tmp_path / "raw" / changelog.SOURCE_ID)
     outcome = run_source(conn, store, record, PageAdapter(_page(*entries)), NOW)
     assert outcome == "live"

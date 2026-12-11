@@ -58,6 +58,9 @@ CLEARED_BY_0061 = {
     "ea-flood-zones",
     "defra-noise-round-4",
 }
+# Cleared by the founder on 11 Dec 2026 under register line DA-45 (decision 0070's licence
+# register): police.uk's changelog, under OGL v3, on the strength of the About page's licence line.
+CLEARED_BY_DA45 = {"police-uk-changelog"}
 # Cleared on condition (0070) once the agent recorded licenceEvidence from the publisher's page.
 CLEARED_ON_CONDITION_MET = {"indices-of-deprivation-2025"}
 CONDITIONAL_0070 = {
@@ -76,8 +79,6 @@ STILL_TO_DECIDE = {
 # (docs/references/data-sources.md and docs/reviews/2026-11-16-city-explorer-sources.md);
 # 0070 did not ask about them, so they stay open with no decision.
 OPEN_EXTRAS = {
-    # R6b (11 Dec 2026): the changelog's own record; its page carries no licence line.
-    "police-uk-changelog",
     "epc-register",
     "uk-house-price-index",
     "census-2021-tenure",
@@ -355,6 +356,7 @@ def test_source_register_sources_expected_set_matches() -> None:
         CLEARED_BY_0070
         | CLEARED_WITH_OSM
         | CLEARED_BY_0061
+        | CLEARED_BY_DA45
         | CLEARED_ON_CONDITION_MET
         | CONDITIONAL_0070
         | STILL_TO_DECIDE
@@ -367,19 +369,39 @@ def test_source_register_status_follows_decisions_0061_and_0070() -> None:
     records = _records()
     cleared = {i for i, r in records.items() if r["status"] == "cleared"}
     assert cleared == (
-        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061 | CLEARED_ON_CONDITION_MET
+        CLEARED_BY_0070
+        | CLEARED_WITH_OSM
+        | CLEARED_BY_0061
+        | CLEARED_BY_DA45
+        | CLEARED_ON_CONDITION_MET
     )
     assert not [i for i, r in records.items() if r["status"] == "blocked"]
 
 
 def test_source_register_cleared_records_cite_their_decision() -> None:
     records = _records()
-    for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_ON_CONDITION_MET:
+    for source_id in (
+        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_ON_CONDITION_MET | CLEARED_BY_DA45
+    ):
         assert records[source_id]["statusDecision"]["decision"] == "0070", source_id
     for source_id in CLEARED_BY_0061:
         assert records[source_id]["statusDecision"]["decision"] == "0061", source_id
+    for source_id in CLEARED_BY_DA45:
+        decision = records[source_id]["statusDecision"]
+        assert decision["register"] == "DA-45", source_id
+        assert (
+            records[source_id]["licenceEvidence"]["publisherUrl"] == "https://data.police.uk/about/"
+        )
+        assert (
+            "Open Government Licence v3.0"
+            in records[source_id]["licenceEvidence"]["quotedLicenceLine"]
+        )
     for source_id in (
-        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061 | CLEARED_ON_CONDITION_MET
+        CLEARED_BY_0070
+        | CLEARED_WITH_OSM
+        | CLEARED_BY_0061
+        | CLEARED_BY_DA45
+        | CLEARED_ON_CONDITION_MET
     ):
         assert records[source_id]["statusDecision"]["founderWords"].strip(), source_id
 
