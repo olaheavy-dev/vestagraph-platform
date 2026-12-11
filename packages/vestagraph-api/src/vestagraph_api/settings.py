@@ -9,9 +9,9 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Where Compose mounts secrets as files: infra passes secrets only this way, never in the
@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     # The area check answers 503 while off. Only the founder turns it on, together with the
     # Privacy notice that covers typed postcodes (decision 0014); the launch guard never does.
     area_check_open: bool = False
+    # Where the area answers come from: the synthetic fixture files, or the live editions in the
+    # database. Sample answers must never reach the public: see _sample_answers_stay_local.
+    area_data_source: Literal["sample", "database"] = "sample"
     # Report a problem (BE-50) answers 503 on both routes while off, or while the secret below is
     # unset. Only the founder turns it on, together with the Privacy notice sections that cover it.
     report_problem_open: bool = False
@@ -84,6 +87,24 @@ class Settings(BaseSettings):
     @classmethod
     def _empty_secret_is_unset(cls, value: object) -> object:
         return None if value == "" else value
+
+    @model_validator(mode="after")
+    def _sample_answers_stay_local(self) -> Self:
+        """Fail closed: an open area check on sample data needs APP_ENV set to local or test.
+
+        An unset APP_ENV counts as production here, although the field's default is "local".
+        """
+        explicit_env = "app_env" in self.model_fields_set
+        if (
+            self.area_check_open
+            and self.area_data_source == "sample"
+            and not (explicit_env and self.app_env in ("local", "test"))
+        ):
+            raise ValueError(
+                "AREA_CHECK_OPEN with AREA_DATA_SOURCE=sample needs APP_ENV to be set to "
+                "local or test; set AREA_DATA_SOURCE=database or keep the area check closed"
+            )
+        return self
 
     @field_validator("cors_origins")
     @classmethod

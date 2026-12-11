@@ -169,7 +169,7 @@ async def test_area_check_crash_with_postcode_in_message_logs_no_postcode(
         except KeyError as inner:
             raise RuntimeError("no record for postcode NB1 4XY") from inner
 
-    monkeypatch.setattr("vestagraph_api.area.postcode_result", explode)
+    monkeypatch.setattr("vestagraph_area_read.sample_store.postcode_result", explode)
     app = create_app(
         Settings(_env_file=None, app_env="test", area_check_open=True, log_json=log_json)
     )
