@@ -29,9 +29,11 @@ Assumptions (the points a contract test must keep watching):
 4. Every row under the header with an ONS code is kept as published (England first is applied
    later). A fully blank row, or a row with no ONS code and no money value (a footnote line), is
    skipped; a row with money but no ONS code fails rather than losing data.
-5. `publisher_date` is the date part of the attachment's `public_updated_at`. `fetch` learns it
-   and `tidy` runs on the same adapter object straight after (see `run_source`), so the adapter
-   remembers it; a `tidy` with no earlier `fetch` has no date and reports `None`.
+5. `publisher_date` comes only from the raw file: the `Cover` sheet has a line such as
+   `Published 25 March 2026`. It is matched strictly (`Published`, an optional colon, day,
+   English month name, four-digit year). If the sheet or the line is missing or is not a real
+   date, `publisher_date` is `None` (the tidy does not fail for it) and freshness counts from
+   the fetch.
 """
 
 import re
@@ -39,9 +41,11 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from python_calamine import CalamineError, CalamineWorkbook, WorksheetNotFound
+
 from vestagraph_pipeline.download import FetchNotFound, download_https
 from vestagraph_pipeline.govuk import current_attachment
-from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
+from vestagraph_pipeline.run import TidyError, TidyResult
 from vestagraph_pipeline.spreadsheet import read_sheet
 
 SOURCE_ID = "mhclg-council-tax"
@@ -85,7 +89,6 @@ def _page(start: int) -> str:
 class MhclgCouncilTaxAdapter:
     def __init__(self, today: date | None = None) -> None:
         self._today = today
-        self._publisher_date: date | None = None
 
     def fetch(self, dest: Path) -> None:
         """Download the newest published "Tables 1 to 9" file. Failures are `FetchError`."""
@@ -94,10 +97,6 @@ class MhclgCouncilTaxAdapter:
             found = current_attachment(_page(current + 1), title_pattern=_TITLE)
         except FetchNotFound:
             found = current_attachment(_page(current), title_pattern=_TITLE)
-        try:
-            self._publisher_date = date.fromisoformat(found.public_updated_at[:10])
-        except ValueError:
-            raise FetchError("the GOV.UK page has no usable update date") from None
         download_https(found.url, dest, max_bytes=_MAX_DOWNLOAD_BYTES, timeout=_TIMEOUT_SECONDS)
 
     def tidy(self, raw: Path) -> TidyResult:
@@ -105,7 +104,7 @@ class MhclgCouncilTaxAdapter:
         sheet = read_sheet(raw, SHEET, [theirs for theirs, _ in COLUMNS])
         rows = _rows(sheet.rows)
         columns = tuple(ours for _, ours in COLUMNS)
-        return TidyResult(columns=columns, rows=iter(rows), publisher_date=self._publisher_date)
+        return TidyResult(columns=columns, rows=iter(rows), publisher_date=_cover_date(raw))
 
 
 def _rows(
@@ -123,6 +122,42 @@ def _rows(
         money = [_money(cell, number, COLUMNS[_BAND_START + i][1]) for i, cell in enumerate(bands)]
         out.append((*cells[:_BAND_START], *money, *cells[_BAND_END:]))
     return out
+
+
+_MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+_PUBLISHED = re.compile(r"Published:? ([0-9]{1,2}) ([A-Z][a-z]+) ([0-9]{4})")
+
+
+def _cover_date(raw: Path) -> date | None:
+    """The date on the `Cover` sheet's "Published ..." line, or None (assumption 5)."""
+    try:
+        workbook = CalamineWorkbook.from_path(str(raw))
+        try:
+            cover = workbook.get_sheet_by_name("Cover")
+        finally:
+            workbook.close()
+        for row in cover.iter_rows():
+            for cell in row:
+                found = _PUBLISHED.fullmatch(cell.strip()) if isinstance(cell, str) else None
+                if found and found[2] in _MONTHS:
+                    day, year = int(found[1]), int(found[3])
+                    return date(year, _MONTHS.index(found[2]) + 1, day)
+    except WorksheetNotFound, CalamineError, OSError, ValueError:
+        return None
+    return None
 
 
 def _money(cell: str | None, row: int, column: str) -> str | None:

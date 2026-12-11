@@ -13,6 +13,7 @@ Worked by hand from `sample_rows()`:
 """
 
 import re
+import zipfile
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -145,11 +146,6 @@ def test_tidy_value_without_ons_code_fails(tmp_path: Path) -> None:
         tidied(make_ods(tmp_path / "raw.ods", rows))
 
 
-def test_tidy_without_fetch_publisher_date_is_none(tmp_path: Path) -> None:
-    adapter = source.MhclgCouncilTaxAdapter()
-    assert adapter.tidy(make_ods(tmp_path / "raw.ods")).publisher_date is None
-
-
 # -- fetch -----------------------------------------------------------------------------------
 
 
@@ -238,9 +234,56 @@ def test_fetch_current_missing_fails(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert recorder.downloads == []
 
 
-def test_fetch_then_tidy_publisher_date_is_the_attachment_date(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    adapter = run_fetch(monkeypatch, Recorder(missing=set()), date(2026, 12, 11), tmp_path)
-    result = adapter.tidy(make_ods(tmp_path / "raw.ods"))
-    assert result.publisher_date == date(2026, 3, 25)
+# -- publisher date from the workbook's Cover sheet --------------------------------------------
+
+
+def make_ods_with_cover(path: Path, cover: list[list[Cell]]) -> Path:
+    """The sample plus a `Cover` sheet (a second table is added to the one-sheet file)."""
+    make_ods(path)
+    cover_xml = "".join(
+        "<table:table-row>"
+        + "".join(
+            '<table:table-cell office:value-type="string">'
+            f"<text:p>{cell}</text:p></table:table-cell>"
+            for cell in row
+            if cell is not None
+        )
+        + "</table:table-row>"
+        for row in cover
+    )
+    table = f'<table:table table:name="Cover">{cover_xml}</table:table>'
+    with zipfile.ZipFile(path) as archive:
+        parts = {name: archive.read(name) for name in archive.namelist()}
+    content = (
+        parts["content.xml"]
+        .decode()
+        .replace("</office:spreadsheet>", table + "</office:spreadsheet>")
+    )
+    parts["content.xml"] = content.encode()
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("mimetype", parts.pop("mimetype"), zipfile.ZIP_STORED)
+        for name, data in parts.items():
+            archive.writestr(name, data, zipfile.ZIP_DEFLATED)
+    return path
+
+
+def test_tidy_publisher_date_from_cover_sheet(tmp_path: Path) -> None:
+    raw = make_ods_with_cover(
+        tmp_path / "raw.ods", [["Council Tax levels"], ["Published 25 March 2026"]]
+    )
+    assert source.MhclgCouncilTaxAdapter().tidy(raw).publisher_date == date(2026, 3, 25)
+
+
+@pytest.mark.parametrize(
+    "cover",
+    [
+        [["Council Tax levels"]],
+        [["Published sometime in March 2026"]],
+        [["Published 31 February 2026"]],
+    ],
+)
+def test_tidy_no_cover_date_is_none(tmp_path: Path, cover: list[list[Cell]]) -> None:
+    raw = make_ods_with_cover(tmp_path / "raw.ods", cover)
+    assert source.MhclgCouncilTaxAdapter().tidy(raw).publisher_date is None
+    # A workbook with no Cover sheet at all is also fine.
+    assert source.ADAPTER.tidy(make_ods(tmp_path / "plain.ods")).publisher_date is None
