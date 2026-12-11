@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vestagraph.invalid/schema/area-record-wording.schema.json",
+  "title": "Wording for real area records (reference/area-record-wording.json)",
+  "description": "The fixed words a real area record carries, one entry per record topic of postcode-area.schema.json (batch 3, R2). Until the founder's copy review changes them they equal the sample wording without the synthetic marker. Words only: no figure, no place name. Gap labels are keyed by gap status and hold only labels that name no place.",
+  "type": "object",
+  "required": ["topics"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "topics": {
+      "type": "object",
+      "description": "One entry per record topic; the keys must be exactly the topic list of postcode-area.schema.json.",
+      "required": [
+        "transport-stop",
+        "school",
+        "school-inspection",
+        "crime",
+        "sold-price",
+        "amenity",
+        "planning",
+        "deprivation-rank",
+        "transport-connectivity",
+        "green-space",
+        "air-quality",
+        "council-tax",
+        "affordability",
+        "flood-risk-postcode",
+        "school-demand",
+        "bus-departures",
+        "radon",
+        "broadband-coverage",
+        "council-rent"
+      ],
+      "propertyNames": {
+        "$ref": "postcode-area.schema.json#/$defs/postcodeAreaItem/properties/topic"
+      },
+      "additionalProperties": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "words": { "type": "string", "minLength": 1 },
+    "entry": {
+      "type": "object",
+      "required": ["coverage", "doesNotEstablish", "level"],
+      "additionalProperties": false,
+      "properties": {
+        "coverage": { "$ref": "#/$defs/words" },
+        "doesNotEstablish": { "$ref": "#/$defs/words" },
+        "level": {
+          "description": "The level without the per-place area name (a record adds that itself).",
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "$ref": "postcode-area.schema.json#/$defs/level/properties/kind"
+            },
+            "radiusMetres": {
+              "$ref": "postcode-area.schema.json#/$defs/level/properties/radiusMetres"
+            },
+            "sideMetres": {
+              "$ref": "postcode-area.schema.json#/$defs/level/properties/sideMetres"
+            }
+          }
+        },
+        "doesNotEstablishBySubtype": {
+          "description": "Where the sample wording differs by subtype (amenity places of worship only); a subtype not listed uses doesNotEstablish.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "area.schema.json#/$defs/areaItem/properties/subtype"
+          },
+          "additionalProperties": { "$ref": "#/$defs/words" }
+        },
+        "distanceMethod":{ "$ref": "#/$defs/words" },
+        "walkingMethod": { "$ref": "#/$defs/words" },
+        "unlocatedNote": {
+          "$ref": "#/$defs/words",
+          "description": "Crime only. DA-42 (#552): a draft for the founder's copy review, not approved wording."
+        },
+        "gapLabels": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": ["no-record-in-source", "not-covered", "source-failed"]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["label", "doesNotEstablish"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "$ref": "#/$defs/words" },
+              "doesNotEstablish": { "$ref": "#/$defs/words" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
