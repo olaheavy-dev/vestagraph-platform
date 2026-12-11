@@ -5,7 +5,7 @@ There is no ``float`` anywhere: a whole ``Fraction`` is written as an integer an
 number as an exact decimal string (for example ``"1.5"``).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any, Literal
@@ -14,7 +14,7 @@ from vestagraph_area.buses import buses_in_hour
 from vestagraph_area.distance import display_distance
 from vestagraph_area.glance import at_a_glance
 from vestagraph_area.hero_places import HERO_RING_METRES, nearby_places
-from vestagraph_area.priorities import priority_result
+from vestagraph_area.priorities import SEARCH_LIMIT_METRES, priority_result
 from vestagraph_area.records import (
     AreaRecord,
     InvalidAreaDataError,
@@ -62,6 +62,42 @@ def _distances(records: list[AreaRecord]) -> list[dict[str, Any]]:
         entry["display"] = display_distance(metres)
         found.append(entry)
     return found
+
+
+# Each place topic's search limit (FE-12), for the "none found within <distance>" gap (#490).
+PLACE_SEARCH_LIMITS: dict[str, Fraction] = {
+    "transport-stop": SEARCH_LIMIT_METRES,
+    "school": SEARCH_LIMIT_METRES,
+    "amenity": SEARCH_LIMIT_METRES,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class SearchDistance:
+    """How far a place topic searched before reporting nothing found (TOPIC-09)."""
+
+    record_id: str
+    metres: Fraction
+    display: str
+
+
+def search_distances(
+    records: Sequence[AreaRecord], limits: Mapping[str, Fraction]
+) -> list[SearchDistance]:
+    """For each ``no-record-in-source`` record of a topic in ``limits``, its search distance.
+
+    Other statuses get none: a recorded place has its own distance, and the gap labels of
+    ``source-failed`` and ``not-covered`` carry no distance (DA-20). Sorted by record id.
+    """
+    return [
+        SearchDistance(
+            record_id=record.id,
+            metres=limits[record.topic],
+            display=display_distance(limits[record.topic]),
+        )
+        for record in sorted(records, key=lambda r: r.id)
+        if record.status == "no-record-in-source" and record.topic in limits
+    ]
 
 
 def _buses(records: list[AreaRecord]) -> list[dict[str, Any]]:
