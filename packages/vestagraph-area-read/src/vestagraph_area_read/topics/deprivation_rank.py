@@ -67,10 +67,11 @@ def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
     if len(rows) != 1:
         raise InvalidAreaDataError("the edition holds the neighbourhood more than once")
     name, rank, decile, highest, ranked = rows[0]
-    if rank is None or decile is None:
-        return []
+    # The edition check first: a broken edition is not known, never "no record" (R6 final review).
     if not ranked or ranked != highest:
         raise InvalidAreaDataError("the edition's ranked rows are not ranked 1 to N")
+    if rank is None or decile is None:
+        return []
     value = {
         "decile": decile,
         "rank": rank,

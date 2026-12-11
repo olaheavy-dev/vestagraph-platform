@@ -201,3 +201,15 @@ def test_flood_risk_postcode_listed_with_every_count_empty_source_failed() -> No
     edition = Edition("ea-flood-risk-postcode", 1, None, FETCHED_ON, 1)
     rows = TopicRows("flood-risk-postcode", "ea-flood-risk-postcode", "covered", ((None,) * 12,))
     assert _one(rows, {"ea-flood-risk-postcode": edition})["status"] == "source-failed"
+
+
+def test_deprivation_rank_broken_edition_missing_rank_source_failed() -> None:
+    """The edition's ranked rows (3) do not match its highest rank (4), and this neighbourhood's
+    rank is missing: the edition is broken, so not known, never "no record in this source"."""
+    rows = TopicRows(
+        "deprivation-rank",
+        "indices-of-deprivation-2025",
+        "covered",
+        (("Northbridge Central 003", None, None, 4, 3),),
+    )
+    assert _one(rows, EDITIONS)["status"] == "source-failed"
