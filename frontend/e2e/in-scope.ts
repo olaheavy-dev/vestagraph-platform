@@ -1,15 +1,15 @@
 // The `@ui` scenarios of the web app shell (#86): the single list that selects them. Each scenario title in
 // docs/specs starts with its permanent ID, and playwright-bdd puts that title into the test title, so the
 // run's `grep` is built from these IDs. The specification files stay as they are; later slices extend
-// the lists. LAND-06 (the hero's nearest places) is built (board parity, Task 4).
+// the lists. LAND-04, LAND-06 and AREA-05 were withdrawn on 11 Dec 2026 (batch 3, B1); F1 builds their replacements.
 
 const ids = (code: string, from: number, to: number): string[] =>
     Array.from({ length: to - from + 1 }, (_, i) => `${code}-${String(from + i).padStart(2, "0")}`);
 
 /** Every scenario this slice must build. `in-scope.test.ts` checks each exists, is `@ui` and is not `@withdrawn`. */
 export const IN_SCOPE: readonly string[] = [
-    ...ids("LAND", 1, 5),
-    "LAND-06",
+    ...ids("LAND", 1, 3),
+    "LAND-05",
     ...ids("LAND", 7, 11),
     "LAND-21",
     "LAND-13",
@@ -29,7 +29,6 @@ export const IN_SCOPE: readonly string[] = [
     // Check an area, B1 (#153): the data path and the states of a check.
     "AREA-03",
     "AREA-04",
-    "AREA-05",
     "AREA-06",
     "AREA-08",
     "AREA-15",
@@ -127,9 +126,7 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-01",
     "LAND-02",
     "LAND-03",
-    "LAND-04",
     "LAND-05",
-    "LAND-06",
     "LAND-07",
     "LAND-11",
     "LAND-21",
@@ -152,7 +149,6 @@ export const IMPLEMENTED: readonly string[] = [
     ...ids("A11Y", 1, 9),
     "AREA-03",
     "AREA-04",
-    "AREA-05",
     "AREA-06",
     "AREA-08",
     "AREA-15",
