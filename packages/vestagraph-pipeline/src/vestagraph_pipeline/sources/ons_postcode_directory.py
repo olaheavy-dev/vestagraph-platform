@@ -27,6 +27,7 @@ from datetime import date
 from pathlib import Path
 from typing import IO, Any
 
+from vestagraph_pipeline.column_types import check_value
 from vestagraph_pipeline.download import download_https
 from vestagraph_pipeline.run import TidyError, TidyResult
 
@@ -137,9 +138,22 @@ def _rows(raw: Path) -> Iterator[tuple[str | None, ...]]:
                     kept = {"pcds", "ctry"}
                     yield tuple(_cell(record[c]) if c in kept else None for c in COLUMNS)
                 else:
-                    yield tuple(_cell(record[c]) for c in COLUMNS)
+                    cells = tuple(_cell(record[c]) for c in COLUMNS)
+                    _check_integers(cells, reader.line_num)
+                    yield cells
     except csv.Error, zipfile.BadZipFile, UnicodeDecodeError:
         raise TidyError("the file is not a readable directory file") from None
+
+
+def _check_integers(cells: tuple[str | None, ...], line: int) -> None:
+    """A grid value that is not a whole number fails here, naming the column and never the value.
+
+    The database would refuse it too, but only as an unnamed `load-error` after the whole file.
+    """
+    for name in COLUMN_TYPES:
+        cell = cells[COLUMNS.index(name)]
+        if cell is not None and not check_value("integer", cell):
+            raise TidyError(f"line {line}, column {name}: not a whole number")
 
 
 def _cell(value: str | None) -> str | None:

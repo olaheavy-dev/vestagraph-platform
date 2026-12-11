@@ -40,8 +40,9 @@ Assumptions (the points a nightly contract test must keep watching):
    be negative. No empty cell was seen in the file, but an empty cell is kept as `None`.
 
 Tidy keeps each fact as published (rule 2): it never rounds, ranks or fills in a value, and an
-empty cell is `None`, never zero (rule 7). Values stay text; the edition loader stores text and
-the register's Table Schema holds the type checks.
+empty cell is `None`, never zero (rule 7). Tidy returns the published text; the edition loader
+stores ranks, deciles and populations as `integer` and scores as `numeric` (`COLUMN_TYPES`), and the
+register's Table Schema holds the range checks.
 """
 
 import csv

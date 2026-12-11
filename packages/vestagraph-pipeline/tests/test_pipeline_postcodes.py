@@ -308,6 +308,17 @@ def test_onspd_tidy_missing_column_tidy_error_without_value(tmp_path: Path) -> N
     assert "NB1" not in str(caught.value)
 
 
+def test_onspd_tidy_bad_grid_value_names_line_and_column_not_value(tmp_path: Path) -> None:
+    bad = tmp_path / "bad.csv"
+    bad.write_text(
+        "pcds,dointr,doterm,oseast1m,osnrth1m,osgrdind,ctry,oslaua,lsoa01,lsoa11,lsoa21,pfa\n"
+        "NB1 4XY,198001,,400000,30O000,1,E92000001,E06999001,E01999001,E01999011,E01999021,E2\n"
+    )
+    with pytest.raises(TidyError) as caught:
+        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(bad).rows)
+    assert str(caught.value) == "line 2, column osnrth1m: not a whole number"
+
+
 def _zip(path: Path, members: dict[str, bytes]) -> Path:
     with zipfile.ZipFile(path, "w") as archive:
         for name, data in members.items():

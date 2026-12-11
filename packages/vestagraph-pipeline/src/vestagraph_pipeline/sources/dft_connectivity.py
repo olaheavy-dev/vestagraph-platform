@@ -42,10 +42,11 @@ Assumptions (the points a contract test must keep watching):
    `FetchError` (fail closed).
 
 1. A score cell is a decimal number (an exponent such as `1e-05`, which calamine writes for a
-   very small float, is accepted and kept as text). The text is kept as calamine gives it (no
-   rounding, no padding), so `99.03` stays "99.03" and a whole number `100.0` is "100" (rule 2:
-   nothing is calculated here). A blank cell is `None`, never zero (rule 7). Anything else
-   fails the tidy, naming only the sheet, row and column.
+   very small float, is accepted). Tidy keeps the text as calamine gives it (no rounding, no
+   padding), so `99.03` stays "99.03" and a whole number `100.0` is "100" (rule 2: nothing is
+   calculated here); the database stores it as the exact `numeric` value (`1e-05` is read back
+   as `0.00001`). A blank cell is `None`, never zero (rule 7). Anything else fails the tidy,
+   naming only the sheet, row and column.
 2. Every row with an LSOA code is kept as published (England first is applied later). A fully
    blank row is skipped; a row with scores but no code fails (no silent loss).
 3. Column names are the snake case of the publisher's headers: letters and digits lower-cased,

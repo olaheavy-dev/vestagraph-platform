@@ -18,6 +18,7 @@ key; `test_pipeline_raw_store_r2_contract.py`).
 from pathlib import Path
 
 import pytest
+from vestagraph_pipeline.column_types import check_value
 from vestagraph_pipeline.run import Adapter
 from vestagraph_pipeline.sources import (
     dft_connectivity,
@@ -57,6 +58,12 @@ def _fetch_and_tidy(adapter: Adapter, tmp_path: Path) -> tuple[int, int]:
         assert len(row) == len(tidied.columns), (
             f"row {rows + 1}: {len(row)} cells, {len(tidied.columns)} columns"
         )
+        for name, kind in tidied.column_types.items():
+            value = row[tidied.columns.index(name)]
+            # The database would refuse it as an unnamed load error; name the place, not the value.
+            assert value is None or check_value(kind, value), (
+                f"row {rows + 1}, column {name}: does not fit {kind}"
+            )
         rows += 1
     return len(tidied.columns), rows
 
