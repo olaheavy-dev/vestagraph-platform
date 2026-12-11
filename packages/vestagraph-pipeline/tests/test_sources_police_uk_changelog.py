@@ -86,6 +86,16 @@ def test_changelog_no_entry_for_month_empty_set_recorded(tmp_path: Path) -> None
         entry_page("Force A Police: Crime data refresh for May 2026.<li>x</li>"),
         # No page at all.
         "",
+        # C1: entries move out of list items, so every month looks empty (a fail-open edition).
+        PAGE.replace("<li>", "<p>").replace("</li>", "</p>"),
+        PAGE.replace("<li>", "<div>").replace("</li>", "</div>"),
+        # Text under the newest heading that is not a list item.
+        PAGE.replace(
+            '<h2 id="october-2026">October 2026</h2>',
+            '<h2 id="october-2026">October 2026</h2><p>Crime data for Force A Police is late.</p>',
+        ),
+        # Headings but no entry anywhere.
+        '<h2 id="known-issues">Known Issues</h2><h2>October 2026</h2><h2>September 2026</h2>',
     ],
     ids=[
         "headings-not-h2",
@@ -96,6 +106,10 @@ def test_changelog_no_entry_for_month_empty_set_recorded(tmp_path: Path) -> None
         "entry-other-data",
         "nested-entry",
         "empty-page",
+        "entries-in-p",
+        "entries-in-div",
+        "stray-text-under-newest-month",
+        "no-entry-in-any-month",
     ],
 )
 def test_changelog_layout_change_fails_closed(tmp_path: Path, page: str) -> None:
@@ -222,3 +236,10 @@ def test_changelog_fetch_failure_fails_closed(
     with pytest.raises(FetchError):
         source.ADAPTER.fetch(dest)
     assert not dest.exists()
+
+
+def test_changelog_forces_list_now_holding_btp_fails_closed(tmp_path: Path) -> None:
+    """If police.uk adds the transport police to its list, the hand-written `btp` is reviewed."""
+    forces = json.dumps([{"id": "transport", "name": "British Transport Police"}])
+    with pytest.raises(TidyError):
+        tidy_rows(raw_file(tmp_path, PAGE, forces))

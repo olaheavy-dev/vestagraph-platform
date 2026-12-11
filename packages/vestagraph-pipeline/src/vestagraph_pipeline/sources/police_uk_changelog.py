@@ -28,7 +28,9 @@ differ, each seen on the page on 11 Dec 2026: "Humberside Constabulary" (the lis
 `btp` of the crime archive's file names (a postcode never touches it, so its row only keeps the
 list true to the page).
 
-Only the newest month heading is read. Everything else fails closed (`TidyError`): a heading that
+Only the newest month heading is read. The "Known Issues" list at the top is not read: DA-41 is
+about the latest month, and the archive rule already catches a force with no street file (Greater
+Manchester, which that list names). Everything else fails closed (`TidyError`): a heading that
 is not "Known Issues" or "<Month> <year>", months not in newest-first order, an entry with no
 force name or an unknown one, an entry that is not about crime, stop and search or outcomes, a
 list with no month heading, a forces list of the wrong shape. No list is then produced and crime
@@ -43,6 +45,7 @@ them and reads crime as "Not known right now" if they differ.
 import json
 import re
 from collections.abc import Iterator
+from dataclasses import dataclass, field
 from datetime import date
 from html.parser import HTMLParser
 from itertools import pairwise
@@ -79,7 +82,13 @@ _ABOUT_CRIME = re.compile(r"\bcrime\b", re.IGNORECASE)
 _NOT_CRIME = re.compile(r"stop and search|stop & search|outcome", re.IGNORECASE)
 _VERB = re.compile(r"not provided|unable to be provided|refresh", re.IGNORECASE)
 
-_Section = tuple[str, list[str]]  # (heading text, entry texts)
+
+@dataclass
+class _Section:
+    heading: str
+    entries: list[str] = field(default_factory=list)
+    # Text under the heading that is not in a list item: the entries have moved elsewhere.
+    stray: bool = False
 
 
 class _Page(HTMLParser):
@@ -103,14 +112,16 @@ class _Page(HTMLParser):
             return
         text = " ".join("".join(self._text).split())
         if tag == "h2":
-            self.sections.append((text, []))
+            self.sections.append(_Section(text))
         elif self.sections:  # a list before the first heading is the page's menu
-            self.sections[-1][1].append(text)
+            self.sections[-1].entries.append(text)
         self._in = None
 
     def handle_data(self, data: str) -> None:
         if self._in is not None:
             self._text.append(data)
+        elif self.sections and data.strip():
+            self.sections[-1].stray = True
 
 
 def _normal(name: str) -> str:
@@ -137,7 +148,11 @@ def _force_ids(forces_json: object) -> dict[str, str]:
     for alias, name in _ALIASES.items():
         if name in by_name:  # if the list renames the force, the page's old name is unknown
             by_name[alias] = by_name[name]
-    return {**by_name, **_EXTRA_FORCES}
+    for name, force_id in _EXTRA_FORCES.items():
+        if name in by_name:  # the list now holds it: a person must review the hand-written id
+            raise TidyError("the forces list now holds a name this adapter writes by hand")
+        by_name[name] = force_id
+    return by_name
 
 
 def _month(heading: str) -> tuple[int, int]:
@@ -149,15 +164,20 @@ def _month(heading: str) -> tuple[int, int]:
 
 def _newest(sections: list[_Section]) -> tuple[tuple[int, int], list[str]]:
     """The newest month and its entries; every month heading must be in newest-first order."""
-    months = [
-        (_month(heading), entries) for heading, entries in sections if heading != "Known Issues"
-    ]
+    months = [(_month(s.heading), s) for s in sections if s.heading != "Known Issues"]
     if not months:
         raise TidyError("the changelog has no month heading")
     keys = [month for month, _ in months]
     if any(older >= newer for newer, older in pairwise(keys)):
         raise TidyError("the changelog's months are not newest first")
-    return months[0]
+    # If no month has any entry, or the newest has text outside list items, the entries have
+    # moved: a layout change, never an empty list (the real page has entries in about 160 months).
+    if not any(section.entries for _, section in months):
+        raise TidyError("the changelog's months hold no entries")
+    newest_key, newest = months[0]
+    if newest.stray:
+        raise TidyError("the newest month holds text outside its list")
+    return newest_key, newest.entries
 
 
 def _crime_forces(entries: list[str], ids: dict[str, str]) -> set[str]:

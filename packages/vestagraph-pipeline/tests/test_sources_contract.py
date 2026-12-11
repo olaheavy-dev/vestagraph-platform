@@ -15,6 +15,7 @@ postcode directory is in the big set: its adapter finds the newest edition from 
 Geography Portal's listing, so this also notices a change to that listing (#537).
 """
 
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -86,6 +87,13 @@ def test_contract_small_police_changelog_tidies(tmp_path: Path) -> None:
     columns, _ = _fetch_and_tidy(police_uk_changelog.ADAPTER, tmp_path)
 
     assert columns == len(police_uk_changelog.COLUMNS)
+
+    # A page that stops updating, or a newest heading that is misread, would turn crime dark
+    # through the month mismatch: the newest month must be within about 3 months of today.
+    raw = tmp_path / "raw"
+    published = police_uk_changelog.ADAPTER.tidy(raw).publisher_date
+    assert published is not None
+    assert (date.today() - published).days < 120
 
 
 @pytest.mark.parametrize("source", sorted(BIG))
