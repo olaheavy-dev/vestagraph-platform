@@ -1,7 +1,7 @@
 """Crime counts by category and the unlocated-crime note (design "Calculations" item 2; DA-42).
 
 The fixed order is the order of the published categories in ``crimeValue.counts.category`` of
-``postcode-area.schema.json`` (police.uk's crime categories, https://data.police.uk/api/
+``area.schema.json`` (police.uk's crime categories, https://data.police.uk/api/
 crime-categories, without its "all-crime" total). The counts and shares below are worked by hand.
 """
 
@@ -17,6 +17,7 @@ from vestagraph_area.crime import (
     unlocated_share,
 )
 from vestagraph_area.grid import GridPoint
+from vestagraph_area.records import InvalidAreaDataError
 
 HERE = GridPoint(530_000, 180_000)
 
@@ -63,14 +64,15 @@ def test_crime_counts_empty_input_empty_list() -> None:
     assert crime_counts([]) == []
 
 
-def test_crime_counts_unknown_category_raises_value_error() -> None:
-    """A category outside the published list is refused, never guessed into "other-crime"."""
-    with pytest.raises(ValueError, match="not a published crime category"):
+def test_crime_counts_unknown_category_raises_invalid_area_data_error() -> None:
+    """A category outside the published list is refused as an area data error (as buses.py
+    refuses bad data), never guessed into "other-crime"."""
+    with pytest.raises(InvalidAreaDataError, match="not a published crime category"):
         crime_counts([_crime("all-crime")])
 
 
 def test_crime_categories_match_schema_order() -> None:
-    """The 14 categories, in the schema's order (postcode-area.schema.json, crimeValue)."""
+    """The 14 categories, in the schema's order (area.schema.json, crimeValue)."""
     assert CRIME_CATEGORIES == (
         "anti-social-behaviour",
         "bicycle-theft",

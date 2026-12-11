@@ -12,9 +12,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from vestagraph_area.grid import GridPoint
+from vestagraph_area.records import InvalidAreaDataError
 
 # police.uk's published categories (https://data.police.uk/api/crime-categories) without its
-# "all-crime" total, in the order of crimeValue.counts.category in postcode-area.schema.json.
+# "all-crime" total, in the order of crimeValue.counts.category in area.schema.json.
 CRIME_CATEGORIES: tuple[str, ...] = (
     "anti-social-behaviour",
     "bicycle-theft",
@@ -58,7 +59,7 @@ def crime_counts(crimes: Sequence[CrimePoint]) -> list[CategoryCount]:
     unknown = sorted(set(counted) - set(CRIME_CATEGORIES))
     if unknown:
         message = f"not a published crime category: {', '.join(unknown)}"
-        raise ValueError(message)
+        raise InvalidAreaDataError(message)
     return [
         CategoryCount(category=category, count=counted[category])
         for category in CRIME_CATEGORIES

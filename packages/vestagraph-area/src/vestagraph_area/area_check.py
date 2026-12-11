@@ -14,7 +14,7 @@ from vestagraph_area.buses import buses_in_hour
 from vestagraph_area.distance import display_distance
 from vestagraph_area.glance import at_a_glance
 from vestagraph_area.hero_places import HERO_RING_METRES, nearby_places
-from vestagraph_area.priorities import SEARCH_LIMIT_METRES, priority_result
+from vestagraph_area.priorities import priority_result
 from vestagraph_area.records import (
     AreaRecord,
     InvalidAreaDataError,
@@ -62,14 +62,6 @@ def _distances(records: list[AreaRecord]) -> list[dict[str, Any]]:
         entry["display"] = display_distance(metres)
         found.append(entry)
     return found
-
-
-# Each place topic's search limit (FE-12), for the "none found within <distance>" gap (#490).
-PLACE_SEARCH_LIMITS: dict[str, Fraction] = {
-    "transport-stop": SEARCH_LIMIT_METRES,
-    "school": SEARCH_LIMIT_METRES,
-    "amenity": SEARCH_LIMIT_METRES,
-}
 
 
 @dataclass(frozen=True, slots=True)

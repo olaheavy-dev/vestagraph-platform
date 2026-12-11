@@ -8,7 +8,8 @@ there, 1 mile = 1,609.344 m exactly, halves away from zero). Expected values are
 from fractions import Fraction
 
 from area_support import make_record
-from vestagraph_area.area_check import PLACE_SEARCH_LIMITS, SearchDistance, search_distances
+from vestagraph_area.area_check import SearchDistance, search_distances
+from vestagraph_area.priorities import PLACE_SEARCH_LIMITS
 
 FIVE_KM = {"amenity": Fraction(5000)}
 
