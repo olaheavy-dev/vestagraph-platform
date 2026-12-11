@@ -26,7 +26,7 @@ Feature: At a glance (the first thing on an area result)
     each count opens its items; a count of zero has nothing to list -> GLANCE-07, GLANCE-10
     check in person, a fixed reviewed list -> GLANCE-08
     narrow phone layout and tap targets -> GLANCE-09
-    unknown postcode, never shown as empty topics -> AREA-57 (14-check-an-area.feature; AREA-05 withdrawn 11 Dec 2026)
+    unknown postcode, never shown as empty topics -> AREA-57 (14-check-an-area.feature; AREA-05 is replaced by AREA-57 when F1 changes the card)
 
   # fixture: packages/fixtures/generated/area-result.json (NB1 4XY)
   Scenario: GLANCE-01 every counted topic of the normal sample postcode is found

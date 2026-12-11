@@ -47,8 +47,9 @@ Feature: Landing
     When the user checks a complete postcode
     Then Check an area opens with the postcode after "#postcode=", and the query string holds no postcode
 
-  @ui @withdrawn
+  @ui
   # Changed 14 Nov 2026 (FE-37): the link reads "Try a sample".
+  # Replaced by LAND-29 (11 Dec 2026; decision 0070, founder 8 Dec 2026, "Remove; illustration instead (Recommended)"). Stays active and tested until F4 removes "Try a sample"; F4 then marks it @withdrawn and removes it from frontend/e2e/in-scope.ts.
   Scenario: LAND-04 the sample link opens the sample area
     Given the user is on the landing page
     When the user chooses "Try a sample"
@@ -63,8 +64,8 @@ Feature: Landing
 
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY, the hero's nearest places)
   # Changed 1 Dec 2026: the card shows the nearest place of each Nearby kind (FE-95), not the four nearest places.
-  # Withdrawn 11 Dec 2026 (decision 0070; founder 8 Dec 2026, "Remove; illustration instead (Recommended)"): the hero's example result with its "Sample area" label goes, replaced by LAND-29's figure-free illustration. Kept unedited for its ID; remove "LAND-06" from the e2e lists when F1 builds the change.
-  @ui @withdrawn
+  # Replaced by LAND-29 (11 Dec 2026; decision 0070, founder 8 Dec 2026). Stays active and tested until F4 replaces the hero's example result; F4 then marks it @withdrawn and removes it from frontend/e2e/in-scope.ts.
+  @ui
   Scenario: LAND-06 the hero's places come from the sample data
     Given the user is not signed in
     When the user opens the landing page

@@ -39,7 +39,7 @@ Feature: Check an area
     an outbound link says where it goes and whether it carries the postcode (FE-11) -> AREA-18
     loading -> AREA-06
     invalid format -> AREA-04
-    postcode not found (it may be too new for our list; AREA-05 withdrawn 11 Dec 2026), never shown as empty topics -> AREA-57
+    postcode not found (it may be too new for our list; AREA-05, replaced by AREA-57 when F1 changes the card), never shown as empty topics -> AREA-57
     a retired postcode, a Crown dependency, a postcode with no location, the real place header -> AREA-54 to AREA-56, AREA-58 (proposed wording, copy review)
     our stored copy of a source is missing or failed, not shown as a clean result -> AREA-07, AREA-14
     the visitor's own request to us failed, a different state with Try again -> AREA-19
@@ -90,8 +90,8 @@ Feature: Check an area
     Then an inline message under the "Postcode" field explains the format, and no search is made
 
   # fixture: packages/fixtures/data/postcode-area.json (NB9 9ZZ, the unknown postcode)
-  # Withdrawn 11 Dec 2026 (real-data design, founder 8 Dec 2026: "Say it may be too new (Recommended)"): a postcode we don't hold may only be too new for our list, so the card says that. Replaced by AREA-57; kept unedited for its ID. Remove "AREA-05" from the e2e lists when F1 builds AREA-57.
-  @ui @withdrawn
+  # Replaced by AREA-57 (11 Dec 2026; real-data design, founder 8 Dec 2026: "Say it may be too new (Recommended)"). Stays active and tested until F1 changes the card; F1 then marks it @withdrawn and removes it from frontend/e2e/in-scope.ts.
+  @ui
   Scenario: AREA-05 an unknown postcode shows only that it wasn't found
     Given the user is on Check an area
     When the user checks a well-formed postcode that the sample data doesn't know

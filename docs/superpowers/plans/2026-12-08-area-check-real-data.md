@@ -51,7 +51,7 @@
 
 **Specifications in the same pull request:** AREA-05 rewritten to the new wording (a changed meaning gets a new scenario id and the old one `@withdrawn`, `docs/specs/README.md` rule 2); new scenarios for the retired, crown dependency and no-location cards and the place header; the landing scenarios that name "Try a sample" withdrawn or replaced.
 
-**As drawn (11 Dec 2026):** the boards are canvas version 462 (version id 1797019275-d428), section "Pilot 11 · Batch 3: real data states" on page `pilot`, approved by the founder ("Approve the boards (Recommended)"). Scenarios: retired AREA-54, Crown dependency AREA-55, no location AREA-56, too new AREA-57 (AREA-05 withdrawn), place header AREA-58 (AREA-48 kept for the sample's desktop link; the fixture's council name is "Northbridge (synthetic)", so the link reads that, not AREA-48's "(sample)"), landing LAND-29 (LAND-04 and LAND-06 withdrawn). The words are proposed for the copy review ("in" or "on" the Isle of Man is a point for it). The sample Schools card (LAND-09) is replaced figure-free with F4 (FE-108); LAND-07 and LAND-11 describe the old hero card and F1 revisits them. B1 took AREA-05, LAND-04 and LAND-06 off `frontend/e2e/in-scope.ts` (the test refuses withdrawn ids); F1 adds the new ids.
+**As drawn (11 Dec 2026):** the boards are canvas version 462 (version id 1797019275-d428), section "Pilot 11 · Batch 3: real data states" on page `pilot`, approved by the founder ("Approve the boards (Recommended)"). Scenarios: retired AREA-54, Crown dependency AREA-55, no location AREA-56, too new AREA-57 (AREA-05 replaced; F1 withdraws it), place header AREA-58 (AREA-48 kept for the sample's desktop link; the fixture's council name is "Northbridge (synthetic)", so the link reads that, not AREA-48's "(sample)"), landing LAND-29 (LAND-04 and LAND-06 replaced; F4 withdraws them). The words are proposed for the copy review ("in" or "on" the Isle of Man is a point for it). The sample Schools card (LAND-09) is replaced figure-free with F4 (FE-108); LAND-07 and LAND-11 describe the old hero card and F1 revisits them. The old scenarios stay active and in `frontend/e2e/in-scope.ts` until F1 (AREA-05) and F4 (LAND-04, LAND-06) change the screens; F1 adds the new ids.
 
 **Acceptance:** the founder has reviewed all six boards and the scenario wording; the canvas version is recorded in the status file. **Merge:** agent (documentation), after the founder's review; the words go to the copy review.
 
@@ -224,6 +224,8 @@ New `Found` fields are optional in this task and filled on the sample path as th
 ### F1: Read the new answer states and fields (batch 3, after B1 and R1; agent merge)
 **Files:** `frontend/src/lib/area/check.ts` (`retired`, `noLocation`, `notCovered` with `crown-dependency`, the 422 mapped to AREA-04's inline message, the `postcode-lookup-unavailable` 503 mapped to AREA-28, other failures AREA-19), `types.ts`, the cards from B1, the result header (postcode and council's name, AREA-48), the gap rows (search distance from `result.searchDistances`, TOPIC-09), the housing affordability rent line (`result.councilRent`, TOPIC-33, TOPIC-34), the border notice (`result.crossesBorder`, AREA-32, AREA-35); AREA-05's new card. Gherkin as written in B1; TOPIC-09, TOPIC-33, TOPIC-34, AREA-28, AREA-32 and AREA-35 switched on.
 
+**Withdraw:** withdraw AREA-05 (F1) / LAND-04 and LAND-06 (F4) in the same pull request, and remove them from `frontend/e2e/in-scope.ts`.
+
 **Acceptance:** each card matches its board; a retired postcode never reads "We couldn't find that postcode"; the search distance, rent line and border notice are quoted from the answer, never computed in the page; no record id is written to device storage or a link.
 
 **Tests:** Vitest `check.test.ts`: `retired answer maps to retired card`, `noLocation answer maps to no-location card`, `crown-dependency maps to not-yet-covered`, `422 maps to the inline format message`, `lookup-unavailable 503 maps to AREA-28`, `other 503 maps to could not load`; a storage test `no record id written to storage or share link`; Playwright with API mocks, one per card, each checking **focus moves to the card's heading** and **axe passes at 390 and 1440 px**.
@@ -242,6 +244,8 @@ New `Found` fields are optional in this task and filled on the sample path as th
 
 ### F4: Sample data off the public pages (last batch, after B1; agent merge; founder copy review)
 **Files:** `frontend/src/lib/area/check.ts` (sample answers removed), `samples.ts`, `sample-answers.ts`, the landing's "Try a sample" and example replaced by B1's figure-free illustration (founder, question 5), Playwright tests moved to API mocks.
+
+**Withdraw:** withdraw AREA-05 (F1) / LAND-04 and LAND-06 (F4) in the same pull request, and remove them from `frontend/e2e/in-scope.ts`.
 
 **Acceptance:** no public page shows synthetic data (0070); the landing matches its board; the end-to-end tests pass using mocks.
 
