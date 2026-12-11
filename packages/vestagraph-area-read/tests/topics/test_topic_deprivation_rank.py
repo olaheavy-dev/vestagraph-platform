@@ -35,9 +35,9 @@ def test_deprivation_rank_columns_are_the_adapters() -> None:
 
 
 def test_deprivation_rank_rows_found_recorded(conn: Conn, tmp_path: Path) -> None:
-    """ofAreas is the edition's row count as the pipeline recorded it: 3 rows were loaded, so 3
-    (the real File 7 has one row per 2021 LSOA in England, 33,755). The file carries no date, so
-    the source date is the day the pipeline fetched the edition."""
+    """ofAreas is the number of ranked rows: 2 of the 3 rows carry a rank (1 and 2), and the
+    highest rank is 2, so 2 (the real File 7 ranks all 33,755 2021 LSOAs). The file carries no
+    date, so the source date is the day the pipeline fetched the edition."""
     edition = _load(conn, tmp_path)
     assert edition.publisher_date is None
     records, counter = check_topic(conn, topic, place(lsoa21="E01999021"))
@@ -51,7 +51,7 @@ def test_deprivation_rank_rows_found_recorded(conn: Conn, tmp_path: Path) -> Non
             "level": {"kind": "neighbourhood", "areaName": "Northbridge Central 003"},
             "coverage": "England",
             "doesNotEstablish": records[0]["doesNotEstablish"],
-            "value": {"decile": 3, "rank": 2, "ofAreas": 3, "edition": "2025", "domain": "overall"},
+            "value": {"decile": 3, "rank": 2, "ofAreas": 2, "edition": "2025", "domain": "overall"},
             "sourceId": SOURCE,
             "sourceRecordId": "E01999021",
             "source": source_block(SOURCE, edition.fetched_on.isoformat()),

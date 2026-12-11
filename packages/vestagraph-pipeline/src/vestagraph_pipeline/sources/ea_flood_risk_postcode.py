@@ -82,6 +82,9 @@ COUNT_COLUMNS: tuple[str, ...] = tuple(ours for _, ours in COLUMNS[1:])
 # `integer`; the postcode stays text.
 COLUMN_TYPES = dict.fromkeys(COUNT_COLUMNS, "integer")
 
+# Indexes made with every edition (R6 review I2): the read path looks a postcode up.
+INDEX_COLUMNS: tuple[str, ...] = ("postcode",)
+
 _WHOLE_NUMBER = re.compile(r"[0-9]+")
 
 # What a damaged or truncated ZIP member raises while it is read, and, when it is opened, what an
@@ -104,6 +107,7 @@ class EaFloodRiskPostcodeAdapter:
             rows=self._rows(raw, positions),
             publisher_date=None,
             column_types=COLUMN_TYPES,
+            index_columns=INDEX_COLUMNS,
         )
 
     # -- internals ---------------------------------------------------------------------------

@@ -315,9 +315,62 @@ def test_crime_note_never_changes_the_count(loaded: Conn, tmp_path: Path) -> Non
 
 
 def test_crime_record_validates_against_schema(loaded: Conn, tmp_path: Path) -> None:
-    """`check_topic` validates each record; one of each status here."""
+    """`check_topic` validates each record; one of each status here: recorded, source-failed (no
+    changelog list), not-covered (Scotland), and no-record-in-source (a place with no crime within
+    the mile: (20000, 0) is 20 km from every crime loaded)."""
     _load(loaded, tmp_path, _three_crimes(loaded))
-    contexts = (CONTEXT, TopicContext(police_force_areas=FORCES))
-    for context in contexts:
-        records, _ = check_topic(loaded, topic, HERE, context)
-        assert len(records) == 1
+    far = place(postcode="NC1 1AA", point=_at(20_000, 0), police_force="E23999101")
+    cases = [
+        (HERE, CONTEXT, "recorded"),
+        (HERE, TopicContext(police_force_areas=FORCES), "source-failed"),
+        (place(postcode="NC1 1AA", point=P, country="S92000003"), CONTEXT, "not-covered"),
+        (far, CONTEXT, "no-record-in-source"),
+    ]
+    for where, context, status in cases:
+        records, _ = check_topic(loaded, topic, where, context)
+        assert [r["status"] for r in records] == [status]
+
+
+def test_crime_unmapped_neighbouring_force_source_failed(loaded: Conn, tmp_path: Path) -> None:
+    """A live Scottish postcode at (1137, 1138), inside the mile (2,587,813 < 2,589,988.110336),
+    is in police force area S23000009, which police.uk publishes no street files for and the
+    mapping does not hold: the count would leave Scotland out, so not known, counted."""
+    _load(loaded, tmp_path, _three_crimes(loaded))
+    scottish = list(_postcode("NC1 1AD", _at(1137, 1138), "S23000009"))
+    scottish[6] = "S92000003"
+    add_postcodes(loaded, [tuple(scottish)])
+    records, counter = check_topic(loaded, topic, HERE, CONTEXT)
+    assert [r["status"] for r in records] == ["source-failed"]
+    assert counter.counts == [(SOURCE, "unknown-code")]
+
+
+def test_crime_btp_rows_not_counted(loaded: Conn, tmp_path: Path) -> None:
+    """DA-44 (founder, 11 Dec 2026, "Always leave BTP out (Recommended)"): British Transport
+    Police (`btp` in the archive's file names) has no police force area, so a missing BTP month
+    cannot be detected. Its rows are never counted, never in the forces' shares and never a
+    touched force: the same three crimes with BTP rows next to P (one located at (50, 50), one
+    without a location) give exactly the answer the three alone give."""
+    with_btp = [
+        *_three_crimes(loaded),
+        _crime(loaded, "btp", "Theft from the person", _at(50, 50)),
+        _crime(loaded, "btp", "Robbery", None),
+    ]
+    _load(loaded, tmp_path, with_btp)
+    records, counter = check_topic(loaded, topic, HERE, CONTEXT)
+    (record,) = records
+    assert record["status"] == "recorded"
+    # The answer the three crimes alone give (test_crime_rows_found_recorded).
+    assert record["value"]["counts"] == [
+        {"category": "burglary", "count": 2},
+        {"category": "drugs", "count": 1},
+    ]
+    assert record["value"]["forces"] == [
+        {
+            "force": "force-a",
+            "crimesWithLocation": 3,
+            "crimesWithoutLocation": 0,
+            "showsUnlocatedNote": False,
+        }
+    ]
+    assert "note" not in record
+    assert counter.counts == []

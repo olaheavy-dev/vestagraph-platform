@@ -81,5 +81,7 @@ def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
                 {"category": category, "propertyType": property_type, "properties": properties}
             )
     if not counts:
-        return []
+        # A listed postcode is in an area at risk, so a row with no usable count is a broken
+        # input: not known, never "not listed" (R6 review M4).
+        raise InvalidAreaDataError("a listed postcode has no published count")
     return [Entry(value={"source": FLOOD_SOURCE, "counts": counts})]

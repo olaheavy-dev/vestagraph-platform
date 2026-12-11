@@ -34,6 +34,15 @@ from vestagraph_area_read.topics import (
 from vestagraph_pipeline.raw_store import LocalRawStore
 from vestagraph_pipeline.register import FieldSpec, load_register
 from vestagraph_pipeline.run import TidyResult, run_source
+from vestagraph_pipeline.sources import (
+    dft_connectivity,
+    ea_flood_risk_postcode,
+    iod_2025,
+    mhclg_council_tax,
+    ons_affordability,
+    ons_private_rents,
+    police_uk_crime,
+)
 
 Conn = psycopg.Connection[Any]
 REFERENCE = Path(__file__).resolve().parents[2] / "fixtures" / "reference"
@@ -45,6 +54,16 @@ REGISTER = read_register(REGISTER_FILE)
 WORDING = read_wording(REFERENCE / "area-record-wording.json")
 
 _runs = itertools.count(1)
+# The indexes each adapter declares for its edition tables (what the read queries need).
+INDEXES: dict[str, tuple[str, ...]] = {
+    "dft-connectivity": dft_connectivity.INDEX_COLUMNS,
+    "ea-flood-risk-postcode": ea_flood_risk_postcode.INDEX_COLUMNS,
+    "indices-of-deprivation-2025": iod_2025.INDEX_COLUMNS,
+    "mhclg-council-tax": mhclg_council_tax.INDEX_COLUMNS,
+    "ons-affordability": ons_affordability.INDEX_COLUMNS,
+    "ons-private-rents": ons_private_rents.INDEX_COLUMNS,
+    "police-uk-crime": police_uk_crime.INDEX_COLUMNS,
+}
 NB1_POINT = GridPoint(400_000, 300_000)
 
 
@@ -57,11 +76,13 @@ class RowsAdapter:
         rows: Sequence[tuple[Any, ...]],
         column_types: Mapping[str, str],
         publisher_date: date | None,
+        index_columns: Sequence[str] = (),
     ) -> None:
         self._columns = tuple(columns)
         self._rows = list(rows)
         self._types = dict(column_types)
         self._publisher_date = publisher_date
+        self._indexes = tuple(index_columns)
 
     def fetch(self, dest: Path) -> None:
         dest.write_bytes(f"synthetic rows {next(_runs)}".encode())
@@ -73,6 +94,7 @@ class RowsAdapter:
             rows=rows,
             publisher_date=self._publisher_date,
             column_types=self._types,
+            index_columns=self._indexes,
         )
 
 
@@ -91,7 +113,7 @@ def load_source(
         # The register has no Table Schema for this source yet, so the pipeline would refuse it;
         # the test gives the first column as the only checked field.
         record = replace(record, fields=(FieldSpec(columns[0], "string", required=True),))
-    adapter = RowsAdapter(columns, rows, column_types, publisher_date)
+    adapter = RowsAdapter(columns, rows, column_types, publisher_date, INDEXES[source_id])
     outcome = run_source(conn, LocalRawStore(tmp_path / "raw" / source_id), record, adapter, NOW)
     if outcome != "live":
         failure = conn.execute(

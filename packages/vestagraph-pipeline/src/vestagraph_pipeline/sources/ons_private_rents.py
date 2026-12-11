@@ -91,6 +91,10 @@ COLUMNS: tuple[tuple[str, str], ...] = tuple(
 # fits a month), and the area code, area name and region stay text.
 COLUMN_TYPES = {ours: "numeric" for _, ours in COLUMNS[4:]}
 
+# Indexes made with every edition (R6 review I2): the read path looks a council up and reads the
+# newest month.
+INDEX_COLUMNS: tuple[str, ...] = ("area_code", "time_period")
+
 _MARKERS = frozenset({"[x]", "[z]"})
 _DECIMAL = re.compile(r"-?[0-9]+(\.[0-9]+)?(e-?[0-9]+)?", re.IGNORECASE)
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-[0-9]{2}(T.*)?")
@@ -232,6 +236,7 @@ class OnsPrivateRentsAdapter:
             rows=self._rows(sheet.rows),
             publisher_date=_cover_date(raw),
             column_types=COLUMN_TYPES,
+            index_columns=INDEX_COLUMNS,
         )
 
     @staticmethod

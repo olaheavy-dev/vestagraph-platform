@@ -28,7 +28,7 @@
     },
     "crime": {
       "coverage": "England, Wales and Northern Ireland police forces (not Scotland)",
-      "doesNotEstablish": "Counts of recorded incidents by category and month. Not a safety rating or a crime rate, and not the risk at this home: counts depend on reporting, force and recording, locations are approximate and moved to the nearest anonymous map point, and the data lags by months.",
+      "doesNotEstablish": "Counts of recorded incidents by category and month. Not a safety rating or a crime rate, and not the risk at this home: counts depend on reporting, force and recording, locations are approximate and moved to the nearest anonymous map point, and the data lags by months. The count does not include crimes on the railway recorded by British Transport Police.",
       "level": {
         "kind": "radius",
         "radiusMetres": 1609.344

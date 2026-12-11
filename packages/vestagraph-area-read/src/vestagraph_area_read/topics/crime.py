@@ -17,24 +17,36 @@ The outcome, in this order:
 5. otherwise covered: the crimes `within()` 1 mile are counted by `vestagraph_area.crime_counts`
    (none gives `no-record-in-source`, never a zero count).
 
+DA-44 (founder, 11 Dec 2026, "Always leave BTP out (Recommended)"): the British Transport Police
+(`btp` in the archive's file names) has no police force area, so a month it did not supply cannot
+be detected; its rows are never counted, never in a force's share and never a touched force, so
+counts stay consistent and are never silently lower. The wording's "does not establish" line says
+so.
+
 DA-42: for each touched force, the month's crimes with and without a usable location; when
 `vestagraph_area.shows_unlocated_note` is true for any of them, the record carries the wording's
 note. The count never changes because of it. A crime whose co-ordinates the publisher zeroed (it
 could not be placed, police.uk About) is never counted and counts as one without a location.
 
-Points: police.uk publishes longitude and latitude (WGS84). SQL selects the crimes inside a box of
-±0.05° longitude and ±0.03° latitude around the postcode's point and converts each to whole British
-National Grid metres with PostGIS (`ST_Transform` to EPSG:27700, rounded): an input conversion,
-never a shown figure. The box is wider than the mile everywhere in England: 1° of latitude is at
-least 110.5 km, so 0.03° is at least 3,316 m; 1° of longitude is 111.3 km times cos(latitude),
-at least 62.4 km at 55.9° N (north of England's northern tip), so 0.05° is at least 3,120 m; both
-exceed 1,609.344 m.
-Whether a crime is inside the mile is decided by `vestagraph_area.within()`. The postcode
-directory's box is ±1,610 m on whole metres, also wider than 1,609.344 m.
+Points: police.uk publishes longitude and latitude (WGS84). The postcode's point is converted to
+WGS84 first (PostGIS), and SQL selects the crimes inside a box of ±0.05° longitude and ±0.03°
+latitude around it (bound as `numeric`, so the `latitude` index is used), converting each to whole
+British National Grid metres with PostGIS (`ST_Transform` to EPSG:27700, rounded): an input
+conversion, never a shown figure. PROJ uses its best available transformation; without the OSTN15
+grid installed that is a Helmert fit with an error of a few metres, accepted for a 1-mile count of
+points police.uk has already moved to anonymous map points. The box is wider than the mile
+everywhere in England: 1° of latitude is at least 110.5 km, so 0.03° is at least 3,316 m; 1° of
+longitude is 111.3 km times cos(latitude), at least 62.4 km at 55.9° N (north of England's northern
+tip), so 0.05° is at least 3,120 m; both exceed 1,609.344 m. Whether a crime is inside the mile is
+decided by `vestagraph_area.within()`. The postcode directory's box is ±1,610 m on whole metres,
+also wider than 1,609.344 m.
 
 The force counts are row counts the database makes for the forces touched (inputs to
 `unlocated_share`; reading every row of a large force to count it in Python would move about
-100,000 rows per check).
+100,000 rows per check). The edition's `force` index serves them.
+
+Call `read` (as R7 does): it surveys the forces once. `coverage` and `fetch` each run the survey
+again, so a caller using both repeats the force counts.
 """
 
 from __future__ import annotations
@@ -92,6 +104,9 @@ CATEGORY_IDS: dict[str, str] = {
     "Other crime": "other-crime",
 }
 
+# DA-44: forces whose rows are never read (no police force area, so a missing month is invisible).
+LEFT_OUT_FORCES: tuple[str, ...] = ("btp",)
+
 _BOX_METRES = 1610
 _POSTCODES = (
     "SELECT pfa, oseast1m, osnrth1m FROM area.ons_postcode_directory_current "
@@ -99,25 +114,33 @@ _POSTCODES = (
     "AND (doterm IS NULL OR (dointr IS NOT NULL AND doterm < dointr)) "
     "AND osgrdind NOT IN (6, 9)"
 )
+# "A usable location" here and in `_zeroed` below must say the same: both co-ordinates present
+# and not both zero (police.uk zeroes a crime it cannot place, About).
 _FORCES = (
     "SELECT force, month, "
     "count(*) FILTER (WHERE longitude IS NOT NULL AND latitude IS NOT NULL "
     "AND NOT (longitude = 0 AND latitude = 0)), "
     "count(*) FILTER (WHERE longitude IS NULL OR latitude IS NULL "
     "OR (longitude = 0 AND latitude = 0)) "
-    "FROM area.police_uk_crime_current WHERE force = ANY(%(forces)s) GROUP BY force, month"
+    "FROM area.police_uk_crime_current "
+    "WHERE force = ANY(%(forces)s) AND force <> ALL(%(left_out)s) GROUP BY force, month"
+)
+_CENTRE = (
+    "SELECT round(ST_X(g)::numeric, 8), round(ST_Y(g)::numeric, 8) FROM "
+    "(SELECT ST_Transform(ST_SetSRID(ST_MakePoint(%(e)s, %(n)s), 27700), 4326) AS g) s"
 )
 _CRIMES = (
-    "WITH centre AS ("
-    "SELECT ST_Transform(ST_SetSRID(ST_MakePoint(%(e)s, %(n)s), 27700), 4326) AS g) "
     "SELECT c.crime_type, c.longitude, c.latitude, "
     "round(ST_X(p.q))::integer, round(ST_Y(p.q))::integer "
-    "FROM area.police_uk_crime_current c CROSS JOIN centre "
+    "FROM area.police_uk_crime_current c "
     "CROSS JOIN LATERAL (SELECT ST_Transform(ST_SetSRID(ST_MakePoint("
     "c.longitude::float8, c.latitude::float8), 4326), 27700) AS q) p "
-    "WHERE c.longitude BETWEEN ST_X(centre.g) - 0.05 AND ST_X(centre.g) + 0.05 "
-    "AND c.latitude BETWEEN ST_Y(centre.g) - 0.03 AND ST_Y(centre.g) + 0.03"
+    "WHERE c.latitude BETWEEN %(south)s AND %(north)s "
+    "AND c.longitude BETWEEN %(west)s AND %(east)s "
+    "AND c.force <> ALL(%(left_out)s)"
 )
+_LONGITUDE_MARGIN = Decimal("0.05")
+_LATITUDE_MARGIN = Decimal("0.03")
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,7 +189,9 @@ def _survey(conn: Connection, place: Place, context: TopicContext) -> tuple[Cove
     named = sorted(force for force in forces if force is not None)
     months = tuple(
         ForceMonth(force, month, located, unlocated)
-        for force, month, located, unlocated in conn.execute(_FORCES, {"forces": named})
+        for force, month, located, unlocated in conn.execute(
+            _FORCES, {"forces": named, "left_out": list(LEFT_OUT_FORCES)}
+        )
     )
     if {m.force for m in months} != set(named):
         return "force-missing", empty
@@ -185,8 +210,19 @@ def coverage(conn: Connection, place: Place, context: TopicContext) -> Coverage:
 
 
 def _crimes(conn: Connection, place: Place) -> tuple[Any, ...]:
-    centre = {"e": place.point.easting, "n": place.point.northing}
-    return tuple(conn.execute(_CRIMES, centre).fetchall())
+    point = {"e": place.point.easting, "n": place.point.northing}
+    centre = conn.execute(_CENTRE, point).fetchone()
+    if centre is None or centre[0] is None or centre[1] is None:
+        raise InvalidAreaDataError("the postcode's point could not be converted")
+    longitude, latitude = Decimal(centre[0]), Decimal(centre[1])
+    box = {
+        "west": longitude - _LONGITUDE_MARGIN,
+        "east": longitude + _LONGITUDE_MARGIN,
+        "south": latitude - _LATITUDE_MARGIN,
+        "north": latitude + _LATITUDE_MARGIN,
+        "left_out": list(LEFT_OUT_FORCES),
+    }
+    return tuple(conn.execute(_CRIMES, box).fetchall())
 
 
 def fetch(conn: Connection, place: Place, context: TopicContext) -> list[Any]:
@@ -214,6 +250,7 @@ def _one(rows: Sequence[Any]) -> Survey:
 
 
 def _zeroed(longitude: Decimal | None, latitude: Decimal | None) -> bool:
+    # The same rule as `_FORCES`'s usable location: change both together.
     return longitude == 0 and latitude == 0
 
 

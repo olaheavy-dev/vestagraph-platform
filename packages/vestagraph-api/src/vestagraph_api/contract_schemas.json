@@ -1395,10 +1395,27 @@
           "properties": {
             "value": {
               "type": "object",
-              "description": "A published transport connectivity measure for an area, as a position in the published ranking. Not a journey time or a service promise.",
+              "description": "A published transport connectivity measure for an area: a published score (the DfT metric, real records) or a position in a published ranking (decile or rank). Not a journey time or a service promise.",
               "required": [
                 "measure",
                 "edition"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "score"
+                  ]
+                },
+                {
+                  "required": [
+                    "decile"
+                  ]
+                },
+                {
+                  "required": [
+                    "rank"
+                  ]
+                }
               ],
               "additionalProperties": false,
               "properties": {
