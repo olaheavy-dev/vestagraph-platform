@@ -43,6 +43,8 @@ def sample_sources(
     for record in records:
         source_id = source_ids[record["topic"]]
         failed[source_id] = failed.get(source_id, True) and record["status"] == "source-failed"
+        if record["status"] == "source-failed":
+            continue  # a failed record's date never becomes the source's edition date
         date: str = record["source"]["date"]
         if source_id not in latest or date > latest[source_id]:
             latest[source_id] = date
@@ -50,9 +52,9 @@ def sample_sources(
         {
             "sourceId": source_id,
             "provenance": "unavailable" if failed[source_id] else "cached",
-            "editionDate": None if failed[source_id] else latest[source_id],
+            "editionDate": latest.get(source_id),
             "confirmedOn": None,
             "freshness": None,
         }
-        for source_id in sorted(latest)
+        for source_id in sorted(failed)
     ]
