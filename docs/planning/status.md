@@ -27,17 +27,17 @@ Overwritten at the end of every session (decision 0050). Last updated: **11 Dec 
 |---|---|---|---|
 | (to come) `feat/b2-8-small-sources` | B2-8 (#526): adapters for DfT connectivity, IoD 2025, MHCLG council tax, ONS affordability and ONS private rents, with `python-calamine`; one real fetch and tidy checked per adapter | Built; pull request to come | Founder (the licence register changes). IoD 2025 is cleared on 0070's condition: the OGL v3.0 line is quoted from the statistical release page (read 11 Dec 2026); the founder is told in the batch summary |
 
-#541, #543 and #545 (B2-6, B2-7a and B2-7b) merged on 10 Dec 2026 on the founder's approval. #548 (`make check-fast`) merged on 11 Dec 2026.
+#540 (the shared download helper) is built on `feat/b2-8-small-sources` (Task 1) and closes with B2-8. #541, #543 and #545 (B2-6, B2-7a and B2-7b) merged on 10 Dec 2026 on the founder's approval. #548 (`make check-fast`) merged on 11 Dec 2026.
 
 **Agents in the sandbox now run `make check-fast` before a push** (WW-36, merged in #548); CI's full `make check` stays the merge gate. Then answer #542 with a "Project reply", post it on infra#205, close #542, and close #547 (infra#200 was closed in favour of the fast check).
 
 **Next, in order (batch 2, plan `docs/superpowers/plans/2026-12-08-batch-2-pipeline.md`):**
 1. Done 10 Dec 2026: #541, #543 and #545 merged.
-2. In review (built on `feat/b2-8-small-sources`, pull request to come): B2-8, the small spreadsheet sources (DfT connectivity, IoD 2025 once its licence is found stated, MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
+2. In review (built on `feat/b2-8-small-sources`, pull request to come): B2-8, the small spreadsheet sources (DfT connectivity, IoD 2025 (licence found stated on the statistical release page, cleared on 0070's condition, 11 Dec 2026), MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
 3. B2-7c (#525): the nightly contract-test workflow (founder merge).
 4. Then batch 3 per the approved real-data plan (`docs/superpowers/plans/2026-12-08-area-check-real-data.md`): boards first (B1), Neon created by the founder, a one-off first load from the founder's PC (0070), the read package, and measured timing and memory (R10).
 
-**Issues opened this session to act on before the first live loads:** #535 (index on `pcds`), #536 (columns load as text), #537 (confirm ONSPD facts and `sourceUrl`), #539 (police partial months), #540 (shared download helper), #531 (R2 free tier and EU bucket).
+**Issues opened this session to act on before the first live loads:** #535 (index on `pcds`), #536 (columns load as text), #537 (confirm ONSPD facts and `sourceUrl`), #539 (police partial months), #531 (R2 free tier and EU bucket).
 
 **Process notes:** Codex found three P1s our pre-push review missed (concurrency before the lock, numbers compared as text, a cut-short download that raises no error); logged in agent-workflows #92. The sandbox disk filled from leftover worktrees and test volumes; cleared, and the test fixture now removes each container's volume (#538). Agents never chain `cd … && …` and never remove another agent's containers.
 

@@ -113,3 +113,15 @@
 ## Merge
 
 The pull request changes the licence register (IoD's status and evidence), so it is a founder merge (WW-34: the founder's one-line "merge #N" after Codex is clean and CI green). Run `make check-fast` before the push.
+
+## As built (11 Dec 2026)
+
+The tasks above are kept as planned. Where the build differs:
+
+- **Publisher date (Tasks 3 to 7).** `publisher_date` comes only from the raw file, never from `public_updated_at` or the link path, because `tidy` also runs on stored raw files with no fetch. DfT: the `Metadata` `version_date`. IoD: `None`. Council tax: the `Cover` sheet's "Published by ... on <date>" line (`None` if missing). Affordability: `None`. Private rents: the `Cover sheet`'s "published at ... on <date>" line. Freshness counts from the fetch when it is `None`.
+- **DfT columns (Task 3).** 35 score columns, not 36 (38 columns in all with the code and the two `Metadata` labels, `time_period` and `version_date`). Fetch takes the attachment with the highest year in its title when several "Connectivity metrics <year>" files are listed, and fails on none, a tie or a title without exactly one year (`govuk.attachments` returns every match; `current_attachment` still wants exactly one).
+- **Council tax (Task 5).** A thousands comma is accepted only between groups of three digits; the tax-year page choice and its 404 rule are as planned.
+- **Affordability (Task 6).** Two extra columns, `country_region_code` and `country_region_name`, are kept beside the council code and name.
+- **Private rents (Task 7).** Only links under this dataset's own path are considered. `publisher_date` is from the cover sheet, not the link path.
+- **Reader.** `read_sheet` fails, naming the sheet, if a wanted header appears twice in the header row. `FetchNotFound` (HTTP 404) and the public `cell_text` were added as the ledger records.
+- **Deferred.** Three adapters still open calamine directly for their cover or code reads and keep their own month tables: a noticed issue.
