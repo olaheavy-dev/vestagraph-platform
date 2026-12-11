@@ -480,12 +480,12 @@ Feature: Check an area
     When the user looks at the result
     Then "Ask about this area" is shown as usual, the result and its topics work, and the chat page shows the pause line on arrival (WCHAT-56, WCHAT-123)
 
-  # Added 11 Dec 2026 (batch 3, task B1 of `docs/superpowers/plans/2026-12-08-area-check-real-data.md`; design `docs/superpowers/specs/2026-12-08-area-check-real-data-design.md`). The founder approved the boards on 11 Dec 2026 (canvas version 462, "Pilot 11 · Batch 3: real data states", prompt window "Approve the boards (Recommended)"). WORDING STATUS: the words in quotes in AREA-54 to AREA-58 and LAND-29 are PROPOSED (the board builder's drafts; AREA-57's heading and first line are the founder's own words of 8 Dec 2026), for the end-of-batch copy review (WW-39); none is approved copy yet. These scenarios are @ui and are NOT in the e2e list (`frontend/e2e/in-scope.ts`) until F1 builds them.
+  # Added 11 Dec 2026 (batch 3, task B1 of `docs/superpowers/plans/2026-12-08-area-check-real-data.md`; design `docs/superpowers/specs/2026-12-08-area-check-real-data-design.md`). The founder approved the boards on 11 Dec 2026 (canvas version 462, "Pilot 11 · Batch 3: real data states", prompt window "Approve the boards (Recommended)"). WORDING STATUS: the words in quotes in AREA-54 to AREA-58 and LAND-29 are PROPOSED (the board builder's drafts; AREA-57's heading and first line follow the founder's example wording of 8 Dec 2026), for the end-of-batch copy review (WW-39); none is approved copy yet. These scenarios are @ui and are NOT in the e2e list (`frontend/e2e/in-scope.ts`) until F1 (AREA-54 to AREA-58) and F4 (LAND-29) build them.
   # The states come from the lookup of a real postcode in our copy of the postcode list (ONSPD): a retired postcode (DOTERM set), a Crown dependency, no grid reference, and a postcode not in the list.
   @ui
   Scenario: AREA-54 a retired postcode says it is no longer in use, with the month, and offers one action
     Given the user is on Check an area
-    When the user checks a postcode that the postcode list says was retired, for example "ZZ2 0AA"
+    When the user checks a postcode that the postcode list says was retired, for example the illustrative "ZZ2 0AA" (not a real postcode; F1 adds it as a mock answer)
     Then a card headed "This postcode is no longer in use" is shown, with "ZZ2 0AA was retired in" and the month and year from the list's end date (never typed) and "The postcode list we use says it stopped being used then, so nothing about it has been looked up. A home that had it may now have a different postcode."
     And the one action is to check another postcode, no topic is shown and no topic shows as empty, and the postcode stays after "#postcode=" only
 
@@ -493,13 +493,13 @@ Feature: Check an area
   Scenario: AREA-55 a postcode in a Crown dependency shows the not yet covered card with that place
     Given the user is on Check an area
     When the user checks a postcode that the postcode list places in the Channel Islands or the Isle of Man
-    Then the "Not yet covered" card of AREA-08 is shown, word for word, with the place changed to "the Channel Islands" or "the Isle of Man" in its first line, and no topic is shown as empty
+    Then the "Not yet covered" card of AREA-08 is shown, the same card as AREA-08, with the place changed to "the Channel Islands" or "the Isle of Man" in its first line, and no topic is shown as empty
     # Copy-review point: whether the line says "in the Isle of Man" or "on the Isle of Man".
 
   @ui
   Scenario: AREA-56 a postcode with no location says why no distances or places are shown
     Given the user is on Check an area
-    When the user checks a postcode that the postcode list holds but gives no exact location, for example "ZZ4 0AA"
+    When the user checks a postcode that the postcode list holds but gives no exact location, for example the illustrative "ZZ4 0AA" (not a real postcode; F1 adds it as a mock answer)
     Then a card headed "We can't place this postcode on a map" is shown, with "ZZ4 0AA is in the postcode list we use, but the list gives it no exact location. This is mostly true of PO Box postcodes, which are not homes." and "We don't show distances or nearby places rather than measure them from the wrong spot."
     And the one action is to check another postcode, no distance or nearby place is shown, and no topic shows as empty or as a clean result
 
@@ -507,10 +507,10 @@ Feature: Check an area
   Scenario: AREA-57 a postcode that is not in our list says it may be too new
     Given the user is on Check an area
     When the user checks a well-formed postcode that is not in the postcode list, for example "NB9 9ZZ"
-    Then "We don't know this postcode yet" is shown with "New postcodes can take a few months to reach the list we use" (the founder's words, 8 Dec 2026) and "NB9 9ZZ isn't in that list. Check it against a letter or the seller's details; nothing about it has been looked up."
+    Then "We don't know this postcode yet" is shown with "New postcodes can take a few months to reach the list we use" (the founder's example wording of 8 Dec 2026, given as "for example"; the exact words go to the copy review) and "NB9 9ZZ isn't in that list. Check it against a letter or the seller's details; nothing about it has been looked up."
     And no topic is shown, and the card never says the postcode does not exist
 
-  # Replaces nothing: AREA-48 stays for the sample's desktop link. The real header names the council, from the postcode's council code (founder 8 Dec 2026, question 3: "The council's name (Recommended)"). AREA-48 quotes the link as "About Northbridge (sample)" but the fixture's council name is "Northbridge (synthetic)": follow the fixture, and the copy review should settle the label.
+  # Replaces nothing: AREA-48 stays for the sample's desktop link. The real header names the council, from the postcode's council code (founder 8 Dec 2026, question 3: "The council's name (Recommended)"). AREA-48 quotes the link as "About Northbridge (sample)" but the fixture's council name is "Northbridge (synthetic)": follow the fixture, and the copy review should settle the label and the arrow in "About <council> →".
   @ui
   Scenario: AREA-58 the place header, on a phone and on a real postcode, names the council and links to its page
     Given the user has checked a postcode that has a council, on a phone or on desktop

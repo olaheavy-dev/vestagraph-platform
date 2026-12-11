@@ -84,6 +84,7 @@ Feature: Landing
     When the user opens the landing page
     Then each "Data from" card shows a source's name and what it covers, with no logo and no "can't tell you" line, and links to About the data, where the source's limits are
 
+  # Replaced by the figure-free showcase board LandingShowcase (canvas version 464, FE-108), built by F4; stays active until then.
   @ui
   Scenario: LAND-09 the example result is labelled as a sample
     Given the user is not signed in
@@ -229,7 +230,7 @@ Feature: Landing
     When the user is on the landing page
     Then the link beside the postcode box is shown as usual, because the landing never asks the chat for its state, and the postcode search works (WCHAT-56)
 
-  # Added 11 Dec 2026 (batch 3, task B1; board in canvas version 462, approved by the founder on 11 Dec 2026). WORDING STATUS: the alt text is PROPOSED (agent's draft), for the end-of-batch copy review; the rest of the landing's words are unchanged. This scenario is @ui and is NOT in the e2e list until F1 builds it. For F1: LAND-01 and LAND-02 stay, and LAND-07 (a static hero map) and LAND-11 (the hero's places as text on a phone) describe the old hero card, so F1 revisits them with LAND-06. LAND-09 (the sample Schools card in "How to read a result") stays until F4 replaces that card with a figure-free board (founder, 11 Dec 2026, "Replace it, figure-free (Recommended)", FE line in the register); F4 then withdraws LAND-09 and adds its replacement.
+  # Added 11 Dec 2026 (batch 3, task B1; board in canvas version 462; the showcase board in 464, approved by the founder on 11 Dec 2026). WORDING STATUS: the alt text is PROPOSED (agent's draft), for the end-of-batch copy review; the rest of the landing's words are unchanged. This scenario is @ui and is NOT in the e2e list until F4 builds it. For F4: LAND-01 and LAND-02 stay, and LAND-07 (a static hero map) and LAND-11 (the hero's places as text on a phone) describe the old hero card, so F4 revisits them with LAND-06. LAND-09 (the sample Schools card in "How to read a result") stays until F4 replaces that card with a figure-free board (founder, 11 Dec 2026, "Replace it, figure-free (Recommended)", FE line in the register); F4 then withdraws LAND-09 and adds its replacement.
   @ui
   Scenario: LAND-29 a figure-free illustration replaces "Try a sample" and the example result
     Given the user is not signed in
