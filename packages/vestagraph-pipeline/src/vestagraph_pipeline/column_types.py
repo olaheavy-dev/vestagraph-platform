@@ -5,8 +5,11 @@ the whole load fail (`load-error:22P02`, or `22003` for an integer out of range)
 or row named. This module answers the same question in Python, before any load, so a contract
 test can name the source, row and column. It follows PostgreSQL's input rules for the types in
 `editions.COLUMN_TYPES` (https://www.postgresql.org/docs/17/datatype-numeric.html), with these
-deliberate differences, each on the safe side (this module refuses what PostgreSQL would accept,
-never the reverse):
+deliberate differences. Almost all are on the safe side (this module refuses what PostgreSQL would
+accept). One is not: the exponent bound ignores the digits before the `e`, so a value at the very
+edge of PostgreSQL's range (for example `10e131071` as numeric or `2e308` as double precision) is
+accepted here and refused by PostgreSQL. No published figure comes near those values, and the load
+would still fail safely, as a load error, never as wrong data.
 
 - `numeric` and `double precision` refuse `NaN` and `Infinity`, which a published count or ratio
   never holds.
