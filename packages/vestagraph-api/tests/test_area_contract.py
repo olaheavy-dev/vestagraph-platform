@@ -100,7 +100,7 @@ async def test_sample_found_sources_confirmed_and_freshness_null(
     assert ofsted["editionDate"] == "2026-10-23"
 
 
-@pytest.mark.parametrize("text", ["HELLO WORLD", "12345", "ZZ9", "NB1 4XY 5", "SW1A 1A"])
+@pytest.mark.parametrize("text", ["HELLO WORLD", "12345", "ZZ9", "NB1 4XY 5", "SW1A 1A", "ZZ1 0AA"])
 async def test_area_check_not_a_postcode_422_value_absent(
     client: httpx.AsyncClient, text: str
 ) -> None:
@@ -127,15 +127,16 @@ async def test_area_check_not_a_postcode_422_value_absent(
         (" nb1  4xy ", "found"),
         ("NB14XY", "found"),
         ("NB7 1RR", "found"),
-        ("ZZ1 0AA", "notCovered"),
+        ("NB4 2WL", "notCovered"),
     ],
 )
 async def test_area_check_fe90_valid_never_422(
     client: httpx.AsyncClient, text: str, state: str
 ) -> None:
     """GIR 0AA (the special case), a postcode with a letter after the digit (SW1A 1AA), the
-    sample postcodes in any spacing and case, and the Welsh test postcode (a sample the data
-    names, answered as it is even though FE-90 would not accept its second letter Z)."""
+    sample postcodes in any spacing and case, and the Welsh test
+    postcode NB4 2WL. A text FE-90 rejects is always 422, before any lookup (ZZ1 0AA, whose
+    second letter Z FE-90 refuses, is in the 422 test)."""
     response = await client.post("/api/area-check", json={"postcode": text})
     assert response.status_code == 200
     assert response.json()["state"] == state

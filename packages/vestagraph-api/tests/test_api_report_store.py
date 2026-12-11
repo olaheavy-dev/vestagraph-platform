@@ -96,7 +96,7 @@ def test_build_index_a_council_is_never_mixed_across_postcodes() -> None:
 
 
 def test_build_index_family_view_and_welsh_postcode_hold_nothing() -> None:
-    # The Welsh test postcode ZZ1 0AA has no records, and the Family view is not a counted topic.
+    # The Welsh test postcode NB4 2WL has no records, and the Family view is not a counted topic.
     index = _index()
     assert all(key.topic != "family-view" for key in index)
     registry = read_registry(FIXTURES / "data" / "pilot-topics.json")

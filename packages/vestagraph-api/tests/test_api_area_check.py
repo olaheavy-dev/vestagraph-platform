@@ -98,7 +98,7 @@ async def test_area_check_unknown_returns_not_found(client: httpx.AsyncClient) -
 
 
 async def test_area_check_wales_returns_not_covered(client: httpx.AsyncClient) -> None:
-    response = await client.post("/api/area-check", json={"postcode": "ZZ1 0AA"})
+    response = await client.post("/api/area-check", json={"postcode": "NB4 2WL"})
     assert response.status_code == 200
     assert response.json() == {"state": "notCovered", "nation": "wales"}
 

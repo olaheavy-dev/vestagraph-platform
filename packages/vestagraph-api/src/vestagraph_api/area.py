@@ -188,23 +188,18 @@ async def area_check(
     body: AreaCheckRequest, request: Request
 ) -> Found | NotFound | NotCovered | Retired | NoLocation:
     data: AreaData = request.app.state.area
+    if normalise_postcode(body.postcode) is None:
+        # FE-90's rule, the same as the landing box, before any lookup: a text it refuses is
+        # never looked up, and the value is never echoed.
+        raise Problem(
+            422,
+            detail="The request is not valid.",
+            errors=[
+                {"loc": ["body", "postcode"], "msg": "Not a postcode.", "type": "not_a_postcode"}
+            ],
+        )
     lookup = check_postcode(data.area, body.postcode)
     if lookup.state == "notFound":
-        if normalise_postcode(body.postcode) is None:
-            # FE-90's rule, the same as the landing box: a text it accepts never reaches here.
-            # A postcode the sample data names is answered as it is (the Welsh test postcode's
-            # second letter is one FE-90 does not allow). The value is never echoed.
-            raise Problem(
-                422,
-                detail="The request is not valid.",
-                errors=[
-                    {
-                        "loc": ["body", "postcode"],
-                        "msg": "Not a postcode.",
-                        "type": "not_a_postcode",
-                    }
-                ],
-            )
         return NotFound(state="notFound")
     assert lookup.postcode is not None  # noqa: S101 - set whenever the state is not notFound
     assert lookup.nation is not None  # noqa: S101

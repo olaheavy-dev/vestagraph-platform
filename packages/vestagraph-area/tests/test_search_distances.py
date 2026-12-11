@@ -70,11 +70,15 @@ def test_search_distances_no_records_empty_list() -> None:
     assert search_distances([], FIVE_KM) == []
 
 
-def test_place_search_limits_each_place_topic_five_km() -> None:
-    """Each place topic searches 5,000 m (FE-12's search limit, ``SEARCH_LIMIT_METRES``)."""
+def test_place_search_limits_each_topic_its_own_limit() -> None:
+    """Stops, schools and everyday places search 5,000 m (FE-12's place search limit,
+    ``SEARCH_LIMIT_METRES``); sold prices and planning search a 500 m radius (design, "New
+    calculations", 2b: "the 500 m sold-price and planning radii, the 5 km place search")."""
     expected = {
         "transport-stop": Fraction(5000),
         "school": Fraction(5000),
         "amenity": Fraction(5000),
+        "sold-price": Fraction(500),
+        "planning": Fraction(500),
     }
     assert expected == PLACE_SEARCH_LIMITS

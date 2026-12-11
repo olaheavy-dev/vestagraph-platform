@@ -47,7 +47,7 @@ def test_check_postcode_any_text_is_not_found() -> None:
 
 
 def test_check_postcode_wales_is_not_covered() -> None:
-    lookup = check_postcode(_area(), "zz1 0aa")
+    lookup = check_postcode(_area(), "nb4 2wl")
     assert lookup.state == "notCovered"
     assert lookup.nation == "wales"
 
@@ -62,19 +62,23 @@ def _answer(postcode: str) -> dict[str, Any]:
 
 
 def test_postcode_result_no_record_gap_has_search_distance() -> None:
-    """Each no-record-in-source place record carries the distance its search covered.
+    """Each no-record-in-source record of a limit-searched topic carries the distance searched.
 
-    Working: a record of a place topic was searched to the 5 km place search
-    limit, 5,000 m. 5,000 / 1,609.344 = 3.1068 miles = 31.068 tenths, which rounds to 31 tenths,
-    so "3.1 miles". Only the place topics with a limit (stops, schools, everyday places) get one.
-    The gap records in the sample data: NB1 4XY has amenity-6; NB7 1RR has amenity-2 (its other gaps
-    are bus departures, sold prices and keyed areas, which have no place-search limit yet).
+    Working: stops, schools and everyday places were searched to the 5 km place search limit,
+    5,000 m. 5,000 / 1,609.344 = 3.1068 miles = 31.068 tenths, which rounds to 31 tenths, so
+    "3.1 miles". Sold prices and planning were searched to a 500 m radius: 500 rounds to 500
+    (nearest 10), under 1,610, so "500 m". Bus departures, school inspection and school demand
+    are not searches (the stop or school was found), and keyed areas are not searches either.
+    The gap records in the sample data: NB1 4XY has amenity-6 (5,000 m); NB7 1RR has amenity-2
+    (5,000 m) and sold-price-1 (500 m); its other gaps are bus departures, broadband, air
+    quality, affordability and council rent, which carry none.
     """
     assert _answer("NB1 4XY")["searchDistances"] == [
         {"recordId": "NB1-4XY-AREA-AMENITY-6", "metres": 5000, "display": "3.1 miles"}
     ]
     assert _answer("NB7 1RR")["searchDistances"] == [
         {"recordId": "NB7-1RR-AREA-AMENITY-2", "metres": 5000, "display": "3.1 miles"},
+        {"recordId": "NB7-1RR-AREA-SOLD-PRICE-1", "metres": 500, "display": "500 m"},
     ]
 
 
