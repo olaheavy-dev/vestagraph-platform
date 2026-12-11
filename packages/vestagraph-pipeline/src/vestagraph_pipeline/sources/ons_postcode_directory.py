@@ -19,18 +19,16 @@ broken or hostile file fails fast instead of filling the disk.
 """
 
 import csv
-import http.client
 import io
 import re
-import urllib.error
-import urllib.request
 import zipfile
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
 from typing import IO, Any
 
-from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
+from vestagraph_pipeline.download import download_https
+from vestagraph_pipeline.run import TidyError, TidyResult
 
 COLUMNS = (
     "pcds",
@@ -51,7 +49,6 @@ _CROWN_DEPENDENCIES = frozenset({"L93000001", "M83000003"})
 _TIMEOUT_SECONDS = 120
 MAX_DOWNLOAD_BYTES = 4 * 1024**3
 MAX_UNCOMPRESSED_BYTES = 8 * 1024**3
-_CHUNK = 1024 * 1024
 # The directory's own file (User Guide, Annex B: "ONSPD_MMM_YYYY_UK"). The download also holds
 # the same rows split by postcode area (`..._UK_AB.csv`) and name lookups in `Documents/`, so
 # only this one member is read.
@@ -64,30 +61,8 @@ class OnsPostcodeDirectory:
         self._publisher_date = publisher_date
 
     def fetch(self, dest: Path) -> None:
-        if not self._url.startswith("https://"):
-            raise FetchError("the download address must be HTTPS")
-        try:
-            # Scheme checked above; the address comes from the server's own configuration.
-            with (
-                urllib.request.urlopen(self._url, timeout=_TIMEOUT_SECONDS) as response,  # noqa: S310
-                dest.open("wb") as out,
-            ):
-                # urllib follows a redirect to plain HTTP; nothing read that way is kept.
-                if not response.geturl().startswith("https://"):
-                    raise FetchError("the download address must be HTTPS")
-                copied = 0
-                while chunk := response.read(_CHUNK):
-                    copied += len(chunk)
-                    if copied > MAX_DOWNLOAD_BYTES:
-                        raise FetchError("the download is larger than the allowed size")
-                    out.write(chunk)
-                declared = getattr(response, "headers", None)
-                declared = declared.get("Content-Length") if declared is not None else None
-                # A closed-early download can read as a clean EOF, not IncompleteRead.
-                if declared is not None and declared.isdigit() and copied != int(declared):
-                    raise FetchError("the download is shorter than its declared length")
-        except urllib.error.URLError, OSError, ValueError, http.client.HTTPException:
-            raise FetchError("download failed") from None
+        # The cap is read at call time, so it stays one module constant.
+        download_https(self._url, dest, max_bytes=MAX_DOWNLOAD_BYTES, timeout=_TIMEOUT_SECONDS)
 
     def tidy(self, raw: Path) -> TidyResult:
         return TidyResult(columns=COLUMNS, rows=_rows(raw), publisher_date=self._publisher_date)

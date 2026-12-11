@@ -109,6 +109,26 @@ def test_download_https_any_url_error_is_fetch_error_without_the_address(
     assert "example.invalid" not in str(raised.value)
 
 
+def test_download_https_cut_short_while_reading_is_fetch_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class CutShort(Response):
+        def read(self, size: int | None = -1) -> bytes:
+            raise http.client.IncompleteRead(b"", 10)
+
+    serve(monkeypatch, CutShort(b"x"))
+    with pytest.raises(FetchError):
+        run_download(tmp_path / "raw")
+
+
+def test_download_https_exactly_at_the_cap_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    serve(monkeypatch, Response(b"x" * 100))
+    run_download(tmp_path / "raw", max_bytes=100)
+    assert (tmp_path / "raw").stat().st_size == 100
+
+
 def test_download_https_http_exception_is_fetch_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
