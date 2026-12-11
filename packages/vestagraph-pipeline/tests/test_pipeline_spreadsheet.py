@@ -5,11 +5,13 @@ Sample files are made by `sheet_support`; nothing is copied from a publisher.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
+from python_calamine import CalamineError
 from sheet_support import Rows, write_ods, write_xlsx
+from vestagraph_pipeline import spreadsheet
 from vestagraph_pipeline.dates import MONTHS
 from vestagraph_pipeline.run import TidyError
 from vestagraph_pipeline.spreadsheet import read_sheet, sheet_rows
@@ -160,3 +162,21 @@ def test_months_english_names_map_to_numbers() -> None:
         "december",
     ]
     assert list(MONTHS.values()) == list(range(1, 13))
+
+
+def test_read_sheet_damaged_rows_raise_tidy_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = write_xlsx(tmp_path / "a.xlsx", SHEET, ROWS)
+
+    class DamagedSheet:
+        def iter_rows(self) -> Iterator[list[object]]:
+            yield ["Area", "Count", "Note"]
+            yield ["Alpha", 3, "x"]
+            raise CalamineError("secret cell value")
+
+    monkeypatch.setattr(spreadsheet, "_open_sheet", lambda *_: DamagedSheet())
+    result = read_sheet(path, SHEET, ["Area"])
+    with pytest.raises(TidyError, match="could not be read") as error:
+        list(result.rows)
+    assert "secret" not in str(error.value)
