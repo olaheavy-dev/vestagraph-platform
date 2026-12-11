@@ -105,3 +105,9 @@ def test_current_attachment_404_propagates_fetch_not_found(monkeypatch: pytest.M
     monkeypatch.setattr(govuk, "fetch_text", fetch)
     with pytest.raises(FetchNotFound):
         current_attachment("p", title_pattern=PATTERN)
+
+
+def test_current_attachment_match_without_url_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_fetch(monkeypatch, answer(attachment("Rents table A"), {"title": "Rents table B"}))
+    with pytest.raises(FetchError):
+        current_attachment("p", title_pattern=PATTERN)

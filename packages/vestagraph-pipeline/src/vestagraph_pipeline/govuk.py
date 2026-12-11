@@ -55,10 +55,11 @@ def current_attachment(page_path: str, *, title_pattern: re.Pattern[str]) -> Att
         if not isinstance(item, dict):
             raise _unexpected()
         title, url = item.get("title"), item.get("url")
-        if not isinstance(title, str) or not isinstance(url, str):
-            continue  # an attachment we cannot name cannot be the one asked for
-        if title_pattern.search(title):
-            matches.append((title, url))
+        if not isinstance(title, str) or not title_pattern.search(title):
+            continue  # an attachment we cannot name, or that is not the one asked for
+        if not isinstance(url, str):
+            raise _unexpected()  # a match with no address must not be skipped
+        matches.append((title, url))
     if len(matches) != 1:
         raise FetchError(f"expected one matching attachment, found {len(matches)}")
     title, url = matches[0]
