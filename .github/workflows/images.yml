@@ -17,6 +17,7 @@ on:
       - "pyproject.toml"
       - "packages/vestagraph-api/**"
       - "packages/vestagraph-area/**"
+      - "packages/vestagraph-area-read/**"
       - "packages/vestagraph-engine/**"
       - "packages/fixtures/data/**"
       - "packages/fixtures/schema/**"

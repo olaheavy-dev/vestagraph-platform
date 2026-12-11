@@ -169,7 +169,7 @@ async def test_area_check_crash_with_postcode_in_message_logs_no_postcode(
         except KeyError as inner:
             raise RuntimeError("no record for postcode NB1 4XY") from inner
 
-    monkeypatch.setattr("vestagraph_api.area.postcode_result", explode)
+    monkeypatch.setattr("vestagraph_area_read.sample_store.postcode_result", explode)
     app = create_app(
         Settings(_env_file=None, app_env="test", area_check_open=True, log_json=log_json)
     )
@@ -226,3 +226,16 @@ def test_settings_defaults_fixtures_dir_is_the_repository_fixtures() -> None:
     settings = Settings(_env_file=None)
     assert settings.fixtures_dir == FIXTURES
     assert (settings.fixtures_dir / "data" / "postcode-area.json").is_file()
+
+
+async def test_lifespan_database_source_refuses_to_start() -> None:
+    # R7 replaces this once the database store exists; until then no sample answer may stand in.
+    app = create_app(
+        Settings(
+            _env_file=None, app_env="production", area_check_open=True, area_data_source="database"
+        )
+    )
+    with pytest.raises(RuntimeError, match="AREA_DATA_SOURCE=database"):
+        async with LifespanManager(app):
+            pass
+    assert not hasattr(app.state, "area_store")

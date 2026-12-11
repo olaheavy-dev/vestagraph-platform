@@ -16,6 +16,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.telemetry import TelemetryConfig
+from vestagraph_area_read.sample_store import SampleAreaStore
 
 from vestagraph_api import area, health, report_problem
 from vestagraph_api.limits import BodyLimit, SecurityHeaders
@@ -26,7 +27,15 @@ from vestagraph_api.settings import Settings, get_settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    app.state.area = area.load_area_data(app.state.settings.fixtures_dir)
+    settings: Settings = app.state.settings
+    if settings.area_data_source != "sample":
+        # The database store arrives in a later task of batch 3; until then, stop at start rather
+        # than answer from the wrong source.
+        raise RuntimeError("AREA_DATA_SOURCE=database is not available yet")
+    store = SampleAreaStore(settings.fixtures_dir)
+    app.state.area_store = store
+    # The report-a-problem index still reads the sample data's registry and records.
+    app.state.area = store.data
     app.state.reports = report_problem.build_state(
         app.state.settings, app.state.area, app.state.clock
     )

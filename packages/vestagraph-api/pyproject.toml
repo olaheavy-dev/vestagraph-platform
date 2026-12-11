@@ -9,10 +9,12 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "structlog>=26.1.0",
     "vestagraph-area",
+    "vestagraph-area-read",
 ]
 
 [tool.uv.sources]
 vestagraph-area = { workspace = true }
+vestagraph-area-read = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14"]

@@ -14,6 +14,7 @@ exclude-newer-span = "P7D"
 members = [
     "vestagraph-api",
     "vestagraph-area",
+    "vestagraph-area-read",
     "vestagraph-engine",
     "vestagraph-fixture-validator",
     "vestagraph-generator",
@@ -2169,6 +2170,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "structlog" },
     { name = "vestagraph-area" },
+    { name = "vestagraph-area-read" },
 ]
 
 [package.metadata]
@@ -2178,6 +2180,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "structlog", specifier = ">=26.1.0" },
     { name = "vestagraph-area", editable = "packages/vestagraph-area" },
+    { name = "vestagraph-area-read", editable = "packages/vestagraph-area-read" },
 ]
 
 [[package]]
@@ -2190,6 +2193,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "vestagraph-engine", editable = "packages/vestagraph-engine" }]
+
+[[package]]
+name = "vestagraph-area-read"
+version = "0.0.0"
+source = { editable = "packages/vestagraph-area-read" }
+dependencies = [
+    { name = "vestagraph-area" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "vestagraph-area", editable = "packages/vestagraph-area" }]
 
 [[package]]
 name = "vestagraph-engine"

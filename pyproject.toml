@@ -66,6 +66,7 @@ mypy_path = [
   "packages/vestagraph-generator/src",
   "packages/vestagraph-fixture-validator/src",
   "packages/vestagraph-area/src",
+  "packages/vestagraph-area-read/src",
   "packages/vestagraph-api/src",
   "packages/vestagraph-pipeline/src",
   "packages/specs/tests",
@@ -80,6 +81,8 @@ files = [
   "packages/vestagraph-fixture-validator/tests",
   "packages/vestagraph-area/src",
   "packages/vestagraph-area/tests",
+  "packages/vestagraph-area-read/src",
+  "packages/vestagraph-area-read/tests",
   "packages/vestagraph-api/src",
   "packages/vestagraph-api/tests",
   "packages/vestagraph-pipeline/src",
@@ -105,6 +108,7 @@ pythonpath = [
   "packages/vestagraph-generator/tests",
   "packages/vestagraph-fixture-validator/tests",
   "packages/vestagraph-area/tests",
+  "packages/vestagraph-area-read/tests",
   "packages/vestagraph-api/tests",
   "packages/vestagraph-pipeline/tests",
   "packages/specs/tests",
@@ -129,18 +133,18 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_api", "vestagraph_pipeline"]
+source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_area_read", "vestagraph_api", "vestagraph_pipeline"]
 # Report only: no fail_under (decision 0039 section 4).
 
 # The architecture rule (design 2026-11-26, #93), run by `make lint` through `lint-imports`: the API may use the area
 # package, but nothing the API sits on may use the API, and the API must not use the generator.
 [tool.importlinter]
-root_packages = ["vestagraph_api", "vestagraph_area", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
+root_packages = ["vestagraph_api", "vestagraph_area", "vestagraph_area_read", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 
 [[tool.importlinter.contracts]]
-name = "The area, engine, generator and pipeline packages do not import the API"
+name = "The area, area-read, engine, generator and pipeline packages do not import the API"
 type = "forbidden"
-source_modules = ["vestagraph_area", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
+source_modules = ["vestagraph_area", "vestagraph_area_read", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 forbidden_modules = ["vestagraph_api"]
 
 [[tool.importlinter.contracts]]
@@ -148,3 +152,9 @@ name = "The API does not import the generator"
 type = "forbidden"
 source_modules = ["vestagraph_api"]
 forbidden_modules = ["vestagraph_generator"]
+
+[[tool.importlinter.contracts]]
+name = "The read package does not import the API, the generator or the pipeline"
+type = "forbidden"
+source_modules = ["vestagraph_area_read"]
+forbidden_modules = ["vestagraph_api", "vestagraph_generator", "vestagraph_pipeline"]

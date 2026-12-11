@@ -40,8 +40,8 @@ from fastapi import APIRouter, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+from vestagraph_area_read.sample_store import AreaData
 
-from vestagraph_api.area import AreaData
 from vestagraph_api.problems import (
     MEDIA_TYPE,
     Problem,
