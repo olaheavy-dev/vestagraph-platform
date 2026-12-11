@@ -25,15 +25,15 @@ Overwritten at the end of every session (decision 0050). Last updated: **11 Dec 
 
 | PR | What | State | Who merges |
 |---|---|---|---|
-| this one (`chore/check-fast`) | `make check-fast` for the agent sandbox (#542, WW-36): no `next build`; browser tests only when `frontend/` or `docs/specs/` changed, light at 390 px only; CI keeps the full `make check` | Review, then Codex | Agent |
+| (to come) `feat/b2-8-small-sources` | B2-8 (#526): adapters for DfT connectivity, IoD 2025, MHCLG council tax, ONS affordability and ONS private rents, with `python-calamine`; one real fetch and tidy checked per adapter | Built; pull request to come | Founder (the licence register changes). IoD 2025 is cleared on 0070's condition: the OGL v3.0 line is quoted from the statistical release page (read 11 Dec 2026); the founder is told in the batch summary |
 
-#541, #543 and #545 (B2-6, B2-7a and B2-7b) merged on 10 Dec 2026 on the founder's approval.
+#541, #543 and #545 (B2-6, B2-7a and B2-7b) merged on 10 Dec 2026 on the founder's approval. #548 (`make check-fast`) merged on 11 Dec 2026.
 
-**Agents in the sandbox now run `make check-fast` before a push** once this merges (WW-36); CI's full `make check` stays the merge gate. Then answer #542 with a "Project reply", post it on infra#205, close #542, and close #547 (infra#200 was closed in favour of the fast check).
+**Agents in the sandbox now run `make check-fast` before a push** (WW-36, merged in #548); CI's full `make check` stays the merge gate. Then answer #542 with a "Project reply", post it on infra#205, close #542, and close #547 (infra#200 was closed in favour of the fast check).
 
 **Next, in order (batch 2, plan `docs/superpowers/plans/2026-12-08-batch-2-pipeline.md`):**
 1. Done 10 Dec 2026: #541, #543 and #545 merged.
-2. B2-8: the small spreadsheet sources (DfT connectivity, IoD 2025 once its licence is found stated, MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
+2. In review (built on `feat/b2-8-small-sources`, pull request to come): B2-8, the small spreadsheet sources (DfT connectivity, IoD 2025 once its licence is found stated, MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
 3. B2-7c (#525): the nightly contract-test workflow (founder merge).
 4. Then batch 3 per the approved real-data plan (`docs/superpowers/plans/2026-12-08-area-check-real-data.md`): boards first (B1), Neon created by the founder, a one-off first load from the founder's PC (0070), the read package, and measured timing and memory (R10).
 
