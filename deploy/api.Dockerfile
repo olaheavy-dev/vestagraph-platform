@@ -2,7 +2,7 @@
 #   docker build -f deploy/api.Dockerfile --build-arg VESTAGRAPH_COMMIT=<sha> .
 # Stage 1 installs the API and its workspace dependencies (no dev group) with uv. Stage 2 copies the
 # finished environment, so the image holds no uv, no build tools and no tests.
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14@sha256:c27ad011934a5ce853963fef628d402706dac38f6621bf9ccdae416e8fb225e8 AS uv
 
 FROM python:3.14-slim@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b AS build
 COPY --from=uv /uv /bin/uv
