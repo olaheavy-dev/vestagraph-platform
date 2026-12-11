@@ -103,10 +103,10 @@ async def test_area_check_wales_returns_not_covered(client: httpx.AsyncClient) -
     assert response.json() == {"state": "notCovered", "nation": "wales"}
 
 
-def test_openapi_not_covered_nation_is_one_of_the_other_nations() -> None:
+def test_openapi_not_covered_nation_is_one_of_the_other_nations_or_a_crown_dependency() -> None:
     app = create_app(Settings(_env_file=None, app_env="test"))
     nation = app.openapi()["components"]["schemas"]["NotCovered"]["properties"]["nation"]
-    assert nation["enum"] == ["wales", "scotland", "northern-ireland"]
+    assert nation["enum"] == ["wales", "scotland", "northern-ireland", "crown-dependency"]
 
 
 @pytest.mark.parametrize(

@@ -26,6 +26,8 @@ const NATION_NAMES: { [nation in NotCovered["nation"]]: string } = {
     wales: "Wales",
     scotland: "Scotland",
     "northern-ireland": "Northern Ireland",
+    // Placeholder until F1 draws the crown dependency card from its board (copy review).
+    "crown-dependency": "the Channel Islands and the Isle of Man",
 };
 
 const CLOSED_LINE = "Checking a new postcode is not available yet.";

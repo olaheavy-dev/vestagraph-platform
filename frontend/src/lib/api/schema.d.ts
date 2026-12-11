@@ -138,6 +138,13 @@ export interface components {
       /** Signature */
       signature: string;
     };
+    /** Council */
+    Council: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+    };
     /** Found */
     Found: {
       /**
@@ -152,8 +159,28 @@ export interface components {
        * @constant
        */
       nation: "england";
+      place?: components["schemas"]["Place"] | null;
+      /** Sources */
+      sources?: components["schemas"]["SourceUse"][] | null;
       /** Result */
       result: {
+        /** @description For every no-record-in-source record of a place search, how far the search looked (TOPIC-09), worked out by the area package from the topic's search limit; the page quotes it and never works one out. */
+        searchDistances: {
+          recordId: string;
+          metres: number | string;
+          display: string;
+        }[];
+        /** @description The council-wide rent caption for the postcode's council (the same caption council-result.json holds for that council), or a gap with no council and no figure (AGENTS.md rule 7). The page words it; it never works out a figure. */
+        councilRent: {
+          councilCode: string | null;
+          /** @enum {unknown} */
+          kind: "trend" | "missing" | "not-comparable" | "single-point";
+          values: {
+            [key: string]: string;
+          };
+        };
+        /** @description True when the place search reaches into Wales or Scotland, so the page can say places beyond the border may be missing (AREA-32, AREA-35). Decided by the area package; false on the sample path. */
+        crossesBorder: boolean;
         postcode: string;
         glance: {
           found: number;
@@ -282,6 +309,10 @@ export interface components {
         };
         note?: string;
         value?: unknown;
+        /** @description The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7). */
+        sourceId?: string;
+        /** @description The source's own public identifier for the thing (a school URN, a NaPTAN code, a flood warning area code); absent where the source has none. Report a problem counts a fact by this, never by the record id, which holds the postcode (#349). */
+        sourceRecordId?: string;
         /** @description Where a value came from (decisions 0028, 0030). 'label' is the plain-language wording shown to the user. */
         source: {
           /**
@@ -341,6 +372,17 @@ export interface components {
         unknown &
         unknown))[];
     };
+    /**
+     * NoLocation
+     * @description A postcode we know that the directory gives no usable point (PO Boxes, mainly).
+     */
+    NoLocation: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      state: "noLocation";
+    };
     /** NotCovered */
     NotCovered: {
       /**
@@ -352,7 +394,7 @@ export interface components {
        * Nation
        * @enum {string}
        */
-      nation: "wales" | "scotland" | "northern-ireland";
+      nation: "wales" | "scotland" | "northern-ireland" | "crown-dependency";
     };
     /** NotFound */
     NotFound: {
@@ -361,6 +403,15 @@ export interface components {
        * @enum {string}
        */
       state: "notFound";
+    };
+    /**
+     * Place
+     * @description The header's place: the council's name (founder, question 3) and the council itself.
+     */
+    Place: {
+      /** Name */
+      name: string | null;
+      council: components["schemas"]["Council"] | null;
     };
     /**
      * ReportRequest
@@ -428,6 +479,39 @@ export interface components {
       reason: "wrong" | "out-of-date" | "missing-something";
       /** Altcha */
       altcha: string;
+    };
+    /**
+     * Retired
+     * @description A postcode that existed and has been terminated (ONSPD `DOTERM`).
+     */
+    Retired: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      state: "retired";
+      /** Retiredon */
+      retiredOn: string;
+    };
+    /**
+     * SourceUse
+     * @description One source an answer used. A sample is never fetched, so `confirmedOn` and `freshness`
+     *     are null there; null never reads as fresh.
+     */
+    SourceUse: {
+      /** Sourceid */
+      sourceId: string;
+      /**
+       * Provenance
+       * @enum {string}
+       */
+      provenance: "cached" | "unavailable";
+      /** Editiondate */
+      editionDate: string | null;
+      /** Confirmedon */
+      confirmedOn: string | null;
+      /** Freshness */
+      freshness: ("fresh" | "late") | null;
     };
   };
   responses: never;
@@ -531,10 +615,12 @@ export interface operations {
           "application/json":
             | components["schemas"]["Found"]
             | components["schemas"]["NotFound"]
-            | components["schemas"]["NotCovered"];
+            | components["schemas"]["NotCovered"]
+            | components["schemas"]["Retired"]
+            | components["schemas"]["NoLocation"];
         };
       };
-      /** @description The request is not valid: says where and why, never the value. */
+      /** @description The request is not valid, or the text is not a postcode by FE-90's rule: says where and why, never the value. */
       422: {
         headers: {
           [name: string]: unknown;
@@ -561,7 +647,7 @@ export interface operations {
           };
         };
       };
-      /** @description The area check is not open yet (title: Not available yet). */
+      /** @description The area check is not open yet (title: Not available yet), or the postcode lookup could not reach its database (type: https://vestagraph.com/problems/postcode-lookup-unavailable). */
       503: {
         headers: {
           [name: string]: unknown;

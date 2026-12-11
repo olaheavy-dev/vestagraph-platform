@@ -16,6 +16,8 @@ type Options = {
 // The title of the 503 the API sends while the area check is closed (packages/vestagraph-api, "Not available yet").
 const CLOSED_TITLE = "Not available yet";
 
+// The API can also answer `retired` and `noLocation` (R1); the page reads them in F1, so until then they are
+// "could not load" rather than a half-drawn card.
 const KNOWN_STATES = ["found", "notFound", "notCovered"];
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -26,7 +28,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  * result's glance, topics and distances. An answer that does not is read as "could not load" rather than drawn (a half-empty result
  * would break the page, or show a gap as a clean result).
  */
-function hasKnownShape(data: unknown): boolean {
+function hasKnownShape(data: unknown): data is AreaAnswer {
     if (!isObject(data) || !KNOWN_STATES.includes(String(data.state))) return false;
     if (data.state !== "found") return true;
     const { result } = data;

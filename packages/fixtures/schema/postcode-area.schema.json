@@ -4,11 +4,7 @@
   "title": "Postcode-level area context file (data/postcode-area.json)",
   "description": "Synthetic area facts measured from a postcode centre, each labelled with the area it covers (register DA-14), for the pilot (issue 216). Value shapes are reused from area.schema.json. Distances are synthetic inputs, never calculated.",
   "type": "object",
-  "required": [
-    "postcodes",
-    "unknownPostcodes",
-    "area"
-  ],
+  "required": ["postcodes", "unknownPostcodes", "area"],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -43,35 +39,21 @@
     },
     "postcodeEntry": {
       "type": "object",
-      "required": [
-        "postcode",
-        "nation",
-        "placeName",
-        "role",
-        "synthetic"
-      ],
+      "required": ["postcode", "nation", "placeName", "role", "synthetic"],
       "additionalProperties": false,
       "properties": {
         "postcode": {
           "$ref": "#/$defs/postcode"
         },
         "nation": {
-          "enum": [
-            "england",
-            "wales",
-            "scotland",
-            "northern-ireland"
-          ]
+          "enum": ["england", "wales", "scotland", "northern-ireland"]
         },
         "placeName": {
           "type": "string",
           "minLength": 1
         },
         "role": {
-          "enum": [
-            "sample",
-            "test"
-          ]
+          "enum": ["sample", "test"]
         },
         "synthetic": {
           "const": true
@@ -80,9 +62,7 @@
     },
     "level": {
       "type": "object",
-      "required": [
-        "kind"
-      ],
+      "required": ["kind"],
       "additionalProperties": false,
       "properties": {
         "kind": {
@@ -118,34 +98,23 @@
                 "const": "radius"
               }
             },
-            "required": [
-              "kind"
-            ]
+            "required": ["kind"]
           },
           "then": {
-            "required": [
-              "radiusMetres"
-            ]
+            "required": ["radiusMetres"]
           }
         },
         {
           "if": {
             "properties": {
               "kind": {
-                "enum": [
-                  "neighbourhood",
-                  "local-authority"
-                ]
+                "enum": ["neighbourhood", "local-authority"]
               }
             },
-            "required": [
-              "kind"
-            ]
+            "required": ["kind"]
           },
           "then": {
-            "required": [
-              "areaName"
-            ]
+            "required": ["areaName"]
           }
         },
         {
@@ -155,14 +124,10 @@
                 "const": "grid-square"
               }
             },
-            "required": [
-              "kind"
-            ]
+            "required": ["kind"]
           },
           "then": {
-            "required": [
-              "sideMetres"
-            ]
+            "required": ["sideMetres"]
           }
         }
       ]
@@ -244,6 +209,16 @@
           "$ref": "area.schema.json#/$defs/areaItem/properties/note"
         },
         "value": true,
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7)."
+        },
+        "sourceRecordId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The source's own public identifier for the thing (a school URN, a NaPTAN code, a flood warning area code); absent where the source has none. Report a problem counts a fact by this, never by the record id, which holds the postcode (#349)."
+        },
         "source": {
           "$ref": "area.schema.json#/$defs/areaItem/properties/source"
         }
@@ -254,17 +229,12 @@
           "if": {
             "properties": {
               "status": {
-                "enum": [
-                  "recorded",
-                  "stale"
-                ]
+                "enum": ["recorded", "stale"]
               }
             }
           },
           "then": {
-            "required": [
-              "value"
-            ]
+            "required": ["value"]
           },
           "else": {
             "properties": {
@@ -279,9 +249,7 @@
                 "const": "transport-stop"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -298,9 +266,7 @@
                 "const": "school"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -317,9 +283,7 @@
                 "const": "school-inspection"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -336,9 +300,7 @@
                 "const": "crime"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -355,9 +317,7 @@
                 "const": "sold-price"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -374,9 +334,7 @@
                 "const": "amenity"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -393,9 +351,7 @@
                 "const": "planning"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -412,9 +368,7 @@
                 "const": "bus-departures"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -431,9 +385,7 @@
                 "const": "deprivation-rank"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -450,9 +402,7 @@
                 "const": "transport-connectivity"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -469,9 +419,7 @@
                 "const": "green-space"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -488,9 +436,7 @@
                 "const": "air-quality"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -507,9 +453,7 @@
                 "const": "council-tax"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -526,9 +470,7 @@
                 "const": "affordability"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -545,9 +487,7 @@
                 "const": "flood-risk-postcode"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -564,9 +504,7 @@
                 "const": "school-demand"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -583,9 +521,7 @@
                 "const": "radon"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -602,9 +538,7 @@
                 "const": "broadband-coverage"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -621,9 +555,7 @@
                 "const": "council-rent"
               }
             },
-            "required": [
-              "topic"
-            ]
+            "required": ["topic"]
           },
           "then": {
             "properties": {
@@ -674,13 +606,7 @@
     "deprivationRankValue": {
       "type": "object",
       "description": "An official deprivation rank for one neighbourhood area (register DA-14, decision 0054). A published position, never a verdict on the area.",
-      "required": [
-        "decile",
-        "rank",
-        "ofAreas",
-        "edition",
-        "domain"
-      ],
+      "required": ["decile", "rank", "ofAreas", "edition", "domain"],
       "additionalProperties": false,
       "properties": {
         "decile": {
@@ -716,10 +642,7 @@
     "transportConnectivityValue": {
       "type": "object",
       "description": "A published transport connectivity measure for an area, as a position in the published ranking. Not a journey time or a service promise.",
-      "required": [
-        "measure",
-        "edition"
-      ],
+      "required": ["measure", "edition"],
       "additionalProperties": false,
       "properties": {
         "measure": {
@@ -745,19 +668,13 @@
         }
       },
       "dependentRequired": {
-        "rank": [
-          "ofAreas"
-        ]
+        "rank": ["ofAreas"]
       }
     },
     "greenSpaceValue": {
       "type": "object",
       "description": "The published access figure for the Accessible Greenspace Standard, recorded as an input exactly as published. Never a 'meets the standard' result worked out by us (register DA-16).",
-      "required": [
-        "standardName",
-        "publishedFigure",
-        "edition"
-      ],
+      "required": ["standardName", "publishedFigure", "edition"],
       "additionalProperties": false,
       "properties": {
         "standardName": {
@@ -778,20 +695,11 @@
     "airQualityValue": {
       "type": "object",
       "description": "A published annual mean concentration for one pollutant in one year. A figure, not a rating.",
-      "required": [
-        "pollutant",
-        "year",
-        "concentration",
-        "unit"
-      ],
+      "required": ["pollutant", "year", "concentration", "unit"],
       "additionalProperties": false,
       "properties": {
         "pollutant": {
-          "enum": [
-            "no2",
-            "pm25",
-            "pm10"
-          ]
+          "enum": ["no2", "pm25", "pm10"]
         },
         "year": {
           "type": "integer",
@@ -812,11 +720,7 @@
     "councilTaxValue": {
       "type": "object",
       "description": "Published council tax charges by band for one local authority and year. The band of a particular home is not known from this.",
-      "required": [
-        "authorityName",
-        "taxYear",
-        "bands"
-      ],
+      "required": ["authorityName", "taxYear", "bands"],
       "additionalProperties": false,
       "properties": {
         "authorityName": {
@@ -833,23 +737,11 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": [
-              "band",
-              "annualCharge"
-            ],
+            "required": ["band", "annualCharge"],
             "additionalProperties": false,
             "properties": {
               "band": {
-                "enum": [
-                  "A",
-                  "B",
-                  "C",
-                  "D",
-                  "E",
-                  "F",
-                  "G",
-                  "H"
-                ]
+                "enum": ["A", "B", "C", "D", "E", "F", "G", "H"]
               },
               "annualCharge": {
                 "type": "string",
@@ -864,12 +756,7 @@
     "affordabilityValue": {
       "type": "object",
       "description": "A published housing affordability ratio for one area and year. Not a statement about any one home or person.",
-      "required": [
-        "areaName",
-        "year",
-        "measure",
-        "ratio"
-      ],
+      "required": ["areaName", "year", "measure", "ratio"],
       "additionalProperties": false,
       "properties": {
         "areaName": {
@@ -896,10 +783,7 @@
     "floodRiskPostcodeValue": {
       "type": "object",
       "description": "The published counts of properties in this postcode at risk of flooding from one source, by likelihood category and property type (DA-16), shown as published and never as a single verdict or a yes/no. Category and property type names are as published (to confirm from the download). A postcode breakdown is not a property-level result.",
-      "required": [
-        "source",
-        "counts"
-      ],
+      "required": ["source", "counts"],
       "additionalProperties": false,
       "properties": {
         "source": {
@@ -912,11 +796,7 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": [
-              "category",
-              "propertyType",
-              "properties"
-            ],
+            "required": ["category", "propertyType", "properties"],
             "additionalProperties": false,
             "properties": {
               "category": {
@@ -942,11 +822,7 @@
     "schoolDemandValue": {
       "type": "object",
       "description": "Published admissions figures for one school and entry year. Not a promise or a forecast of a place.",
-      "required": [
-        "schoolName",
-        "phase",
-        "admissionYear"
-      ],
+      "required": ["schoolName", "phase", "admissionYear"],
       "additionalProperties": false,
       "properties": {
         "schoolName": {
@@ -954,11 +830,7 @@
           "minLength": 1
         },
         "phase": {
-          "enum": [
-            "primary",
-            "secondary",
-            "all-through"
-          ]
+          "enum": ["primary", "secondary", "all-through"]
         },
         "admissionYear": {
           "type": "string",
@@ -981,10 +853,7 @@
     "radonValue": {
       "type": "object",
       "description": "The published radon potential class for the 1 km grid square around a postcode, as published (register DA-23). Indicative, not a measurement of any home: there is no measured-level or per-home field.",
-      "required": [
-        "classLabel",
-        "edition"
-      ],
+      "required": ["classLabel", "edition"],
       "additionalProperties": false,
       "properties": {
         "classLabel": {
@@ -1001,11 +870,7 @@
     "broadbandCoverageValue": {
       "type": "object",
       "description": "The share of premises in a postcode where providers say gigabit-capable broadband is available, as published (register DA-28). Not a speed, not full fibre and not a measured connection.",
-      "required": [
-        "gigabitCapablePercent",
-        "premises",
-        "snapshot"
-      ],
+      "required": ["gigabitCapablePercent", "premises", "snapshot"],
       "additionalProperties": false,
       "properties": {
         "gigabitCapablePercent": {
@@ -1014,10 +879,7 @@
           "description": "Decimal string, as published."
         },
         "premises": {
-          "enum": [
-            "all",
-            "residential"
-          ]
+          "enum": ["all", "residential"]
         },
         "snapshot": {
           "type": "string",
@@ -1029,9 +891,7 @@
     "councilRentValue": {
       "type": "object",
       "description": "A link from a postcode to its council, whose private rent caption lives in council-area.json and council-result.json (register DA-29, DA-30). A link only: no pence, period or figure is copied here.",
-      "required": [
-        "councilCode"
-      ],
+      "required": ["councilCode"],
       "additionalProperties": false,
       "properties": {
         "councilCode": {
