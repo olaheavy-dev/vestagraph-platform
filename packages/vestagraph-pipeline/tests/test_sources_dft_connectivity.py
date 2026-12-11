@@ -32,7 +32,7 @@ Cell = str | int | float | date | None
 
 MODES = ("walking", "cycling", "public transport", "driving", "overall")
 PURPOSES = ("Education", "Healthcare", "Leisure and Community", "Shopping", "Residential")
-# The publisher's 36 score headers, typed out here independently of the adapter's constants.
+# The publisher's 35 score headers, typed out here independently of the adapter's constants.
 SCORE_HEADERS: list[str] = []
 for _mode in MODES:
     _first = "Business" if _mode == "public transport" else "Employment"
@@ -320,3 +320,33 @@ def test_fetch_page_failure_passes_through(tmp_path: Path, monkeypatch: pytest.M
     monkeypatch.setattr(source, "current_attachment", missing)
     with pytest.raises(FetchError):
         source.ADAPTER.fetch(tmp_path / "raw.ods")
+
+
+def test_tidy_exponent_score_kept_as_text(tmp_path: Path) -> None:
+    rows = sample_rows()
+    rows[3][2] = "1e-05"  # a text cell, the form calamine gives for a very small float
+    _, tidy_rows = tidied(make_ods(tmp_path / "raw.ods", rows))
+    assert tidy_rows[0][2] == "1e-05"
+
+
+def test_tidy_renamed_metadata_header_gives_no_date_but_keeps_rows(tmp_path: Path) -> None:
+    metadata = metadata_rows()
+    metadata[0] = ["Name", "Value"]
+    result = source.ADAPTER.tidy(make_ods(tmp_path / "raw.ods", metadata=metadata))
+    assert result.publisher_date is None
+    assert [row[-2:] for row in result.rows] == [(None, None)] * 2
+
+
+def test_tidy_score_error_raised_while_rows_are_consumed(tmp_path: Path) -> None:
+    rows = sample_rows()
+    rows[4][5] = "[x]"
+    result = source.ADAPTER.tidy(make_ods(tmp_path / "raw.ods", rows))  # rows are lazy
+    with pytest.raises(TidyError, match="row 5"):
+        list(result.rows)
+
+
+def test_tidy_header_error_raised_by_tidy_itself(tmp_path: Path) -> None:
+    rows = sample_rows()
+    rows[2] = [c for c in HEADER if c != "Overall"]
+    with pytest.raises(TidyError, match="Overall"):
+        source.ADAPTER.tidy(make_ods(tmp_path / "raw.ods", rows))

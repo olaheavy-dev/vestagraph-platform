@@ -27,14 +27,19 @@ peak is `ru_maxrss` of the child processes, read by a small wrapper):
   runs), finishing in about 12 seconds.
 * Controller ruling: above 600 MB the sheet is streamed instead; at or below it calamine is kept.
   The measured peak is just under the limit, so `tidy` reads the sheet with
-  `spreadsheet.read_sheet` (calamine). The margin is only about 2 MB: see the task report. The
-  whole tidy result is kept as a list (35,672 rows of 38 values) so a bad cell fails inside
-  `tidy`: the full `tidy` on the real file peaked at 674 MB (one run, same wrapper).
+  `spreadsheet.read_sheet` (calamine). The margin is only about 2 MB: see the task report.
+* Rows are yielded one at a time, not kept as a list. A bad score therefore raises `TidyError`
+  while the rows are consumed, not inside `tidy()` itself. That is safe: `run.py` runs `tidy`
+  and `load_candidate` in one `try/except TidyError`, and `load_candidate` writes in one
+  transaction, so nothing is left behind. Header problems (a missing sheet or column) still
+  fail inside `tidy()`. A first full tidy that kept a list peaked at 674 MB; the streaming version, consumed
+  fully on the real file, peaked at 634 MB (two runs, same wrapper).
 
 Assumptions (the points a contract test must keep watching):
 
-1. A score cell is a decimal number. The text is kept as calamine gives it (no rounding, no
-   padding), so `99.03` stays "99.03" and a whole number `100.0` is "100" (rule 2: nothing is
+1. A score cell is a decimal number (an exponent such as `1e-05`, which calamine writes for a
+   very small float, is accepted and kept as text). The text is kept as calamine gives it (no rounding,
+   no padding), so `99.03` stays "99.03" and a whole number `100.0` is "100" (rule 2: nothing is
    calculated here). A blank cell is `None`, never zero (rule 7). Anything else fails the tidy,
    naming only the sheet, row and column.
 2. Every row with an LSOA code is kept as published (England first is applied later). A fully
@@ -46,7 +51,9 @@ Assumptions (the points a contract test must keep watching):
 4. `time_period` and `version_date` come from the `Metadata` sheet and are copied onto every
    row. `time_period` is the published text. `version_date` is the ISO date when the cell is a
    date or `dd/mm/yyyy` text, else the published text. A missing sheet, field or value gives
-   `None`.
+   `None`. So does a `Metadata` sheet whose `Field`/`Value` header was renamed: this is chosen
+   on purpose (the dates are labelling, and the scores are still checked column by column), and
+   it is covered by a test.
 5. `publisher_date` comes only from the raw file: the `Metadata` `version_date` as a date. If it
    is absent or not a real date it is `None` (the tidy does not fail for it) and freshness counts
    from the fetch.
@@ -124,7 +131,7 @@ COLUMNS: tuple[tuple[str, str], ...] = (
 )
 _EXTRA = ("time_period", "version_date")
 
-_DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?")
+_DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?")
 _ISO_DATE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})(T00:00:00)?")
 _UK_DATE = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
 
@@ -137,30 +144,27 @@ class DftConnectivityAdapter:
 
     def tidy(self, raw: Path) -> TidyResult:
         """Read the sheet and check every score now, so a bad cell fails here."""
+        meta = _metadata(raw)  # first, so the small sheet is gone before the big one is held
         sheet = read_sheet(raw, SHEET, [theirs for theirs, _ in COLUMNS])
-        meta = _metadata(raw)
         published = _parse_date(meta.get("version_date"))
         tail = (
             meta.get("time_period"),
             published.isoformat() if published else meta.get("version_date"),
         )
-        rows = _rows(sheet.rows, tail)
         columns = (*(ours for _, ours in COLUMNS), *_EXTRA)
-        return TidyResult(columns=columns, rows=iter(rows), publisher_date=published)
+        return TidyResult(columns=columns, rows=_rows(sheet.rows, tail), publisher_date=published)
 
 
 def _rows(
     source: Iterator[tuple[int, tuple[str | None, ...]]], tail: tuple[str | None, str | None]
-) -> list[tuple[str | None, ...]]:
-    out: list[tuple[str | None, ...]] = []
+) -> Iterator[tuple[str | None, ...]]:
     for number, cells in source:
         if all(cell is None for cell in cells):
             continue
         if cells[0] is None:
             raise TidyError(f"sheet {SHEET}, row {number}: scores but no LSOA code")
         scores = [_score(cell, number, COLUMNS[i + 1][1]) for i, cell in enumerate(cells[1:])]
-        out.append((cells[0], *scores, *tail))
-    return out
+        yield (cells[0], *scores, *tail)
 
 
 def _score(cell: str | None, row: int, column: str) -> str | None:
