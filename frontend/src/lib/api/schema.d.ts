@@ -499,7 +499,10 @@ export interface components {
      *     are null there; null never reads as fresh.
      */
     SourceUse: {
-      /** Sourceid */
+      /**
+       * Sourceid
+       * @description On the sample path a key of record-sources.json (for example police-uk); on the database path the id of the source register (for example police-uk-crime). Do not look sample ids up in the register.
+       */
       sourceId: string;
       /**
        * Provenance

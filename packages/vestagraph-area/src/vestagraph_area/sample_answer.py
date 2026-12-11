@@ -33,20 +33,24 @@ def sample_sources(
 
     ``source_ids`` maps a record topic to its source (``record-sources.json``). A sample is never
     fetched, so ``confirmedOn`` and ``freshness`` are ``None`` (``None`` never reads as fresh).
+    A source whose records all failed is ``unavailable`` with no edition date (rule 7: a failed
+    source is never shown as a cached one).
     When a source's records carry different dates, the latest is the edition date (dates are
     ``YYYY-MM`` or ``YYYY-MM-DD``, so they compare as text).
     """
     latest: dict[str, str] = {}
+    failed: dict[str, bool] = {}
     for record in records:
         source_id = source_ids[record["topic"]]
+        failed[source_id] = failed.get(source_id, True) and record["status"] == "source-failed"
         date: str = record["source"]["date"]
         if source_id not in latest or date > latest[source_id]:
             latest[source_id] = date
     return [
         {
             "sourceId": source_id,
-            "provenance": "cached",
-            "editionDate": latest[source_id],
+            "provenance": "unavailable" if failed[source_id] else "cached",
+            "editionDate": None if failed[source_id] else latest[source_id],
             "confirmedOn": None,
             "freshness": None,
         }

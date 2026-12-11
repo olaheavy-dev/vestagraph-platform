@@ -5,9 +5,15 @@ from typing import Any
 
 import pytest
 from area_support import fixtures_directory
-from vestagraph_area.area_check import check_postcode, postcode_result
+from vestagraph_area.area_check import (
+    _council_rent,
+    check_postcode,
+    council_code_of,
+    postcode_result,
+)
 from vestagraph_area.council_records import read_council_area
 from vestagraph_area.records import (
+    AreaRecord,
     PostcodeArea,
     read_postcode_area,
     read_registry,
@@ -110,3 +116,15 @@ def test_postcode_result_council_rent_gap_has_no_council_and_no_figure() -> None
 def test_postcode_result_sample_crosses_border_false(postcode: str) -> None:
     """The sample postcodes have no point near Wales or Scotland, so the border never matters."""
     assert _answer(postcode)["crossesBorder"] is False
+
+
+def test_council_rent_recorded_with_unknown_code_is_a_gap_not_known() -> None:
+    """A council-rent record with status "recorded" that names a code the council data lacks
+    cannot give a caption; the gap's reason is "not-known", never the status "recorded"."""
+    record = AreaRecord(
+        "R", "NB1 4XY", "council-rent", None, "recorded", "L", {"councilCode": "E99999999"}
+    )
+    councils = read_council_area(fixtures_directory() / "data" / "council-area.json")
+    rent = _council_rent([record], councils, council_code_of([record]))
+    assert rent["councilCode"] is None
+    assert rent["values"]["reason"] == "not-known"

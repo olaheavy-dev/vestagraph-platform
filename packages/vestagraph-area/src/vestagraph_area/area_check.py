@@ -149,14 +149,15 @@ def _council_rent(
     """The council-wide rent caption (the one ``council-result.json`` holds), or a gap.
 
     A gap has no council and no figure (rule 7); its reason is the council-rent record's own
-    status, or ``not-known`` when the postcode has no such record.
+    gap status, or ``not-known`` when the postcode has no such record or the record is not a gap.
     """
     council = next((c for c in councils.councils if c.code == code), None)
     if code is not None and council is not None:
         caption = series_caption("rent", council.rent_series)
         return {"councilCode": code, "kind": caption.kind, "values": caption.values}
     rent = next((r for r in records if r.topic == "council-rent"), None)
-    reason = rent.status if rent is not None else "not-known"
+    # Only a gap status is a reason; a "recorded" record whose council is unknown is not known.
+    reason = rent.status if rent is not None and rent.status != "recorded" else "not-known"
     return {
         "councilCode": None,
         "kind": "missing",
