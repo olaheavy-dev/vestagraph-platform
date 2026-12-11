@@ -136,3 +136,48 @@ def test_fetch_larger_than_allowed_fails(tmp_path: Path, monkeypatch: pytest.Mon
     monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(b"xlsx bytes"))
     with pytest.raises(FetchError):
         source.ADAPTER.fetch(tmp_path / "raw")
+
+
+def test_tidy_good_sample_expected_rows(tmp_path: Path) -> None:
+    # Worked by hand from sample_rows(): three councils (the blank row is skipped) times the
+    # years 2023, 2024, 2025 = 9 rows, in sheet order, council by council, year by year.
+    # Hartlepool: 7.5, 7.25, 8.0 (a whole float is written "8"). Middlesbrough: [x] -> None,
+    # 5.02, 5.02. Isle of Anglesey: 6.1, 6.2, 6.3. The "5-Year Average" column is dropped.
+    north_east = ("E12000001", "North East")
+    wales = ("W92000004", "Wales")
+    assert tidy(tmp_path, sample_rows()) == [
+        (*north_east, "E06000001", "Hartlepool", "2023", "7.5"),
+        (*north_east, "E06000001", "Hartlepool", "2024", "7.25"),
+        (*north_east, "E06000001", "Hartlepool", "2025", "8"),
+        (*north_east, "E06000002", "Middlesbrough", "2023", None),
+        (*north_east, "E06000002", "Middlesbrough", "2024", "5.02"),
+        (*north_east, "E06000002", "Middlesbrough", "2025", "5.02"),
+        (*wales, "W06000001", "Isle of Anglesey", "2023", "6.1"),
+        (*wales, "W06000001", "Isle of Anglesey", "2024", "6.2"),
+        (*wales, "W06000001", "Isle of Anglesey", "2025", "6.3"),
+    ]
+
+
+def test_tidy_renamed_column_fails_naming_it(tmp_path: Path) -> None:
+    renamed = [*sample_rows()]
+    renamed[1] = [
+        "Country/Region code",
+        "Country/Region name",
+        "LA code",
+        "Local authority name",
+        2023.0,
+        2024.0,
+        2025.0,
+        "5-Year Average",
+    ]
+    with pytest.raises(TidyError) as raised:
+        tidy(tmp_path, renamed)
+    assert "Local authority code" in str(raised.value)
+    assert "5c" in str(raised.value)
+
+
+def test_tidy_missing_value_stays_none(tmp_path: Path) -> None:
+    missing = [*sample_rows()]
+    missing[2] = ["E12000001", "North East", "E06000001", "Hartlepool", "[x]", None, 8.0, 7.6]
+    ratios = [r[5] for r in tidy(tmp_path, missing)[:3]]
+    assert ratios == [None, None, "8"]
