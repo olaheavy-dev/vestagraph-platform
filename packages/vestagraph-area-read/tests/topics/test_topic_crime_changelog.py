@@ -10,6 +10,7 @@ P = (500000, 200000); the postcode is in force-a (ONS code E23999101).
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -139,3 +140,31 @@ def test_changelog_no_edition_reads_none_and_crime_not_known(loaded: Conn, tmp_p
     _load_crime(loaded, tmp_path)
     assert read_changelog_forces(loaded, read_live_editions(loaded)) is None
     assert _crime_status(loaded) == "source-failed"
+
+
+def test_changelog_view_not_the_edition_read_gives_no_list(loaded: Conn, tmp_path: Path) -> None:
+    """I2: an edition switched under the request (the view holds other rows than the edition row
+    says) must never read as "no force named". Edition says 2 rows, the view holds 0; edition
+    says 0 rows, the view holds 1; the edition's month differs from the rows' month; the edition
+    carries no row count or no date: no list each time, so crime reads "Not known right now"."""
+    _load_crime(loaded, tmp_path)
+    _load_changelog(loaded, tmp_path, "Force A Police: Crime data not provided for October 2026.")
+    live = read_live_editions(loaded)
+    edition = live[changelog.SOURCE_ID]
+    assert edition.row_count == 1
+
+    def read(**changes: Any) -> ChangelogForces | None:
+        return read_changelog_forces(
+            loaded, {**live, changelog.SOURCE_ID: replace(edition, **changes)}
+        )
+
+    assert read() == ChangelogForces("2026-10", frozenset({"force-a"}))
+    assert read(row_count=2) is None
+    assert read(row_count=0) is None
+    assert read(row_count=None) is None
+    assert read(publisher_date=date(2026, 9, 1)) is None
+    assert read(publisher_date=None) is None
+    # The empty case the other way: no rows in the view, and the edition says 0 rows, is a real
+    # empty list; a view that is empty while the edition says 1 row is not.
+    loaded.execute("DELETE FROM area.police_uk_changelog_current")
+    assert read(row_count=1) is None

@@ -5,7 +5,7 @@ crime in the newest month heading, and its publisher date is the first day of th
 month that names no force is an edition with no rows, still dated). This turns the live edition
 into R6's `ChangelogForces`, which the crime topic compares with its own edition's month.
 
-No live edition, or one without a publisher date, gives `None`: the crime topic then reads "Not
+No live edition, one without a publisher date or row count, or rows that do not match the edition (row count, month) give `None`: the crime topic then reads "Not
 known right now" (rule 7), never "recorded". R7 calls this inside the request's snapshot, with the
 live editions it has already read, and so inside its per-topic savepoint and time limit; a missing
 view is an error for that savepoint to catch, not something to hide here.
@@ -22,7 +22,7 @@ from vestagraph_area_read.topics import ChangelogForces, Edition
 
 SOURCE_ID = "police-uk-changelog"
 
-_FORCES = "SELECT DISTINCT force FROM area.police_uk_changelog_current WHERE month = %s"
+_ROWS = "SELECT month, force FROM area.police_uk_changelog_current"
 
 
 def read_changelog_forces(
@@ -32,5 +32,12 @@ def read_changelog_forces(
     if edition is None or edition.publisher_date is None:
         return None
     month = f"{edition.publisher_date:%Y-%m}"
-    forces = frozenset(force for (force,) in conn.execute(_FORCES, (month,)))
-    return ChangelogForces(month, forces)
+    rows = conn.execute(_ROWS).fetchall()
+    # What was read must be the edition the request was given (I2). A view switched to another
+    # edition under the request would read as "no force named" and make crime "recorded", so a
+    # row count or a month that differs from the edition gives no list at all.
+    if edition.row_count is None or len(rows) != edition.row_count:
+        return None
+    if any(row_month != month for row_month, _ in rows):
+        return None
+    return ChangelogForces(month, frozenset(force for _, force in rows))
