@@ -28,7 +28,7 @@ from datetime import date, datetime, time
 from pathlib import Path
 from typing import Any
 
-from python_calamine import CalamineError, CalamineSheet, CalamineWorkbook, WorksheetNotFound
+from python_calamine import CalamineError, CalamineWorkbook, WorksheetNotFound
 
 from vestagraph_pipeline.run import TidyError
 
@@ -65,14 +65,14 @@ def sheet_rows(path: Path, sheet: str) -> list[list[Any]]:
     Fails with `TidyError` naming the sheet (never a cell value) if the file cannot be read or
     has no such sheet.
     """
-    return list(_open_sheet(path, sheet).iter_rows())
+    return _open_sheet(path, sheet)
 
 
-def _open_sheet(path: Path, sheet: str) -> CalamineSheet:
+def _open_sheet(path: Path, sheet: str) -> list[list[Any]]:
     try:
         workbook = CalamineWorkbook.from_path(str(path))
         try:
-            return workbook.get_sheet_by_name(sheet)
+            return list(workbook.get_sheet_by_name(sheet).iter_rows())
         finally:
             workbook.close()
     except WorksheetNotFound:
@@ -89,7 +89,7 @@ def read_sheet(
 
     wanted = list(columns)
     best_missing = wanted
-    for index, row in enumerate(itertools.islice(data.iter_rows(), header_search_rows)):
+    for index, row in enumerate(itertools.islice(iter(data), header_search_rows)):
         names = {cell_text(cell) for cell in row}
         missing = [name for name in wanted if name not in names]
         if not missing:
@@ -99,7 +99,7 @@ def read_sheet(
                     f"sheet {sheet!r}: a wanted column name appears twice in the header"
                 )
             positions = [texts.index(name) for name in wanted]
-            return SheetRows(index + 1, _project(data.iter_rows(), index + 1, positions))
+            return SheetRows(index + 1, _project(iter(data), index + 1, positions))
         if len(missing) < len(best_missing):
             best_missing = missing
     raise TidyError(

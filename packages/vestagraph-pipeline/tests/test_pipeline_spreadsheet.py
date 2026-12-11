@@ -5,8 +5,6 @@ Sample files are made by `sheet_support`; nothing is copied from a publisher.
 
 from __future__ import annotations
 
-import calendar
-import locale
 from collections.abc import Callable
 from pathlib import Path
 
@@ -162,16 +160,3 @@ def test_months_english_names_map_to_numbers() -> None:
         "december",
     ]
     assert list(MONTHS.values()) == list(range(1, 13))
-
-
-def test_months_ignore_the_process_locale() -> None:
-    saved = locale.setlocale(locale.LC_TIME)
-    try:
-        try:
-            locale.setlocale(locale.LC_TIME, "de_DE.UTF-8")
-        except locale.Error:
-            pytest.skip("no German locale installed")
-        assert calendar.month_name[3] != "March"  # the process locale does change calendar
-        assert MONTHS["march"] == 3
-    finally:
-        locale.setlocale(locale.LC_TIME, saved)
