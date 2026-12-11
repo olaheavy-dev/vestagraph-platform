@@ -34,7 +34,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **11 Dec 
 **Next, in order (batch 2, plan `docs/superpowers/plans/2026-12-08-batch-2-pipeline.md`):**
 1. Done 10 Dec 2026: #541, #543 and #545 merged.
 2. In review (built on `feat/b2-8-small-sources`, pull request #550): B2-8, the small spreadsheet sources (DfT connectivity, IoD 2025 (licence found stated on the statistical release page, cleared on 0070's condition, 11 Dec 2026), MHCLG council tax, ONS affordability, ONS private rents), adding `python-calamine` (BE-51; no prompt since #532).
-3. B2-7c (#525): the nightly contract-test workflow (founder merge).
+3. In review (`feat/contract-tests`, 11 Dec 2026): B2-7c (#525), the contract-test workflow: the six small sources nightly, police crime weekly (founder, 11 Dec 2026: "Small nightly, big weekly (Recommended)"); a failure opens or updates the issue "Contract tests failing", as decision 0029 says ("Open an issue, as 0029 says (Recommended)"). The postcode directory joins once #537 settles its download address. Founder merge (workflow).
 4. Then batch 3 per the approved real-data plan (`docs/superpowers/plans/2026-12-08-area-check-real-data.md`): boards first (B1), Neon created by the founder, a one-off first load from the founder's PC (0070), the read package, and measured timing and memory (R10).
 
 **Issues opened this session to act on before the first live loads:** #535 (index on `pcds`), #536 (columns load as text), #537 (confirm ONSPD facts and `sourceUrl`), #539 (police partial months), #531 (R2 free tier and EU bucket).

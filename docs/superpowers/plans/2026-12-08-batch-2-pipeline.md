@@ -23,7 +23,7 @@
 | B2-6 | Postcode lookup (Task 7) | The ONSPD adapter, `normalise_postcode`, `lookup_postcode`, one test per outcome; the postcode never in a log or an exception | B2-5 | Agent | B2-7a, B2-7b |
 | B2-7a | Flood risk by postcode (Task 6) | Adapter, synthetic sample, tidy tests | B2-5 | Agent | B2-6, B2-7b |
 | B2-7b | Police crime (Task 6) | Adapter, sample; the publisher's month becomes the edition date | B2-5 | Agent | B2-6, B2-7a |
-| B2-7c | Nightly contract tests | `.github/workflows/contract-tests.yml` (contents: read; outside the merge gate) | B2-7a or B2-7b | Founder (workflow) | B2-8 |
+| B2-7c | Nightly contract tests | `.github/workflows/contract-tests.yml` (contents: read for the tests; issues: write for the failure report only, decision 0029, founder 11 Dec 2026; outside the merge gate) | B2-7a or B2-7b | Founder (workflow) | B2-8 |
 | B2-8 | Small cleared sources | Adapters for the DfT connectivity metric, IoD 2025 (once its licence is found stated, 0070), MHCLG council tax, ONS affordability and ONS private rents; `python-calamine` (BE-51) | B2-5 | Agent | B2-6, B2-7 |
 | B2-9 | Design: the area check reads real data | Spec and plan: the record shape from the `_current` views (data contract first); postcode to ONSPD to each topic's query; `vestagraph_area` doing every calculation; About the data and `/healthz/data` from the register; Neon as a new recipient (0069 and the Privacy notice); the gaps in #490 | — | Agent (documentation; the founder approves the design in a prompt window) | everything |
 
