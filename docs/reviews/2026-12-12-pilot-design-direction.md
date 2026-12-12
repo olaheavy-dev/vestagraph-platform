@@ -36,6 +36,19 @@ Postcode comparison and City Explorer have pilot specifications and wait for the
 
 This is a direction for the public pilot. The exact design for each screen, including the wider workspace later, belongs to its own review. Preserve approved route behaviour, wording and data rules until a change is agreed. Use the existing theme tokens as the integration point and verify each proposed treatment in light and dark.
 
+### Locked-in visual decisions (carried forward from approved pages)
+
+Every subsequent page review inherits these decisions by default unless a page has an explicit, documented reason to deviate:
+
+- **From Landing `/` (v2 approved 12 December 2026, #581):**
+  - **Three deliberate surfaces only:** Forest Atlas Cover (`#103229` light / `#0C211C` dark) for primary entry/header framing, Warm Paper (`#FAF8F2` light / `#0D1117` dark) for main reading and evidence, and Quiet Linen/Slate (`#F1EDE3` light / `#121922` dark) for supporting showcase or inset bands. Avoid alternating stripes across every section.
+  - **No uppercase eyebrows or middot metadata:** Let `Bricolage Grotesque` headings and plain first sentences carry context directly. No `UPPERCASE` eyebrows above headings and no `·` / `•` middot pill clusters.
+  - **One restrained brand highlight:** Warm clay-hearth underline (`#E49A74` light hero / `#E8A07A` dark, echoed from Vestagraph's hearth dot) used sparingly on at most one anchor phrase per page.
+  - **Ledgers over repetitive cards:** Multi-item lists of facts, distances or sources use crisp hairline ledger rows with tabular numerals (`font-variant-numeric: tabular-nums`) rather than identical rounded card boxes.
+  - **Transparent editorial art sits directly on the surface:** Custom transparent illustrations (`speaking-street`, `viewing-notebook`, and future scenes) float directly on the page or linen/slate band with no artificial inner background box. Atmosphere photos carry no visible captions (`alt` text begins `"Illustrative photo:"`).
+  - **Unified controls & honest status cues:** Primary actions use high-contrast mint (`10:1+` contrast) with `≥ 44 × 44 px` tap targets; unfinished features or destinations carry a quiet pill/inline note (`In development`, `Coming next`).
+  - **Verified contrast floor:** Every text pair is calculated against WCAG 2.2 AA (`≥ 4.5:1` body, `≥ 3:1` large/UI/focus) in both light and dark modes before requesting approval.
+
 ## Applying the design kit to the landing
 
 Koladele Olaitan’s *Two prompts I design with* offers two useful ideas for this review. *Unvibe* tests whether choices serve the task and the brand. *Flyer Carousel* separates a visual proposal from permission to finish. The [draft product-design-review skill](skills/product-design-review/SKILL.md) adapts those ideas to the agreed order, whole-app context and matched before-and-after views. It is available as a review draft on this branch.
