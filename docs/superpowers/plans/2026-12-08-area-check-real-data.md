@@ -188,6 +188,8 @@ New `Found` fields are optional in this task and filled on the sample path as th
 
 **Acceptance:** for `NB1 4XY`, `NB7 1RR` and `NB9 9ZZ`, the database path's answer equals the sample path's, field by field, apart from `source`, the new fields, `walkingMinutes` and `walkingMethod`, and the wording-file fields (`coverage`, `doesNotEstablish`, `distanceMethod`, labels carrying "(synthetic)").
 
+*R7 note (12 Dec 2026):* until a task builds the council rent series from the private rents edition (the council-rent topic reads only the newest month, so it cannot feed `captions`), `result.councilRent` is a gap on the database path (it carries the topic's own gap reason), while the sample path gives a caption: R9 expects that one difference for `NB1 4XY`. The council-rent record already carries the found council's code (`value.councilCode`).
+
 - [ ] Write `test_parity_sample_postcodes_same_answer`; make it pass; commit `test: database and sample paths give the same answer`.
 
 ### R10a: Table Schemas for the batch 2 sources (batch 3, before R10's first load; founder merge: the licence register)
@@ -202,6 +204,8 @@ New `Found` fields are optional in this task and filled on the sample path as th
 
 ### R10: Neon, first load, timing and memory (batch 3; founder tasks, then agent)
 - [ ] **Founder:** create the Neon project (London, Launch plan, 0070), keeping the 5-minute scale-to-zero (question 2); set the reader role's password in Neon and SOPS.
+- [ ] **Founder, before the first migration:** confirm on Neon that the migrating role has CREATEROLE (migration 0002 creates `vestagraph_area_reader`), or create that role by hand (`CREATE ROLE vestagraph_area_reader LOGIN`, then `ALTER ROLE vestagraph_area_reader SET default_transaction_read_only = on`); then set its password.
+- [ ] **Agent:** check psycopg's automatic prepared statements against Neon's pooled endpoint (PgBouncer in transaction mode can break them): if a check fails with "prepared statement does not exist", set `prepare_threshold=None` on the API's connections (the engine's `connect_args`) and re-measure.
 - [ ] **Founder:** the one-off first load from the PC (0070) for ONSPD and the batch 2 sources; remove the connection string afterwards.
 - [ ] **Agent:** confirm on Neon's "Monitor query performance" page whether it keeps parameter values; record it with the date read in the design; stop and ask if it does.
 - [ ] **Agent:** `tools/area_check_timing.py` (run by hand, never in CI): 200 checks warm, and the first check after a sleep measured separately (at least 10 sleeps), through the API in its 128 MB container; record medians, the 95th percentile and the container's peak memory, including the 20 English postcodes with the most places within 5 km (chosen from the live editions, central London expected), in `docs/reviews/<date>-area-check-timing.md`. Tests: `test_timing_script_refuses_ci` (it exits when `CI` is set), `test_timing_report_has_no_postcode` (the report lists counts and times only).

@@ -14,11 +14,10 @@ real ONSPD content, and its postcodes use the unused `NB` area.
 
 import io
 import urllib.request
-import zipfile
 from pathlib import Path
 
 import pytest
-from onspd_support import NOW, REGISTER, SAMPLE, SOURCE, Conn
+from onspd_support import NOW, REGISTER, SAMPLE, SOURCE, Conn, archive_of, write_archive
 from vestagraph_pipeline.raw_store import LocalRawStore
 from vestagraph_pipeline.register import load_register
 from vestagraph_pipeline.run import FetchError, TidyError, run_source
@@ -41,8 +40,10 @@ def test_run_source_postcode_directory_pcds_is_unique_indexed(loaded: Conn) -> N
 # --- the adapter --------------------------------------------------------------------------
 
 
-def test_onspd_tidy_sample_columns_and_rows() -> None:
-    tidied = OnsPostcodeDirectory("https://example.invalid/x").tidy(SAMPLE)
+def test_onspd_tidy_sample_columns_and_rows(tmp_path: Path) -> None:
+    tidied = OnsPostcodeDirectory("https://example.invalid/x").tidy(
+        archive_of(SAMPLE, tmp_path / "s.zip")
+    )
     assert tuple(tidied.columns) == (
         "pcds",
         "dointr",
@@ -56,20 +57,21 @@ def test_onspd_tidy_sample_columns_and_rows() -> None:
         "lsoa11",
         "lsoa21",
         "pfa",
+        "lad_name",
     )
     rows = {row[0]: row for row in tidied.rows}
     assert rows["NB1 4XY"][6] == "E92000001"
     assert rows["NB4 1AA"][3] is None  # blank is NULL, never zero or an empty string
     assert "NB0 1AA" not in rows  # Northern Ireland is not loaded (register restriction)
     # A crown dependency row keeps its country code and nothing else.
-    assert rows["NB8 1AA"] == ("NB8 1AA", None, None, None, None, None, "L93000001", *[None] * 5)
+    assert rows["NB8 1AA"] == ("NB8 1AA", None, None, None, None, None, "L93000001", *[None] * 6)
 
 
 def test_onspd_tidy_missing_column_tidy_error_without_value(tmp_path: Path) -> None:
     bad = tmp_path / "bad.csv"
     bad.write_text("pcds,ctry\nNB1 4XY,E92000001\n")
     with pytest.raises(TidyError) as caught:
-        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(bad).rows)
+        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(archive_of(bad)).rows)
     assert "NB1" not in str(caught.value)
 
 
@@ -80,15 +82,12 @@ def test_onspd_tidy_bad_grid_value_names_line_and_column_not_value(tmp_path: Pat
         "NB1 4XY,198001,,400000,30O000,1,E92000001,E06999001,E01999001,E01999011,E01999021,E2\n"
     )
     with pytest.raises(TidyError) as caught:
-        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(bad).rows)
+        list(OnsPostcodeDirectory("https://example.invalid/x").tidy(archive_of(bad)).rows)
     assert str(caught.value) == "line 2, column osnrth1m: not a whole number"
 
 
 def _zip(path: Path, members: dict[str, bytes]) -> Path:
-    with zipfile.ZipFile(path, "w") as archive:
-        for name, data in members.items():
-            archive.writestr(name, data)
-    return path
+    return write_archive(path, members)  # with a synthetic council names file
 
 
 def test_onspd_tidy_zip_reads_only_the_directory_file(tmp_path: Path) -> None:

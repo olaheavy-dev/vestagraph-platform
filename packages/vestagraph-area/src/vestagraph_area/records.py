@@ -203,6 +203,12 @@ def _record(raw: dict[str, Any]) -> AreaRecord:
     )
 
 
+def area_record(raw: dict[str, Any]) -> AreaRecord:
+    """One record in the JSON shape of ``postcodeAreaItem`` as an ``AreaRecord`` (the database
+    path builds its records as JSON and reads them through the same checks as the sample file)."""
+    return _record(raw)
+
+
 def _check_departures_value(value: dict[str, Any], where: str) -> None:
     """A bus-departures value names its stop, route and destination, and lists HH:MM strings."""
     for key in ("stopItemId", "routeNumber", "destination"):

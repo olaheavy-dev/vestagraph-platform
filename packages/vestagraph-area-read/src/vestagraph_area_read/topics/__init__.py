@@ -59,6 +59,8 @@ class Place:
     council: str
     lsoa21: str
     police_force: str
+    # The council's name from ONSPD's own council names file; None where the edition holds none.
+    council_name: str | None = None
 
     @classmethod
     def from_lookup(cls, result: PostcodeResult) -> Place:
@@ -81,6 +83,7 @@ class Place:
             council=result.council,
             lsoa21=result.lsoa21,
             police_force=result.police_force,
+            council_name=result.council_name,
         )
 
 
@@ -131,6 +134,8 @@ class TopicRows:
     source_id: str
     status: TopicStatus
     rows: tuple[Any, ...] = ()
+    # A record's own subtype, for a topic whose records are told apart by it (amenity places).
+    subtype: str | None = None
 
 
 class NoDataCounter(Protocol):

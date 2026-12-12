@@ -64,14 +64,16 @@ def test_migrations_upgrade_app_role_neon_privileges_succeeds(
     pg_url: str, database_url: str
 ) -> None:
     # On Neon (PostgreSQL 15+) the app role owns schema area but has no CREATE on the database or
-    # on public, so Alembic's version table must live in area (BE-52).
+    # on public, so Alembic's version table must live in area (BE-52). Roles made in Neon's console
+    # can create roles (CREATEROLE), which migration 0002 needs to make the API's read-only role;
+    # confirm this on the real project before the first migration there (R7 report).
     role = f"app_{uuid.uuid4().hex[:12]}"
     password = "app_pw"  # noqa: S105  # a throwaway role on a throwaway test database
     admin_url = make_url(database_url).set(drivername="postgresql")
     with psycopg.connect(admin_url.render_as_string(hide_password=False), autocommit=True) as admin:
         admin.execute("CREATE EXTENSION postgis")
         admin.execute(
-            sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
+            sql.SQL("CREATE ROLE {} LOGIN CREATEROLE PASSWORD {}").format(
                 sql.Identifier(role), sql.Literal(password)
             )
         )

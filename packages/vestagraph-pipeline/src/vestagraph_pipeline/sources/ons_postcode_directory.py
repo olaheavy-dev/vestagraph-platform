@@ -9,7 +9,8 @@ What the November 2026 edition looked like (User Guide and zip, read on 11 Dec 2
 
 * the zip holds `Data/ONSPD_NOV_2026_UK.csv` (2,731,804 rows, 55 columns), the same rows as
   `Data/ONSPD_NOV_2026_UK.txt`, the same rows split by postcode area in `Data/multi_csv/`,
-  name lookups in `Documents/` and the guide in `User Guide/`; there is no licence file in it
+  name lookups in `Documents/` (the council names file is read, see `_NAMES_MEMBER`) and the
+  guide in `User Guide/`; there is no licence file in it
   (the guide's section 3 holds the licence terms);
 * the header is lower case and the grid and code columns have new names (`east1m`, `north1m`,
   `gridind`, `ctry26cd`, `lad26cd`, `pfa23cd`; `lsoa01cd`, `lsoa11cd`, `lsoa21cd`), with the year
@@ -60,6 +61,7 @@ COLUMNS = (
     "lsoa11",
     "lsoa21",
     "pfa",
+    "lad_name",
 )
 # Column types (decision BE-54). The easting, northing and grid-quality marker are whole numbers
 # (the guide's metres and a 1 to 9 code), so `integer`. `dointr` and `doterm` are `YYYYMM` codes,
@@ -85,6 +87,8 @@ _SOURCE_HEADERS = {
     "lsoa21": r"lsoa21cd|lsoa21",
     "pfa": r"pfa[0-9]{2}cd|pfa",
 }
+# `lad_name` is not a column of the directory file: it is the council's name from the archive's
+# own names file (below), looked up by `oslaua` in `tidy`.
 _NORTHERN_IRELAND = "N92000002"
 _CROWN_DEPENDENCIES = frozenset({"L93000001", "M83000003"})
 _TIMEOUT_SECONDS = 120
@@ -94,6 +98,18 @@ MAX_UNCOMPRESSED_BYTES = 8 * 1024**3
 # the same rows split by postcode area (`..._UK_AB.csv`) and name lookups in `Documents/`, so
 # only this one member is read.
 _MAIN_MEMBER = re.compile(r"(?:.*/)?ONSPD_[A-Z]{3}_[0-9]{4}_UK\.csv", re.IGNORECASE)
+# The council names file in the same archive (ONSPD November 2026, read on 12 Dec 2026): the member
+# `Documents/LAD Local Authority District names and codes UK as at 04_25.csv`, header
+# `LAD25CD,LAD25NM,LAD25NMW` (code, name, Welsh name), 361 rows: England, Wales, Scotland and
+# Northern Ireland's 11 (whose postcodes are not loaded).
+# The date in the member's name and the year in the header change with the edition.
+_NAMES_MEMBER = re.compile(
+    r"(?:.*/)?Documents/LAD Local Authority District names and codes UK"
+    r" as at [0-9]{2}_[0-9]{2}\.csv"
+)
+_NAMES_CODE_HEADER = re.compile(r"lad[0-9]{2}cd")
+_NAMES_NAME_HEADER = re.compile(r"lad[0-9]{2}nm")
+_MAX_NAMES_BYTES = 4 * 1024 * 1024
 
 
 # The portal's own search (the ONS Open Geography Portal is built on ArcGIS, so its listing is
@@ -181,7 +197,7 @@ class OnsPostcodeDirectory:
     def tidy(self, raw: Path) -> TidyResult:
         return TidyResult(
             columns=COLUMNS,
-            rows=_rows(raw),
+            rows=_rows(raw, _council_names(raw)),
             publisher_date=self._publisher_date,
             column_types=COLUMN_TYPES,
             index_columns=INDEX_COLUMNS,
@@ -189,21 +205,57 @@ class OnsPostcodeDirectory:
         )
 
 
-def _readers(raw: Path) -> Iterator[csv.DictReader[str]]:
-    """One reader: the raw CSV file itself, or the directory's own CSV inside a zip."""
-    if zipfile.is_zipfile(raw):
+def _council_names(raw: Path) -> dict[str, str]:
+    """Council code to name, from the archive's names file. Exactly one such file, with a code
+    and a name column, no code twice and no blank name; anything else is a `TidyError` that names
+    no value."""
+    try:
         with zipfile.ZipFile(raw) as archive:
-            names = [name for name in archive.namelist() if _MAIN_MEMBER.fullmatch(name)]
-            if len(names) != 1:
-                raise TidyError("the zip does not hold exactly one directory file")
-            if _declared_size(archive.getinfo(names[0])) > MAX_UNCOMPRESSED_BYTES:
-                raise TidyError("the directory file is larger than the allowed size")
-            with archive.open(names[0]) as member:
-                counted = io.BufferedReader(_CappedReader(member))
-                yield _dict_reader(io.TextIOWrapper(counted, encoding="utf-8-sig", newline=""))
-    else:
-        with raw.open(encoding="utf-8-sig", newline="") as handle:
-            yield _dict_reader(handle)
+            members = [n for n in archive.namelist() if _NAMES_MEMBER.fullmatch(n)]
+            if len(members) != 1:
+                raise TidyError("the zip does not hold exactly one council names file")
+            if archive.getinfo(members[0]).file_size > _MAX_NAMES_BYTES:
+                raise TidyError("the council names file is larger than the allowed size")
+            text = archive.read(members[0]).decode("utf-8-sig")
+    except zipfile.BadZipFile, UnicodeDecodeError:
+        raise TidyError("the file is not a readable directory file") from None
+    reader = csv.DictReader(io.StringIO(text, newline=""))
+    headers = [h.strip().lower() for h in reader.fieldnames or []]
+    code_at = [i for i, h in enumerate(headers) if _NAMES_CODE_HEADER.fullmatch(h)]
+    name_at = [i for i, h in enumerate(headers) if _NAMES_NAME_HEADER.fullmatch(h)]
+    if len(code_at) != 1 or len(name_at) != 1:
+        raise TidyError("the council names file has no single code and name column")
+    code_key, name_key = (
+        (reader.fieldnames or [])[code_at[0]],
+        (reader.fieldnames or [])[name_at[0]],
+    )
+    names: dict[str, str] = {}
+    try:
+        for record in reader:
+            code, name = (record[code_key] or "").strip(), (record[name_key] or "").strip()
+            if not code or not name:
+                raise TidyError("the council names file has a blank code or name")
+            if code in names:
+                raise TidyError("the council names file lists a code twice")
+            names[code] = name
+    except csv.Error:
+        raise TidyError("the council names file is not readable") from None
+    return names
+
+
+def _readers(raw: Path) -> Iterator[csv.DictReader[str]]:
+    """One reader: the directory's own CSV inside the publisher's zip."""
+    if not zipfile.is_zipfile(raw):
+        raise TidyError("the file is not a zip")
+    with zipfile.ZipFile(raw) as archive:
+        names = [name for name in archive.namelist() if _MAIN_MEMBER.fullmatch(name)]
+        if len(names) != 1:
+            raise TidyError("the zip does not hold exactly one directory file")
+        if _declared_size(archive.getinfo(names[0])) > MAX_UNCOMPRESSED_BYTES:
+            raise TidyError("the directory file is larger than the allowed size")
+        with archive.open(names[0]) as member:
+            counted = io.BufferedReader(_CappedReader(member))
+            yield _dict_reader(io.TextIOWrapper(counted, encoding="utf-8-sig", newline=""))
 
 
 def _declared_size(info: zipfile.ZipInfo) -> int:
@@ -232,7 +284,7 @@ def _dict_reader(handle: io.TextIOBase) -> csv.DictReader[str]:
     reader = csv.DictReader(handle)
     headers = [name.strip().lower() for name in reader.fieldnames or []]
     renamed = list(headers)
-    for ours in COLUMNS:
+    for ours in _SOURCE_HEADERS:
         pattern = re.compile(_SOURCE_HEADERS[ours])
         hits = [index for index, name in enumerate(headers) if pattern.fullmatch(name)]
         # A column name is public (the guide's), so naming it is safe.
@@ -245,7 +297,7 @@ def _dict_reader(handle: io.TextIOBase) -> csv.DictReader[str]:
     return reader
 
 
-def _rows(raw: Path) -> Iterator[tuple[str | None, ...]]:
+def _rows(raw: Path, names: dict[str, str]) -> Iterator[tuple[str | None, ...]]:
     try:
         for reader in _readers(raw):
             for record in reader:
@@ -254,13 +306,27 @@ def _rows(raw: Path) -> Iterator[tuple[str | None, ...]]:
                     continue
                 if country in _CROWN_DEPENDENCIES:
                     kept = {"pcds", "ctry"}
-                    yield tuple(_cell(record[c]) if c in kept else None for c in COLUMNS)
+                    yield tuple(_cell(record.get(c)) if c in kept else None for c in COLUMNS)
                 else:
-                    cells = tuple(_cell(record[c]) for c in COLUMNS)
+                    cells = (
+                        *(_cell(record[c]) for c in _SOURCE_HEADERS),
+                        _council_name(record, names, reader.line_num),
+                    )
                     _check_integers(cells, reader.line_num)
                     yield cells
     except csv.Error, zipfile.BadZipFile, UnicodeDecodeError:
         raise TidyError("the file is not a readable directory file") from None
+
+
+def _council_name(record: dict[str, str], names: dict[str, str], line: int) -> str | None:
+    """The council's name; none for a blank council code. A code the names file lacks is a
+    `TidyError` (never an empty name), naming the line and never the code."""
+    code = _cell(record["oslaua"])
+    if code is None:
+        return None
+    if code not in names:
+        raise TidyError(f"line {line}: a council code has no name in the council names file")
+    return names[code]
 
 
 def _check_integers(cells: tuple[str | None, ...], line: int) -> None:

@@ -18,6 +18,7 @@ import test_sources_mhclg_council_tax as mhclg
 import test_sources_ons_affordability as affordability
 import test_sources_ons_private_rents as rents
 import test_sources_police_uk_crime as police
+from onspd_support import archive_of
 from psycopg import sql
 from sheet_support import write_xlsx
 from vestagraph_pipeline.editions import COLUMN_TYPES, load_candidate
@@ -39,9 +40,7 @@ POSTCODE_SAMPLE = Path(__file__).parent / "data" / "ons_postcode_directory_SYNTH
 
 
 def _postcode(tmp_path: Path) -> Path:
-    raw = tmp_path / "raw"
-    raw.write_bytes(POSTCODE_SAMPLE.read_bytes())
-    return raw
+    return archive_of(POSTCODE_SAMPLE, tmp_path / "raw")
 
 
 def _rents(tmp_path: Path) -> Path:

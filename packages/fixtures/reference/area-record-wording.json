@@ -8,7 +8,13 @@
         "kind": "from-postcode-centre"
       },
       "distanceMethod": "straight-line from the postcode centre",
-      "walkingMethod": "routing over paths"
+      "walkingMethod": "routing over paths",
+      "gapLabels": {
+        "source-failed": {
+          "label": "Transport stop lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there is no stop nearby."
+        }
+      }
     },
     "school": {
       "coverage": "England",
@@ -17,13 +23,25 @@
         "kind": "from-postcode-centre"
       },
       "distanceMethod": "straight-line from the postcode centre",
-      "walkingMethod": "routing over paths"
+      "walkingMethod": "routing over paths",
+      "gapLabels": {
+        "source-failed": {
+          "label": "School lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there is no school nearby."
+        }
+      }
     },
     "school-inspection": {
       "coverage": "England, state-funded schools only",
       "doesNotEstablish": "Outcomes under different frameworks are not comparable and there is no single overall grade. The inspection date shows how old the judgement is.",
       "level": {
         "kind": "named-place"
+      },
+      "gapLabels": {
+        "source-failed": {
+          "label": "School inspection lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean a school has not been inspected."
+        }
       }
     },
     "crime": {
@@ -62,6 +80,10 @@
         "no-record-in-source": {
           "label": "No sold prices nearby in this source",
           "doesNotEstablish": "No matching record in this source does not mean no home has sold nearby."
+        },
+        "source-failed": {
+          "label": "Sold prices lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean no home has sold nearby."
         }
       }
     },
@@ -80,6 +102,10 @@
         "no-record-in-source": {
           "label": "None found in this source",
           "doesNotEstablish": "No matching record in this source does not mean none exists."
+        },
+        "source-failed": {
+          "label": "Nearby places lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there is no such place nearby."
         }
       }
     },
@@ -90,7 +116,13 @@
         "kind": "radius",
         "radiusMetres": 500
       },
-      "distanceMethod": "straight-line from the postcode centre"
+      "distanceMethod": "straight-line from the postcode centre",
+      "gapLabels": {
+        "source-failed": {
+          "label": "Planning applications lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there are no planning applications nearby."
+        }
+      }
     },
     "deprivation-rank": {
       "coverage": "England",
@@ -146,6 +178,10 @@
         "not-covered": {
           "label": "Accessible Greenspace Standard not covered for this area",
           "doesNotEstablish": "This source does not cover the area. It does not establish whether green space is nearby."
+        },
+        "source-failed": {
+          "label": "Green space lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there is no green space nearby."
         }
       }
     },
@@ -159,6 +195,10 @@
         "no-record-in-source": {
           "label": "No air quality figure for this area in this source",
           "doesNotEstablish": "No matching record in this source does not mean the air is clean."
+        },
+        "source-failed": {
+          "label": "Air quality lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean the air quality is good or bad."
         }
       }
     },
@@ -238,6 +278,10 @@
         "not-covered": {
           "label": "Admissions figures not covered for this school",
           "doesNotEstablish": "This source does not cover the school's admissions. It does not establish how places are allocated."
+        },
+        "source-failed": {
+          "label": "School places lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean places are available."
         }
       }
     },
@@ -251,6 +295,10 @@
         "no-record-in-source": {
           "label": "No departure times recorded for this stop in this source",
           "doesNotEstablish": "No matching record in this source does not mean no bus stops here. The timetable on the stop is the check."
+        },
+        "source-failed": {
+          "label": "Bus departures lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean no bus stops here."
         }
       }
     },
@@ -278,6 +326,10 @@
         "no-record-in-source": {
           "label": "No broadband coverage figure for this postcode in this source",
           "doesNotEstablish": "The share of premises in this postcode where providers say gigabit-capable broadband is available. It can't say whether a home has full fibre or a working connection, or what speed you would get."
+        },
+        "source-failed": {
+          "label": "Broadband coverage lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there is no broadband here."
         }
       }
     },

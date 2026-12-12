@@ -1,10 +1,10 @@
 """POST /api/area-check: the area answer for one typed postcode.
 
-The answer comes from an ``AreaStore`` (``vestagraph_area_read``: the sample store today, which uses
-the functions that make ``area-result.json``); nothing is calculated here (AGENTS rule 2). A found
-answer quotes that postcode's records as they are, with their source, date and level. An unknown
-postcode carries no facts at all (rule 7). The request is never logged and never echoed
-(decision 0014).
+The answer comes from an ``AreaStore`` (``vestagraph_area_read``: the sample store, which uses the
+functions that make ``area-result.json``, or the database store over the live editions);
+nothing is calculated here (AGENTS rule 2). A found answer quotes that postcode's records as they
+are, with their source, date and level. An unknown postcode carries no facts at all (rule 7). The
+request is never logged and never echoed (decision 0014).
 
 The route stays closed (503, before the body is read) until ``AREA_CHECK_OPEN`` is on.
 """
@@ -75,9 +75,8 @@ class Found(BaseModel):
     state: Literal["found"]
     postcode: str
     nation: Literal["england"]
-    # Optional in this task; the real-data task (R7) makes both required.
-    place: Place | None = None
-    sources: list[SourceUse] | None = None
+    place: Place
+    sources: list[SourceUse]
     result: AreaResult
     records: list[AreaRecord]
 
@@ -150,9 +149,11 @@ router = APIRouter(prefix="/api", tags=["area"], route_class=ClosedUntilOpen)
         },
     },
 )
-async def area_check(
+def area_check(
     body: AreaCheckRequest, request: Request
 ) -> Found | NotFound | NotCovered | Retired | NoLocation:
+    # A plain `def`: FastAPI runs it in its thread pool, so a slow database read never blocks the
+    # event loop (and /healthz keeps answering).
     if normalise_postcode(body.postcode) is None:
         # FE-90's rule, the same as the landing box, before any lookup: a text it refuses is
         # never looked up, and the value is never echoed.

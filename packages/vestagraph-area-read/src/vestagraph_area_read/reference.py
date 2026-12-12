@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from vestagraph_area.records import Priority, Registry, read_registry, read_sample_priorities
+
 
 @dataclass(frozen=True, slots=True)
 class RegisterEntry:
@@ -48,3 +50,30 @@ def read_police_force_areas(path: Path) -> dict[str, str]:
             raise ValueError("a police force area code is listed twice")
         mapping[row["pfaCode"]] = row["policeUkId"]
     return mapping
+
+
+@dataclass(frozen=True, slots=True)
+class AreaReference:
+    """Everything the database store reads from the bundled files, once at start-up: the source
+    register, the wording, the police force areas, and the topic registry and priorities that
+    `vestagraph_area.postcode_result` needs (design, "Registry and priorities")."""
+
+    register: dict[str, RegisterEntry]
+    wording: dict[str, dict[str, Any]]
+    police_force_areas: dict[str, str]
+    registry: Registry
+    priorities: tuple[Priority, ...]
+
+
+def load_reference(fixtures_dir: Path) -> AreaReference:
+    """Read the bundled reference files from the fixtures folder (`reference/` and `data/`)."""
+    reference = fixtures_dir / "reference"
+    data = fixtures_dir / "data"
+    registry = read_registry(data / "pilot-topics.json")
+    return AreaReference(
+        register=read_register(reference / "source-register.json"),
+        wording=read_wording(reference / "area-record-wording.json"),
+        police_force_areas=read_police_force_areas(reference / "police-force-areas.json"),
+        registry=registry,
+        priorities=read_sample_priorities(data / "sample-priorities.json", registry),
+    )

@@ -216,3 +216,86 @@ def source_block(source_id: str, on: str) -> dict[str, Any]:
         "synthetic": False,
         "citationUrl": entry.source_url,
     }
+
+
+def load_batch_2(
+    conn: Conn, tmp_path: Path, crime_rows: list[tuple[Any, ...]] | None = None
+) -> dict[str, Edition]:
+    """Synthetic rows for NB1 4XY's council (E06999001), LSOA (E01999021) and postcode."""
+    tax = ("E9991", "E06999001", "Northbridge", "1440.00", "1680.00", "1920.00", "2160.00",
+           "2640.00", "3120.00", "3600.00", "4320.00", None)  # fmt: skip
+    flood = ("NB1 4XY", *("0" for _ in ea_flood_risk_postcode.COLUMNS[1:]))
+    flood_columns = tuple(ours for _, ours in ea_flood_risk_postcode.COLUMNS)
+    return {
+        "police-uk-crime": load_source(
+            conn, tmp_path, "police-uk-crime", police_uk_crime.COLUMNS,
+            crime_rows or [("force-a", "2026-10", "Burglary", "-1.80000000", "52.50000000")],
+            police_uk_crime.COLUMN_TYPES, date(2026, 10, 1),
+        ),
+        "mhclg-council-tax": load_source(
+            conn, tmp_path, "mhclg-council-tax",
+            tuple(ours for _, ours in mhclg_council_tax.COLUMNS), [tax],
+            dict(mhclg_council_tax.COLUMN_TYPES), date(2026, 3, 25),
+        ),
+        "ons-affordability": load_source(
+            conn, tmp_path, "ons-affordability", ons_affordability.COLUMNS,
+            [("E12999001", "North", "E06999001", "Northbridge", "2025", "8.44")],
+            dict(ons_affordability.COLUMN_TYPES),
+        ),
+        "ons-private-rents": load_source(
+            conn, tmp_path, "ons-private-rents",
+            ("time_period", "area_code", "area_name", "region_or_country_name", "rental_price"),
+            [("2026-10", "E06999001", "Northbridge", "North", "960")],
+            {"rental_price": "numeric"}, date(2026, 11, 18),
+        ),
+        "dft-connectivity": load_source(
+            conn, tmp_path, "dft-connectivity",
+            ("lsoa21_code", "overall_public_transport", "time_period", "version_date"),
+            [("E01999021", "61.07", "Q4 (October to December 2024)", "2025-08-21")],
+            {"overall_public_transport": "numeric"},
+        ),
+        "indices-of-deprivation-2025": load_source(
+            conn, tmp_path, "indices-of-deprivation-2025",
+            ("lsoa_code", "lsoa_name", "council_code", "council_name", "imd_rank", "imd_decile"),
+            [
+                ("E01999021", "Northbridge Central 003", "E06999001", "Northbridge", "2", "3"),
+                ("E01999022", "Northbridge Central 004", "E06999001", "Northbridge", "1", "1"),
+            ],
+            {"imd_rank": "integer", "imd_decile": "integer"},
+        ),
+        "ea-flood-risk-postcode": load_source(
+            conn, tmp_path, "ea-flood-risk-postcode", flood_columns, [flood],
+            dict(ea_flood_risk_postcode.COLUMN_TYPES),
+        ),
+    }  # fmt: skip
+
+
+def load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
+    """The police.uk changelog edition for October 2026 (R6b's own adapter, with a prepared page
+    in place of the download): each entry names a force's late or partial data. By default only
+    "force-a" is named, so the Metropolitan Police (a real force code in the tests) is not."""
+    import json
+
+    from vestagraph_pipeline.sources import police_uk_changelog
+
+    forces = json.dumps(
+        [
+            {"id": "metropolitan", "name": "Metropolitan Police Service"},
+            {"id": "force-a", "name": "Force A Police"},
+        ]
+    )
+    # An edition with no rows is refused by the checks, so by default one other force is named.
+    entries = entries or ("Force A Police: Crime data not provided for October 2026.",)
+    items = "".join(f"<li>{entry}</li>" for entry in entries)
+    page = f'<h2 id="known-issues">Known Issues</h2><h2>October 2026</h2><ul>{items}</ul>'
+
+    class _Page:
+        def fetch(self, dest: Path) -> None:
+            dest.write_text(json.dumps({"changelog": page, "forces": forces}))
+
+        def tidy(self, raw: Path) -> TidyResult:
+            return police_uk_changelog.ADAPTER.tidy(raw)
+
+    record = load_register(REGISTER_FILE)[police_uk_changelog.SOURCE_ID]
+    store = LocalRawStore(tmp_path / "raw" / police_uk_changelog.SOURCE_ID)
+    assert run_source(conn, store, record, _Page(), NOW) == "live"

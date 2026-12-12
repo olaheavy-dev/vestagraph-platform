@@ -61,7 +61,7 @@ _NO_POINT = (6, 9)
 # The only query: text bound to the text column `pcds`, no cast, no function on either side.
 _QUERY = (
     "SELECT dointr, doterm, oseast1m, osnrth1m, osgrdind, ctry, oslaua, "
-    "lsoa01, lsoa11, lsoa21, pfa "
+    "lsoa01, lsoa11, lsoa21, pfa, lad_name "
     "FROM area.ons_postcode_directory_current WHERE pcds = %s"
 )
 
@@ -78,6 +78,7 @@ class PostcodeResult:
     northing: int | None = None
     quality: int | None = None
     council: str | None = None
+    council_name: str | None = None
     lsoa01: str | None = None
     lsoa11: str | None = None
     lsoa21: str | None = None
@@ -121,7 +122,20 @@ def lookup_postcode(conn: psycopg.Connection[Any], text: str) -> PostcodeResult:
     if row is None:
         return PostcodeResult("unknown", postcode)
 
-    dointr, doterm, east, north, indicator, country, council, lsoa01, lsoa11, lsoa21, force = row
+    (
+        dointr,
+        doterm,
+        east,
+        north,
+        indicator,
+        country,
+        council,
+        lsoa01,
+        lsoa11,
+        lsoa21,
+        force,
+        council_name,
+    ) = row
     if doterm is not None and (dointr is None or doterm >= dointr):
         return PostcodeResult("retired", postcode, retired_on=_year_month(doterm))
     nation = _NATIONS.get(country)
@@ -146,6 +160,7 @@ def lookup_postcode(conn: psycopg.Connection[Any], text: str) -> PostcodeResult:
         northing=north,
         quality=quality,
         council=council,
+        council_name=council_name,
         lsoa01=lsoa01,
         lsoa11=lsoa11,
         lsoa21=lsoa21,

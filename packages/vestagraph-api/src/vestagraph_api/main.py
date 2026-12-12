@@ -16,9 +16,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.telemetry import TelemetryConfig
+from sqlalchemy.engine import Engine
+from vestagraph_area_read.database_store import DatabaseAreaStore
+from vestagraph_area_read.reference import load_reference
 from vestagraph_area_read.sample_store import SampleAreaStore
+from vestagraph_area_read.store import AreaStore
 
 from vestagraph_api import area, health, report_problem
+from vestagraph_api.area_database import build_engine, connection_factory
 from vestagraph_api.limits import BodyLimit, SecurityHeaders
 from vestagraph_api.log import REQUEST_ID_HEADER, configure_logging, request_context
 from vestagraph_api.problems import UnhandledErrors, install_problem_handlers
@@ -28,18 +33,32 @@ from vestagraph_api.settings import Settings, get_settings
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
-    if settings.area_data_source != "sample":
-        # The database store arrives in a later task of batch 3; until then, stop at start rather
-        # than answer from the wrong source.
-        raise RuntimeError("AREA_DATA_SOURCE=database is not available yet")
-    store = SampleAreaStore(settings.fixtures_dir)
+    sample = SampleAreaStore(settings.fixtures_dir)
+    engine: Engine | None = None
+    store: AreaStore = sample
+    if settings.area_data_source == "database":
+        if settings.area_reader_database_url is None:
+            # Stop at start rather than answer from the wrong source.
+            raise RuntimeError(
+                "AREA_DATA_SOURCE=database needs the read-only role's connection string "
+                "(the secret file /run/secrets/area_reader_database_url)"
+            )
+        engine = build_engine(settings.area_reader_database_url)
+        store = DatabaseAreaStore(
+            connection_factory(engine), reference=load_reference(settings.fixtures_dir)
+        )
+    app.state.area_engine = engine
     app.state.area_store = store
     # The report-a-problem index still reads the sample data's registry and records.
-    app.state.area = store.data
+    app.state.area = sample.data
     app.state.reports = report_problem.build_state(
         app.state.settings, app.state.area, app.state.clock
     )
-    yield
+    try:
+        yield
+    finally:
+        if engine is not None:
+            engine.dispose()
     # The open day's counts would be lost with the process, so they go to the log now.
     report_problem.log_counts(app.state.reports, include_today=True)
 

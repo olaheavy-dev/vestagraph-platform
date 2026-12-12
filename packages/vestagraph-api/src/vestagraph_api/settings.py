@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     # Where the area answers come from: the synthetic fixture files, or the live editions in the
     # database. Sample answers must never reach the public: see _sample_answers_stay_local.
     area_data_source: Literal["sample", "database"] = "sample"
+    # The read-only database role's connection string (`vestagraph_area_reader`), for the database
+    # source; on the server the secret file /run/secrets/area_reader_database_url, never in the
+    # environment or the repository. Empty means unset. hide_input_in_errors keeps it out of any
+    # error.
+    area_reader_database_url: SecretStr | None = None
     # Report a problem (BE-50) answers 503 on both routes while off, or while the secret below is
     # unset. Only the founder turns it on, together with the Privacy notice sections that cover it.
     report_problem_open: bool = False
@@ -83,7 +88,7 @@ class Settings(BaseSettings):
     # Host headers the API answers to, e.g. ["api.example.com"]; ["*"] accepts any.
     allowed_hosts: list[str] = ["*"]
 
-    @field_validator("altcha_hmac_secret", mode="before")
+    @field_validator("altcha_hmac_secret", "area_reader_database_url", mode="before")
     @classmethod
     def _empty_secret_is_unset(cls, value: object) -> object:
         return None if value == "" else value

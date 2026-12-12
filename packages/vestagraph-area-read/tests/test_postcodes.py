@@ -141,7 +141,7 @@ class _OneRow:
 
 def test_lookup_postcode_unexpected_country_code_lookup_failed() -> None:
     # Not "unknown": the web app words that as "may be too new", which is untrue here.
-    row = (None, None, 400000, 300000, 1, "X99999999", None, None, None, None, None)
+    row = (None, None, 400000, 300000, 1, "X99999999", None, None, None, None, None, None)
     with pytest.raises(PostcodeLookupFailed) as caught:
         lookup_postcode(_OneRow(row), "NB1 4XY")  # type: ignore[arg-type]
     assert str(caught.value) == "postcode lookup failed"

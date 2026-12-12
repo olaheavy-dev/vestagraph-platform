@@ -44,6 +44,11 @@ def index_name(source_id: str, edition: int, suffix: str) -> sql.Identifier:
     return sql.Identifier(f"{_slug(source_id)}_e{edition}_{suffix}")
 
 
+# The read-only role the API's area check connects as (design, "A separate read-only database
+# role"): it can read `area.editions` and the `_current` views, nothing else.
+AREA_READER_ROLE = "vestagraph_area_reader"
+
+
 def view_name(source_id: str) -> sql.Identifier:
     """`police-uk-crime` gives `police_uk_crime_current`."""
     return sql.Identifier(f"{_slug(source_id)}_current")

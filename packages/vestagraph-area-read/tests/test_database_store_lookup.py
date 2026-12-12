@@ -1,6 +1,7 @@
 """The database store's postcode lookup and the found postcode's own point and codes (R5; topics
-come in R6, found answers in R7). Run against the pipeline's PostGIS test database with the
-synthetic postcode directory loaded through the pipeline's own load and switch.
+come in R6, found answers in R7: test_database_store_found.py). Run against the pipeline's PostGIS
+test database with the synthetic postcode directory loaded through the pipeline's own load and
+switch.
 
 Each outcome of the lookup becomes one store answer; the typed postcode appears in no SQL text,
 no exception and no log line (decisions 0014 and 0046).
@@ -11,6 +12,7 @@ from __future__ import annotations
 import logging
 import traceback
 from contextlib import nullcontext
+from pathlib import Path
 from typing import Any
 
 import psycopg
@@ -18,7 +20,10 @@ import pytest
 from area_read_support import Conn
 from vestagraph_area_read.database_store import DatabaseAreaStore
 from vestagraph_area_read.postcodes import PostcodeLookupFailed
+from vestagraph_area_read.reference import load_reference
 from vestagraph_area_read.store import NoLocation, NotCovered, NotFound, Retired
+
+REFERENCE = load_reference(Path(__file__).resolve().parents[2] / "fixtures")
 
 
 class _RecordingConnection:
@@ -36,7 +41,7 @@ class _RecordingConnection:
 
 
 def _store(conn: Any) -> DatabaseAreaStore:
-    return DatabaseAreaStore(lambda: nullcontext(conn))
+    return DatabaseAreaStore(lambda: nullcontext(conn), reference=REFERENCE)
 
 
 def test_database_store_found_point_and_codes(loaded: Conn) -> None:
@@ -54,6 +59,7 @@ def test_database_store_found_point_and_codes(loaded: Conn) -> None:
         "E01999021",
     )
     assert result.police_force == "E23999001"
+    assert result.council_name == "Northbridge"  # from ONSPD's council names file
 
 
 def test_database_store_wales_not_covered(loaded: Conn) -> None:
@@ -99,19 +105,6 @@ def test_database_store_unknown_not_found(loaded: Conn) -> None:
     assert _store(loaded).check("NB1 9ZZ") == NotFound()
 
 
-def test_database_store_found_answer_waits_for_the_topics() -> None:
-    # R5 has no topics: a found postcode never gets a made-up answer (rule 7). R7 replaces this.
-    class _Found:
-        def execute(self, query: str, params: Any) -> Any:
-            return self
-
-        def fetchone(self) -> tuple[Any, ...]:
-            return (None, None, 400000, 300000, 1, "E92000001", "E06999001", None, None, None, None)
-
-    with pytest.raises(NotImplementedError):
-        _store(_Found()).check("NB1 4XY")
-
-
 def test_database_store_sql_text_never_holds_postcode(loaded: Conn) -> None:
     recorder = _RecordingConnection(loaded)
     store = _store(recorder)
@@ -142,7 +135,7 @@ def test_database_store_connection_error_postcode_absent(
 
     caplog.set_level(logging.DEBUG)
     with pytest.raises(PostcodeLookupFailed) as caught:
-        DatabaseAreaStore(refuse).check("NB1 4XY")
+        DatabaseAreaStore(refuse, reference=REFERENCE).check("NB1 4XY")
     error = caught.value
     assert (error.__cause__, error.__context__) == (None, None)
     assert "NB1" not in "".join(traceback.format_exception_only(error)) + caplog.text
