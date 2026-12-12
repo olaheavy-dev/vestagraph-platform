@@ -19,9 +19,7 @@ from fastapi.routing import APIRoute
 from pydantic import (
     BaseModel,
     Field,
-    SerializerFunctionWrapHandler,
     WithJsonSchema,
-    model_serializer,
     model_validator,
 )
 from vestagraph_area_read import store as area_store
@@ -97,21 +95,15 @@ class NotCovered(BaseModel):
     nation: Literal["wales", "scotland", "northern-ireland", "crown-dependency"]
     # The Crown dependency the postcode list places the postcode in (FE-109); present for a
     # Crown dependency and for no other nation.
-    place: Literal["channel-islands", "isle-of-man"] | None = None
+    place: Literal["channel-islands", "isle-of-man"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _place_only_for_crown_dependency(self) -> Self:
         if (self.nation == "crown-dependency") != (self.place is not None):
             raise ValueError("place is named for a Crown dependency and for no other nation")
         return self
-
-    # No return annotation on purpose: one would replace the model's schema in the contract.
-    @model_serializer(mode="wrap")
-    def _leave_out_empty_place(self, handler: SerializerFunctionWrapHandler):  # type: ignore[no-untyped-def]
-        data: dict[str, Any] = handler(self)
-        if data.get("place") is None:
-            data.pop("place", None)
-        return data
 
 
 class Retired(BaseModel):

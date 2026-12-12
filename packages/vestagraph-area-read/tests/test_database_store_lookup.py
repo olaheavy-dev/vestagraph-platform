@@ -18,8 +18,8 @@ from typing import Any
 import psycopg
 import pytest
 from area_read_support import Conn
-from vestagraph_area_read.database_store import DatabaseAreaStore
-from vestagraph_area_read.postcodes import PostcodeLookupFailed
+from vestagraph_area_read.database_store import DatabaseAreaStore, _not_found_answer
+from vestagraph_area_read.postcodes import PostcodeLookupFailed, PostcodeResult
 from vestagraph_area_read.reference import load_reference
 from vestagraph_area_read.store import NoLocation, NotCovered, NotFound, Retired
 
@@ -139,3 +139,18 @@ def test_database_store_connection_error_postcode_absent(
     error = caught.value
     assert (error.__cause__, error.__context__) == (None, None)
     assert "NB1" not in "".join(traceback.format_exception_only(error)) + caplog.text
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        PostcodeResult("not-covered-crown-dependency", "NB8 1AA", nation="crown-dependency"),
+        PostcodeResult("not-covered-nation", "NB6 1AA", nation="wales", place="isle-of-man"),
+    ],
+    ids=["crown-without-place", "other-nation-with-place"],
+)
+def test_not_found_answer_crown_place_mismatch_lookup_failed(result: PostcodeResult) -> None:
+    # Never a guessed place (rule 7); the message is fixed and holds no postcode.
+    with pytest.raises(PostcodeLookupFailed) as caught:
+        _not_found_answer(result)
+    assert str(caught.value) == "postcode lookup failed"

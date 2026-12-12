@@ -37,8 +37,9 @@ const PLACE_NAMES: { [place in NonNullable<NotCovered["place"]>]: string } = {
 
 function placeName(state: { nation: NotCovered["nation"]; place: NotCovered["place"] }): string {
     if (state.nation !== "crown-dependency") return NATION_NAMES[state.nation];
-    // The answer check (check.ts) refuses a Crown dependency without a known place, so one is always set here.
-    return state.place ? PLACE_NAMES[state.place] : "a Crown dependency";
+    // The answer check (check.ts) refuses a Crown dependency without a known place, so a missing one is a programming error.
+    if (!state.place) throw new Error("a Crown dependency answer without its place");
+    return PLACE_NAMES[state.place];
 }
 
 const CLOSED_LINE = "Checking a new postcode is not available yet.";

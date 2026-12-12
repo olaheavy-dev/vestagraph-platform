@@ -317,6 +317,19 @@ async def test_area_check_each_lookup_outcome_one_api_answer(
     assert response.json() == expected
 
 
+async def test_area_check_crown_answer_without_place_is_500_without_postcode() -> None:
+    """A store that breaks the contract is a server fault, never a guessed place."""
+    app = create_app(Settings(_env_file=None, app_env="test", area_check_open=True))
+    async with LifespanManager(app) as manager:
+        app.state.area_store = _StubStore(area_store.NotCovered("crown-dependency"))
+        transport = httpx.ASGITransport(app=manager.app, raise_app_exceptions=False)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post("/api/area-check", json={"postcode": "NB1 4XY"})
+    assert response.status_code == 500
+    assert "NB1" not in response.text
+    assert "place" not in response.json()
+
+
 async def test_area_check_database_error_503_lookup_unavailable_postcode_absent(
     capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
 ) -> None:

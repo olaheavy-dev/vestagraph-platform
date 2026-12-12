@@ -168,8 +168,9 @@ def test_lookup_isle_of_man_code_place_isle_of_man(loaded: Conn) -> None:
     assert lookup_postcode(loaded, "NB9 1AA").place == "isle-of-man"
 
 
-def test_lookup_other_crown_code_no_place(loaded: Conn) -> None:
-    # Wales and Scotland name a nation and no place; an unknown code is refused, never guessed.
+def test_lookup_other_nations_no_place(loaded: Conn) -> None:
+    # Wales, Scotland and Northern Ireland name a nation and no place. An unknown country code is
+    # refused, never guessed: test_lookup_postcode_unexpected_country_code_lookup_failed.
     assert lookup_postcode(loaded, "NB6 1AA").place is None
     assert lookup_postcode(loaded, "NB7 1AA").place is None
     assert lookup_postcode(loaded, "BT1 1AA").place is None
