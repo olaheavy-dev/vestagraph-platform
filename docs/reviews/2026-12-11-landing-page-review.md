@@ -33,13 +33,13 @@ The updated mock-ups show these art and icon cuts for approval. The approved boa
 
 The before images are local Chromium captures with the development indicator hidden. The after images show a design proposal and draft wording.
 
-**Preview correction, 12 December 2026.** The full captures are tall and can become hard to read when a viewer fits the entire image to the window. The shorter previews below show complete sections, including all four rows of the mobile sample. The revised images also give the hero headline more space between letters and words.
+**Preview correction, 12 December 2026.** The full captures are tall and can become hard to read when a viewer fits the entire image to the window. The paired previews below show the same sections at the same widths, including all four rows of the mobile sample. The revised images also give the hero headline more space between letters and words.
 
 | View | Search and complete sample | How to read a result |
 | --- | --- | --- |
-| Mobile · 390 px | [Search and sample](../assets/reviews/2026-12-11-landing/hero-mobile.webp) | [Evidence example](../assets/reviews/2026-12-11-landing/evidence-mobile.webp) |
-| Tablet · 768 px | [Search and sample](../assets/reviews/2026-12-11-landing/hero-tablet.webp) | [Evidence example](../assets/reviews/2026-12-11-landing/evidence-tablet.webp) |
-| Desktop · 1440 px | [Search and sample](../assets/reviews/2026-12-11-landing/hero-desktop.webp) | [Evidence example](../assets/reviews/2026-12-11-landing/evidence-desktop.webp) |
+| Mobile · 390 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-mobile.webp) · [Proposed](../assets/reviews/2026-12-11-landing/hero-mobile.webp) | [Before](../assets/reviews/2026-12-11-landing/before-evidence-mobile.webp) · [Proposed](../assets/reviews/2026-12-11-landing/evidence-mobile.webp) |
+| Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-tablet.webp) · [Proposed](../assets/reviews/2026-12-11-landing/hero-tablet.webp) | [Before](../assets/reviews/2026-12-11-landing/before-evidence-tablet.webp) · [Proposed](../assets/reviews/2026-12-11-landing/evidence-tablet.webp) |
+| Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-desktop.webp) · [Proposed](../assets/reviews/2026-12-11-landing/hero-desktop.webp) | [Before](../assets/reviews/2026-12-11-landing/before-evidence-desktop.webp) · [Proposed](../assets/reviews/2026-12-11-landing/evidence-desktop.webp) |
 
 The full-page archive shows the remaining sections.
 

@@ -135,3 +135,9 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 | `evidence-mobile.webp` | Proposed evidence example at 390 px |
 | `evidence-tablet.webp` | Proposed evidence example at 768 px |
 | `evidence-desktop.webp` | Proposed evidence example at 1440 px |
+| `before-hero-mobile.webp` | Original search and complete sample at 390 px |
+| `before-evidence-mobile.webp` | Original evidence example at 390 px |
+| `before-hero-tablet.webp` | Original search and complete sample at 768 px |
+| `before-evidence-tablet.webp` | Original evidence example at 768 px |
+| `before-hero-desktop.webp` | Original search and complete sample at 1440 px |
+| `before-evidence-desktop.webp` | Original evidence example at 1440 px |
