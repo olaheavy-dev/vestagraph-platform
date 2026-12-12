@@ -175,8 +175,11 @@ def _newest(sections: list[_Section]) -> tuple[tuple[int, int], list[str]]:
     if not any(section.entries for _, section in months):
         raise TidyError("the changelog's months hold no entries")
     newest_key, newest = months[0]
-    if newest.stray:
-        raise TidyError("the newest month holds text outside its list")
+    # Text outside list items in the newest month, or in any section before it ("Known Issues"),
+    # means a heading or its entries moved (for example only the newest heading stopped being an
+    # h2, which would silently give the month before).
+    if any(section.stray for section in sections[: sections.index(newest) + 1]):
+        raise TidyError("the changelog holds text outside its lists above the older months")
     return newest_key, newest.entries
 
 
@@ -190,6 +193,10 @@ def _crime_forces(entries: list[str], ids: dict[str, str]) -> set[str]:
         if force is None:
             raise TidyError("a changelog entry names a force that is not in police.uk's list")
         rest = found[2]
+        # Two entries in one list item (split by a line break) would lose the second force.
+        flat = _normal(rest)
+        if any(re.search(rf"(?<!\w){re.escape(name)}:", flat) for name in ids):
+            raise TidyError("a changelog entry holds another force's entry")
         if not _VERB.search(rest):
             raise TidyError("a changelog entry is not a refresh or a month not provided")
         if _ABOUT_CRIME.search(rest):

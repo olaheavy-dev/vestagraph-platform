@@ -94,6 +94,15 @@ def test_changelog_no_entry_for_month_empty_set_recorded(tmp_path: Path) -> None
             '<h2 id="october-2026">October 2026</h2>',
             '<h2 id="october-2026">October 2026</h2><p>Crime data for Force A Police is late.</p>',
         ),
+        # N1: two entries in one list item (the second force would be missed).
+        entry_page(
+            "Force B Constabulary: Stop and search data not provided for October 2026."
+            "<br>Force A Police: Crime data not provided for October 2026."
+        ),
+        # N2: only the newest heading stops being an h2 (the edition would go back a month).
+        PAGE.replace(
+            '<h2 id="october-2026">October 2026</h2>', '<h3 id="october-2026">October 2026</h3>'
+        ),
         # Headings but no entry anywhere.
         '<h2 id="known-issues">Known Issues</h2><h2>October 2026</h2><h2>September 2026</h2>',
     ],
@@ -109,6 +118,8 @@ def test_changelog_no_entry_for_month_empty_set_recorded(tmp_path: Path) -> None
         "entries-in-p",
         "entries-in-div",
         "stray-text-under-newest-month",
+        "two-entries-in-one-item",
+        "newest-heading-not-h2",
         "no-entry-in-any-month",
     ],
 )
