@@ -55,7 +55,13 @@ The before images are local Chromium captures with the development indicator hid
 | Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/before-tablet.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-tablet.webp) | [Before](../assets/reviews/2026-12-11-landing/before-tablet-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-tablet-dark.webp) |
 | Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/before-desktop.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-desktop.webp) | [Before](../assets/reviews/2026-12-11-landing/before-desktop-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-desktop-dark.webp) |
 
-Short dark-mode previews · [Mobile](../assets/reviews/2026-12-11-landing/hero-mobile-dark.webp) · [Tablet](../assets/reviews/2026-12-11-landing/hero-tablet-dark.webp) · [Desktop](../assets/reviews/2026-12-11-landing/hero-desktop-dark.webp)
+### Short dark-mode comparisons
+
+| View | Before | Proposed |
+| --- | --- | --- |
+| Mobile · 390 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-mobile-dark.webp) | [Proposed](../assets/reviews/2026-12-11-landing/hero-mobile-dark.webp) |
+| Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-tablet-dark.webp) | [Proposed](../assets/reviews/2026-12-11-landing/hero-tablet-dark.webp) |
+| Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-desktop-dark.webp) | [Proposed](../assets/reviews/2026-12-11-landing/hero-desktop-dark.webp) |
 
 [Proposed empty-search feedback on mobile](../assets/reviews/2026-12-11-landing/after-mobile-empty-search.webp)
 

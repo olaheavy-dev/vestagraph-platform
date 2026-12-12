@@ -11,10 +11,17 @@ Use the checks that apply to the page. Spend time on findings that change user c
 | Accessibility and interaction | Check keyboard order and visible focus, meaningful names, text alternatives, touch targets, text reflow, themes and reduced motion. Measure relevant contrast against the actual surface. Record which checks were automated or manual. Check whether a visual cue still works when colour, motion or hover is absent. |
 | States and loading | Cover idle, in-progress, success, error and relevant partial, unavailable or empty states. Keep user input on recovery where appropriate. Verify image dimensions and layout stability, and use the actual build for performance conclusions. |
 | Shared system | Reuse established type, spacing, colours, controls, evidence and state patterns. Note downstream effects of changing a shared component or a route contract. Confirm any deviation with the user if it changes an accepted decision. |
-| Preview quality | Identify the source baseline and the proposal revision. Match width, theme, content and conceptual boundaries. Capture the entire sample or card when it runs below the fold. Verify short section views and full-page context before sharing. |
+| Preview quality | Identify the source baseline and proposal revision. Verify every pair with the [visual delivery checks](#visual-delivery-checks) before sharing. |
 | End-to-end finish | Show the whole proposed page and its neighbouring hand-off as context. Prove the final implementation with the task path and fresh captures. Mark unbuilt routes, unsupported states and untested devices precisely. |
 
 For each material finding, write where it occurs, what the visitor experiences, what you recommend, and how you would verify the result. When revising a previous proposal, name the visible differences so the user knows what they are approving.
+
+## Visual delivery checks
+
+- **Coverage.** For a page with both themes, deliver six matched pairs across mobile, tablet and desktop. Review the full page in each combination, including the lower sections and footer. Add short captures of complete sections where the full-height image would be hard to inspect. Mark a theme as unavailable when the product has no baseline for it.
+- **Parity.** Match the route, sample data, state, viewport width, theme and section boundaries within each pair. If an item moves across a boundary, capture enough of both views to show it. Use the same capture settings and include complete controls, lists and captions.
+- **Inspection.** Open the exact before and after files you plan to share, in the intended viewer and at readable zoom. Check headings, line wrapping, icons, image edges, list rows, tables, the bottom of each section and contrast in both themes. Inspect dense sections row by row. Where browser markup is available, check local bounds for changes that can squeeze or overlap content. An automated accessibility scan or a page-wide overflow check cannot replace this inspection.
+- **Presentation.** Use a labelled table or equivalent view that identifies width, theme and before or after. Give direct links to the full page and readable section views. Verify that each link opens the right visual. Correct clipping, overlap and malformed exports and inspect the new files before requesting approval. Disclose missing or unverified views and mark the review incomplete when required evidence is unavailable.
 
 ## Distinctiveness pass
 

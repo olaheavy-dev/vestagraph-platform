@@ -129,12 +129,15 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 | `after-desktop.webp` | Revised landing page at 1440 px |
 | `before-mobile-dark.webp` | Current full landing page in dark mode at 390 px |
 | `after-mobile-dark.webp` | Proposed full landing page in dark mode at 390 px |
+| `before-hero-mobile-dark.webp` | Current search and complete sample in dark mode at 390 px |
 | `hero-mobile-dark.webp` | Proposed search and complete sample in dark mode at 390 px |
 | `before-tablet-dark.webp` | Current full landing page in dark mode at 768 px |
 | `after-tablet-dark.webp` | Proposed full landing page in dark mode at 768 px |
+| `before-hero-tablet-dark.webp` | Current search and complete sample in dark mode at 768 px |
 | `hero-tablet-dark.webp` | Proposed search and complete sample in dark mode at 768 px |
 | `before-desktop-dark.webp` | Current full landing page in dark mode at 1440 px |
 | `after-desktop-dark.webp` | Proposed full landing page in dark mode at 1440 px |
+| `before-hero-desktop-dark.webp` | Current search and complete sample in dark mode at 1440 px |
 | `hero-desktop-dark.webp` | Proposed search and complete sample in dark mode at 1440 px |
 | `sources-mobile.webp` | Corrected proposed source list at 390 px in light mode |
 | `sources-mobile-dark.webp` | Corrected proposed source list at 390 px in dark mode |
