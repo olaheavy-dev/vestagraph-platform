@@ -60,6 +60,8 @@ Every subsequent page review inherits these decisions by default unless a page h
 - **From How it works `/how-it-works` (Editorial Field Guide approved 12 December 2026):**
   - **Editorial Field Guide for long-form reference/explainer pages:** Sticky numbered *On this page* contents rail (`<nav>` label, never an extra `<h2>` so spec heading counts stay exact) alongside a comfortable `≤ 62 ch` reading column on Warm Paper.
   - **Distinct trust-boundary callouts & non-interactive UI specimens:** Elevate core product boundaries (such as *What it never does*) into an amber-tinted callout, and pair prose explanations of UI elements (gap chips, source stamps, report choices) with calm, non-interactive specimens rather than abstract prose alone.
+- **From Check an energy certificate `/energy-certificate` (approved 12 December 2026):**
+  - **Lookup header + domain-native dossier:** Put the single lookup input directly inside the Forest Atlas Header (echoing Landing's unified search bar), pair it with a domain-native visual scale (UK A–G EPC bands) and non-aggregated tabular estimates, and avoid duplicating `/about-the-data` on tool pages (link out via a slim footer reference strip instead of repeating a *How we got this* box).
 
 ## Applying the design kit to the landing
 

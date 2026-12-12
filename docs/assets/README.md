@@ -228,3 +228,16 @@ Local Chromium captures for the [How it works design review](../reviews/2026-12-
 | `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/how-it-works` at 390 px in light and dark mode |
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/how-it-works` at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/how-it-works` at 1440 px in light and dark mode |
+
+## Energy certificate design review (`docs/assets/reviews/2026-12-12-energy-certificate/`)
+
+Local Chromium captures for the [Check an energy certificate design review](../reviews/2026-12-12-energy-certificate-review.md). Before images show the live draft stub on `main` (post-#592). After images show the proposed empty lookup state and shown certificate dossier rendered from synthetic fixture `0000-0000-0000-0000-0001` in `packages/fixtures/generated/energy-certificate-result.json`. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current draft stub and proposed above-the-fold `/energy-certificate` result at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current draft stub and proposed above-the-fold `/energy-certificate` result at 1440 × 900 in dark mode |
+| `after-empty-desktop.webp`, `after-empty-desktop-dark.webp` | Proposed empty lookup state (before search) at 1440 px in light and dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 1440 px in light and dark mode |
