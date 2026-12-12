@@ -14,13 +14,14 @@ import json
 import socket
 import time
 from collections.abc import AsyncIterator, Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
 import jsonschema
 import pytest
-from area_read_topics_support import load_batch_2
+from area_read_topics_support import REGISTER_FILE, load_batch_2
 from asgi_lifespan import LifespanManager
 from fastapi import FastAPI
 from pydantic import SecretStr
@@ -29,7 +30,9 @@ from vestagraph_api import area, area_database
 from vestagraph_api.main import create_app
 from vestagraph_api.settings import Settings
 from vestagraph_area_read import store as area_store
+from vestagraph_pipeline.freshness import source_states, write_state_file
 from vestagraph_pipeline.identifiers import AREA_READER_ROLE
+from vestagraph_pipeline.register import load_register
 
 pytestmark = pytest.mark.anyio
 
@@ -57,7 +60,14 @@ def reader_url(conn: Any, psycopg_url: str) -> Iterator[str]:
         conn.execute(f"ALTER ROLE {AREA_READER_ROLE} PASSWORD NULL")
 
 
-def _app(url: str) -> FastAPI:
+def _state_file(conn: Any, directory: Path) -> Path:
+    """The state file the pipeline writes after a run, for every live source (R8)."""
+    path = directory / "data-state.json"
+    write_state_file(path, source_states(conn, load_register(REGISTER_FILE), datetime.now(UTC)))
+    return path
+
+
+def _app(url: str, state_file: Path | None = None) -> FastAPI:
     return create_app(
         Settings(
             _env_file=None,
@@ -65,6 +75,7 @@ def _app(url: str) -> FastAPI:
             area_check_open=True,
             area_data_source="database",
             area_reader_database_url=SecretStr(url),
+            data_state_file=state_file,
         )
     )
 
@@ -74,7 +85,7 @@ async def client(
     loaded: Any, tmp_path: Path, reader_url: str
 ) -> AsyncIterator[tuple[httpx.AsyncClient, FastAPI]]:
     load_batch_2(loaded, tmp_path)
-    app = _app(reader_url)
+    app = _app(reader_url, _state_file(loaded, tmp_path))
     async with LifespanManager(app) as manager:
         transport = httpx.ASGITransport(app=manager.app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as http:

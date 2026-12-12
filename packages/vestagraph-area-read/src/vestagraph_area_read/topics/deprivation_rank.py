@@ -39,7 +39,8 @@ _KNOWN = "SELECT 1 FROM area.indices_of_deprivation_2025_current WHERE lsoa_code
 _ROWS = (
     "SELECT lsoa_name, imd_rank, imd_decile, "
     "(SELECT max(imd_rank) FROM area.indices_of_deprivation_2025_current), "
-    "(SELECT count(imd_rank) FROM area.indices_of_deprivation_2025_current) "
+    "(SELECT count(imd_rank) FROM area.indices_of_deprivation_2025_current), "
+    "(SELECT count(DISTINCT imd_rank) FROM area.indices_of_deprivation_2025_current) "
     "FROM area.indices_of_deprivation_2025_current WHERE lsoa_code = %s"
 )
 
@@ -66,9 +67,11 @@ def area_name(place: Place, rows: Sequence[Any]) -> str | None:
 def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
     if len(rows) != 1:
         raise InvalidAreaDataError("the edition holds the neighbourhood more than once")
-    name, rank, decile, highest, ranked = rows[0]
+    name, rank, decile, highest, ranked, distinct = rows[0]
     # The edition check first: a broken edition is not known, never "no record" (R6 final review).
-    if not ranked or ranked != highest:
+    # Ranks 1 to N with none missing and none held twice: the count of ranked rows, the count
+    # of distinct ranks and the highest rank are all the same number (Codex P1 on #578).
+    if not ranked or not ranked == distinct == highest:
         raise InvalidAreaDataError("the edition's ranked rows are not ranked 1 to N")
     if rank is None or decile is None:
         return []

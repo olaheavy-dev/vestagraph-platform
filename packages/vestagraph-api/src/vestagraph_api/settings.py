@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     # environment or the repository. Empty means unset. hide_input_in_errors keeps it out of any
     # error.
     area_reader_database_url: SecretStr | None = None
+    # The pipeline's state file (`write_state_file`): each source's state, live edition and last
+    # confirmation. The database source reads it for every request and never reads the states from
+    # the database (the reader role cannot). Unset or unreadable, no source can be shown as
+    # confirmed, so every topic reads "Not known right now" (rule 7).
+    data_state_file: Path | None = None
     # Report a problem (BE-50) answers 503 on both routes while off, or while the secret below is
     # unset. Only the founder turns it on, together with the Privacy notice sections that cover it.
     report_problem_open: bool = False

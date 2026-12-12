@@ -59,6 +59,7 @@ from vestagraph_area_read.builder import (
     build_records,
     pending_topic_rows,
 )
+from vestagraph_area_read.changelog import SOURCE_ID as CHANGELOG_SOURCE
 from vestagraph_area_read.changelog import read_changelog_forces
 from vestagraph_area_read.editions import read_live_editions
 from vestagraph_area_read.postcodes import (
@@ -67,6 +68,7 @@ from vestagraph_area_read.postcodes import (
     lookup_postcode,
 )
 from vestagraph_area_read.reference import AreaReference
+from vestagraph_area_read.state import SourceState, StateProvider, is_late
 from vestagraph_area_read.store import (
     AreaAnswer,
     Found,
@@ -170,8 +172,11 @@ def _set_time_limit(conn: psycopg.Connection[Any], seconds: float) -> None:
 class DatabaseAreaStore:
     """Reads the live editions through a connection factory (a pool's connection, for example).
 
-    `modules`, `budget_seconds`, `topic_seconds`, `clock` and `today` are the knobs the tests
-    turn; the defaults are the design's (5 s in all, 2 s a topic).
+    `states` gives the pipeline's state file (`state.StateFile`); with none, or a file that cannot
+    be read, no source can be shown as confirmed and every topic is `source-failed` (rule 7). The
+    default is that, so a store built without a state file fails closed. `modules`,
+    `budget_seconds`, `topic_seconds`, `clock`, `today` and `now` are the knobs the tests turn; the
+    defaults are the design's (5 s in all, 2 s a topic).
     """
 
     def __init__(
@@ -180,17 +185,19 @@ class DatabaseAreaStore:
         *,
         reference: AreaReference,
         modules: Sequence[TopicModule] = TOPIC_MODULES,
-        changelog_state: Callable[[], str | None] = lambda: None,
+        states: StateProvider = lambda: None,
         counter: NoDataCounter | None = None,
         budget_seconds: float = BUDGET_SECONDS,
         topic_seconds: float = TOPIC_SECONDS,
         clock: Callable[[], float] = time.monotonic,
         today: Callable[[], date] = lambda: datetime.now(UTC).date(),
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._connect = connect
         self._reference = reference
         self._modules = tuple(modules)
-        self._changelog_state = changelog_state
+        self._states = states
+        self._now = now
         self._counter: NoDataCounter = counter if counter is not None else _Discard()
         self._budget = budget_seconds
         self._topic_seconds = topic_seconds
@@ -232,6 +239,9 @@ class DatabaseAreaStore:
 
     def _answer(self, conn: psycopg.Connection[Any], typed: str) -> AreaAnswer:
         started = self._clock()
+        # One reading of the state file and one clock reading per request: every topic and the
+        # sources list agree on what is confirmed and what is late.
+        states, now = self._states(), self._now()
         with conn.transaction():
             conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             self._limit(conn, started)
@@ -249,9 +259,16 @@ class DatabaseAreaStore:
             place = _place_of(result)
             self._limit(conn, started)
             border_points = self._border_points(conn, place)
-            rows = self._read_topics(conn, place, editions, started)
+            # Lateness first: crime trusts the changelog only while it is not late now.
+            late = self._late_sources(states or {}, editions, now)
+            rows = self._read_topics(conn, place, editions, started, states, late)
         return self._found(
-            place, rows, editions, crosses_border(place.point, border_points, SEARCH_LIMIT_METRES)
+            place,
+            rows,
+            editions,
+            crosses_border(place.point, border_points, SEARCH_LIMIT_METRES),
+            states,
+            late,
         )
 
     def _limit(self, conn: psycopg.Connection[Any], started: float) -> None:
@@ -277,16 +294,22 @@ class DatabaseAreaStore:
         place: Place,
         editions: Mapping[str, Edition],
         started: float,
+        states: Mapping[str, SourceState] | None,
+        late: frozenset[str],
     ) -> list[TopicRows]:
         rows: list[TopicRows] = []
         for module in self._modules:
             topic, source = module.RECORD_TOPIC, module.SOURCE_ID
             edition = editions.get(source)
             remaining = self._budget - (self._clock() - started)
-            if edition is None or remaining <= 0:
+            # No state file: no source can be shown as confirmed. A source the file does not list
+            # (its register record is not cleared, or it was never live) is not shown either.
+            if states is None or source not in states or edition is None or remaining <= 0:
                 rows.append(TopicRows(topic, source, "source-failed"))
                 continue
-            rows.append(self._read_one(conn, module, place, edition, started, editions))
+            rows.append(
+                self._read_one(conn, module, place, edition, started, editions, states, late)
+            )
         return rows
 
     def _read_one(
@@ -297,6 +320,8 @@ class DatabaseAreaStore:
         edition: Edition,
         started: float,
         editions: Mapping[str, Edition],
+        states: Mapping[str, SourceState],
+        late: frozenset[str],
     ) -> TopicRows:
         topic, source = module.RECORD_TOPIC, module.SOURCE_ID
         read: TopicRows | None = None
@@ -316,7 +341,7 @@ class DatabaseAreaStore:
                     budgeted,
                     module,
                     place,
-                    self._context_for(budgeted, module, editions),
+                    self._context_for(budgeted, module, editions, states, late),
                     self._counter,
                 )
         except Exception:
@@ -330,16 +355,42 @@ class DatabaseAreaStore:
         conn: psycopg.Connection[Any],
         module: TopicModule,
         editions: Mapping[str, Edition],
+        states: Mapping[str, SourceState],
+        late: frozenset[str],
     ) -> TopicContext:
         """What a topic needs besides the database: the force mapping and, for crime, the forces
         police.uk's changelog names. The changelog is read here, inside the topic's savepoint and
-        time limit, from the editions the request already read. Its state comes from
-        `changelog_state` (R8 wires the state file; until then it is None and crime reads "Not
-        known right now")."""
+        time limit, from the editions the request already read. Its state is the state file's word
+        for it (None when the file does not list it), and only "fresh" gives a list."""
         if module.RECORD_TOPIC not in _NEEDS_CHANGELOG:
             return TopicContext(self._reference.police_force_areas)
-        forces = read_changelog_forces(conn, editions, self._changelog_state())
+        listed = states.get(CHANGELOG_SOURCE)
+        # Trusted only when the file's word is "fresh" AND it is not late now, worked out for this
+        # request like every other source (the word can be hours or weeks old).
+        word = listed.state if listed and CHANGELOG_SOURCE not in late else None
+        forces = read_changelog_forces(conn, editions, word)
         return TopicContext(self._reference.police_force_areas, forces)
+
+    def _late_sources(
+        self,
+        states: Mapping[str, SourceState],
+        editions: Mapping[str, Edition],
+        now: datetime,
+    ) -> frozenset[str]:
+        """The sources more than their allowed age past their last confirmation, worked out now
+        from the state file's last-confirmed time and the register's `allowedAge`, not from the
+        file's one-word state (which can be hours old). A source the register does not know, or
+        never confirmed, is late, and so is one whose state-file entry names another edition than
+        the live one (its confirmation is not the live edition's; safe side, not source-failed)."""
+        late = set()
+        for source, state in states.items():
+            entry = self._reference.register.get(source)
+            allowed = entry.allowed_age if entry is not None else None
+            live = editions.get(source)
+            other_edition = live is not None and live.number != state.edition
+            if other_edition or is_late(state.last_confirmed_at, allowed, now):
+                late.add(source)
+        return frozenset(late)
 
     def _found(
         self,
@@ -347,9 +398,11 @@ class DatabaseAreaStore:
         module_rows: list[TopicRows],
         editions: Mapping[str, Edition],
         crossed_border: bool,
+        states: Mapping[str, SourceState] | None,
+        late: frozenset[str],
     ) -> Found:
         rows = [*module_rows, *pending_topic_rows(self._reference.registry)]
-        records = self._records(place, rows, editions, _neighbourhood_name(module_rows))
+        records = self._records(place, rows, editions, _neighbourhood_name(module_rows), late)
         area = PostcodeArea(
             postcodes=(place.postcode,),
             unknown_postcodes=(),
@@ -359,7 +412,7 @@ class DatabaseAreaStore:
         return Found(
             postcode=place.postcode,
             place=_place(place),
-            sources=_sources(records, editions),
+            sources=_sources(records, editions, states or {}, late),
             result=postcode_result(
                 self._reference.registry,
                 area,
@@ -378,6 +431,7 @@ class DatabaseAreaStore:
         rows: list[TopicRows],
         editions: Mapping[str, Edition],
         neighbourhood_name: str | None,
+        late: frozenset[str],
     ) -> list[dict[str, Any]]:
         """Records for every topic. A topic whose rows cannot be turned into records (any
         exception, not only bad published data) is built again as `source-failed`: it fails
@@ -398,6 +452,7 @@ class DatabaseAreaStore:
                     reference.wording,
                     checked_on=today,
                     neighbourhood_name=neighbourhood_name,
+                    late_sources=late,
                 )
             except Exception:
                 built = None
@@ -475,28 +530,36 @@ def _place(place: Place) -> dict[str, Any]:
 
 
 def _sources(
-    records: Sequence[Mapping[str, Any]], editions: Mapping[str, Edition]
+    records: Sequence[Mapping[str, Any]],
+    editions: Mapping[str, Edition],
+    states: Mapping[str, SourceState],
+    late: frozenset[str],
 ) -> list[dict[str, Any]]:
     """One entry per source the records use, by source id. A source whose records all failed is
-    `unavailable` with no edition date. `confirmedOn` and `freshness` stay null: the state file
-    that knows when a source was last confirmed is read in R8, and null never reads as fresh."""
+    `unavailable` with no edition date, no confirmation and no freshness. Any other source is
+    `cached`, with the day the pipeline last confirmed it (UTC) and `late` when it is past its
+    allowed age at this request, else `fresh` (a source the state file does not list cannot be
+    shown, so it is unavailable)."""
     failed: dict[str, bool] = {}
     for record in records:
         source = record["sourceId"]
         failed[source] = failed.get(source, True) and record["status"] == "source-failed"
     entries = []
     for source in sorted(failed):
-        edition = editions.get(source)
-        on = None
-        if not failed[source] and edition is not None:
+        edition, state = editions.get(source), states.get(source)
+        on = confirmed = freshness = None
+        if not failed[source] and edition is not None and state is not None:
             on = (edition.publisher_date or edition.fetched_on).isoformat()
+            if state.last_confirmed_at is not None:
+                confirmed = state.last_confirmed_at.astimezone(UTC).date().isoformat()
+            freshness = "late" if source in late else "fresh"
         entries.append(
             {
                 "sourceId": source,
-                "provenance": "unavailable" if failed[source] else "cached",
+                "provenance": "cached" if freshness is not None else "unavailable",
                 "editionDate": on,
-                "confirmedOn": None,
-                "freshness": None,
+                "confirmedOn": confirmed,
+                "freshness": freshness,
             }
         )
     return entries

@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 from vestagraph_area.records import Priority, Registry, read_registry, read_sample_priorities
+
+from vestagraph_area_read.state import parse_allowed_age
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +26,9 @@ class RegisterEntry:
     source_id: str
     name: str
     source_url: str
+    # How long a confirmation stays good (the register's `allowedAge`); None when it cannot be
+    # read, which makes the source late (R8), never fresh.
+    allowed_age: timedelta | None = None
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -32,7 +38,12 @@ def _read(path: Path) -> dict[str, Any]:
 
 def read_register(path: Path) -> dict[str, RegisterEntry]:
     return {
-        source["id"]: RegisterEntry(source["id"], source["name"], source["sourceUrl"])
+        source["id"]: RegisterEntry(
+            source["id"],
+            source["name"],
+            source["sourceUrl"],
+            parse_allowed_age(source["allowedAge"]),
+        )
         for source in _read(path)["sources"]
     }
 

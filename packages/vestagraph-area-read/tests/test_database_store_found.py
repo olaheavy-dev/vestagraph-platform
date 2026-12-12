@@ -22,11 +22,13 @@ import psycopg
 import pytest
 from area_read_topics_support import (
     NB1_POINT,
+    NOW,
     REGISTER,
     WORDING,
     Conn,
     add_postcodes,
     assert_valid_record,
+    live_states,
     load_batch_2,
     load_changelog,
     load_source,
@@ -51,6 +53,10 @@ PUBLISHED = date(2026, 3, 25)
 
 
 def _store(conn: Any, **options: Any) -> DatabaseAreaStore:
+    # By default every live source was confirmed just now and the changelog is fresh; the tests of
+    # the source states (test_source_states.py) turn these.
+    options.setdefault("states", lambda: live_states(conn))
+    options.setdefault("now", lambda: NOW)
     return DatabaseAreaStore(lambda: nullcontext(conn), reference=REFERENCE, **options)
 
 
@@ -155,8 +161,9 @@ def test_found_sources_list_provenance(loaded: Conn, tmp_path: Path) -> None:
     """One entry per source the answer's records use, sorted by id. A source with a recorded
     record is `cached` with its edition date (publisher date, else the day fetched). Crime reads
     "source-failed" here (the synthetic force code is not in the force list), so it, and every
-    source whose topic has no module yet, is `unavailable` with no edition date. `confirmedOn`
-    and `freshness` stay null until R8 reads the state file: null never reads as fresh."""
+    source whose topic has no module yet, is `unavailable` with no edition date. A source with
+    an answer carries the state file's last-confirmed day as `confirmedOn` and `freshness` worked
+    out per request; an unavailable one has neither (null never reads as fresh)."""
     editions = load_batch_2(loaded, tmp_path)
     answer = _check(_store(loaded))
     by_id = {s["sourceId"]: s for s in answer.sources}
@@ -165,8 +172,8 @@ def test_found_sources_list_provenance(loaded: Conn, tmp_path: Path) -> None:
         "sourceId": "mhclg-council-tax",
         "provenance": "cached",
         "editionDate": "2026-03-25",
-        "confirmedOn": None,
-        "freshness": None,
+        "confirmedOn": "2026-12-09",
+        "freshness": "fresh",
     }
     assert (
         by_id["ons-affordability"]["editionDate"]
@@ -175,8 +182,9 @@ def test_found_sources_list_provenance(loaded: Conn, tmp_path: Path) -> None:
     assert by_id["police-uk-crime"]["provenance"] == "unavailable"
     assert by_id["police-uk-crime"]["editionDate"] is None
     assert by_id["naptan-stops"]["provenance"] == "unavailable"
-    assert {s["confirmedOn"] for s in answer.sources} == {None}
-    assert {s["freshness"] for s in answer.sources} == {None}
+    unavailable = [s for s in answer.sources if s["provenance"] == "unavailable"]
+    assert unavailable
+    assert {(s["confirmedOn"], s["freshness"]) for s in unavailable} == {(None, None)}
     assert set(by_id) == {
         "bgs-ukhsa-radon", "bods-timetables", "dfe-school-applications", "dfe-schools",
         "dft-connectivity", "ea-flood-risk-postcode", "hmlr-price-paid",
@@ -207,7 +215,6 @@ def test_found_records_valid_and_every_counted_topic_has_one(loaded: Conn, tmp_p
 # E23000001, police.uk id "metropolitan"), so the crime topic can really record.
 FAR = GridPoint(450_000, 350_000)
 FAR_POSTCODE = "NB31 1AA"
-FRESH = {"changelog_state": lambda: "fresh"}  # R8 wires the state file; tests say what it says
 
 
 def _load_far_postcode_with_crime(conn: Conn, tmp_path: Path) -> None:
@@ -223,19 +230,28 @@ def _load_far_postcode_with_crime(conn: Conn, tmp_path: Path) -> None:
     load_changelog(conn, tmp_path)  # October 2026 names another force only
 
 
-def test_crime_without_a_changelog_state_is_source_failed(loaded: Conn, tmp_path: Path) -> None:
-    """Until R8 wires the state file the store has no state for the changelog, so crime reads
-    "Not known right now" (never recorded), although its own data and the changelog are loaded."""
+def test_crime_fresh_changelog_recorded(loaded: Conn, tmp_path: Path) -> None:
+    """The state file's word for the changelog is "fresh" (the default of these tests), so its list
+    is trusted: it names another force only, so crime is recorded."""
     _load_far_postcode_with_crime(loaded, tmp_path)
-    answer = _check(_store(loaded), FAR_POSTCODE)
+    assert _statuses(_check(_store(loaded), FAR_POSTCODE))["crime"] == {"recorded"}
+
+
+def test_crime_no_changelog_state_source_failed(loaded: Conn, tmp_path: Path) -> None:
+    """The state file has no entry for the changelog, so crime reads "Not known right now" (never
+    recorded), although its own data and the changelog are loaded."""
+    _load_far_postcode_with_crime(loaded, tmp_path)
+    store = _store(loaded, states=lambda: live_states(loaded, police_uk_changelog=None))
+    answer = _check(store, FAR_POSTCODE)
     assert _statuses(answer)["crime"] == {"source-failed"}
     assert _statuses(answer)["council-tax"] == {"recorded"}
 
 
-def test_crime_with_a_late_changelog_state_is_source_failed(loaded: Conn, tmp_path: Path) -> None:
+def test_crime_late_or_failing_changelog_source_failed(loaded: Conn, tmp_path: Path) -> None:
     _load_far_postcode_with_crime(loaded, tmp_path)
-    late = _store(loaded, changelog_state=lambda: "late")
-    assert _statuses(_check(late, FAR_POSTCODE))["crime"] == {"source-failed"}
+    for word in ("late", "failing"):
+        store = _store(loaded, states=lambda w=word: live_states(loaded, police_uk_changelog=w))
+        assert _statuses(_check(store, FAR_POSTCODE))["crime"] == {"source-failed"}
 
 
 def test_topic_timeout_source_failed_others_shown(loaded: Conn, tmp_path: Path) -> None:
@@ -243,13 +259,13 @@ def test_topic_timeout_source_failed_others_shown(loaded: Conn, tmp_path: Path) 
     slow statement it reads `recorded`. The slow statement is cancelled by the topic's own time
     limit, crime is source-failed, and every later topic still answers."""
     _load_far_postcode_with_crime(loaded, tmp_path)
-    control = _check(_store(loaded, **FRESH), FAR_POSTCODE)
+    control = _check(_store(loaded), FAR_POSTCODE)
     assert _statuses(control)["crime"] == {"recorded"}
 
     def slow(conn: Conn) -> None:
         conn.execute("SELECT pg_sleep(3)")
 
-    store = _store(loaded, modules=_modules(slow, at=0), topic_seconds=1.0, **FRESH)
+    store = _store(loaded, modules=_modules(slow, at=0), topic_seconds=1.0)
     answer = _check(store, FAR_POSTCODE)
     statuses = _statuses(answer)
     assert TOPIC_MODULES[0].RECORD_TOPIC == "crime"
