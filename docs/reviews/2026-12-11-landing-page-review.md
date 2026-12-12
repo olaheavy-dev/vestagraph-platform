@@ -94,6 +94,31 @@ Create an original compact editorial illustration for the Vestagraph website. Th
 
 </details>
 
+## Coming next illustration proposal
+
+After seeing the assistant concept, the founder said “this is exactly the level we should be playing at” and authorised a mock-up of the “Coming next” illustration on the review branch, at the same size and in both themes at all three widths. This authorises the design review only.
+
+**Before.** The current illustration uses a model street with a lit home and a dotted path to a cost slip, comparison cards and an open question. The glow picks out the home. The dotted connections and smaller objects make the relationship easier to read on desktop than on a phone.
+
+**Proposed.** Keep the lit home and make it rise out of a fold-out viewing notebook. The slip suggests costs, two floor plans suggest comparison, and the tab and ruled paper suggest questions to bring to a viewing. The physical folds bring those ideas together in one object. The paper and lit window give the artwork a clear shape in both themes. The image stays within the original artwork box and the section copy and layout are identical across each pair.
+
+[Open the viewing notebook artwork](../assets/reviews/2026-12-11-landing/coming-next/viewing-notebook.webp). The transparent image was made with the built-in OpenAI image generation tool and is stored as review material.
+
+| Width | Light | Dark |
+| --- | --- | --- |
+| Mobile · 390 px | [Before](../assets/reviews/2026-12-11-landing/coming-next/before-mobile-light.webp) · [Proposed](../assets/reviews/2026-12-11-landing/coming-next/after-mobile-light.webp) | [Before](../assets/reviews/2026-12-11-landing/coming-next/before-mobile-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/coming-next/after-mobile-dark.webp) |
+| Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/coming-next/before-tablet-light.webp) · [Proposed](../assets/reviews/2026-12-11-landing/coming-next/after-tablet-light.webp) | [Before](../assets/reviews/2026-12-11-landing/coming-next/before-tablet-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/coming-next/after-tablet-dark.webp) |
+| Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/coming-next/before-desktop-light.webp) · [Proposed](../assets/reviews/2026-12-11-landing/coming-next/after-desktop-light.webp) | [Before](../assets/reviews/2026-12-11-landing/coming-next/before-desktop-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/coming-next/after-desktop-dark.webp) |
+
+These section comparisons use the current application layout so the artwork can be judged on its own. The full-page landing mock-ups still show the current “Coming next” artwork. If approved as part of the landing, the new image would replace the illustration in `ComingNext.tsx` and keep its frame and give the new artwork a matching accessible description. The copy and the availability of the planned features would stay the same.
+
+<details>
+<summary>Image generation prompt</summary>
+
+Use case: stylized-concept. Asset: a single wide transparent cutout editorial illustration for the “Coming next” panel of Vestagraph, a home decision workspace for England. Create a small hand-built viewing notebook in three-quarter isometric view, front side pointing toward the viewer. Its forest-green cloth cover forms the base and its thick warm-ivory accordion pages open diagonally towards the viewer. A single charming English brick terraced home with a glowing amber front window and slate roof rises physically from the back fold as a paper pop-up. On the open paper in front of it, cost is suggested by a small attached receipt with a few wide rules and no writing, comparison by two very simple adjoining architectural floor-plan line drawings printed into the cream paper, and questions by one muted rust page tab and three short pencil rules on the front page. Everything is connected to or cut from the notebook. Make the silhouette of the upright home emerging from the open fold immediately recognisable. Show edges and folds with subtle shadows within the object and a lightly tactile matte paper grain. Editorial paper craft and painted card in forest green #153F35, warm ivory #F4F1E7, desaturated sage, soft brick and muted slate blue. This is an elegant physical artefact crafted for a design-led property guide. Wide landscape object near 1.7:1, centred, tight and even padding all around, entire silhouette visible, subtle amber accent to the window and quiet daylight on the material so the art also reads on a dark slate website. Big simple shapes so the home and notebook are readable at 300 pixels wide. Transparent background with alpha, no external backdrop or floor, no external cast shadow, no extra buildings or foliage, no loose papers, no floating interface cards, no arrows, no sparkles, no icons, no text, no letters, no symbols or numeric figures, no logos, no people.
+
+</details>
+
 ## Current critique
 
 | Priority | Finding and example | Proposed change |

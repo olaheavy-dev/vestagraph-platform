@@ -172,6 +172,20 @@ Local Chromium captures of the existing connection illustration and a proposed m
 | `before-desktop-dark.webp`, `after-desktop-dark.webp` | Earlier and proposed assistant artwork at 1440 px in dark mode |
 | `speaking-street.webp` | Transparent miniature streetscape on a speech-bubble base, generated using the built-in OpenAI image generation tool. Proposed review artwork only |
 
+### Coming next illustration review (`docs/assets/reviews/2026-12-11-landing/coming-next/`)
+
+Local Chromium captures of the current “Coming next” section and the proposed viewing notebook in the original artwork frame. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-mobile-light.webp`, `after-mobile-light.webp` | Current and proposed artwork at 390 px in light mode |
+| `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed artwork at 390 px in dark mode |
+| `before-tablet-light.webp`, `after-tablet-light.webp` | Current and proposed artwork at 768 px in light mode |
+| `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed artwork at 768 px in dark mode |
+| `before-desktop-light.webp`, `after-desktop-light.webp` | Current and proposed artwork at 1440 px in light mode |
+| `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed artwork at 1440 px in dark mode |
+| `viewing-notebook.webp` | Transparent paper-craft illustration of a lit terraced house unfolding from a viewing notebook, generated using the built-in OpenAI image generation tool |
+
 ## Pilot visual direction (`docs/assets/reviews/2026-12-12-pilot/`)
 
 | File | What it shows |
