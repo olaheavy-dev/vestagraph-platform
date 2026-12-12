@@ -254,3 +254,70 @@ def test_changelog_forces_list_now_holding_btp_fails_closed(tmp_path: Path) -> N
     forces = json.dumps([{"id": "transport", "name": "British Transport Police"}])
     with pytest.raises(TidyError):
         tidy_rows(raw_file(tmp_path, PAGE, forces))
+
+
+def test_changelog_unknown_name_in_entry_not_about_crime_is_skipped(tmp_path: Path) -> None:
+    """P2-1: a name the adapter does not know in a stop-and-search or outcome entry cannot affect
+    crime, so it gives no error; the same name in a crime entry still fails closed."""
+    other = entry_page(
+        "Force Z Police: Stop and search data refresh for September 2026.",
+        "Force Y Police: Outcome data not provided for October 2026.",
+        "Force A Police: Crime data not provided for October 2026.",
+    )
+    assert tidy_rows(raw_file(tmp_path, other)) == [("2026-10", "force-a")]
+    crime = entry_page("Force Z Police: Crime and outcome data refresh for September 2026.")
+    with pytest.raises(TidyError):
+        tidy_rows(raw_file(tmp_path, crime))
+
+
+def test_changelog_unknown_name_still_needs_a_verb_and_a_known_kind(tmp_path: Path) -> None:
+    """The skip is only for entries the adapter recognises as other data."""
+    for text in (
+        "Force Z Police: Stop and search data is now on the map.",
+        "Force Z Police: Neighbourhood data refresh for May 2026.",
+    ):
+        with pytest.raises(TidyError):
+            tidy_rows(raw_file(tmp_path, entry_page(text)))
+
+
+def test_changelog_observed_name_variants_resolve(tmp_path: Path) -> None:
+    """P2-1: spellings seen on the live page (12 Dec 2026) map to the list's names."""
+    forces = json.dumps(
+        [
+            {"id": "hertfordshire", "name": "Hertfordshire Constabulary"},
+            {"id": "derbyshire", "name": "Derbyshire Constabulary"},
+            {"id": "city-of-london", "name": "City of London Police"},
+            {"id": "cheshire", "name": "Cheshire Constabulary"},
+        ]
+    )
+    page = entry_page(
+        "Hertfordshire Police: Crime data refresh for May 2026.",
+        "Derbyshire Police: Crime data refresh for May 2026.",
+        "City of London: Crime data refresh for May 2026.",
+        "Cheshire Police: Crime data not provided for October 2026.",
+    )
+    assert [force for _, force in tidy_rows(raw_file(tmp_path, page, forces))] == [
+        "cheshire",
+        "city-of-london",
+        "derbyshire",
+        "hertfordshire",
+    ]
+
+
+def test_changelog_space_before_colon_is_read_and_checked(tmp_path: Path) -> None:
+    """P3-1: "Force A Police : Crime ..." names force-a, and a second entry after a space-colon
+    still fails closed."""
+    page = entry_page("Force A Police : Crime data not provided for October 2026.")
+    assert tidy_rows(raw_file(tmp_path, page)) == [("2026-10", "force-a")]
+    two = entry_page(
+        "Force B Constabulary: Stop and search data not provided for October 2026."
+        "<br>Force A Police : Crime data not provided for October 2026."
+    )
+    with pytest.raises(TidyError):
+        tidy_rows(raw_file(tmp_path, two))
+
+
+def test_changelog_crimes_plural_counts_as_crime(tmp_path: Path) -> None:
+    """P3-2: "Outcome and crimes data refresh" names its force."""
+    page = entry_page("Force A Police: Outcome and crimes data refresh for September 2026.")
+    assert tidy_rows(raw_file(tmp_path, page)) == [("2026-10", "force-a")]

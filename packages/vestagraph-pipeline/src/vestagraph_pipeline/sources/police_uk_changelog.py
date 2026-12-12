@@ -67,7 +67,14 @@ _MAX_FORCES_BYTES = 256 * 1024
 COLUMNS: tuple[str, ...] = ("month", "force")
 
 # The changelog's name for a force, as the forces list names it (normalised: see `_normal`).
-_ALIASES = {"humberside constabulary": "humberside police"}
+# Each spelling was seen on the live page (12 Dec 2026), in older months.
+_ALIASES = {
+    "humberside constabulary": "humberside police",
+    "hertfordshire police": "hertfordshire constabulary",
+    "derbyshire police": "derbyshire constabulary",
+    "city of london": "city of london police",
+    "cheshire police": "cheshire constabulary",
+}
 # Named on the page and in the crime archive, but not in the forces list.
 _EXTRA_FORCES = {"british transport police": "btp"}
 
@@ -77,8 +84,8 @@ _MONTHS = [
 ]  # fmt: skip
 _HEADING = re.compile(rf"({'|'.join(_MONTHS)}) ([0-9]{{4}})")
 _FORCE_ID = re.compile(r"[a-z0-9-]+")
-_ENTRY = re.compile(r"([^:]+): (.+)", re.DOTALL)
-_ABOUT_CRIME = re.compile(r"\bcrime\b", re.IGNORECASE)
+_ENTRY = re.compile(r"([^:]+?)\s*: (.+)", re.DOTALL)
+_ABOUT_CRIME = re.compile(r"\bcrimes?\b", re.IGNORECASE)
 _NOT_CRIME = re.compile(r"stop and search|stop & search|outcome", re.IGNORECASE)
 _VERB = re.compile(r"not provided|unable to be provided|refresh", re.IGNORECASE)
 
@@ -189,20 +196,23 @@ def _crime_forces(entries: list[str], ids: dict[str, str]) -> set[str]:
         found = _ENTRY.fullmatch(text)
         if found is None:
             raise TidyError("a changelog entry has no force name")
-        force = ids.get(_normal(found[1]))
-        if force is None:
-            raise TidyError("a changelog entry names a force that is not in police.uk's list")
         rest = found[2]
         # Two entries in one list item (split by a line break) would lose the second force.
         flat = _normal(rest)
-        if any(re.search(rf"(?<!\w){re.escape(name)}:", flat) for name in ids):
+        if any(re.search(rf"(?<!\w){re.escape(name)}\s*:", flat) for name in ids):
             raise TidyError("a changelog entry holds another force's entry")
         if not _VERB.search(rest):
             raise TidyError("a changelog entry is not a refresh or a month not provided")
-        if _ABOUT_CRIME.search(rest):
-            named.add(force)
-        elif not _NOT_CRIME.search(rest):
+        if not _ABOUT_CRIME.search(rest):
+            # Other data (stop and search, outcomes) cannot affect crime: left out, and its force
+            # name is not looked up, so a spelling this adapter does not know there is harmless.
+            if _NOT_CRIME.search(rest):
+                continue
             raise TidyError("a changelog entry is about data this adapter does not recognise")
+        force = ids.get(_normal(found[1]))
+        if force is None:
+            raise TidyError("a changelog entry names a force that is not in police.uk's list")
+        named.add(force)
     return named
 
 
