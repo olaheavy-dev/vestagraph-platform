@@ -642,15 +642,30 @@ describe("resultView: real-data shapes (F1b, FE-110)", () => {
 
     it("names the neighbourhood, not its code, when a name is known", () => {
         const answer = structuredClone(found("NB1 4XY"));
-        for (const record of answer.records)
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
             if (record.topic === "transport-connectivity") {
                 record.level = { kind: "neighbourhood", areaName: "E01999011" };
                 record.label = "Public transport connectivity score, E01999011";
             }
+        }
         const view = resultView(answer, registry, { sample: false, placeName: null });
         expect(row(view, "transport-connectivity").level).toBe(
             "Neighbourhood: Northbridge Central 003",
         );
+    });
+
+    it("keeps a different neighbourhood's code as a code: no name is borrowed from another neighbourhood", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
+            if (record.topic === "transport-connectivity") {
+                record.level = { kind: "neighbourhood", areaName: "E01999099" };
+                record.label = "Public transport connectivity score, E01999099";
+            }
+        }
+        const view = resultView(answer, registry, { sample: false, placeName: null });
+        expect(row(view, "transport-connectivity").level).toBe("Neighbourhood: E01999099");
     });
 
     it("rent line with no figure says not known", () => {

@@ -393,23 +393,23 @@ export function summarise(
 const NEIGHBOURHOOD_CODE = /^[EW]01\d{6}$/;
 
 /**
- * The records with any neighbourhood that is named only by its code given the name another record of the answer holds for the same
- * neighbourhood (deprivation names it), in the level and in the label's trailing code. A real connectivity record names the code because
- * its file names no neighbourhood. With no name known the code stays: nothing is guessed.
+ * The records with a neighbourhood that is named only by its code given that neighbourhood's own name, in the level and in the label.
+ * The name comes from a record that holds both: deprivation's `sourceRecordId` is the neighbourhood's code (LSOA21) and its level holds
+ * the name. Only an exact match on the code is replaced; a different code stays a code, and with no name known nothing is guessed.
  */
 export function namedRecords(records: AreaRecord[]): AreaRecord[] {
-    const name = records
-        .map((record) => record.level)
-        .find(
-            (level) =>
-                level.kind === "neighbourhood" &&
-                level.areaName &&
-                !NEIGHBOURHOOD_CODE.test(level.areaName),
-        )?.areaName;
-    if (!name) return records;
+    const names = new Map<string, string>();
+    for (const record of records) {
+        const code = record.sourceRecordId;
+        const name = record.level.kind === "neighbourhood" ? record.level.areaName : undefined;
+        if (code && NEIGHBOURHOOD_CODE.test(code) && name && !NEIGHBOURHOOD_CODE.test(name))
+            names.set(code, name);
+    }
+    if (names.size === 0) return records;
     return records.map((record) => {
         const code = record.level.kind === "neighbourhood" ? record.level.areaName : undefined;
-        if (!code || !NEIGHBOURHOOD_CODE.test(code)) return record;
+        const name = code === undefined ? undefined : names.get(code);
+        if (!code || !name) return record;
         return {
             ...record,
             label: record.label.split(code).join(name),

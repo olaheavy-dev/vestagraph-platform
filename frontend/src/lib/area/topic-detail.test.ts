@@ -827,13 +827,45 @@ describe("topicDetail: real-data shapes (F1b, FE-110)", () => {
 
     it("names the neighbourhood in the title and level, not the code", () => {
         const answer = structuredClone(found("NB1 4XY"));
-        for (const record of answer.records)
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
             if (record.topic === "transport-connectivity") {
                 record.level = { kind: "neighbourhood", areaName: "E01999011" };
                 record.label = "Public transport connectivity score, E01999011";
             }
+        }
         const first = detailOf(answer, "transport-connectivity").facts[0];
         expect(first?.title).toBe("Public transport connectivity score, Northbridge Central 003");
         expect(first?.level).toBe("Neighbourhood: Northbridge Central 003");
+    });
+
+    it("keeps a different neighbourhood's code as a code", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
+            if (record.topic === "transport-connectivity") {
+                record.level = { kind: "neighbourhood", areaName: "E01999099" };
+                record.label = "Public transport connectivity score, E01999099";
+            }
+        }
+        const first = detailOf(answer, "transport-connectivity").facts[0];
+        expect(first?.title).toBe("Public transport connectivity score, E01999099");
+        expect(first?.level).toBe("Neighbourhood: E01999099");
+    });
+
+    it("reads a connectivity record with neither a score nor a decile as Not known", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records)
+            if (record.topic === "transport-connectivity") {
+                const value = record.value as Record<string, unknown>;
+                delete value.score;
+                delete value.decile;
+            }
+        const first = detailOf(answer, "transport-connectivity").facts[0];
+        expect(first?.rows).toEqual([
+            { label: "Measure", value: "Overall (public transport)" },
+            { label: "Score", value: "Not known" },
+            { label: "Edition", value: "2025" },
+        ]);
     });
 });
