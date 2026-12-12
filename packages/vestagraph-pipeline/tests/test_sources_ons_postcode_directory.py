@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from onspd_support import archive_of, write_archive
 from vestagraph_pipeline.run import FetchError, TidyError
 from vestagraph_pipeline.sources import ons_postcode_directory as module
 from vestagraph_pipeline.sources.ons_postcode_directory import (
@@ -194,14 +195,21 @@ def _nov_row(
     )
 
 
+def _archive(csv: Path) -> Path:
+    """The CSV as the main member of a synthetic archive that also holds the council names."""
+    if zipfile.is_zipfile(csv):
+        return csv
+    return archive_of(csv, csv.with_suffix(".zip"))
+
+
 def _tidy_rows(path: Path) -> list[tuple[str | None, ...]]:
-    return list(OnsPostcodeDirectory("https://example.invalid/x").tidy(path).rows)
+    return list(OnsPostcodeDirectory("https://example.invalid/x").tidy(_archive(path)).rows)
 
 
 def test_tidy_november_2026_header_names_map_to_our_columns(tmp_path: Path) -> None:
     raw = tmp_path / "raw.csv"
     raw.write_text(_NOV_HEADER + _nov_row())
-    tidied = OnsPostcodeDirectory("https://example.invalid/x").tidy(raw)
+    tidied = OnsPostcodeDirectory("https://example.invalid/x").tidy(_archive(raw))
     assert tuple(tidied.columns) == (
         "pcds",
         "dointr",
@@ -215,6 +223,7 @@ def test_tidy_november_2026_header_names_map_to_our_columns(tmp_path: Path) -> N
         "lsoa11",
         "lsoa21",
         "pfa",
+        "lad_name",
     )
     # The northing keeps the publisher's leading zero: it is text until the database casts it.
     assert list(tidied.rows) == [
@@ -231,6 +240,7 @@ def test_tidy_november_2026_header_names_map_to_our_columns(tmp_path: Path) -> N
             "E01999011",
             "E01999021",
             "E23999001",
+            "Northbridge",
         )
     ]
 
@@ -246,7 +256,7 @@ def test_tidy_november_2026_crown_dependency_and_northern_ireland_rows(tmp_path:
     )
     rows = {row[0]: row for row in _tidy_rows(raw)}
     assert set(rows) == {"NB1 4XY", "NB8 1AA", "NB9 1AA"}  # Northern Ireland is not loaded
-    assert rows["NB8 1AA"] == ("NB8 1AA", None, None, None, None, None, "L93000001", *[None] * 5)
+    assert rows["NB8 1AA"] == ("NB8 1AA", None, None, None, None, None, "L93000001", *[None] * 6)
     assert rows["NB9 1AA"][6] == "M83000003"
 
 
@@ -283,12 +293,14 @@ def test_tidy_november_2026_missing_grid_column_names_our_column(tmp_path: Path)
 def test_tidy_november_2026_zip_layout_reads_only_the_csv_directory_file(tmp_path: Path) -> None:
     data = (_NOV_HEADER + _nov_row()).encode()
     raw = tmp_path / "raw.zip"
-    with zipfile.ZipFile(raw, "w") as archive:
-        archive.writestr("Data/ONSPD_NOV_2026_UK.csv", data)
-        archive.writestr("Data/ONSPD_NOV_2026_UK.txt", b"fixed width text, same rows")
-        archive.writestr("Data/multi_csv/ONSPD_NOV_2026_UK_NB.csv", data)
-        archive.writestr("Documents/CTRY Country names and codes UK as at 05_25.csv", b"a,b\n1,2\n")
-        archive.writestr("User Guide/ONSPD User Guide Nov 2026.pdf", b"%PDF")
+    members = {
+        "Data/ONSPD_NOV_2026_UK.csv": data,
+        "Data/ONSPD_NOV_2026_UK.txt": b"fixed width text, same rows",
+        "Data/multi_csv/ONSPD_NOV_2026_UK_NB.csv": data,
+        "Documents/CTRY Country names and codes UK as at 05_25.csv": b"a,b\n1,2\n",
+        "User Guide/ONSPD User Guide Nov 2026.pdf": b"%PDF",
+    }
+    write_archive(raw, members)  # with the council names file the real archive holds
     assert len(_tidy_rows(raw)) == 1
 
 
