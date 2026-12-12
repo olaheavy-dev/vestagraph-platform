@@ -33,7 +33,7 @@ The updated mock-ups show these art and icon cuts for approval. The approved boa
 
 ## Before and after
 
-The before images are local Chromium captures with the development indicator hidden. The after images show a design proposal and draft wording. Both show the same sample at the same viewport width in light mode. The short hero pairs include the energy certificate link even though it moves below the sample in the proposal.
+The before images are local Chromium captures with the development indicator hidden. The after images show a design proposal and draft wording. Each pair shows the same sample at the same viewport width and in the same theme. The short hero pairs include the energy certificate link even though it moves below the sample in the proposal.
 
 **Preview correction, 12 December 2026.** The full captures are tall and can become hard to read when a viewer fits the entire image to the window. The paired previews below show the same sections at the same widths, including all four rows of the mobile sample. The revised images also give the hero headline more space between letters and words.
 
@@ -43,17 +43,21 @@ The before images are local Chromium captures with the development indicator hid
 | Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-tablet.webp) · [Proposed](../assets/reviews/2026-12-11-landing/hero-tablet.webp) | [Before](../assets/reviews/2026-12-11-landing/before-evidence-tablet.webp) · [Proposed](../assets/reviews/2026-12-11-landing/evidence-tablet.webp) |
 | Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/before-hero-desktop.webp) · [Proposed](../assets/reviews/2026-12-11-landing/hero-desktop.webp) | [Before](../assets/reviews/2026-12-11-landing/before-evidence-desktop.webp) · [Proposed](../assets/reviews/2026-12-11-landing/evidence-desktop.webp) |
 
-The full-page archive shows the remaining sections.
+**Source layout correction, 12 December 2026.** The first source row mock-ups kept the dimensions of the discarded icon tiles. That made source names and descriptions wrap into a narrow box and overlap the next row. The corrected design gives the text the full width of its column. I inspected the source section and checked that all 13 names and descriptions fit their own rows at each of the three widths, in both light and dark.
 
-| View | Before | Proposed |
+[Corrected mobile source list, light](../assets/reviews/2026-12-11-landing/sources-mobile.webp) · [Corrected mobile source list, dark](../assets/reviews/2026-12-11-landing/sources-mobile-dark.webp)
+
+### Full-page comparisons
+
+| View | Light | Dark |
 | --- | --- | --- |
-| Mobile · 390 px | [Current mobile](../assets/reviews/2026-12-11-landing/before-mobile.webp) | [Proposed mobile](../assets/reviews/2026-12-11-landing/after-mobile.webp) |
-| Tablet · 768 px | [Current tablet](../assets/reviews/2026-12-11-landing/before-tablet.webp) | [Proposed tablet](../assets/reviews/2026-12-11-landing/after-tablet.webp) |
-| Desktop · 1440 px | [Current desktop](../assets/reviews/2026-12-11-landing/before-desktop.webp) | [Proposed desktop](../assets/reviews/2026-12-11-landing/after-desktop.webp) |
+| Mobile · 390 px | [Before](../assets/reviews/2026-12-11-landing/before-mobile.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-mobile.webp) | [Before](../assets/reviews/2026-12-11-landing/before-mobile-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-mobile-dark.webp) |
+| Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/before-tablet.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-tablet.webp) | [Before](../assets/reviews/2026-12-11-landing/before-tablet-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-tablet-dark.webp) |
+| Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/before-desktop.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-desktop.webp) | [Before](../assets/reviews/2026-12-11-landing/before-desktop-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/after-desktop-dark.webp) |
+
+Short dark-mode previews · [Mobile](../assets/reviews/2026-12-11-landing/hero-mobile-dark.webp) · [Tablet](../assets/reviews/2026-12-11-landing/hero-tablet-dark.webp) · [Desktop](../assets/reviews/2026-12-11-landing/hero-desktop-dark.webp)
 
 [Proposed empty-search feedback on mobile](../assets/reviews/2026-12-11-landing/after-mobile-empty-search.webp)
-
-[Proposed desktop in dark mode](../assets/reviews/2026-12-11-landing/after-desktop-dark.webp).
 
 The terraced-street photo in both versions, and the kitchen photo in the before views, are existing illustrative images by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI). See the [asset register](../assets/README.md).
 
@@ -106,6 +110,6 @@ On 12 December I reran the [page-by-page review skill](skills/product-design-rev
 **Scope for approval.** The landing layout and artwork choices, revised landing copy, and the proposed empty and unavailable search feedback. The shared header and footer remain as they are. Check an area and the other unfinished routes stay in their own review slots. The matched images are the proposal to approve before application work starts. The pilot board's area-result excerpt is context for this review.
 
 
-I inspected the current page and the revised proposal in local Chromium at 390, 768 and 1440 px in both themes. At those sizes the renders had no page-wide horizontal overflow. Automated accessibility scans across all six width and theme combinations flagged no issues in the default state of either the current page or the revised mock-up. Keyboard checks exercised the FAQ, menu and a map tooltip. These mock-ups are visual proposals. Production performance, screen-reader behaviour, real touch devices, Safari, Firefox, and end-to-end loading and recovery remain to be checked as the feature work lands.
+I inspected the current page and the revised proposal in local Chromium at 390, 768 and 1440 px in both themes. At those sizes the renders had no page-wide horizontal overflow. The source rows were checked separately for local clipping and overlap after the layout correction. Automated accessibility scans across all six width and theme combinations flagged no issues in the default state of either the current page or the revised mock-up. Keyboard checks exercised the FAQ, menu and a map tooltip. These mock-ups are visual proposals. Production performance, screen-reader behaviour, real touch devices, Safari, Firefox, and end-to-end loading and recovery remain to be checked as the feature work lands.
 
 After design approval, verify the approved layouts at 320, 390, 768, 1024 and 1440 px, including light/dark, larger text and browser zoom. Verify focus, empty and unavailable feedback, sample and postcode navigation, existing FAQ and menu operation, reduced motion, and the shared shell on an inner page. Re-run the landing's existing browser checks against the production build and compare the visual baseline. Present the implemented result for founder review before starting Check an area.
