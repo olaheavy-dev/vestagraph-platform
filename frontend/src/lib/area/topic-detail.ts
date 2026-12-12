@@ -1,3 +1,4 @@
+import { councilRentLine } from "./council-rent";
 import {
     compareMetres,
     formatMoney,
@@ -534,8 +535,16 @@ export function topicDetail(
                         limit: record.doesNotEstablish,
                     });
                 });
+            case "council-rent":
+                // The figure is in the answer's rent caption, not in the record (which holds only the council code): quoted, never
+                // typed or worked out (TOPIC-33). A caption with no council or no figure draws no fact; the record's own gap row says so.
+                return group.flatMap((record) => {
+                    const line = councilRentLine(answer.result.councilRent);
+                    return line === null
+                        ? []
+                        : [base(record, { lines: [line], limit: record.doesNotEstablish })];
+                });
             default:
-                // "council-rent" holds only a council code in this answer (open item 2), so it has no fact to show.
                 return [];
         }
     }

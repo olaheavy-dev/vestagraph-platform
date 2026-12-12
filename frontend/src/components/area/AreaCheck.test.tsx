@@ -94,11 +94,20 @@ describe("AreaCheck", () => {
         await act(async () => finish({ kind: "couldNotLoad" }));
     });
 
-    it("shows not found for a postcode the sample data does not know, with no topic (AREA-05)", async () => {
+    it("says an unknown postcode may be too new, with no topic and never that it does not exist (AREA-57)", async () => {
         setHash("#postcode=NB9%209ZZ");
         render(<AreaCheck registry={registry} samples={samples} />);
-        await waitFor(() => expect(inPage("We couldn't find that postcode")).toHaveLength(1));
-        expect(paragraph("NB9 9ZZ isn't in the postcode list we use.")).toBeInTheDocument();
+        await waitFor(() => expect(inPage("We don't know this postcode yet")).toHaveLength(1));
+        expect(
+            paragraph("New postcodes can take a few months to reach the list we use."),
+        ).toBeInTheDocument();
+        expect(
+            paragraph(
+                "NB9 9ZZ isn't in that list. Check it against a letter or the seller's details; nothing about it has been looked up.",
+            ),
+        ).toBeInTheDocument();
+        expect(screen.queryByText(/couldn't find that postcode/)).toBeNull();
+        expect(screen.queryByText(/does not exist|doesn't exist/)).toBeNull();
         expect(screen.getByRole("button", { name: "Check another postcode" })).toBeInTheDocument();
         expect(screen.queryByText(registry.topics[0]?.name ?? "")).toBeNull();
     });
@@ -133,7 +142,7 @@ describe("AreaCheck", () => {
             ),
         ).toBeInTheDocument();
         expect(paragraph("Nothing here is a result, and nothing was saved.")).toBeInTheDocument();
-        expect(screen.queryByText("We couldn't find that postcode")).toBeNull();
+        expect(screen.queryByText("We don't know this postcode yet")).toBeNull();
         checkPostcode.mockResolvedValueOnce({
             kind: "answer",
             answer: { state: "notFound" },
@@ -141,7 +150,7 @@ describe("AreaCheck", () => {
             placeName: null,
         });
         fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-        await waitFor(() => expect(inPage("We couldn't find that postcode")).toHaveLength(1));
+        await waitFor(() => expect(inPage("We don't know this postcode yet")).toHaveLength(1));
     });
 
     it("shows one plain line for the closed check, keeps the form and offers the sample", async () => {
@@ -236,7 +245,7 @@ describe("AreaCheck focus, status line and layout", () => {
     });
 
     it.each<[string, CheckOutcome, string]>([
-        ["not found", answer({ state: "notFound" }), "We couldn't find that postcode"],
+        ["not found", answer({ state: "notFound" }), "We don't know this postcode yet"],
         ["not covered", answer({ state: "notCovered", nation: "wales" }), "Not yet covered"],
         ["couldn't load", { kind: "couldNotLoad" }, "Couldn't load this"],
         ["closed", { kind: "closed" }, "Checking a new postcode is not available yet."],
@@ -263,7 +272,7 @@ describe("AreaCheck focus, status line and layout", () => {
         checkPostcode.mockResolvedValueOnce(answer({ state: "notFound" }));
         fireEvent.click(button);
         await waitFor(() =>
-            expect(document.activeElement?.textContent).toBe("We couldn't find that postcode"),
+            expect(document.activeElement?.textContent).toBe("We don't know this postcode yet"),
         );
     });
 
@@ -310,9 +319,9 @@ describe("AreaCheck focus, status line and layout", () => {
     it("puts the notice above the form for not found, as the board draws it", async () => {
         setHash("#postcode=NB9%209ZZ");
         render(<AreaCheck registry={registry} samples={samples} />);
-        await waitFor(() => expect(inPage("We couldn't find that postcode")).toHaveLength(1));
+        await waitFor(() => expect(inPage("We don't know this postcode yet")).toHaveLength(1));
         const form = screen.getByRole("search");
-        const notice = inPage("We couldn't find that postcode")[0] as HTMLElement;
+        const notice = inPage("We don't know this postcode yet")[0] as HTMLElement;
         expect(
             notice.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
@@ -338,7 +347,7 @@ describe("AreaCheck focus, status line and layout", () => {
         checkPostcode.mockResolvedValue(answer({ state: "notFound" }));
         setHash("#postcode=NB2%202AA");
         render(<AreaCheck registry={registry} samples={samples} />);
-        await waitFor(() => expect(inPage("We couldn't find that postcode")).toHaveLength(1));
+        await waitFor(() => expect(inPage("We don't know this postcode yet")).toHaveLength(1));
         expect(checkPostcode).toHaveBeenCalledTimes(1);
         fireEvent.submit(screen.getByRole("search"));
         await waitFor(() => expect(checkPostcode).toHaveBeenCalledTimes(2));
@@ -349,4 +358,143 @@ describe("AreaCheck focus, status line and layout", () => {
         expect(html).not.toContain("Postcode");
         expect(html).toContain('role="status"');
     });
+});
+
+describe("AreaCheck: the real-data answer states (batch 3, F1)", () => {
+    beforeEach(() => {
+        checkPostcode.mockReset();
+        document.title = "Check an area";
+    });
+    afterEach(() => {
+        window.location.hash = "";
+    });
+
+    const answerOf = (answer: object): CheckOutcome => ({
+        kind: "answer",
+        answer: answer as never,
+        sample: false,
+        placeName: null,
+    });
+    const heading = (name: string) => screen.findByRole("heading", { level: 2, name });
+
+    it("draws the retired card with the month and year from the answer, and one action (AREA-54)", async () => {
+        checkPostcode.mockResolvedValue(answerOf({ state: "retired", retiredOn: "2024-03" }));
+        setHash("#postcode=NB2%202AA");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        const title = await heading("This postcode is no longer in use");
+        expect(paragraph("NB2 2AA was retired in March 2024.")).toBeInTheDocument();
+        expect(
+            paragraph(
+                "The postcode list we use says it stopped being used then, so nothing about it has been looked up. A home that had it may now have a different postcode.",
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Check another postcode" })).toBeInTheDocument();
+        expect(screen.queryByText(/couldn't find that postcode/)).toBeNull();
+        expect(screen.queryByText(registry.topics[0]?.name ?? "")).toBeNull();
+        await waitFor(() => expect(title).toHaveFocus());
+    });
+
+    it("never reads a retired postcode as not found or not known", async () => {
+        checkPostcode.mockResolvedValue(answerOf({ state: "retired", retiredOn: "2019-11" }));
+        setHash("#postcode=NB2%202AA");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        await heading("This postcode is no longer in use");
+        expect(screen.getByText(/November 2019/)).toBeInTheDocument();
+        expect(screen.queryByText("We don't know this postcode yet")).toBeNull();
+    });
+
+    it("draws the no-location card: no distances, no nearby places, one action (AREA-56)", async () => {
+        checkPostcode.mockResolvedValue(answerOf({ state: "noLocation" }));
+        setHash("#postcode=NB2%202AA");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        const title = await heading("We can't place this postcode on a map");
+        expect(
+            paragraph(
+                "NB2 2AA is in the postcode list we use, but the list gives it no exact location. This is mostly true of PO Box postcodes, which are not homes.",
+            ),
+        ).toBeInTheDocument();
+        expect(
+            paragraph(
+                "We don't show distances or nearby places rather than measure them from the wrong spot.",
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Check another postcode" })).toBeInTheDocument();
+        expect(screen.queryByText(registry.topics[0]?.name ?? "")).toBeNull();
+        await waitFor(() => expect(title).toHaveFocus());
+    });
+
+    it("draws the not yet covered card for a Crown dependency, with no topic (AREA-55)", async () => {
+        checkPostcode.mockResolvedValue(
+            answerOf({ state: "notCovered", nation: "crown-dependency" }),
+        );
+        setHash("#postcode=NB2%202AA");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        const title = await heading("Not yet covered");
+        expect(
+            paragraph(
+                "NB2 2AA is in the Channel Islands or the Isle of Man. Vestagraph covers England only for now.",
+            ),
+        ).toBeInTheDocument();
+        expect(
+            paragraph("We don't show results here rather than show the wrong rules or sources."),
+        ).toBeInTheDocument();
+        expect(screen.queryByText(registry.topics[0]?.name ?? "")).toBeNull();
+        await waitFor(() => expect(title).toHaveFocus());
+    });
+
+    it("says the postcode service is down, that nothing is wrong with the postcode, and offers Try again (AREA-28)", async () => {
+        checkPostcode.mockResolvedValueOnce({ kind: "lookupUnavailable" });
+        setHash("#postcode=NB2%202AA");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        const title = await heading("We can't look up postcodes right now");
+        expect(paragraph("The postcode lookup we use isn't answering.")).toBeInTheDocument();
+        expect(paragraph("Your postcode isn't wrong; this is on our side.")).toBeInTheDocument();
+        expect(screen.queryByText(/couldn't find that postcode/)).toBeNull();
+        expect(screen.queryByText("We don't know this postcode yet")).toBeNull();
+        expect(screen.queryByText("Couldn't load this")).toBeNull();
+        await waitFor(() => expect(title).toHaveFocus());
+        checkPostcode.mockResolvedValueOnce(answerOf({ state: "notFound" }));
+        fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+        await heading("We don't know this postcode yet");
+    });
+
+    it("shows the form's own inline message when the API refuses the text as not a postcode (AREA-04)", async () => {
+        checkPostcode.mockResolvedValue({ kind: "invalid" });
+        setHash("#postcode=NB2%202AA");
+        render(<AreaCheck registry={registry} samples={samples} />);
+        await waitFor(() =>
+            expect(screen.getByText("Enter a full postcode, like NB1 4XY.")).toBeInTheDocument(),
+        );
+        expect(screen.queryByText("Couldn't load this")).toBeNull();
+        // A search was made, so the form must not say that nothing is searched until the postcode is complete.
+        expect(screen.queryByText(/Nothing is searched/)).toBeNull();
+        // Focus is in the field (the "Checking" line that held it went away), and the status line says what happened.
+        await waitFor(() => expect(screen.getByLabelText("Postcode")).toHaveFocus());
+        expect(screen.getByRole("status")).toHaveTextContent("Enter a full postcode");
+    });
+
+    it.each([
+        ["retired", { state: "retired", retiredOn: "2024-03" }],
+        ["no-location", { state: "noLocation" }],
+        ["too-new", { state: "notFound" }],
+    ])(
+        "draws the %s card as its board does: heading and lines, the form, then a filled Check another postcode button",
+        async (_name, body) => {
+            checkPostcode.mockResolvedValue(answerOf(body));
+            setHash("#postcode=NB2%202AA");
+            render(<AreaCheck registry={registry} samples={samples} />);
+            const title = await screen.findByRole("heading", { level: 2 });
+            const form = screen.getByRole("search");
+            const button = screen.getByRole("button", { name: "Check another postcode" });
+            const follows = (a: Node, b: Node) =>
+                Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+            expect(follows(title, form)).toBe(true);
+            expect(follows(form, button)).toBe(true);
+            expect(button.className).toMatch(/btn-primary/);
+            // The button is straight under the form, as the board draws it; the shared "Remember postcodes" panel comes after it.
+            const remember = screen.getByText("Remember postcodes on this device");
+            expect(follows(button, remember)).toBe(true);
+            expect(button.previousElementSibling).toBe(form);
+        },
+    );
 });

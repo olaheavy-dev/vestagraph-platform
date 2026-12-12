@@ -131,6 +131,18 @@ describe("useAreaCheck", () => {
         expect(checkPostcode).toHaveBeenCalledTimes(2);
     });
 
+    it("keeps a found result when a retry finds the postcode lookup down (AREA-30)", async () => {
+        checkPostcode
+            .mockResolvedValueOnce(found("NB2 2AA"))
+            .mockResolvedValueOnce({ kind: "lookupUnavailable" });
+        const { result } = renderHook(() => useAreaCheck(at("NB2 2AA"), samples));
+        await waitFor(() => expect(result.current.state.kind).toBe("found"));
+        act(() => result.current.retry());
+        await waitFor(() => expect(checkPostcode).toHaveBeenCalledTimes(2));
+        await act(async () => {});
+        expect(result.current.state).toMatchObject({ kind: "found", postcode: "NB2 2AA" });
+    });
+
     it("keeps a found result when a retry cannot load (AREA-30)", async () => {
         checkPostcode
             .mockResolvedValueOnce(found("NB2 2AA"))
@@ -142,4 +154,45 @@ describe("useAreaCheck", () => {
         await act(async () => {});
         expect(result.current.state.kind).toBe("found");
     });
+
+    it.each([
+        [
+            "a retired answer",
+            {
+                kind: "answer",
+                answer: { state: "retired", retiredOn: "2024-03" },
+                sample: false,
+                placeName: null,
+            },
+            { kind: "retired", postcode: "NB2 2AA", retiredOn: "2024-03" },
+        ],
+        [
+            "a no-location answer",
+            { kind: "answer", answer: { state: "noLocation" }, sample: false, placeName: null },
+            { kind: "noLocation", postcode: "NB2 2AA" },
+        ],
+        [
+            "a crown dependency",
+            {
+                kind: "answer",
+                answer: { state: "notCovered", nation: "crown-dependency" },
+                sample: false,
+                placeName: null,
+            },
+            { kind: "notCovered", postcode: "NB2 2AA", nation: "crown-dependency" },
+        ],
+        [
+            "the lookup being unavailable",
+            { kind: "lookupUnavailable" },
+            { kind: "lookupUnavailable", postcode: "NB2 2AA" },
+        ],
+        ["a 422", { kind: "invalid" }, { kind: "invalid", text: "NB2 2AA", refused: true }],
+    ] as [string, CheckOutcome, unknown][])(
+        "settles %s into its own state",
+        async (_name, outcome, state) => {
+            checkPostcode.mockResolvedValue(outcome);
+            const { result } = renderHook(() => useAreaCheck(at("NB2 2AA"), samples));
+            await waitFor(() => expect(result.current.state).toEqual(state));
+        },
+    );
 });

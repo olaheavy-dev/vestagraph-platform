@@ -5,6 +5,7 @@ import { fragmentFor, readFragment, type Fragment } from "@/lib/area/fragment";
 import { topicDetail } from "@/lib/area/topic-detail";
 import type { NotCovered, SampleSet, TopicRegistry } from "@/lib/area/types";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
+import { monthYear } from "@/lib/area/format";
 import { resultView } from "@/lib/area/view";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
@@ -26,7 +27,9 @@ const NATION_NAMES: { [nation in NotCovered["nation"]]: string } = {
     wales: "Wales",
     scotland: "Scotland",
     "northern-ireland": "Northern Ireland",
-    // Placeholder until F1 draws the crown dependency card from its board (copy review).
+    // The API's answer says only "a Crown dependency" (R1: one `crown-dependency` value for both), so the card names both places it
+    // could be rather than guess one. Interim (FE-109): a later backend task adds the place to the answer; AREA-55 (one place per card)
+    // is switched on then, and this line is replaced.
     "crown-dependency": "the Channel Islands or the Isle of Man",
 };
 
@@ -55,11 +58,11 @@ function TryAgain({ onClick }: { onClick: () => void }) {
 }
 
 // The one action of "not found" and "not yet covered": back to the postcode field.
-function CheckAnother() {
+function CheckAnother({ primary = false }: { primary?: boolean }) {
     return (
         <button
             type="button"
-            className="btn-quiet"
+            className={primary ? "btn-primary self-start" : "btn-quiet"}
             onClick={() => document.getElementById("area-postcode")?.focus()}
         >
             Check another postcode
@@ -71,12 +74,21 @@ function CheckAnother() {
 function statusLine(state: CheckState, online: boolean): string {
     switch (state.kind) {
         case "idle":
-        case "invalid":
             return "";
+        case "invalid":
+            // A typed incomplete postcode is answered by the form's own message (focus goes to the field); the status line only repeats
+            // it for a text the API refused, which the visitor did not see being checked (AREA-04).
+            return state.refused ? "Enter a full postcode" : "";
         case "loading":
             return `Checking ${state.postcode}…`;
         case "notFound":
-            return "We couldn't find that postcode";
+            return "We don't know this postcode yet";
+        case "retired":
+            return "This postcode is no longer in use";
+        case "noLocation":
+            return "We can't place this postcode on a map";
+        case "lookupUnavailable":
+            return "We can't look up postcodes right now";
         case "notCovered":
             return "Not yet covered";
         case "closed":
@@ -163,6 +175,7 @@ export function AreaCheck({
             initial={typed}
             onSubmit={submit}
             invalid={typedInvalid || state.kind === "invalid"}
+            refused={state.kind === "invalid" && state.refused === true}
             example={samples.default}
         />
     );
@@ -196,6 +209,7 @@ export function AreaCheck({
                             online,
                             retry,
                             form: formWithPanel,
+                            formOnly: form,
                             panel,
                             fragment,
                             renderFactAction: factAction,
@@ -214,12 +228,14 @@ function renderState(
         online: boolean;
         retry: () => void;
         form: React.ReactNode;
+        /** The form alone, for the cards that put their own button under it before the Remember panel. */
+        formOnly: React.ReactNode;
         panel: React.ReactNode;
         fragment: Fragment;
         renderFactAction?: FactActionRenderer;
     },
 ) {
-    const { registry, online, retry, form, panel, fragment, renderFactAction } = parts;
+    const { registry, online, retry, form, formOnly, panel, fragment, renderFactAction } = parts;
     switch (state.kind) {
         case "idle":
         case "invalid":
@@ -250,23 +266,74 @@ function renderState(
             return (
                 <>
                     <StateNotice
-                        title="We couldn't find that postcode"
-                        cause={
+                        title="We don't know this postcode yet"
+                        cause="New postcodes can take a few months to reach the list we use."
+                        reassurance={
                             <>
-                                <Postcode>{state.postcode}</Postcode> isn&apos;t in the postcode
-                                list we use.
+                                <Postcode>{state.postcode}</Postcode> isn&apos;t in that list. Check
+                                it against a letter or the seller&apos;s details; nothing about it
+                                has been looked up.
                             </>
                         }
-                        reassurance="Check it against a letter or the seller's details; nothing about it has been looked up."
-                        action={<CheckAnother />}
                     />
+                    {formOnly}
+                    <CheckAnother primary />
+                    {panel}
+                </>
+            );
+        case "retired":
+            return (
+                <>
+                    <StateNotice
+                        title="This postcode is no longer in use"
+                        cause={
+                            <>
+                                <Postcode>{state.postcode}</Postcode> was retired in{" "}
+                                {monthYear(state.retiredOn)}.
+                            </>
+                        }
+                        reassurance="The postcode list we use says it stopped being used then, so nothing about it has been looked up. A home that had it may now have a different postcode."
+                    />
+                    {formOnly}
+                    <CheckAnother primary />
+                    {panel}
+                </>
+            );
+        case "noLocation":
+            return (
+                <>
+                    <StateNotice
+                        title="We can't place this postcode on a map"
+                        cause={
+                            <>
+                                <Postcode>{state.postcode}</Postcode> is in the postcode list we
+                                use, but the list gives it no exact location. This is mostly true of
+                                PO Box postcodes, which are not homes.
+                            </>
+                        }
+                        reassurance="We don't show distances or nearby places rather than measure them from the wrong spot."
+                    />
+                    {formOnly}
+                    <CheckAnother primary />
+                    {panel}
+                </>
+            );
+        case "lookupUnavailable":
+            return (
+                <>
                     {form}
+                    <StateNotice
+                        title="We can't look up postcodes right now"
+                        cause="The postcode lookup we use isn't answering."
+                        reassurance="Your postcode isn't wrong; this is on our side."
+                        action={<TryAgain onClick={retry} />}
+                    />
                 </>
             );
         case "notCovered":
             return (
                 <>
-                    {form}
+                    {formOnly}
                     <StateNotice
                         title="Not yet covered"
                         cause={
@@ -281,6 +348,7 @@ function renderState(
                         // the design's copy-review list), so the one action is the way back to the field.
                         action={<CheckAnother />}
                     />
+                    {panel}
                 </>
             );
         case "closed":
@@ -350,7 +418,8 @@ function FoundResult({
         () =>
             resultView(state.answer, registry, {
                 sample: state.sample,
-                placeName: state.placeName,
+                // A real postcode names its council in the header (AREA-58, from the answer's place); a sample keeps its made-up town.
+                placeName: state.sample ? state.placeName : (state.answer.place?.name ?? null),
             }),
         [state.answer, registry, state.sample, state.placeName],
     );

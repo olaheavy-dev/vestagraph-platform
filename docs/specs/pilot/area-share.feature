@@ -55,7 +55,7 @@ Feature: Share a link and Recent postcodes (on an area result, compare and the l
   Scenario: SHARE-06 opening a shared link runs the search as if the postcode had been typed
     Given the visitor opens a shared link holding "NB1 4XY"
     When the page has loaded
-    Then the result for "NB1 4XY" is shown as if typed, with the same loading, not found and not covered states as a typed search (AREA-05, AREA-06, AREA-08)
+    Then the result for "NB1 4XY" is shown as if typed, with the same loading, not found and not covered states as a typed search (AREA-57, AREA-06, AREA-08)
     And nothing about the visit is stored or logged, except the Recent postcodes list when the visitor has turned it on (RECENT-07), and no analytics event, error report or page title holds the postcode (SHARE-05)
 
   @ui

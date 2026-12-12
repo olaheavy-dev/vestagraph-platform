@@ -29,7 +29,6 @@ export const IN_SCOPE: readonly string[] = [
     // Check an area, B1 (#153): the data path and the states of a check.
     "AREA-03",
     "AREA-04",
-    "AREA-05",
     "AREA-06",
     "AREA-08",
     "AREA-15",
@@ -43,6 +42,19 @@ export const IN_SCOPE: readonly string[] = [
     "DISP-03",
     "DISP-05",
     "DISP-06",
+    // Check an area reads real data, F1 (batch 3): the answer states and fields R1 added. AREA-05 is withdrawn (AREA-57 replaces it).
+    // Left out until City Explorer has a page to link to (FE-105: the result shows no City Explorer link yet): AREA-58 and TOPIC-33 (their
+    // "About <council> →" and "See <council> in City Explorer →" links) and AREA-32 (its "What England-only means" link has no target, parked).
+    // AREA-55 (Crown dependency) is off until the API names the place (FE-109, founder 12 Dec 2026: "API names the place (Recommended)"); the
+    // links wait for their pages (FE-109: "Leave out until pages exist (Recommended)").
+    // The parts that exist are covered by Vitest (ResultHeader, AreaResult, view and topic-detail tests).
+    "AREA-54",
+    "AREA-56",
+    "AREA-57",
+    "AREA-28",
+    "AREA-35",
+    "TOPIC-09",
+    "TOPIC-34",
     // Check an area, B2 (#153): the result layout and Share. AREA-18 stays out: Google's documented URLs offer no satellite view for a
     // postcode without coordinates (design, agent's call 9), so there is no "Satellite view ↗" link to test.
     "AREA-07",
@@ -152,7 +164,6 @@ export const IMPLEMENTED: readonly string[] = [
     ...ids("A11Y", 1, 9),
     "AREA-03",
     "AREA-04",
-    "AREA-05",
     "AREA-06",
     "AREA-08",
     "AREA-15",
@@ -166,6 +177,13 @@ export const IMPLEMENTED: readonly string[] = [
     "DISP-03",
     "DISP-05",
     "DISP-06",
+    "AREA-54",
+    "AREA-56",
+    "AREA-57",
+    "AREA-28",
+    "AREA-35",
+    "TOPIC-09",
+    "TOPIC-34",
     "AREA-07",
     "AREA-10",
     "AREA-11",

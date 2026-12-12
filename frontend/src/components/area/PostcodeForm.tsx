@@ -11,11 +11,14 @@ export function PostcodeForm({
     initial,
     onSubmit,
     invalid,
+    refused = false,
     example,
 }: {
     initial: string;
     onSubmit(text: string): void;
     invalid: boolean;
+    /** The API refused the text, so a search was made: the line about nothing being searched would be wrong (AREA-04's message alone). */
+    refused?: boolean;
     /** A complete postcode shown in the message ("like NB1 4XY"), read from the sample data by the page. */
     example: string;
 }) {
@@ -59,9 +62,11 @@ export function PostcodeForm({
             {invalid ? (
                 <div id={messageId} className="flex flex-col text-base">
                     <p className="font-medium">Enter a full postcode, like {example}.</p>
-                    <p className="text-secondary">
-                        Nothing is searched until the postcode is complete.
-                    </p>
+                    {refused ? null : (
+                        <p className="text-secondary">
+                            Nothing is searched until the postcode is complete.
+                        </p>
+                    )}
                 </div>
             ) : null}
         </form>

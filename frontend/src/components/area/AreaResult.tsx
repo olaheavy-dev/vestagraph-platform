@@ -5,6 +5,7 @@ import { useIsPhone } from "@/components/shell/useIsPhone";
 import type { Found } from "@/lib/area/types";
 import type { ResultView } from "@/lib/area/view";
 import { AtAGlance } from "./AtAGlance";
+import { BorderNotice } from "./BorderNotice";
 import { ComingNextPanel } from "./ComingNextPanel";
 import { EveryUnavailableNotice } from "./EveryUnavailableNotice";
 import { GapsOnThisPage } from "./GapsOnThisPage";
@@ -94,6 +95,7 @@ export function AreaResult({
                     sample={view.sample}
                 />
                 {afterHeader}
+                {view.crossesBorder ? <BorderNotice /> : null}
                 {view.everySourceUnavailable ? <EveryUnavailableNotice /> : null}
                 <AtAGlance view={view} open={open} onOpen={(kind) => openList(kind)} />
                 {open === null ? null : (

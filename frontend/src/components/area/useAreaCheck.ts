@@ -8,9 +8,14 @@ import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 
 export type CheckState =
     | { kind: "idle" }
-    | { kind: "invalid"; text: string }
+    // `refused` is set when the API refused the text (a search was made); a typed incomplete postcode searches nothing.
+    | { kind: "invalid"; text: string; refused?: true }
     | { kind: "loading"; postcode: string }
-    | { kind: "closed" | "couldNotLoad" | "notFound"; postcode: string }
+    | {
+          kind: "closed" | "couldNotLoad" | "notFound" | "noLocation" | "lookupUnavailable";
+          postcode: string;
+      }
+    | { kind: "retired"; postcode: string; retiredOn: string }
     | { kind: "notCovered"; postcode: string; nation: NotCovered["nation"] }
     | { kind: "found"; postcode: string; answer: Found; sample: boolean; placeName: string | null };
 
@@ -19,15 +24,22 @@ type Settled = { postcode: string; round: number; state: CheckState };
 function stateOf(postcode: string, outcome: CheckOutcome): CheckState {
     if (outcome.kind === "closed") return { kind: "closed", postcode };
     if (outcome.kind === "couldNotLoad") return { kind: "couldNotLoad", postcode };
+    if (outcome.kind === "lookupUnavailable") return { kind: "lookupUnavailable", postcode };
+    // The API said the text is not a postcode: the form's own message, as for an incomplete one (AREA-04).
+    if (outcome.kind === "invalid") return { kind: "invalid", text: postcode, refused: true };
     const { answer, sample, placeName } = outcome;
     if (answer.state === "found") return { kind: "found", postcode, answer, sample, placeName };
     if (answer.state === "notCovered")
         return { kind: "notCovered", postcode, nation: answer.nation };
+    if (answer.state === "retired") {
+        return { kind: "retired", postcode, retiredOn: answer.retiredOn };
+    }
+    if (answer.state === "noLocation") return { kind: "noLocation", postcode };
     return { kind: "notFound", postcode };
 }
 
 /**
- * Checks the postcode in the fragment and gives the one state of the page (AREA-04 to AREA-08, AREA-19). Only the postcode starts a
+ * Checks the postcode in the fragment and gives the one state of the page (AREA-04 to AREA-08, AREA-19, AREA-28, AREA-54 to AREA-57). Only the postcode starts a
  * check: a change of the topic part alone keeps the result, a new postcode aborts the old request and ignores its late answer, and
  * `retry()` checks again. A retry that cannot load keeps a result already shown (AREA-30). `onFound` is called with the postcode
  * for each found answer, never for any other outcome (C1's hook). It may fire more than once for the same postcode (a retry, or Back to
@@ -62,8 +74,8 @@ export function useAreaCheck(
                 if (controller.signal.aborted) return;
                 const next = stateOf(postcode, outcome);
                 setSettled((previous) =>
-                    // A retry that cannot load keeps the result already shown for this postcode.
-                    next.kind === "couldNotLoad" &&
+                    // A retry that cannot load (or whose lookup is down) keeps the result already shown for this postcode.
+                    (next.kind === "couldNotLoad" || next.kind === "lookupUnavailable") &&
                     previous?.postcode === postcode &&
                     previous.state.kind === "found"
                         ? { ...previous, round }

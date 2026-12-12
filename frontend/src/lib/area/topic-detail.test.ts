@@ -519,14 +519,31 @@ describe("topicDetail: Council tax by band and Housing affordability (TOPIC-52)"
         expect(record.lines).toEqual(["Fellshire Council", "Tax year 2026-27"]);
     });
 
-    it("quotes the earnings ratio as published, and leaves the rent out (the answer holds only a council code)", () => {
+    it("quotes the earnings ratio as published, then the council-wide rent from the answer's caption (TOPIC-33)", () => {
         const detail = nb1("housing-affordability");
-        expect(ids(detail)).toEqual(["NB1-4XY-AREA-AFFORDABILITY-1"]);
+        expect(ids(detail)).toEqual([
+            "NB1-4XY-AREA-AFFORDABILITY-1",
+            "NB1-4XY-AREA-COUNCIL-RENT-1",
+        ]);
+        const rent = fact(detail, "NB1-4XY-AREA-COUNCIL-RENT-1");
+        expect(rent.lines).toEqual([
+            "Council-wide average private rent: £1,387 a month (October 2026, provisional)",
+        ]);
+        expect(rent.level).toBe("Council area: Northbridge");
+        expect(rent.limit).toBe(
+            "A council-wide average, not this street. It does not say what any one home would rent for.",
+        );
         expect(detail.facts[0]?.rows).toEqual([
             { label: "Median house price to median earnings", value: "8.44 times" },
             { label: "Year", value: "2025" },
         ]);
         expect(detail.facts[0]?.level).toBe("Council area: Northbridge");
+    });
+
+    it("gives NB7 1RR no rent fact and no zero: the rent is a gap row (TOPIC-34)", () => {
+        const detail = nb7("housing-affordability");
+        expect(ids(detail)).toEqual([]);
+        expect(everyText(detail)).not.toMatch(/Council-wide average private rent|£0/);
     });
 
     it("shows both gaps in their own words for NB7 1RR", () => {

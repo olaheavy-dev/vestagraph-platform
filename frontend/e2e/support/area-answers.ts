@@ -76,6 +76,8 @@ type ResultEntry = {
         display: string;
         walkingMinutes?: number | string;
     }[];
+    /** How far each no-record place search looked (TOPIC-09). */
+    searchDistances: { recordId: string; metres: number | string; display: string }[];
     busesPerHour: {
         stopItemId: string;
         routeNumber: string;

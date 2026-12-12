@@ -41,4 +41,24 @@ describe("ResultHeader", () => {
         expect(screen.getByLabelText("Link")).toBeInTheDocument();
         expect(screen.getAllByRole("status").some((el) => el.contains(message))).toBe(true);
     });
+
+    it("names the council as '<council>, England' for a real postcode, with no town and no sample label (AREA-58)", () => {
+        render(
+            <ResultHeader
+                postcode="NB2 2AA"
+                nation="england"
+                placeName="Northbridge (synthetic)"
+                sample={false}
+            />,
+        );
+        expect(screen.getByText("Northbridge (synthetic), England")).toBeInTheDocument();
+        expect(screen.queryByText("Sample data: a made-up town")).toBeNull();
+    });
+
+    it("shows only 'England' when the council is not known, never a made-up name (AREA-58)", () => {
+        render(
+            <ResultHeader postcode="NB2 2AA" nation="england" placeName={null} sample={false} />,
+        );
+        expect(screen.getByText("England")).toBeInTheDocument();
+    });
 });

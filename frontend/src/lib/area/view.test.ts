@@ -176,6 +176,7 @@ describe("resultView: topics", () => {
         ]);
         expect(lines("housing-affordability")).toEqual([
             "Median house price is 8.44 times the median earnings of people who work in the area (2025)",
+            "Council-wide average private rent: £1,387 a month (October 2026, provisional)",
         ]);
         expect(lines("deprivation")).toEqual([
             "Decile 3 of 10 for overall deprivation (2025), where 1 is the most deprived tenth of neighbourhoods in England: a rank compared with other neighbourhoods, not a measure of this street or home",
@@ -480,5 +481,133 @@ describe("resultView: a real answer that differs from the sample (Review Focus 2
         );
         expect(lineOf(answer, "getting-around")).toContain("Not known");
         expect(lineOf(answer, "getting-around")).not.toMatch(/\b0 m\b/);
+    });
+});
+
+describe("resultView: the search distance in a gap (TOPIC-09, DA-20)", () => {
+    const label = (view: ReturnType<typeof nb7>, recordId: string) =>
+        view.gaps.find((gap) => gap.recordId === recordId)?.label;
+
+    it("quotes the answer's search distance in a place search's gap", () => {
+        // area-result.json (NB7 1RR): the supermarket search looked 3.1 miles, the sold-price search 500 m.
+        expect(label(nb7(), "NB7-1RR-AREA-AMENITY-2")).toBe(
+            "No supermarket found within 3.1 miles in this source (synthetic)",
+        );
+        // A "nearby" label is the record's own wording, quoted by REPORT-11 and the compare page as it stands; it is not changed.
+        expect(label(nb7(), "NB7-1RR-AREA-SOLD-PRICE-1")).toBe(
+            "No sold prices nearby in this source (synthetic)",
+        );
+    });
+
+    it("takes the distance from the answer, never from the page: a changed display is quoted as it is", () => {
+        const answer = structuredClone(found("NB7 1RR"));
+        const entry = answer.result.searchDistances.find(
+            (item) => item.recordId === "NB7-1RR-AREA-AMENITY-2",
+        );
+        if (!entry) throw new Error("no search distance");
+        entry.display = "7 furlongs";
+        entry.metres = 1;
+        const view = resultView(answer, registry, { sample: true, placeName: null });
+        expect(label(view, "NB7-1RR-AREA-AMENITY-2")).toBe(
+            "No supermarket found within 7 furlongs in this source (synthetic)",
+        );
+    });
+
+    it("leaves a gap with no search distance in its own words, and never adds a distance to one that is not an empty search", () => {
+        expect(label(nb7(), "NB7-1RR-AREA-BROADBAND-COVERAGE-1")).toBe(
+            "No broadband coverage figure for this postcode in this source (synthetic)",
+        );
+        expect(label(nb7(), "NB7-1RR-AREA-RADON-1")).toBe("Not known right now");
+    });
+
+    it("never says the distance twice, whatever the label already holds", () => {
+        const answer = structuredClone(found("NB7 1RR"));
+        const record = answer.records.find((r) => r.id === "NB7-1RR-AREA-AMENITY-2");
+        if (!record) throw new Error("no record");
+        record.label = "No supermarket found within 3.1 miles in this source";
+        const view = resultView(answer, registry, { sample: true, placeName: null });
+        expect(label(view, "NB7-1RR-AREA-AMENITY-2")).toBe(
+            "No supermarket found within 3.1 miles in this source",
+        );
+        record.label = "No supermarket found within 5 km in this source";
+        const other = resultView(answer, registry, { sample: true, placeName: null });
+        expect(label(other, "NB7-1RR-AREA-AMENITY-2")).toBe(
+            "No supermarket found within 5 km in this source",
+        );
+    });
+
+    it("adds no wording of its own to a label with no 'in this source' to put the distance in", () => {
+        const answer = structuredClone(found("NB7 1RR"));
+        const record = answer.records.find((r) => r.id === "NB7-1RR-AREA-AMENITY-2");
+        if (!record) throw new Error("no record");
+        record.label = "No supermarket recorded";
+        const view = resultView(answer, registry, { sample: true, placeName: null });
+        const gap = view.gaps.find((g) => g.recordId === "NB7-1RR-AREA-AMENITY-2");
+        expect(gap?.label).toBe("No supermarket recorded");
+        expect(gap).not.toHaveProperty("searchDistance");
+    });
+
+    it("keeps the row's own inline gap line as the board draws it (Childcare: no record in this source)", () => {
+        expect(row(nb1(), "everyday-places").gaps.map((gap) => gap.label)).toEqual([
+            "Childcare: no record in this source",
+        ]);
+    });
+
+    it("quotes the border flag from the answer", () => {
+        expect(nb1().crossesBorder).toBe(false);
+        const answer = structuredClone(found("NB1 4XY"));
+        answer.result.crossesBorder = true;
+        expect(resultView(answer, registry, { sample: false, placeName: null }).crossesBorder).toBe(
+            true,
+        );
+    });
+});
+
+describe("resultView: the council-wide rent line (TOPIC-33, TOPIC-34)", () => {
+    it("adds the rent line, quoted from the council's caption, under the ratio (NB1 4XY)", () => {
+        // area-result.json, NB1 4XY, councilRent values: toValue 1387, toPeriod 2026-10, provisionalPoints 2.
+        expect(row(nb1(), "housing-affordability").lines).toEqual([
+            "Median house price is 8.44 times the median earnings of people who work in the area (2025)",
+            "Council-wide average private rent: £1,387 a month (October 2026, provisional)",
+        ]);
+        expect(row(nb1(), "housing-affordability").note).toBe(
+            "A council-wide average, not this street. It does not say what any one home would rent for.",
+        );
+    });
+
+    it("quotes whatever the caption says, never a figure of its own", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        Object.assign(answer.result.councilRent.values, {
+            toValue: "1500",
+            toPeriod: "2026-11",
+            provisionalPoints: "0",
+        });
+        const view = resultView(answer, registry, { sample: false, placeName: null });
+        expect(row(view, "housing-affordability").lines[1]).toBe(
+            "Council-wide average private rent: £1,500 a month (November 2026)",
+        );
+    });
+
+    it("shows no rent line and no zero for a postcode whose council has no rent (NB7 1RR)", () => {
+        const lines = row(nb7(), "housing-affordability").lines;
+        expect(lines.join(" ")).not.toMatch(/Council-wide average private rent|£0|\b0\b/);
+        expect(
+            nb7()
+                .gaps.filter((gap) => gap.recordId === "NB7-1RR-AREA-COUNCIL-RENT-1")
+                .map((gap) => gap.label),
+        ).toEqual(["No average private rent for this area in this source (synthetic)"]);
+    });
+
+    it("reads Not known when the council is known but its caption holds no figure", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        answer.result.councilRent = {
+            councilCode: "E06999001",
+            kind: "missing",
+            values: { topic: "rent", pattern: "missing", reason: "no-record-in-source" },
+        };
+        const view = resultView(answer, registry, { sample: false, placeName: null });
+        expect(row(view, "housing-affordability").lines[1]).toBe(
+            "Council-wide average private rent: Not known",
+        );
     });
 });

@@ -268,6 +268,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     Then postcode record "NB1-4XY-AREA-COUNCIL-RENT-1" has status "recorded"
     And postcode record "NB7-1RR-AREA-COUNCIL-RENT-1" has status "no-record-in-source"
 
+  # 12 Dec 2026 (FE-109, founder: "Leave out until pages exist (Recommended)"): the link part of this scenario waits for its page, so the scenario stays out of `frontend/e2e/in-scope.ts`; the link is added when City Explorer's page for a council is built. The rest is built and covered by Vitest.
   @ui
   Scenario: TOPIC-33 Housing affordability shows the council-wide rent, labelled, with a City Explorer link
     Given the result for "NB1 4XY" is open

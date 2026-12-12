@@ -1,3 +1,4 @@
+import { councilRentLine } from "./council-rent";
 import type { IconName } from "@/components/art/Icon";
 import { CHECK_THIS_IN_TOPIC, ROUTE_ONLY_WORDS, SOURCE_FAILED } from "./route-only-words";
 import { FIXED_LINKS } from "./fixed-links";
@@ -102,6 +103,8 @@ export type ResultView = {
     };
     everySourceUnavailable: boolean;
     council: CouncilRef | null;
+    /** True when the place search reaches into another nation, quoted from the answer (AREA-32, AREA-35). */
+    crossesBorder: boolean;
 };
 
 const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
@@ -141,7 +144,28 @@ function stampsOf(records: AreaRecord[]): SourceStamp[] {
 const GAP_STATUSES: readonly string[] = ["no-record-in-source", "not-covered", "source-failed"];
 const isGap = (record: AreaRecord): boolean => GAP_STATUSES.includes(record.status);
 
-function gapLine(record: AreaRecord, topic: RegistryTopic): GapLine {
+/**
+ * A place search's "no record" label with the distance the search looked, quoted from the answer (TOPIC-09): "No supermarket found in
+ * this source" reads "No supermarket found within 3.1 miles in this source". A "nearby" label is left as it is. The distance is the answer's own `display` string; nothing is worked out here (rule 2).
+ */
+function withSearchDistance(label: string, distance: string | undefined): string {
+    // A label that already says how far it looked is left alone, so the distance is never said twice. A label with no " in this source"
+    // to put it in is left as it is too: the page adds no wording of its own (the distance stays in `searchDistance`).
+    if (distance === undefined || label.includes(" within ")) return label;
+    // A "nearby" label ("No sold prices nearby in this source") is the record's own wording, which REPORT-11 and the compare page quote
+    // as it stands, so only a label like "No supermarket found in this source" (TOPIC-09's example) takes the distance.
+    if (label.includes(" nearby ")) return label;
+    if (label.includes(" in this source")) {
+        return label.replace(" in this source", ` within ${distance} in this source`);
+    }
+    return label;
+}
+
+function gapLine(
+    record: AreaRecord,
+    topic: RegistryTopic,
+    searched: ReadonlyMap<string, string> = new Map(),
+): GapLine {
     const heading = record.topic === "flood-risk-postcode" ? "Flood risk by postcode" : topic.name;
     const base = { recordId: record.id, topicKey: topic.key, heading };
     if (record.status === "source-failed") {
@@ -164,7 +188,12 @@ function gapLine(record: AreaRecord, topic: RegistryTopic): GapLine {
         };
     }
     // "no-record-in-source" quotes the record's own label (design, agent's call 10).
-    return { ...base, status: "no-record-in-source", label: record.label, reassurance: null };
+    return {
+        ...base,
+        status: "no-record-in-source",
+        label: withSearchDistance(record.label, searched.get(record.id)),
+        reassurance: null,
+    };
 }
 
 /** A gap drawn under its row (everyday places and the Family view): "Childcare: no record in this source". */
@@ -232,6 +261,15 @@ function rowFor(
         else lines = [NOT_KNOWN];
     }
     const check = CHECK_THIS_IN_TOPIC[topic.key];
+    // Housing affordability also carries the council-wide rent, quoted from the answer's caption (TOPIC-33).
+    let note = summary.note;
+    if (topic.key === "housing-affordability") {
+        const rentLine = councilRentLine(result.councilRent);
+        if (rentLine !== null) {
+            lines = [...lines, rentLine];
+            note = own.find((record) => record.topic === "council-rent")?.doesNotEstablish ?? note;
+        }
+    }
     return {
         key: topic.key,
         name: topic.name,
@@ -254,7 +292,7 @@ function rowFor(
             : [],
         links: summary.links,
         stamps: stampsOf(own),
-        note: summary.note,
+        note,
     };
 }
 
@@ -429,9 +467,12 @@ export function resultView(
     const topics = shownTopics(registry).map((topic) =>
         rowFor(topic, registry, records, distances, result),
     );
+    const searched = new Map(
+        result.searchDistances.map((entry) => [entry.recordId, entry.display]),
+    );
     const gaps = records.filter(isGap).flatMap((record) => {
         const topic = topicOf(record, registry);
-        return topic ? [gapLine(record, topic)] : [];
+        return topic ? [gapLine(record, topic, searched)] : [];
     });
     gaps.sort((a, b) => a.heading.localeCompare(b.heading));
     const inlineIds = new Set(topics.flatMap((topic) => topic.gaps.map((gap) => gap.recordId)));
@@ -507,5 +548,6 @@ export function resultView(
             counted.length > 0 &&
             counted.every((topic) => outcomeOf(topic, result) === "not-known"),
         council: councilOf(records),
+        crossesBorder: result.crossesBorder,
     };
 }
