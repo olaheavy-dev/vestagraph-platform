@@ -4,6 +4,12 @@ import { ShareButton } from "./ShareButton";
 
 const NATION_NAMES: { [nation in Found["nation"]]: string } = { england: "England" };
 
+// A sample's made-up town keeps "Town · England"; a real postcode names its council: "<council>, England" (AREA-58).
+function placeLine(placeName: string | null, nationName: string, sample: boolean): string {
+    if (placeName === null) return nationName;
+    return sample ? `${placeName} · ${nationName}` : `${placeName}, ${nationName}`;
+}
+
 /**
  * The header of a found result (its postcode is the page's one h1; the page's own "Check an area" title is hidden while a result shows): the way back to the form, the postcode with Share beside it (SHARE-01), the place line (the answer's
  * nation, and the made-up town of a sample) and, for a sample, the "Sample data: a made-up town" label (LAND-04, FE-46, FE-105). The
@@ -42,9 +48,7 @@ export function ResultHeader({
                 </h1>
                 <ShareButton postcode={postcode} failureSlot={failureSlot} />
             </div>
-            <p className="type-body">
-                {placeName === null ? nationName : `${placeName} · ${nationName}`}
-            </p>
+            <p className="type-body">{placeLine(placeName, nationName, sample)}</p>
             <div ref={setFailureSlot} role="status" className="empty:hidden" />
             {sample ? (
                 <p>

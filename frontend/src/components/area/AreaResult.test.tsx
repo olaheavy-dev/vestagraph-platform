@@ -609,3 +609,43 @@ describe("AreaResult: wording and layout details", () => {
         );
     });
 });
+
+describe("AreaResult: the border notice (AREA-32, AREA-35)", () => {
+    afterEach(() => {
+        // @ts-expect-error back to jsdom's default
+        delete window.matchMedia;
+    });
+
+    it("says places across the border may be missing when the answer says the search crosses it, and keeps every topic", () => {
+        const answer = structuredClone(foundAnswer("NB7 1RR"));
+        answer.result.crossesBorder = true;
+        draw(answer);
+        const notice = screen.getByRole("region", { name: "Some places may be missing" });
+        expect(notice).toHaveTextContent(
+            "The search around this postcode reaches into another nation, which we don't cover yet.",
+        );
+        expect(notice).toHaveTextContent(
+            "Everything shown is in England; places across the border may be missing from the lists and the map.",
+        );
+        // The topics are all still there, and the notice is not the heading that takes focus on arrival.
+        expect(topicRows()).toHaveLength(
+            registry.topics.filter((t) => t.kind !== "route-only").length,
+        );
+        expect(within(notice).getByRole("heading")).not.toHaveAttribute("data-state-heading");
+    });
+
+    it("leaves a topic with nothing found reading as 'no record', never as 'none exist' or clean, at the border (AREA-35)", () => {
+        const answer = structuredClone(foundAnswer("NB7 1RR"));
+        answer.result.crossesBorder = true;
+        draw(answer);
+        expect(
+            screen.getAllByText(/No supermarket found within 3\.1 miles in this source/).length,
+        ).toBeGreaterThan(0);
+        expect(screen.queryByText(/none exist|no supermarkets/i)).toBeNull();
+    });
+
+    it("shows no border notice when the answer says the search stays in England", () => {
+        draw(foundAnswer("NB7 1RR"));
+        expect(screen.queryByText("Some places may be missing")).toBeNull();
+    });
+});

@@ -71,21 +71,7 @@ Then(
     },
 );
 
-// AREA-05
-When(
-    "the user checks a well-formed postcode that the sample data doesn't know",
-    async ({ page }) => {
-        await type(page, sampleUnknownPostcode());
-    },
-);
-
-Then(/^"We couldn't find that postcode" is shown, and no topic is shown$/, async ({ page }) => {
-    await expect(shown(page, "We couldn't find that postcode")).toBeVisible();
-    for (const topic of topicNames().topics) {
-        await expect(shown(page, topic.name, { exact: true })).toHaveCount(0);
-    }
-    await expect(page.locator("[data-skeleton]")).toHaveCount(0);
-});
+// AREA-05 is withdrawn (replaced by AREA-57, in area-real-data.steps.ts).
 
 // AREA-06
 When(
@@ -231,12 +217,12 @@ Given(
         await expect(shown(page, "Not yet covered", { exact: true })).toBeVisible();
         await expect(shown(page, "Ask about this area")).toHaveCount(0);
         await type(page, unknown);
-        await expect(shown(page, "We couldn't find that postcode")).toBeVisible();
+        await expect(shown(page, "We don't know this postcode yet")).toBeVisible();
     },
 );
 
 When("the user looks for the entry", async ({ page }) => {
-    await expect(shown(page, "We couldn't find that postcode")).toBeVisible();
+    await expect(shown(page, "We don't know this postcode yet")).toBeVisible();
 });
 
 Then(

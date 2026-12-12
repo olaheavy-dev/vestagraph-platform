@@ -4,6 +4,10 @@ import type { AreaAnswer, SampleSet } from "./types";
 export type CheckOutcome =
     | { kind: "answer"; answer: AreaAnswer; sample: boolean; placeName: string | null }
     | { kind: "closed" }
+    /** The API refused the text as not a postcode (422): the form's own inline message (AREA-04). */
+    | { kind: "invalid" }
+    /** The postcode lookup could not reach its database (503, AREA-28): not "not found", and not our own request failing. */
+    | { kind: "lookupUnavailable" }
     | { kind: "couldNotLoad" };
 
 type Options = {
@@ -16,9 +20,11 @@ type Options = {
 // The title of the 503 the API sends while the area check is closed (packages/vestagraph-api, "Not available yet").
 const CLOSED_TITLE = "Not available yet";
 
-// The API can also answer `retired` and `noLocation` (R1); the page reads them in F1, so until then they are
-// "could not load" rather than a half-drawn card.
-const KNOWN_STATES = ["found", "notFound", "notCovered"];
+// The problem type of the 503 the API sends when the postcode lookup cannot reach its database (AREA-28).
+const LOOKUP_UNAVAILABLE_TYPE = "https://vestagraph.com/problems/postcode-lookup-unavailable";
+
+const KNOWN_STATES = ["found", "notFound", "notCovered", "retired", "noLocation"];
+const KNOWN_NATIONS = ["wales", "scotland", "northern-ireland", "crown-dependency"];
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
@@ -30,6 +36,10 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
  */
 function hasKnownShape(data: unknown): data is AreaAnswer {
     if (!isObject(data) || !KNOWN_STATES.includes(String(data.state))) return false;
+    // A retired postcode carries the month it stopped ("YYYY-MM"); without one the card would have to make a month up.
+    if (data.state === "retired")
+        return typeof data.retiredOn === "string" && data.retiredOn !== "";
+    if (data.state === "notCovered") return KNOWN_NATIONS.includes(String(data.nation));
     if (data.state !== "found") return true;
     const { result } = data;
     if (typeof data.postcode !== "string" || !Array.isArray(data.records) || !isObject(result))
@@ -43,7 +53,12 @@ function hasKnownShape(data: unknown): data is AreaAnswer {
             (key) => typeof glance[key] === "number",
         ) &&
         Array.isArray(result.topics) &&
-        Array.isArray(result.distances)
+        Array.isArray(result.distances) &&
+        // The search distances, the council's rent and the border flag are quoted by the page (TOPIC-09, TOPIC-33, AREA-32); without
+        // them a gap would lose its distance or a border go unsaid, so an answer without them is not drawn.
+        Array.isArray(result.searchDistances) &&
+        isObject(result.councilRent) &&
+        typeof result.crossesBorder === "boolean"
     );
 }
 
@@ -54,7 +69,7 @@ function isAbort(error: unknown): boolean {
 /**
  * Checks one postcode (design, agent's calls 2 and 3). A sample postcode is answered from the bundled copies, with no request.
  * Any other postcode is posted to /api/area-check (the postcode is in the body only). Only a 503 titled "Not available yet" is the
- * closed check; every other failure, and an answer of an unknown shape, is "could not load". An aborted call rejects with the
+ * closed check, a 422 is the form's own message, and a 503 of the lookup problem type is AREA-28; every other failure, and an answer of an unknown shape, is "could not load". An aborted call rejects with the
  * AbortError, and the caller ignores it.
  */
 export async function checkPostcode(
@@ -82,8 +97,12 @@ export async function checkPostcode(
         if (data !== undefined && hasKnownShape(data)) {
             return { kind: "answer", answer: data, sample: false, placeName: null };
         }
-        const title = (error as { title?: unknown } | undefined)?.title;
-        if (response.status === 503 && title === CLOSED_TITLE) return { kind: "closed" };
+        const problem = error as { title?: unknown; type?: unknown } | undefined;
+        if (response.status === 503 && problem?.title === CLOSED_TITLE) return { kind: "closed" };
+        if (response.status === 503 && problem?.type === LOOKUP_UNAVAILABLE_TYPE) {
+            return { kind: "lookupUnavailable" };
+        }
+        if (response.status === 422) return { kind: "invalid" };
         return { kind: "couldNotLoad" };
     } catch (failure) {
         if (isAbort(failure) || signal.aborted) throw failure;

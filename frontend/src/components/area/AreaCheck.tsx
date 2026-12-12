@@ -5,6 +5,7 @@ import { fragmentFor, readFragment, type Fragment } from "@/lib/area/fragment";
 import { topicDetail } from "@/lib/area/topic-detail";
 import type { NotCovered, SampleSet, TopicRegistry } from "@/lib/area/types";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
+import { monthYear } from "@/lib/area/format";
 import { resultView } from "@/lib/area/view";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
@@ -26,7 +27,8 @@ const NATION_NAMES: { [nation in NotCovered["nation"]]: string } = {
     wales: "Wales",
     scotland: "Scotland",
     "northern-ireland": "Northern Ireland",
-    // Placeholder until F1 draws the crown dependency card from its board (copy review).
+    // The API's answer says only "a Crown dependency" (R1: one `crown-dependency` value for both), so the card names both places it
+    // could be rather than guess one (AREA-55 wants one of them; the copy review settles the words).
     "crown-dependency": "the Channel Islands or the Isle of Man",
 };
 
@@ -76,7 +78,13 @@ function statusLine(state: CheckState, online: boolean): string {
         case "loading":
             return `Checking ${state.postcode}…`;
         case "notFound":
-            return "We couldn't find that postcode";
+            return "We don't know this postcode yet";
+        case "retired":
+            return "This postcode is no longer in use";
+        case "noLocation":
+            return "We can't place this postcode on a map";
+        case "lookupUnavailable":
+            return "We can't look up postcodes right now";
         case "notCovered":
             return "Not yet covered";
         case "closed":
@@ -250,17 +258,65 @@ function renderState(
             return (
                 <>
                     <StateNotice
-                        title="We couldn't find that postcode"
-                        cause={
+                        title="We don't know this postcode yet"
+                        cause="New postcodes can take a few months to reach the list we use."
+                        reassurance={
                             <>
-                                <Postcode>{state.postcode}</Postcode> isn&apos;t in the postcode
-                                list we use.
+                                <Postcode>{state.postcode}</Postcode> isn&apos;t in that list. Check
+                                it against a letter or the seller&apos;s details; nothing about it
+                                has been looked up.
                             </>
                         }
-                        reassurance="Check it against a letter or the seller's details; nothing about it has been looked up."
                         action={<CheckAnother />}
                     />
                     {form}
+                </>
+            );
+        case "retired":
+            return (
+                <>
+                    <StateNotice
+                        title="This postcode is no longer in use"
+                        cause={
+                            <>
+                                <Postcode>{state.postcode}</Postcode> was retired in{" "}
+                                {monthYear(state.retiredOn)}.
+                            </>
+                        }
+                        reassurance="The postcode list we use says it stopped being used then, so nothing about it has been looked up. A home that had it may now have a different postcode."
+                        action={<CheckAnother />}
+                    />
+                    {form}
+                </>
+            );
+        case "noLocation":
+            return (
+                <>
+                    <StateNotice
+                        title="We can't place this postcode on a map"
+                        cause={
+                            <>
+                                <Postcode>{state.postcode}</Postcode> is in the postcode list we
+                                use, but the list gives it no exact location. This is mostly true of
+                                PO Box postcodes, which are not homes.
+                            </>
+                        }
+                        reassurance="We don't show distances or nearby places rather than measure them from the wrong spot."
+                        action={<CheckAnother />}
+                    />
+                    {form}
+                </>
+            );
+        case "lookupUnavailable":
+            return (
+                <>
+                    {form}
+                    <StateNotice
+                        title="We can't look up postcodes right now"
+                        cause="The postcode lookup we use isn't answering."
+                        reassurance="Your postcode isn't wrong; this is on our side."
+                        action={<TryAgain onClick={retry} />}
+                    />
                 </>
             );
         case "notCovered":
@@ -350,7 +406,8 @@ function FoundResult({
         () =>
             resultView(state.answer, registry, {
                 sample: state.sample,
-                placeName: state.placeName,
+                // A real postcode names its council in the header (AREA-58, from the answer's place); a sample keeps its made-up town.
+                placeName: state.sample ? state.placeName : (state.answer.place?.name ?? null),
             }),
         [state.answer, registry, state.sample, state.placeName],
     );

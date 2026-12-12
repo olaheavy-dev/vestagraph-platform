@@ -10,6 +10,8 @@ type Schemas = components["schemas"];
 export type FoundAnswer = Schemas["Found"];
 export type NotFoundAnswer = Schemas["NotFound"];
 export type NotCoveredAnswer = Schemas["NotCovered"];
+export type RetiredAnswer = Schemas["Retired"];
+export type NoLocationAnswer = Schemas["NoLocation"];
 export type ProblemBody = { type: string; title: string; status: number; detail?: string | null };
 
 export type AreaApiCall = { method: string; url: string; body: unknown };
@@ -18,7 +20,7 @@ export type AreaApi = {
     /** Answer every check with a contract-typed body (200) or the API's problem shape (503: the closed check). */
     answer(
         status: 200,
-        body: FoundAnswer | NotFoundAnswer | NotCoveredAnswer,
+        body: FoundAnswer | NotFoundAnswer | NotCoveredAnswer | RetiredAnswer | NoLocationAnswer,
         options?: { delayMs?: number },
     ): void;
     answer(status: 503, body: ProblemBody, options?: { delayMs?: number }): void;

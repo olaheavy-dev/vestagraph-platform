@@ -63,7 +63,7 @@ describe("AreaCheck with Recent postcodes", () => {
         checkPostcode.mockResolvedValue(outcome({ state: "notFound" }));
         window.location.hash = "#postcode=NB9%209ZZ";
         render(<AreaCheck registry={registry} samples={samples} />);
-        await screen.findAllByText("We couldn't find that postcode");
+        await screen.findAllByText("We don't know this postcode yet");
         expect(kept()).toEqual(["NB7 1RR"]);
     });
 
@@ -131,7 +131,7 @@ describe("AreaCheck with Recent postcodes", () => {
         checkPostcode.mockResolvedValue(outcome({ state: "notFound" }));
         window.location.hash = "#postcode=NB9%209ZZ";
         render(<AreaCheck registry={registry} samples={samples} />);
-        await screen.findAllByText("We couldn't find that postcode");
+        await screen.findAllByText("We don't know this postcode yet");
         const form = screen.getByLabelText("Postcode").closest("form");
         const panel = screen.getByRole("region", { name: "Remember postcodes on this device" });
         expect(form?.nextElementSibling).toBe(panel);

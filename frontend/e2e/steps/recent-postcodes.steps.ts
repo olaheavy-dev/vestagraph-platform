@@ -288,7 +288,7 @@ Then(
         // A postcode the sample data lists as unknown is not found: the list does not change.
         await page.goto("about:blank");
         await page.goto(`/area#postcode=${encodeURIComponent(sampleUnknownPostcode())}`);
-        await expect(page.getByText("We couldn't find that postcode").first()).toBeVisible();
+        await expect(page.getByText("We don't know this postcode yet").first()).toBeVisible();
         expect(await storedPostcodes(page)).toEqual(["NB7 1RR", "NB1 4XY"]);
         expect(areaApi.calls).toEqual([]);
     },

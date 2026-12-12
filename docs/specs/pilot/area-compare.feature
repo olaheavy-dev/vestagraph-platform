@@ -81,7 +81,7 @@ Feature: Compare two postcodes (two area results side by side, topic by topic)
   Scenario: COMPARE-07 an unknown second postcode shows only that it wasn't found
     Given the visitor has opened compare from the result for "NB1 4XY"
     When the visitor enters a well-formed postcode that the sample data doesn't know, "NB9 9ZZ"
-    Then that side shows "We couldn't find that postcode" as AREA-05 does, and no topic row shows empty or a clean result for it
+    Then that side shows "We don't know this postcode yet" as AREA-57 does (AREA-05 is withdrawn), and no topic row shows empty or a clean result for it
     And the first postcode's side stays as it was
 
   # At a glance for each (FE-22, FE-41): each side's own counts, never a difference.

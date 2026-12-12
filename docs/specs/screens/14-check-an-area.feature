@@ -90,8 +90,8 @@ Feature: Check an area
     Then an inline message under the "Postcode" field explains the format, and no search is made
 
   # fixture: packages/fixtures/data/postcode-area.json (NB9 9ZZ, the unknown postcode)
-  # Replaced by AREA-57 (11 Dec 2026; real-data design, founder 8 Dec 2026: "Say it may be too new (Recommended)"). Stays active and tested until F1 changes the card; F1 then marks it @withdrawn and removes it from frontend/e2e/in-scope.ts.
-  @ui
+  # Withdrawn 12 Dec 2026 (batch 3, F1): replaced by AREA-57 (real-data design, founder 8 Dec 2026: "Say it may be too new (Recommended)"); the card no longer says "We couldn't find that postcode". Kept unedited for its ID.
+  @ui @withdrawn
   Scenario: AREA-05 an unknown postcode shows only that it wasn't found
     Given the user is on Check an area
     When the user checks a well-formed postcode that the sample data doesn't know
@@ -480,7 +480,7 @@ Feature: Check an area
     When the user looks at the result
     Then "Ask about this area" is shown as usual, the result and its topics work, and the chat page shows the pause line on arrival (WCHAT-56, WCHAT-123)
 
-  # Added 11 Dec 2026 (batch 3, task B1 of `docs/superpowers/plans/2026-12-08-area-check-real-data.md`; design `docs/superpowers/specs/2026-12-08-area-check-real-data-design.md`). The founder approved the boards on 11 Dec 2026 (canvas version 462, "Pilot 11 · Batch 3: real data states", prompt window "Approve the boards (Recommended)"). WORDING STATUS: the words in quotes in AREA-54 to AREA-58 and LAND-29 are PROPOSED (the board builder's drafts; AREA-57's heading and first line follow the founder's example wording of 8 Dec 2026), for the end-of-batch copy review (WW-39); none is approved copy yet. These scenarios are @ui and are NOT in the e2e list (`frontend/e2e/in-scope.ts`) until F1 (AREA-54 to AREA-58) and F4 (LAND-29) build them.
+  # Added 11 Dec 2026 (batch 3, task B1 of `docs/superpowers/plans/2026-12-08-area-check-real-data.md`; design `docs/superpowers/specs/2026-12-08-area-check-real-data-design.md`). The founder approved the boards on 11 Dec 2026 (canvas version 462, "Pilot 11 · Batch 3: real data states", prompt window "Approve the boards (Recommended)"). WORDING STATUS: the words in quotes in AREA-54 to AREA-58 and LAND-29 are PROPOSED (the board builder's drafts; AREA-57's heading and first line follow the founder's example wording of 8 Dec 2026), for the end-of-batch copy review (WW-39); none is approved copy yet. These scenarios are @ui. F1 built AREA-54 to AREA-57 on 12 Dec 2026 (they are in `frontend/e2e/in-scope.ts`); AREA-58 is built as far as the place line ("<council>, England") and waits for City Explorer's page for its "About <council> →" link (none exists in the web app, FE-105), so it stays out of the e2e list; F4 builds LAND-29.
   # The states come from the lookup of a real postcode in our copy of the postcode list (ONSPD): a retired postcode (DOTERM set), a Crown dependency, no grid reference, and a postcode not in the list.
   @ui
   Scenario: AREA-54 a retired postcode says it is no longer in use, with the month, and offers one action
