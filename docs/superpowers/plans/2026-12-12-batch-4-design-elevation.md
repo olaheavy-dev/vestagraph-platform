@@ -17,10 +17,12 @@
 | 3 | About the data | #590 | `docs/reviews/2026-12-12-about-the-data-review.md` |
 | 4 | How it works | #593 | `docs/reviews/2026-12-12-how-it-works-review.md` |
 | 5 | Energy certificate | #595 | `docs/reviews/2026-12-12-energy-certificate-review.md` |
-| 6 | Chat | #600 | after #599 (its review) merges |
+| 6 | Chat | #600 | #599 (merged 12 Dec 2026) |
 
 Pages 7 to 10 (assistant setup, privacy, accessibility, recovery screens) have no approved review yet; they are not in this batch.
 
 **Parallel work:** pages whose files do not overlap may build in parallel worktrees, at most two at a time (the sandbox has 2 GB); each worktree runs its browser tests on its own `E2E_PORT` (#575). Image copies (`make resize-images`) and `docs/assets/README.md` are shared, so merges resolve them in order.
+
+**Who does what (founder, 12 Dec 2026, prompt window: "Other session reviews, I build (Recommended)"):** another session produces #580's design reviews (pages 7 to 10 next); this batch builds each page once its review has merged. The building session comments on a build issue when it starts, so the page is never built twice.
 
 **Founder steps in this batch:** look at each merged page and say if anything should change; check #585's restyled `/area` states.
