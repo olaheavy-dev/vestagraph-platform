@@ -33,7 +33,7 @@ def record(
     *,
     big: bool = False,
     empty_ok: bool = False,
-    limit: float = 0.2,
+    limit: float | None = 0.2,
     source: str = SOURCE,
 ) -> SourceRecord:
     return SourceRecord(
