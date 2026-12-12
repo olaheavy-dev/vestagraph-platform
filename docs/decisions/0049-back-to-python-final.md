@@ -56,7 +56,7 @@ Option A. The founder's answers (founder, 12 Nov 2026):
     - (d) The template's AI gateway comes into Vestagraph by a second recorded import at stage 6, with item 9's trial.
     - (e) Stage 2 isn't reopened. A short re-check list runs in the .NET-removal pull request (P8): the mutation run, CodeQL for Python as a required check, and the port proof.
     - (f) **"Final":** any further change of backend language needs a new decision record with a written cost estimate before any code, and can't be decided in a prompt window alone.
-    - (g) pytest runs with `--maxfail=5` (the run stops after 5 failures); CI keeps `timeout-minutes: 20`; there is no local 10-minute stop.
+    - (g) pytest runs with `--maxfail=5` (the run stops after 5 failures); CI keeps `timeout-minutes: 20`; there is no local 10-minute stop. *(12 Dec 2026, register lines BE-30 and WW-40: CI now runs the checks in one job with `timeout-minutes: 30` and the browser tests in four parallel jobs; founder: "Raise it to 30 minutes (Recommended)", then "Shard across parallel jobs (Recommended)".)*
 
 ### Frontend: the Next.js template (amends 0048; founder, 12 Nov 2026)
 **#86 starts from the founder's `house-template-nextjs`** (v0.3.0 today; the version used is recorded at import), as a one-time trimmed copy like 0040 option A, with backend "none" for stage 5 and the FastAPI connection switched on at 5b. Vestagraph **adopts the template's choices** where they differ from 0048:

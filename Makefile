@@ -1,5 +1,5 @@
 # Vestagraph: single entry point for every automated check (decisions 0035, 0049).
-# CI runs `make check`; run it before pushing. Works on macOS and Linux with GNU Make 3.81 or later.
+# CI runs `make check` (split across parallel jobs, register line WW-40); run it before pushing. Works on macOS and Linux with GNU Make 3.81 or later.
 # Python (uv, decisions 0039 and 0049) and the web app in frontend/ (pnpm, from house-template-nextjs, decision 0049).
 
 ARTIFACTS     := .artifacts
@@ -10,7 +10,7 @@ PYTEST_XML    := $(ARTIFACTS)/test-results/python/coverage.xml
 FRONTEND      := pnpm --dir frontend
 FRONTEND_GENERATED := frontend/src/lib/fixtures/types frontend/src/lib/api/schema.d.ts frontend/src/lib/generated
 
-.PHONY: help restore conflict-check requirements requirements-check build format-check generated-check validate lint test check check-fast generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity
+.PHONY: help restore frontend-restore conflict-check requirements requirements-check build format-check generated-check validate lint test check check-fast generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity
 
 help:
 	@echo "Targets: restore conflict-check build format-check generated-check validate lint test check check-fast generate mutate clean frontend-generate frontend-e2e resize-images stop-test-servers board-parity"
@@ -25,6 +25,11 @@ help:
 restore:
 	@command -v uv >/dev/null || { echo "uv is missing: install uv 0.13.x (https://docs.astral.sh/uv/)"; exit 1; }
 	uv sync --locked --all-packages
+	$(MAKE) frontend-restore
+
+# The web app's half of `restore`: its packages and Playwright's Chromium. CI's browser-test shards run only this half,
+# because the browser tests need no Python (register line WW-40).
+frontend-restore:
 	@command -v pnpm >/dev/null || { echo "pnpm is missing: install pnpm 12 (https://pnpm.io/installation) and Node from .node-version"; exit 1; }
 	$(FRONTEND) install --frozen-lockfile
 	@if [ "$$E2E_DOCKER" = "1" ]; then echo "E2E_DOCKER=1: not downloading Chromium; the e2e tests use Playwright's Docker image."; else $(FRONTEND) exec playwright install --only-shell chromium; fi
@@ -75,10 +80,18 @@ lint: restore
 # pytest stops after 5 failures (register line BE-30); CI's job timeout is the only time limit.
 # Shared by test and check-fast, so the two cannot drift apart.
 PYTEST_RUN := uv run --locked pytest -m "$(SPEC_MARKERS)" --maxfail=5 --cov --cov-branch --cov-report=xml:$(PYTEST_XML) --cov-report=term
+# SKIP_E2E=1 leaves out the Playwright run (register line WW-40): CI's first job runs `make check SKIP_E2E=1` and four
+# parallel jobs run the browser tests, a quarter each, with Playwright's --shard. Empty (the default), `make check` and
+# `make test` run everything, as before.
+SKIP_E2E :=
 test: build
 	$(PYTEST_RUN)
 	$(FRONTEND) test
+ifeq ($(SKIP_E2E),1)
+	@echo "SKIP_E2E=1: not running the Playwright tests (CI runs them in its browser-test shards)."
+else
 	$(MAKE) frontend-e2e
+endif
 
 # The in-scope @ui scenarios of docs/specs (playwright-bdd, frontend/e2e/in-scope.ts) and the plain Playwright tests, with axe, in four
 # projects (light and dark at 390 and 1440 px). `bddgen` writes the test files into frontend/.features-gen first; Playwright's web
