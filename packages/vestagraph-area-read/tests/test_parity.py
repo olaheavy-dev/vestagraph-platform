@@ -33,7 +33,6 @@ from vestagraph_area_read.reference import load_reference
 from vestagraph_area_read.sample_store import SampleAreaStore
 from vestagraph_area_read.store import Found, NotFound
 from vestagraph_area_read.topics.affordability import MEASURE as AFFORDABILITY_MEASURE
-from vestagraph_area_read.topics.transport_connectivity import MEASURE as CONNECTIVITY_MEASURE
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 MODULE_TOPICS = (
@@ -201,20 +200,12 @@ def test_parity_sample_postcodes_same_answer(conn: Conn, tmp_path: Path) -> None
     assert nb1["affordability"] == {
         "value.measure": (AFFORDABILITY_MEASURE, sample_ratio["measure"])
     }
-    # The real file has a score and no decile, and no neighbourhood name (the area is its code).
+    # The sample now has the real shape (a score); only the area name differs (the real file
+    # names no neighbourhood, so the area is its code).
     sample_link = _by_topic(nb1_sample.records, "2026-08")["transport-connectivity"]
-    assert set(nb1["transport-connectivity"]) == {
-        "value.measure",
-        "value.score",
-        "value.decile",
-        "level.areaName",
+    assert nb1["transport-connectivity"] == {
+        "level.areaName": ("E01999021", sample_link["level"]["areaName"])
     }
-    assert nb1["transport-connectivity"]["value.measure"][0] == CONNECTIVITY_MEASURE
-    assert nb1["transport-connectivity"]["value.decile"] == (ABSENT, sample_link["value"]["decile"])
-    assert nb1["transport-connectivity"]["level.areaName"] == (
-        "E01999021",
-        sample_link["level"]["areaName"],
-    )
     # Flood: the real file names its bands and property types without the sample's "(to confirm
     # from the download)", lists every band and type (zero too: every count is required), and
     # the sample's note about unconfirmed names does not apply.
