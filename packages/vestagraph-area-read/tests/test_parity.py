@@ -184,6 +184,7 @@ def test_parity_sample_postcodes_same_answer(conn: Conn, tmp_path: Path) -> None
     assert rent_db["kind"] == "missing"
     assert rent_db["councilCode"] is None
     assert rent_db["values"]["pattern"] == "missing"
+    assert rent_db["values"]["reason"] == "not-known"
     assert nb7_db.result["councilRent"] == nb7_sample.result["councilRent"]
 
     # NB1 4XY's records: each difference named.

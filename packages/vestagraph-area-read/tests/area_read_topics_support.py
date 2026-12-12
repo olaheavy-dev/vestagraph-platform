@@ -274,9 +274,10 @@ def load_batch_2(
 def load_changelog(
     conn: Conn, tmp_path: Path, *entries: str, heading: str = "October 2026"
 ) -> None:
-    """The police.uk changelog edition for October 2026 (R6b's own adapter, with a prepared page
-    in place of the download): each entry names a force's late or partial data. By default only
-    "force-a" is named, so the Metropolitan Police (a real force code in the tests) is not."""
+    """The police.uk changelog edition for the month named by `heading` (October 2026 by default;
+    R6b's own adapter, with a prepared page in place of the download): each entry names a force's
+    late or partial data. By default only "force-a"
+    is named, so the Metropolitan Police (a real force code in the tests) is not."""
     import json
 
     from vestagraph_pipeline.sources import police_uk_changelog
