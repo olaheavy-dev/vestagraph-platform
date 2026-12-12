@@ -156,8 +156,9 @@ def _council_rent(
         caption = series_caption("rent", council.rent_series)
         return {"councilCode": code, "kind": caption.kind, "values": caption.values}
     rent = next((r for r in records if r.topic == "council-rent"), None)
-    # Only a gap status is a reason; a "recorded" record whose council is unknown is not known.
-    reason = rent.status if rent is not None and rent.status != "recorded" else "not-known"
+    # Only a gap status is a reason; a record with a value ("recorded" or a late "stale") whose
+    # council is unknown is not known.
+    reason = rent.status if rent is not None and rent.status not in _HAS_VALUE else "not-known"
     return {
         "councilCode": None,
         "kind": "missing",

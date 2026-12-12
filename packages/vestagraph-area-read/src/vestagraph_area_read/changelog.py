@@ -7,7 +7,8 @@ into R6's `ChangelogForces`, which the crime topic compares with its own edition
 
 `state` is the changelog's state from the pipeline's state file ("fresh", "late", "failing", or
 None when unknown); anything but "fresh" gives `None` without reading the database. R7 passes it
-through, and R8's state reader supplies it; until then the caller passes None.
+through, and R8's state reader supplies it (the state file's word, and only while the changelog
+is not late now).
 
 No live edition, one without a publisher date or row count, or rows that do not match the
 edition (row count, month) give `None`: the crime topic then reads "Not known right now" (rule 7),

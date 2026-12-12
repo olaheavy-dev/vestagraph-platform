@@ -11,7 +11,8 @@ for states: the reader role cannot read `area.source_state`.
 pipeline's own (`vestagraph_pipeline.freshness`): a source is late when MORE than its allowed age
 has passed, and a source never confirmed, or with an allowed age that cannot be read, is late,
 never fresh (rule 7). The one-word state is used for one thing only: the changelog's list is
-trusted only when its state is "fresh" (`changelog.read_changelog_forces`).
+trusted only when its state is "fresh" and the changelog is not late now
+(`changelog.read_changelog_forces`).
 
 The file is read again only when its size or modification time changes. A file that is missing,
 unreadable, or not the shape written gives `None`: no source can be shown as confirmed, so every

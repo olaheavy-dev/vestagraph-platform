@@ -128,3 +128,14 @@ def test_council_rent_recorded_with_unknown_code_is_a_gap_not_known() -> None:
     rent = _council_rent([record], councils, council_code_of([record]))
     assert rent["councilCode"] is None
     assert rent["values"]["reason"] == "not-known"
+
+
+def test_council_rent_stale_with_unknown_code_is_a_gap_not_known() -> None:
+    """A late council-rent record keeps its value (status "stale"); with a code the council data
+    lacks it gives no caption, and its reason is "not-known", never the status "stale"."""
+    record = AreaRecord(
+        "R", "NB1 4XY", "council-rent", None, "stale", "L", {"councilCode": "E99999999"}
+    )
+    councils = read_council_area(fixtures_directory() / "data" / "council-area.json")
+    rent = _council_rent([record], councils, council_code_of([record]))
+    assert rent["values"]["reason"] == "not-known"

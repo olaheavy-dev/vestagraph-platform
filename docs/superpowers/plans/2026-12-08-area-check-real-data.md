@@ -224,7 +224,7 @@ New `Found` fields are optional in this task and filled on the sample path as th
 **Acceptance and tests:** as R6 per topic, plus `test_<topic>_distance_from_vestagraph_area` (the SQL returns no distance column used for display), `test_<topic>_search_limit_uses_within`, `test_planning_council_not_publishing_not_covered`, `test_sold_price_no_house_number`.
 
 ### R13: About the data and `/healthz/data` from the register (batch 4; agent merge)
-**Files:** Create `packages/vestagraph-api/src/vestagraph_api/about_data.py` (`GET /api/about-the-data`), Modify `health.py` (`GET /healthz/data`), `settings.py` (`DATA_STATE_FILE`), `openapi.json`. Test `tests/test_about_data.py`, `tests/test_healthz_data.py`.
+**Files:** Create `packages/vestagraph-api/src/vestagraph_api/about_data.py` (`GET /api/about-the-data`), Modify `health.py` (`GET /healthz/data`), `settings.py` (`DATA_STATE_FILE` exists since R8), `openapi.json`. Test `tests/test_about_data.py`, `tests/test_healthz_data.py`.
 
 **Acceptance:** About the data lists only `cleared` sources, each with link, licence, attribution and dates; `/healthz/data` lists only ids and states, with lateness worked out as in R8; neither opens a database connection; a missing state file gives 503 on `/healthz/data`.
 
