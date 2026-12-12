@@ -117,7 +117,7 @@ Exported on 1 December 2026 from the project's design canvas boards (canvas vers
 
 ## Landing design review (`docs/assets/reviews/2026-12-11-landing/`)
 
-Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the revised forest-and-paper design and the artwork and icons recommended for the landing page. They use the existing Vestagraph artwork and synthetic sample data. The full-page captures include the project's illustrative photography by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
+Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the revised forest-and-paper design, the restored artwork and the proposed addition of the registered park-bench photo in How it works. They use the existing Vestagraph artwork and synthetic sample data. The full-page captures include the project's illustrative photography by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
 
 | File | What it shows |
 | --- | --- |
@@ -154,6 +154,8 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 | `before-evidence-tablet.webp` | Original evidence example at 768 px |
 | `before-hero-desktop.webp` | Original search and complete sample at 1440 px |
 | `before-evidence-desktop.webp` | Original evidence example at 1440 px |
+| `neighbourhood-photos-desktop.webp` | Proposed How it works pairing of the founder's existing terraced-street and park-bench photos, generated with ChatGPT (OpenAI) |
+| `questions-mobile-dark.webp` | Proposed dark mobile Questions section with the founder's existing illustrative kitchen photograph, generated with ChatGPT (OpenAI) |
 
 ## Pilot visual direction (`docs/assets/reviews/2026-12-12-pilot/`)
 

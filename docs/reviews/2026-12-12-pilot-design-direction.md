@@ -42,7 +42,7 @@ Koladele Olaitan’s *Two prompts I design with* offers two useful ideas for thi
 
 | Kit check | What it means for the landing |
 | --- | --- |
-| One visual idea | Keep the map as an example of how a postcode result works. The forest and paper make the search and result easy to distinguish. Quieten the supporting illustrations and repeated icons, rather than adding another feature treatment. |
+| One visual idea | Keep the map as an example of how a postcode result works. The forest and paper make the search and result easy to distinguish. Keep the supporting illustrations and icons as part of the founder's visual identity. Give the original street and an additional park photograph space in How it works. |
 | Copy and layout do a job | Bring coverage and search forward. The availability line remains important because the next routes are unfinished. Keep the ordered steps and evidence callout numbers because they express a real sequence or relationship. |
 | Interface and destinations agree | The current placeholder feedback is a real break in the search journey. The proposal shows an empty-input response and keeps the pending result states with their later page review. Keep the sample accessible as a labelled map and a text list. |
 | Inspect the expected finish | Use the current matched mobile, tablet and desktop section views alongside the full page. Check keyboard order, contrast, input states and readability on the implementation after approval. The board is a proposed visual, not a test result. |
