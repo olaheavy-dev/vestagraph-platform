@@ -395,6 +395,8 @@ export interface components {
        * @enum {string}
        */
       nation: "wales" | "scotland" | "northern-ireland" | "crown-dependency";
+      /** Place */
+      place?: ("channel-islands" | "isle-of-man") | null;
     };
     /** NotFound */
     NotFound: {

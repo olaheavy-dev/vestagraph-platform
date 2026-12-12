@@ -486,9 +486,13 @@ def _not_found_answer(result: PostcodeResult) -> AreaAnswer | None:
         case "no-location":
             return NoLocation()
         case "not-covered-ni" | "not-covered-nation" | "not-covered-crown-dependency":
-            if result.nation is None:
+            if result.nation is None or (result.nation == "crown-dependency") != (
+                result.place is not None
+            ):
+                # A Crown dependency without its place (or a place beside another nation) is a
+                # fault, never a guess (rule 7).
                 raise PostcodeLookupFailed("postcode lookup failed")
-            return NotCovered(nation=result.nation)
+            return NotCovered(nation=result.nation, place=result.place)
         case "found":
             return None
     raise PostcodeLookupFailed("postcode lookup failed")  # an outcome this match misses

@@ -7,7 +7,9 @@ Facts about the directory are from the ONSPD User Guide, February 2025, as the r
 records them (docs/superpowers/specs/2026-12-08-area-check-real-data-design.md, "Postcode
 lookup"); re-read the guide for each edition loaded:
 - a postcode is retired when `DOTERM` is set and not older than `DOINTR`;
-- `CTRY` `L93000001` is the Channel Islands and `M83000003` the Isle of Man;
+- `CTRY` `L93000001` is the Channel Islands and `M83000003` the Isle of Man (the guide's field
+  table, `CTRY` row: "L93000001 = Channel Islands; M83000003 = Isle of Man"; read again on
+  12 Dec 2026, R5b). The place is named only from these two codes, never guessed (rule 7);
 - `OSGRDIND` 9 is "no grid reference available" and 6 is the postcode sector mean, so neither
   has a usable point.
 
@@ -34,6 +36,7 @@ Outcome = Literal[
     "no-location",
 ]
 Nation = Literal["wales", "scotland", "northern-ireland", "crown-dependency"]
+CrownPlace = Literal["channel-islands", "isle-of-man"]
 
 # FE-90's pattern: GOV.UK's "UKPostCodeType" ("UK Post-code, corresponding to BS7666") in "Bulk
 # data transfer for sponsors: XML schema" (page updated 3 July 2025,
@@ -54,6 +57,10 @@ _NATIONS: dict[str, Nation] = {
     "S92000003": "scotland",
     "L93000001": "crown-dependency",
     "M83000003": "crown-dependency",
+}
+_CROWN_PLACES: dict[str, CrownPlace] = {
+    "L93000001": "channel-islands",
+    "M83000003": "isle-of-man",
 }
 # Positional quality indicators with no usable point (OSGRDIND).
 _NO_POINT = (6, 9)
@@ -85,6 +92,7 @@ class PostcodeResult:
     police_force: str | None = None
     retired_on: str | None = None
     nation: Nation | None = None
+    place: CrownPlace | None = None
 
 
 def normalise_postcode(text: str) -> str | None:
@@ -145,7 +153,7 @@ def lookup_postcode(conn: psycopg.Connection[Any], text: str) -> PostcodeResult:
         outcome: Outcome = (
             "not-covered-crown-dependency" if nation == "crown-dependency" else "not-covered-nation"
         )
-        return PostcodeResult(outcome, postcode, nation=nation)
+        return PostcodeResult(outcome, postcode, nation=nation, place=_CROWN_PLACES.get(country))
     if country != _ENGLAND:
         # The load's schema allows no other code. One here is a fault, never "unknown" (the web
         # app words that as "may be too new") and never a clean answer (rule 7).

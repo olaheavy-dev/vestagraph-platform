@@ -12,11 +12,16 @@ The route stays closed (503, before the body is read) until ``AREA_CHECK_OPEN`` 
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine
-from typing import Annotated, Any, Literal, assert_never
+from typing import Annotated, Any, Literal, Self, assert_never
 
 from fastapi import APIRouter, Request, Response
 from fastapi.routing import APIRoute
-from pydantic import BaseModel, Field, WithJsonSchema
+from pydantic import (
+    BaseModel,
+    Field,
+    WithJsonSchema,
+    model_validator,
+)
 from vestagraph_area_read import store as area_store
 from vestagraph_area_read.postcodes import PostcodeLookupFailed, normalise_postcode
 
@@ -88,6 +93,17 @@ class NotFound(BaseModel):
 class NotCovered(BaseModel):
     state: Literal["notCovered"]
     nation: Literal["wales", "scotland", "northern-ireland", "crown-dependency"]
+    # The Crown dependency the postcode list places the postcode in (FE-109); present for a
+    # Crown dependency and for no other nation.
+    place: Literal["channel-islands", "isle-of-man"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _place_only_for_crown_dependency(self) -> Self:
+        if (self.nation == "crown-dependency") != (self.place is not None):
+            raise ValueError("place is named for a Crown dependency and for no other nation")
+        return self
 
 
 class Retired(BaseModel):
@@ -178,8 +194,8 @@ def area_check(
     match answer:
         case area_store.NotFound():
             return NotFound(state="notFound")
-        case area_store.NotCovered(nation=nation):
-            return NotCovered(state="notCovered", nation=nation)
+        case area_store.NotCovered(nation=nation, place=place):
+            return NotCovered(state="notCovered", nation=nation, place=place)
         case area_store.Retired(retired_on=retired_on):
             return Retired(state="retired", retiredOn=retired_on)
         case area_store.NoLocation():

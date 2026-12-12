@@ -423,24 +423,30 @@ describe("AreaCheck: the real-data answer states (batch 3, F1)", () => {
         await waitFor(() => expect(title).toHaveFocus());
     });
 
-    it("draws the not yet covered card for a Crown dependency, with no topic (AREA-55)", async () => {
-        checkPostcode.mockResolvedValue(
-            answerOf({ state: "notCovered", nation: "crown-dependency" }),
-        );
-        setHash("#postcode=NB2%202AA");
-        render(<AreaCheck registry={registry} samples={samples} />);
-        const title = await heading("Not yet covered");
-        expect(
-            paragraph(
-                "NB2 2AA is in the Channel Islands or the Isle of Man. Vestagraph covers England only for now.",
-            ),
-        ).toBeInTheDocument();
-        expect(
-            paragraph("We don't show results here rather than show the wrong rules or sources."),
-        ).toBeInTheDocument();
-        expect(screen.queryByText(registry.topics[0]?.name ?? "")).toBeNull();
-        await waitFor(() => expect(title).toHaveFocus());
-    });
+    it.each([
+        ["channel-islands", "the Channel Islands"],
+        ["isle-of-man", "the Isle of Man"],
+    ] as const)(
+        "crown-dependency card names the place from the answer: %s (AREA-55)",
+        async (place, words) => {
+            checkPostcode.mockResolvedValue(
+                answerOf({ state: "notCovered", nation: "crown-dependency", place }),
+            );
+            setHash("#postcode=NB2%202AA");
+            render(<AreaCheck registry={registry} samples={samples} />);
+            const title = await heading("Not yet covered");
+            expect(
+                paragraph(`NB2 2AA is in ${words}. Vestagraph covers England only for now.`),
+            ).toBeInTheDocument();
+            expect(
+                paragraph(
+                    "We don't show results here rather than show the wrong rules or sources.",
+                ),
+            ).toBeInTheDocument();
+            expect(screen.queryByText(registry.topics[0]?.name ?? "")).toBeNull();
+            await waitFor(() => expect(title).toHaveFocus());
+        },
+    );
 
     it("says the postcode service is down, that nothing is wrong with the postcode, and offers Try again (AREA-28)", async () => {
         checkPostcode.mockResolvedValueOnce({ kind: "lookupUnavailable" });

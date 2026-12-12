@@ -69,7 +69,8 @@ class SampleAreaStore:
         assert lookup.nation is not None  # noqa: S101
         if lookup.state == "notCovered":
             match lookup.nation:
-                case "wales" | "scotland" | "northern-ireland" | "crown-dependency" as nation:
+                case "wales" | "scotland" | "northern-ireland" as nation:
+                    # The sample data holds no Crown dependency postcode, so no place to name.
                     return NotCovered(nation=nation)
                 case _:
                     raise ValueError("the data holds a nation the contract does not name")

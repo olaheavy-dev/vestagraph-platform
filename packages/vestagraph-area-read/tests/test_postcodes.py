@@ -158,6 +158,24 @@ def test_lookup_postcode_channel_islands_not_covered_crown_dependency(loaded: Co
     assert (result.outcome, result.nation) == ("not-covered-crown-dependency", "crown-dependency")
 
 
+def test_lookup_channel_islands_code_place_channel_islands(loaded: Conn) -> None:
+    # CTRY L93000001 (ONSPD User Guide, February 2025, field table, CTRY row).
+    assert lookup_postcode(loaded, "NB8 1AA").place == "channel-islands"
+
+
+def test_lookup_isle_of_man_code_place_isle_of_man(loaded: Conn) -> None:
+    # CTRY M83000003 (same row).
+    assert lookup_postcode(loaded, "NB9 1AA").place == "isle-of-man"
+
+
+def test_lookup_other_nations_no_place(loaded: Conn) -> None:
+    # Wales, Scotland and Northern Ireland name a nation and no place. An unknown country code is
+    # refused, never guessed: test_lookup_postcode_unexpected_country_code_lookup_failed.
+    assert lookup_postcode(loaded, "NB6 1AA").place is None
+    assert lookup_postcode(loaded, "NB7 1AA").place is None
+    assert lookup_postcode(loaded, "BT1 1AA").place is None
+
+
 def test_lookup_postcode_isle_of_man_not_covered_crown_dependency(loaded: Conn) -> None:
     assert lookup_postcode(loaded, "NB9 1AA").outcome == "not-covered-crown-dependency"
 

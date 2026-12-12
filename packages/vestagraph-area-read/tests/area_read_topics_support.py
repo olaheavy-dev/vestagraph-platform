@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import itertools
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -33,7 +32,7 @@ from vestagraph_area_read.topics import (
     read_topic,
 )
 from vestagraph_pipeline.raw_store import LocalRawStore
-from vestagraph_pipeline.register import FieldSpec, load_register
+from vestagraph_pipeline.register import load_register
 from vestagraph_pipeline.run import TidyResult, run_source
 from vestagraph_pipeline.sources import (
     dft_connectivity,
@@ -64,6 +63,16 @@ INDEXES: dict[str, tuple[str, ...]] = {
     "ons-affordability": ons_affordability.INDEX_COLUMNS,
     "ons-private-rents": ons_private_rents.INDEX_COLUMNS,
     "police-uk-crime": police_uk_crime.INDEX_COLUMNS,
+}
+# Each adapter's declared column types, for the schema columns a test does not fill.
+DECLARED_TYPES: dict[str, Mapping[str, str]] = {
+    "dft-connectivity": dft_connectivity.COLUMN_TYPES,
+    "ea-flood-risk-postcode": ea_flood_risk_postcode.COLUMN_TYPES,
+    "indices-of-deprivation-2025": iod_2025.COLUMN_TYPES,
+    "mhclg-council-tax": mhclg_council_tax.COLUMN_TYPES,
+    "ons-affordability": ons_affordability.COLUMN_TYPES,
+    "ons-private-rents": ons_private_rents.COLUMN_TYPES,
+    "police-uk-crime": police_uk_crime.COLUMN_TYPES,
 }
 NB1_POINT = GridPoint(400_000, 300_000)
 
@@ -110,10 +119,14 @@ def load_source(
 ) -> Edition:
     """Load `rows` as the source's live edition and return it as the read path sees it."""
     record = load_register(REGISTER_FILE)[source_id]
-    if record.fields is None:
-        # The register has no Table Schema for this source yet, so the pipeline would refuse it;
-        # the test gives the first column as the only checked field.
-        record = replace(record, fields=(FieldSpec(columns[0], "string", required=True),))
+    assert record.fields is not None, f"{source_id} has no Table Schema in the register"
+    # The checks need every schema column, so those the test does not give load as NULLs of the
+    # adapter's declared type.
+    extra = [f.name for f in record.fields if f.name not in columns]
+    declared = DECLARED_TYPES[source_id]
+    column_types = {**{n: declared[n] for n in extra if n in declared}, **column_types}
+    columns = (*columns, *extra)
+    rows = [(*row, *(None,) * len(extra)) for row in rows]
     adapter = RowsAdapter(columns, rows, column_types, publisher_date, INDEXES[source_id])
     outcome = run_source(conn, LocalRawStore(tmp_path / "raw" / source_id), record, adapter, NOW)
     if outcome != "live":
@@ -271,10 +284,13 @@ def load_batch_2(
     }  # fmt: skip
 
 
-def load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
-    """The police.uk changelog edition for October 2026 (R6b's own adapter, with a prepared page
-    in place of the download): each entry names a force's late or partial data. By default only
-    "force-a" is named, so the Metropolitan Police (a real force code in the tests) is not."""
+def load_changelog(
+    conn: Conn, tmp_path: Path, *entries: str, heading: str = "October 2026"
+) -> None:
+    """The police.uk changelog edition for the month named by `heading` (October 2026 by default;
+    R6b's own adapter, with a prepared page in place of the download): each entry names a force's
+    late or partial data. By default only "force-a"
+    is named, so the Metropolitan Police (a real force code in the tests) is not."""
     import json
 
     from vestagraph_pipeline.sources import police_uk_changelog
@@ -288,7 +304,7 @@ def load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
     # An edition with no rows is refused by the checks, so by default one other force is named.
     entries = entries or ("Force A Police: Crime data not provided for October 2026.",)
     items = "".join(f"<li>{entry}</li>" for entry in entries)
-    page = f'<h2 id="known-issues">Known Issues</h2><h2>October 2026</h2><ul>{items}</ul>'
+    page = f'<h2 id="known-issues">Known Issues</h2><h2>{heading}</h2><ul>{items}</ul>'
 
     class _Page:
         def fetch(self, dest: Path) -> None:
