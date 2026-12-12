@@ -57,11 +57,11 @@ function TryAgain({ onClick }: { onClick: () => void }) {
 }
 
 // The one action of "not found" and "not yet covered": back to the postcode field.
-function CheckAnother() {
+function CheckAnother({ primary = false }: { primary?: boolean }) {
     return (
         <button
             type="button"
-            className="btn-quiet"
+            className={primary ? "btn-primary self-start" : "btn-quiet"}
             onClick={() => document.getElementById("area-postcode")?.focus()}
         >
             Check another postcode
@@ -171,6 +171,7 @@ export function AreaCheck({
             initial={typed}
             onSubmit={submit}
             invalid={typedInvalid || state.kind === "invalid"}
+            refused={state.kind === "invalid" && state.refused === true}
             example={samples.default}
         />
     );
@@ -267,9 +268,9 @@ function renderState(
                                 has been looked up.
                             </>
                         }
-                        action={<CheckAnother />}
                     />
                     {form}
+                    <CheckAnother primary />
                 </>
             );
         case "retired":
@@ -284,9 +285,9 @@ function renderState(
                             </>
                         }
                         reassurance="The postcode list we use says it stopped being used then, so nothing about it has been looked up. A home that had it may now have a different postcode."
-                        action={<CheckAnother />}
                     />
                     {form}
+                    <CheckAnother primary />
                 </>
             );
         case "noLocation":
@@ -302,9 +303,9 @@ function renderState(
                             </>
                         }
                         reassurance="We don't show distances or nearby places rather than measure them from the wrong spot."
-                        action={<CheckAnother />}
                     />
                     {form}
+                    <CheckAnother primary />
                 </>
             );
         case "lookupUnavailable":

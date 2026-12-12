@@ -131,6 +131,18 @@ describe("useAreaCheck", () => {
         expect(checkPostcode).toHaveBeenCalledTimes(2);
     });
 
+    it("keeps a found result when a retry finds the postcode lookup down (AREA-30)", async () => {
+        checkPostcode
+            .mockResolvedValueOnce(found("NB2 2AA"))
+            .mockResolvedValueOnce({ kind: "lookupUnavailable" });
+        const { result } = renderHook(() => useAreaCheck(at("NB2 2AA"), samples));
+        await waitFor(() => expect(result.current.state.kind).toBe("found"));
+        act(() => result.current.retry());
+        await waitFor(() => expect(checkPostcode).toHaveBeenCalledTimes(2));
+        await act(async () => {});
+        expect(result.current.state).toMatchObject({ kind: "found", postcode: "NB2 2AA" });
+    });
+
     it("keeps a found result when a retry cannot load (AREA-30)", async () => {
         checkPostcode
             .mockResolvedValueOnce(found("NB2 2AA"))
@@ -174,7 +186,7 @@ describe("useAreaCheck", () => {
             { kind: "lookupUnavailable" },
             { kind: "lookupUnavailable", postcode: "NB2 2AA" },
         ],
-        ["a 422", { kind: "invalid" }, { kind: "invalid", text: "NB2 2AA" }],
+        ["a 422", { kind: "invalid" }, { kind: "invalid", text: "NB2 2AA", refused: true }],
     ] as [string, CheckOutcome, unknown][])(
         "settles %s into its own state",
         async (_name, outcome, state) => {

@@ -466,5 +466,28 @@ describe("AreaCheck: the real-data answer states (batch 3, F1)", () => {
             expect(screen.getByText("Enter a full postcode, like NB1 4XY.")).toBeInTheDocument(),
         );
         expect(screen.queryByText("Couldn't load this")).toBeNull();
+        // A search was made, so the form must not say that nothing is searched until the postcode is complete.
+        expect(screen.queryByText(/Nothing is searched/)).toBeNull();
     });
+
+    it.each([
+        ["retired", { state: "retired", retiredOn: "2024-03" }],
+        ["no-location", { state: "noLocation" }],
+        ["too-new", { state: "notFound" }],
+    ])(
+        "draws the %s card as its board does: heading and lines, the form, then a filled Check another postcode button",
+        async (_name, body) => {
+            checkPostcode.mockResolvedValue(answerOf(body));
+            setHash("#postcode=NB2%202AA");
+            render(<AreaCheck registry={registry} samples={samples} />);
+            const title = await screen.findByRole("heading", { level: 2 });
+            const form = screen.getByRole("search");
+            const button = screen.getByRole("button", { name: "Check another postcode" });
+            const follows = (a: Node, b: Node) =>
+                Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+            expect(follows(title, form)).toBe(true);
+            expect(follows(form, button)).toBe(true);
+            expect(button.className).toMatch(/btn-primary/);
+        },
+    );
 });

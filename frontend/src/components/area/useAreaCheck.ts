@@ -8,7 +8,8 @@ import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 
 export type CheckState =
     | { kind: "idle" }
-    | { kind: "invalid"; text: string }
+    // `refused` is set when the API refused the text (a search was made); a typed incomplete postcode searches nothing.
+    | { kind: "invalid"; text: string; refused?: true }
     | { kind: "loading"; postcode: string }
     | {
           kind: "closed" | "couldNotLoad" | "notFound" | "noLocation" | "lookupUnavailable";
@@ -25,7 +26,7 @@ function stateOf(postcode: string, outcome: CheckOutcome): CheckState {
     if (outcome.kind === "couldNotLoad") return { kind: "couldNotLoad", postcode };
     if (outcome.kind === "lookupUnavailable") return { kind: "lookupUnavailable", postcode };
     // The API said the text is not a postcode: the form's own message, as for an incomplete one (AREA-04).
-    if (outcome.kind === "invalid") return { kind: "invalid", text: postcode };
+    if (outcome.kind === "invalid") return { kind: "invalid", text: postcode, refused: true };
     const { answer, sample, placeName } = outcome;
     if (answer.state === "found") return { kind: "found", postcode, answer, sample, placeName };
     if (answer.state === "notCovered")
@@ -73,8 +74,8 @@ export function useAreaCheck(
                 if (controller.signal.aborted) return;
                 const next = stateOf(postcode, outcome);
                 setSettled((previous) =>
-                    // A retry that cannot load keeps the result already shown for this postcode.
-                    next.kind === "couldNotLoad" &&
+                    // A retry that cannot load (or whose lookup is down) keeps the result already shown for this postcode.
+                    (next.kind === "couldNotLoad" || next.kind === "lookupUnavailable") &&
                     previous?.postcode === postcode &&
                     previous.state.kind === "found"
                         ? { ...previous, round }

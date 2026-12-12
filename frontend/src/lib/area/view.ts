@@ -30,6 +30,8 @@ export type GapLine = {
     status: GapStatus;
     label: string;
     reassurance: string | null;
+    /** How far the search looked, quoted from the answer (TOPIC-09), or null. It is already in `label` when the label has a place for it. */
+    searchDistance: string | null;
 };
 export type CheckThisRow = { id: string; title: string; text: string; link: Link };
 export type TopicRowView = {
@@ -150,14 +152,16 @@ const isGap = (record: AreaRecord): boolean => GAP_STATUSES.includes(record.stat
  * prices within 500 m in this source". The distance is the answer's own `display` string; nothing is worked out here (rule 2).
  */
 function withSearchDistance(label: string, distance: string | undefined): string {
-    if (distance === undefined) return label;
+    // A label that already says how far it looked is left alone, so the distance is never said twice. A label with no " in this source"
+    // to put it in is left as it is too: the page adds no wording of its own (the distance stays in `searchDistance`).
+    if (distance === undefined || label.includes(" within ")) return label;
     if (label.includes(" nearby in this source")) {
         return label.replace(" nearby in this source", ` within ${distance} in this source`);
     }
     if (label.includes(" in this source")) {
         return label.replace(" in this source", ` within ${distance} in this source`);
     }
-    return `${label} (searched within ${distance})`;
+    return label;
 }
 
 function gapLine(
@@ -176,6 +180,7 @@ function gapLine(
                 record.topic === "flood-risk-postcode"
                     ? `${SOURCE_FAILED.reassurance} ${SOURCE_FAILED.flood}`
                     : SOURCE_FAILED.reassurance,
+            searchDistance: null,
         };
     }
     if (record.status === "not-covered") {
@@ -184,6 +189,7 @@ function gapLine(
             status: "not-covered",
             label: "Not covered for this area",
             reassurance: record.label,
+            searchDistance: null,
         };
     }
     // "no-record-in-source" quotes the record's own label (design, agent's call 10).
@@ -192,6 +198,7 @@ function gapLine(
         status: "no-record-in-source",
         label: withSearchDistance(record.label, searched.get(record.id)),
         reassurance: null,
+        searchDistance: searched.get(record.id) ?? null,
     };
 }
 

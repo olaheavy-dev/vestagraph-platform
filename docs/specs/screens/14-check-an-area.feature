@@ -39,7 +39,7 @@ Feature: Check an area
     an outbound link says where it goes and whether it carries the postcode (FE-11) -> AREA-18
     loading -> AREA-06
     invalid format -> AREA-04
-    postcode not found (it may be too new for our list; AREA-05, replaced by AREA-57 when F1 changes the card), never shown as empty topics -> AREA-57
+    postcode not found (it may be too new for our list; AREA-05, replaced by AREA-57 when F1 changed the card, 12 Dec 2026), never shown as empty topics -> AREA-57
     a retired postcode, a Crown dependency, a postcode with no location, the real place header -> AREA-54 to AREA-56, AREA-58 (proposed wording, copy review)
     our stored copy of a source is missing or failed, not shown as a clean result -> AREA-07, AREA-14
     the visitor's own request to us failed, a different state with Try again -> AREA-19

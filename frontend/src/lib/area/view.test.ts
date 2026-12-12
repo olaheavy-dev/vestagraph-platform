@@ -519,6 +519,33 @@ describe("resultView: the search distance in a gap (TOPIC-09, DA-20)", () => {
         expect(label(nb7(), "NB7-1RR-AREA-RADON-1")).toBe("Not known right now");
     });
 
+    it("never says the distance twice, whatever the label already holds", () => {
+        const answer = structuredClone(found("NB7 1RR"));
+        const record = answer.records.find((r) => r.id === "NB7-1RR-AREA-AMENITY-2");
+        if (!record) throw new Error("no record");
+        record.label = "No supermarket found within 3.1 miles in this source";
+        const view = resultView(answer, registry, { sample: true, placeName: null });
+        expect(label(view, "NB7-1RR-AREA-AMENITY-2")).toBe(
+            "No supermarket found within 3.1 miles in this source",
+        );
+        record.label = "No supermarket found within 5 km in this source";
+        const other = resultView(answer, registry, { sample: true, placeName: null });
+        expect(label(other, "NB7-1RR-AREA-AMENITY-2")).toBe(
+            "No supermarket found within 5 km in this source",
+        );
+    });
+
+    it("adds no wording of its own to a label with no 'in this source' to put the distance in, and still quotes the distance as its own field", () => {
+        const answer = structuredClone(found("NB7 1RR"));
+        const record = answer.records.find((r) => r.id === "NB7-1RR-AREA-AMENITY-2");
+        if (!record) throw new Error("no record");
+        record.label = "No supermarket recorded";
+        const view = resultView(answer, registry, { sample: true, placeName: null });
+        const gap = view.gaps.find((g) => g.recordId === "NB7-1RR-AREA-AMENITY-2");
+        expect(gap?.label).toBe("No supermarket recorded");
+        expect(gap?.searchDistance).toBe("3.1 miles");
+    });
+
     it("keeps the row's own inline gap line as the board draws it (Childcare: no record in this source)", () => {
         expect(row(nb1(), "everyday-places").gaps.map((gap) => gap.label)).toEqual([
             "Childcare: no record in this source",

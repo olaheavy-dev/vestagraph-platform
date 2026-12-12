@@ -164,7 +164,9 @@ Then(
     async ({ page }) => {
         await expect(shown(page, "Couldn't load this", { exact: true })).toBeVisible();
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-        await expect(shown(page, "We couldn't find that postcode")).toHaveCount(0);
+        // The wording the page has now for a postcode it does not know, and for the other cards: none of them is shown.
+        await expect(shown(page, "We don't know this postcode yet")).toHaveCount(0);
+        await expect(shown(page, "We can't look up postcodes right now")).toHaveCount(0);
         await expect(shown(page, "Not yet covered")).toHaveCount(0);
         await expect(page.locator("[data-skeleton]")).toHaveCount(0);
         for (const topic of topicNames().topics) {
@@ -236,7 +238,7 @@ Then(
 );
 
 // SHARE-06 and SHARE-07: a shared link is checked as if typed. SHARE-06's step shows the result for a sample link; the loading, not found
-// and not covered states a link can open are covered by AREA-05, AREA-06 and AREA-08 (the same code path as a typed postcode).
+// and not covered states a link can open are covered by AREA-57, AREA-06 and AREA-08 (the same code path as a typed postcode).
 Given(/^the visitor opens a shared link holding "([^"]+)"$/, async ({ page }, text: string) => {
     await page.goto(`/area#postcode=${encodeURIComponent(text)}`);
 });
@@ -246,7 +248,7 @@ When("the page has loaded", async ({ page }) => {
 });
 
 Then(
-    /^the result for "([^"]+)" is shown as if typed, with the same loading, not found and not covered states as a typed search \(AREA-05, AREA-06, AREA-08\)$/,
+    /^the result for "([^"]+)" is shown as if typed, with the same loading, not found and not covered states as a typed search \(AREA-57, AREA-06, AREA-08\)$/,
     async ({ page }, postcode: string) => {
         await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
     },
