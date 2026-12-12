@@ -25,6 +25,7 @@ const LOOKUP_UNAVAILABLE_TYPE = "https://vestagraph.com/problems/postcode-lookup
 
 const KNOWN_STATES = ["found", "notFound", "notCovered", "retired", "noLocation"];
 const KNOWN_NATIONS = ["wales", "scotland", "northern-ireland", "crown-dependency"];
+const KNOWN_PLACES = ["channel-islands", "isle-of-man"];
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
@@ -39,7 +40,11 @@ function hasKnownShape(data: unknown): data is AreaAnswer {
     // A retired postcode carries the month it stopped ("YYYY-MM"); without one the card would have to make a month up.
     if (data.state === "retired")
         return typeof data.retiredOn === "string" && data.retiredOn !== "";
-    if (data.state === "notCovered") return KNOWN_NATIONS.includes(String(data.nation));
+    if (data.state === "notCovered") {
+        if (!KNOWN_NATIONS.includes(String(data.nation))) return false;
+        // A Crown dependency answer names its place; without one the card would have to guess it (rule 7).
+        return data.nation !== "crown-dependency" || KNOWN_PLACES.includes(String(data.place));
+    }
     if (data.state !== "found") return true;
     const { result } = data;
     if (typeof data.postcode !== "string" || !Array.isArray(data.records) || !isObject(result))

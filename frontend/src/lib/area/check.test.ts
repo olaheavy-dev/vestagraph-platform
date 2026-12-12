@@ -62,7 +62,10 @@ describe("checkPostcode", () => {
         ["found", sampleAnswer("NB1 4XY")],
         ["notFound", { state: "notFound" }],
         ["notCovered", { state: "notCovered", nation: "wales" }],
-        ["notCovered in a crown dependency", { state: "notCovered", nation: "crown-dependency" }],
+        [
+            "notCovered in a crown dependency",
+            { state: "notCovered", nation: "crown-dependency", place: "isle-of-man" },
+        ],
         ["retired", { state: "retired", retiredOn: "2024-03" }],
         ["noLocation", { state: "noLocation" }],
     ])("gives a %s answer from the API with sample false", async (_name, data) => {
@@ -190,12 +193,30 @@ describe("checkPostcode", () => {
         });
 
         it("crown-dependency maps to not-yet-covered", async () => {
-            const data = { state: "notCovered", nation: "crown-dependency" } as AreaAnswer;
+            const data = {
+                state: "notCovered",
+                nation: "crown-dependency",
+                place: "channel-islands",
+            } as AreaAnswer;
             expect(await check({ data, response: { status: 200 } })).toMatchObject({
                 kind: "answer",
                 answer: { state: "notCovered", nation: "crown-dependency" },
             });
         });
+
+        it.each([undefined, "mars"])(
+            "reads a Crown dependency answer with place %s as could not load (no guessed place)",
+            async (place) => {
+                const data = {
+                    state: "notCovered",
+                    nation: "crown-dependency",
+                    place,
+                } as unknown as AreaAnswer;
+                expect(await check({ data, response: { status: 200 } })).toEqual({
+                    kind: "couldNotLoad",
+                });
+            },
+        );
 
         it("reads a notCovered answer for a nation we do not know as could not load", async () => {
             const data = { state: "notCovered", nation: "mars" } as unknown as AreaAnswer;
