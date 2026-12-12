@@ -13,10 +13,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: make check
+  # The full `make check` is split across six jobs so it takes about 6 to 7 minutes instead of 15 to 20 (register line
+  # WW-40; founder, 12 Dec 2026: "Shard across parallel jobs (Recommended)"). Together they run exactly what `make check`
+  # runs: the first job everything except the Playwright tests, the four shards the Playwright tests, a quarter each.
+  # The last job carries the check name "make check" that the merge rules look for.
+  checks:
+    name: make check (all but the browser tests)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     # A throwaway PostGIS server for the pipeline's database tests (decision 0062). The image is the same exact tag and
@@ -59,8 +63,8 @@ jobs:
         with:
           package_json_file: frontend/package.json
 
-      - name: Run every automated check
-        run: make check
+      - name: Run every automated check except the Playwright tests (the shards below run those)
+        run: make check SKIP_E2E=1
         # Only this step needs the test database's address (the throwaway service above).
         env:
           VESTAGRAPH_TEST_DATABASE_URL: postgresql://postgres:vestagraph_test@127.0.0.1:5432/postgres
@@ -73,3 +77,65 @@ jobs:
           path: .artifacts/test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  # The Playwright tests (`make frontend-e2e`), split four ways with Playwright's own --shard
+  # (https://playwright.dev/docs/test-sharding). The config has no fullyParallel, so Playwright gives each shard whole
+  # test files of each project, and the four shards together run every test once. Each shard builds the site itself
+  # (Playwright's web server runs `next build`) and needs no Python, so it restores only the web app.
+  browser-tests:
+    name: browser tests (shard ${{ matrix.shard }} of 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      # Every shard reports, even when another fails.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node (the version in .node-version, for the web app in frontend/)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Set up pnpm (the version in frontend/package.json's packageManager field)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+
+      - name: Install the web app's packages and Playwright's Chromium
+        run: make frontend-restore
+
+      - name: Run this shard of the Playwright tests
+        run: make frontend-e2e E2E_ARGS="--shard=${SHARD}/4"
+        env:
+          SHARD: ${{ matrix.shard }}
+
+  # The one check the merge rules (and any branch protection) look for: it passes only when every job above passed.
+  # `always()` makes it run, and fail, when a job above failed or was cancelled; a skipped check could count as a pass.
+  check:
+    name: make check
+    needs: [checks, browser-tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail unless every job above passed
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          BROWSER_TESTS_RESULT: ${{ needs.browser-tests.result }}
+        run: |
+          echo "make check (all but the browser tests): ${CHECKS_RESULT}"
+          echo "browser tests (all four shards): ${BROWSER_TESTS_RESULT}"
+          if [ "$CHECKS_RESULT" != "success" ] || [ "$BROWSER_TESTS_RESULT" != "success" ]; then
+            echo "make check failed: a job above did not pass."
+            exit 1
+          fi
