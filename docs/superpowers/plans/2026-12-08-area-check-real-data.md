@@ -246,6 +246,7 @@ New `Found` fields are optional in this task and filled on the sample path as th
 ## Frontend tasks
 
 ### F1: Read the new answer states and fields (batch 3, after B1 and R1; agent merge)
+*12 Dec 2026, FE-109 (founder, prompt windows): AREA-55, AREA-58, TOPIC-33 and AREA-32 stay off in the e2e list until the API names the Crown dependency's place ("the Channel Islands" or "the Isle of Man") and the link targets (City Explorer's council page, the England-only page) exist; their built parts are covered by Vitest.*
 **Files:** `frontend/src/lib/area/check.ts` (`retired`, `noLocation`, `notCovered` with `crown-dependency`, the 422 mapped to AREA-04's inline message, the `postcode-lookup-unavailable` 503 mapped to AREA-28, other failures AREA-19), `types.ts`, the cards from B1, the result header (postcode and council's name, AREA-48), the gap rows (search distance from `result.searchDistances`, TOPIC-09), the housing affordability rent line (`result.councilRent`, TOPIC-33, TOPIC-34), the border notice (`result.crossesBorder`, AREA-32, AREA-35); AREA-05's new card. Gherkin as written in B1; TOPIC-09, TOPIC-33, TOPIC-34, AREA-28, AREA-32 and AREA-35 switched on.
 
 **Withdraw:** withdraw AREA-05 (F1) / LAND-04 and LAND-06 (F4) in the same pull request, and remove them from `frontend/e2e/in-scope.ts`.

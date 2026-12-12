@@ -125,12 +125,17 @@ Then(
         const heading = card(page, "Not yet covered");
         await expect(heading).toBeVisible();
         await expect(heading).toBeFocused();
-        // The API says only "a Crown dependency", so the first line names both places it can be (the copy review settles it).
+        // DORMANT (FE-109): AREA-55 is off until the API names the place. Until then the card names both places ("the Channel Islands
+        // or the Isle of Man"), so this step, which wants the scenario's single place, fails if AREA-55 is switched on too early.
+        // When the place arrives, mock it in the When step and check that exact place here.
         await expect(
-            shown(
-                page,
-                `${NON_SAMPLE_POSTCODE} is in the Channel Islands or the Isle of Man. Vestagraph covers England only for now.`,
-            ),
+            page
+                .getByText(
+                    new RegExp(
+                        `^${NON_SAMPLE_POSTCODE} is in (the Channel Islands|the Isle of Man)\\. Vestagraph covers England only for now\\.$`,
+                    ),
+                )
+                .and(page.locator(":not([role='status'])")),
         ).toBeVisible();
         await expect(
             shown(page, "We don't show results here rather than show the wrong rules or sources."),

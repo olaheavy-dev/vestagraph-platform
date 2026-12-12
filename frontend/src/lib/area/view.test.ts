@@ -535,7 +535,7 @@ describe("resultView: the search distance in a gap (TOPIC-09, DA-20)", () => {
         );
     });
 
-    it("adds no wording of its own to a label with no 'in this source' to put the distance in, and still quotes the distance as its own field", () => {
+    it("adds no wording of its own to a label with no 'in this source' to put the distance in", () => {
         const answer = structuredClone(found("NB7 1RR"));
         const record = answer.records.find((r) => r.id === "NB7-1RR-AREA-AMENITY-2");
         if (!record) throw new Error("no record");
@@ -543,7 +543,7 @@ describe("resultView: the search distance in a gap (TOPIC-09, DA-20)", () => {
         const view = resultView(answer, registry, { sample: true, placeName: null });
         const gap = view.gaps.find((g) => g.recordId === "NB7-1RR-AREA-AMENITY-2");
         expect(gap?.label).toBe("No supermarket recorded");
-        expect(gap?.searchDistance).toBe("3.1 miles");
+        expect(gap).not.toHaveProperty("searchDistance");
     });
 
     it("keeps the row's own inline gap line as the board draws it (Childcare: no record in this source)", () => {

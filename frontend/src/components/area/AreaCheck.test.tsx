@@ -468,6 +468,9 @@ describe("AreaCheck: the real-data answer states (batch 3, F1)", () => {
         expect(screen.queryByText("Couldn't load this")).toBeNull();
         // A search was made, so the form must not say that nothing is searched until the postcode is complete.
         expect(screen.queryByText(/Nothing is searched/)).toBeNull();
+        // Focus is in the field (the "Checking" line that held it went away), and the status line says what happened.
+        await waitFor(() => expect(screen.getByLabelText("Postcode")).toHaveFocus());
+        expect(screen.getByRole("status")).toHaveTextContent("Enter a full postcode");
     });
 
     it.each([

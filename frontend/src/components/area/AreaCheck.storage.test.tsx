@@ -55,16 +55,22 @@ describe("AreaCheck: record ids stay off the device and out of links", () => {
         const share = vi.fn().mockResolvedValue(undefined);
         Object.defineProperty(navigator, "share", { value: share, configurable: true });
         window.location.hash = "#postcode=NB2%202AA";
-        const { container } = render(<AreaCheck registry={registry} samples={samples} />);
+        render(<AreaCheck registry={registry} samples={samples} />);
         await screen.findByRole("heading", { level: 1, name: "NB2 2AA" });
         await waitFor(() => expect(window.localStorage.getItem(RECENT_KEY)).toContain("NB2 2AA"));
         await act(async () => fireEvent.click(screen.getByRole("button", { name: "Share" })));
+        // Open a topic: its sheet adds &topic=<key> to the address and draws fact and gap cards with their actions.
+        fireEvent.click(
+            screen.getAllByRole("button", { name: /Everyday places/ })[0] as HTMLElement,
+        );
+        await screen.findByRole("dialog");
+        expect(window.location.hash).toContain("topic=");
 
         const ids = answer.records.map((record) => record.id);
         expect(ids.length).toBeGreaterThan(5);
         const stored = `${everything(window.localStorage)}\n${everything(window.sessionStorage)}`;
         const shared = JSON.stringify(share.mock.calls);
-        const links = Array.from(container.querySelectorAll("a[href]"))
+        const links = Array.from(document.body.querySelectorAll("a[href]"))
             .map((link) => link.getAttribute("href"))
             .join("\n");
         for (const id of ids) {

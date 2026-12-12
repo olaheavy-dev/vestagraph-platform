@@ -28,7 +28,8 @@ const NATION_NAMES: { [nation in NotCovered["nation"]]: string } = {
     scotland: "Scotland",
     "northern-ireland": "Northern Ireland",
     // The API's answer says only "a Crown dependency" (R1: one `crown-dependency` value for both), so the card names both places it
-    // could be rather than guess one (AREA-55 wants one of them; the copy review settles the words).
+    // could be rather than guess one. Interim (FE-109): a later backend task adds the place to the answer; AREA-55 (one place per card)
+    // is switched on then, and this line is replaced.
     "crown-dependency": "the Channel Islands or the Isle of Man",
 };
 
@@ -73,8 +74,11 @@ function CheckAnother({ primary = false }: { primary?: boolean }) {
 function statusLine(state: CheckState, online: boolean): string {
     switch (state.kind) {
         case "idle":
-        case "invalid":
             return "";
+        case "invalid":
+            // A typed incomplete postcode is answered by the form's own message (focus goes to the field); the status line only repeats
+            // it for a text the API refused, which the visitor did not see being checked (AREA-04).
+            return state.refused ? "Enter a full postcode" : "";
         case "loading":
             return `Checking ${state.postcode}…`;
         case "notFound":
