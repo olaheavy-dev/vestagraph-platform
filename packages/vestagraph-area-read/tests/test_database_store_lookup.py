@@ -76,12 +76,12 @@ def test_database_store_bt_northern_ireland_not_covered(loaded: Conn) -> None:
 
 def test_database_store_jersey_crown_dependency_not_covered(loaded: Conn) -> None:
     # CTRY L93000001 is the Channel Islands.
-    assert _store(loaded).check("NB8 1AA") == NotCovered("crown-dependency")
+    assert _store(loaded).check("NB8 1AA") == NotCovered("crown-dependency", "channel-islands")
 
 
 def test_database_store_isle_of_man_crown_dependency_not_covered(loaded: Conn) -> None:
     # CTRY M83000003 is the Isle of Man.
-    assert _store(loaded).check("NB9 1AA") == NotCovered("crown-dependency")
+    assert _store(loaded).check("NB9 1AA") == NotCovered("crown-dependency", "isle-of-man")
 
 
 def test_database_store_retired_has_month(loaded: Conn) -> None:

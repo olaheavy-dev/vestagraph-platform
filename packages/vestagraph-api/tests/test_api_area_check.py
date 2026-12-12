@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
+from vestagraph_api.area import NotCovered
 from vestagraph_api.main import create_app
 from vestagraph_api.settings import Settings
 from vestagraph_area_read import store as area_store
@@ -102,6 +103,23 @@ async def test_area_check_wales_returns_not_covered(client: httpx.AsyncClient) -
     response = await client.post("/api/area-check", json={"postcode": "NB4 2WL"})
     assert response.status_code == 200
     assert response.json() == {"state": "notCovered", "nation": "wales"}
+
+
+def test_openapi_not_covered_place_is_one_of_the_two_crown_dependencies() -> None:
+    app = create_app(Settings(_env_file=None, app_env="test"))
+    place = app.openapi()["components"]["schemas"]["NotCovered"]["properties"]["place"]
+    assert "channel-islands" in json.dumps(place)
+    assert "isle-of-man" in json.dumps(place)
+
+
+def test_not_covered_crown_dependency_without_place_refused() -> None:
+    with pytest.raises(ValueError, match="place"):
+        NotCovered(state="notCovered", nation="crown-dependency")
+
+
+def test_not_covered_other_nation_with_place_refused() -> None:
+    with pytest.raises(ValueError, match="place"):
+        NotCovered(state="notCovered", nation="wales", place="isle-of-man")
 
 
 def test_openapi_not_covered_nation_is_one_of_the_other_nations_or_a_crown_dependency() -> None:
@@ -272,11 +290,24 @@ class _StubStore:
             {"state": "notCovered", "nation": "northern-ireland"},
         ),
         (
-            area_store.NotCovered("crown-dependency"),
-            {"state": "notCovered", "nation": "crown-dependency"},
+            area_store.NotCovered("crown-dependency", "channel-islands"),
+            {"state": "notCovered", "nation": "crown-dependency", "place": "channel-islands"},
+        ),
+        (
+            area_store.NotCovered("crown-dependency", "isle-of-man"),
+            {"state": "notCovered", "nation": "crown-dependency", "place": "isle-of-man"},
         ),
     ],
-    ids=["not-found", "retired", "no-location", "wales", "scotland", "ni", "crown-dependency"],
+    ids=[
+        "not-found",
+        "retired",
+        "no-location",
+        "wales",
+        "scotland",
+        "ni",
+        "channel-islands",
+        "isle-of-man",
+    ],
 )
 async def test_area_check_each_lookup_outcome_one_api_answer(
     answer: object, expected: dict[str, str]

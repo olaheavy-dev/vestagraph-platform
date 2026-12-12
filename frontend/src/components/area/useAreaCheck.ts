@@ -16,7 +16,12 @@ export type CheckState =
           postcode: string;
       }
     | { kind: "retired"; postcode: string; retiredOn: string }
-    | { kind: "notCovered"; postcode: string; nation: NotCovered["nation"] }
+    | {
+          kind: "notCovered";
+          postcode: string;
+          nation: NotCovered["nation"];
+          place: NotCovered["place"];
+      }
     | { kind: "found"; postcode: string; answer: Found; sample: boolean; placeName: string | null };
 
 type Settled = { postcode: string; round: number; state: CheckState };
@@ -30,7 +35,7 @@ function stateOf(postcode: string, outcome: CheckOutcome): CheckState {
     const { answer, sample, placeName } = outcome;
     if (answer.state === "found") return { kind: "found", postcode, answer, sample, placeName };
     if (answer.state === "notCovered")
-        return { kind: "notCovered", postcode, nation: answer.nation };
+        return { kind: "notCovered", postcode, nation: answer.nation, place: answer.place };
     if (answer.state === "retired") {
         return { kind: "retired", postcode, retiredOn: answer.retiredOn };
     }
