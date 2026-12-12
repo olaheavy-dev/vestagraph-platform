@@ -271,10 +271,13 @@ def load_batch_2(
     }  # fmt: skip
 
 
-def load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
-    """The police.uk changelog edition for October 2026 (R6b's own adapter, with a prepared page
-    in place of the download): each entry names a force's late or partial data. By default only
-    "force-a" is named, so the Metropolitan Police (a real force code in the tests) is not."""
+def load_changelog(
+    conn: Conn, tmp_path: Path, *entries: str, heading: str = "October 2026"
+) -> None:
+    """The police.uk changelog edition for the month named by `heading` (October 2026 by default;
+    R6b's own adapter, with a prepared page in place of the download): each entry names a force's
+    late or partial data. By default only "force-a"
+    is named, so the Metropolitan Police (a real force code in the tests) is not."""
     import json
 
     from vestagraph_pipeline.sources import police_uk_changelog
@@ -288,7 +291,7 @@ def load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
     # An edition with no rows is refused by the checks, so by default one other force is named.
     entries = entries or ("Force A Police: Crime data not provided for October 2026.",)
     items = "".join(f"<li>{entry}</li>" for entry in entries)
-    page = f'<h2 id="known-issues">Known Issues</h2><h2>October 2026</h2><ul>{items}</ul>'
+    page = f'<h2 id="known-issues">Known Issues</h2><h2>{heading}</h2><ul>{items}</ul>'
 
     class _Page:
         def fetch(self, dest: Path) -> None:

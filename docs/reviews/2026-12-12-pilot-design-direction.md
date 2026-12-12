@@ -48,6 +48,11 @@ Every subsequent page review inherits these decisions by default unless a page h
   - **Transparent editorial art sits directly on the surface:** Custom transparent illustrations (`speaking-street`, `viewing-notebook`, and future scenes) float directly on the page or linen/slate band with no artificial inner background box. Atmosphere photos carry no visible captions (`alt` text begins `"Illustrative photo:"`).
   - **Unified controls & honest status cues:** Primary actions use high-contrast mint (`10:1+` contrast) with `≥ 44 × 44 px` tap targets; unfinished features or destinations carry a quiet pill/inline note (`In development`, `Coming next`).
   - **Verified contrast floor:** Every text pair is calculated against WCAG 2.2 AA (`≥ 4.5:1` body, `≥ 3:1` large/UI/focus) in both light and dark modes before requesting approval.
+- **From Check an area `/area` (v3 approved 12 December 2026):**
+  - **Compact Forest Atlas inner-page header:** Result and evidence pages continue Landing's forest header with one clean breadcrumb row, one `Bricolage Grotesque` H1 (with clay-hearth underline), and a translucent factual coverage plaque (segmented mint/amber bar — never a score or verdict).
+  - **Chaptered ledgers with factual micro-visuals:** Long topic lists group into plain-language chapters with smooth-scroll jump links, right-aligned tabular headline figures, 10-segment factual decile rulers, and proportional coverage/distance bars.
+  - **Dashed gap cards for missing data:** `Not known` slots use a `1.5 px dashed` border on Quiet Linen/Slate with an explicit reason so missing data is never confused with zero or a clean result.
+  - **Purposeful interaction-only motion:** Still on arrival and scroll; figures never animate. Motion is limited to `150–250 ms` eased drawer/sheet opens, disclosure toggles, hover/copy feedback, smooth chapter jumps, and in-flight loading skeletons — all disabled under `prefers-reduced-motion: reduce`.
 
 ## Applying the design kit to the landing
 
