@@ -241,3 +241,16 @@ Local Chromium captures for the [Check an energy certificate design review](../r
 | `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 390 px in light and dark mode |
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 1440 px in light and dark mode |
+
+## Chat design review (`docs/assets/reviews/2026-12-12-chat/`)
+
+Local Chromium captures for the [Ask about an area in the chat design review](../reviews/2026-12-12-chat-review.md). Before images show the live draft stub on `main` (post-#594). After images show the proposed first-visit consent card (`WCHAT-112`) and active split-pane workspace with live `NB1 4XY` Nearby widget and labelled Area Result side panel rendered from `packages/fixtures/generated/area-result.json` and `packages/fixtures/data/postcode-area.json`. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current draft stub and proposed above-the-fold `/chat` workspace at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current draft stub and proposed above-the-fold `/chat` workspace at 1440 × 900 in dark mode |
+| `after-consent-desktop.webp`, `after-consent-desktop-dark.webp` | Proposed first-visit consent card (`WCHAT-112`) with disabled composer at 1440 px in light and dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current draft stub and proposed full `/chat` workspace at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current draft stub and proposed full `/chat` workspace at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current draft stub and proposed full `/chat` workspace at 1440 px in light and dark mode |

@@ -62,6 +62,8 @@ Every subsequent page review inherits these decisions by default unless a page h
   - **Distinct trust-boundary callouts & non-interactive UI specimens:** Elevate core product boundaries (such as *What it never does*) into an amber-tinted callout, and pair prose explanations of UI elements (gap chips, source stamps, report choices) with calm, non-interactive specimens rather than abstract prose alone.
 - **From Check an energy certificate `/energy-certificate` (approved 12 December 2026):**
   - **Lookup header + domain-native dossier:** Put the single lookup input directly inside the Forest Atlas Header (echoing Landing's unified search bar), pair it with a domain-native visual scale (UK A–G EPC bands) and non-aggregated tabular estimates, and avoid duplicating `/about-the-data` on tool pages (link out via a slim footer reference strip instead of repeating a *How we got this* box).
+- **From Ask about an area in the chat `/chat` (approved 12 December 2026):**
+  - **Sourced split-pane AI workspace:** Compact Forest Atlas workspace topbar with mint `AI` badge + 14-day disclaimer strip, zero left sidebar or phone menu drawer, explicit first-visit consent card (`WCHAT-112`) blocking the composer until tapped, Warm Paper chat thread with live tool-driven widgets (`Compare with…`, `Open full result`, `Print`), and Quiet Linen labelled Area Result side panel on desktop (modal sheet on mobile).
 
 ## Applying the design kit to the landing
 
