@@ -97,8 +97,8 @@ def _load_crime(conn: Conn, tmp_path: Path) -> None:
     )
 
 
-def _crime_status(conn: Conn) -> str:
-    forces = read_changelog_forces(conn, read_live_editions(conn))
+def _crime_status(conn: Conn, state: str | None = "fresh") -> str:
+    forces = read_changelog_forces(conn, read_live_editions(conn), state)
     context = TopicContext(police_force_areas=FORCES, changelog_forces=forces)
     records, counter = check_topic(conn, topic, HERE, context)
     assert counter.counts == []
@@ -120,7 +120,7 @@ def test_changelog_force_named_for_latest_month_crime_not_known(
         "Force B Constabulary: Stop and search data not provided for October 2026.",
         "Force C and D Police: Crime and outcome data refresh for September 2026.",
     )
-    forces = read_changelog_forces(loaded, read_live_editions(loaded))
+    forces = read_changelog_forces(loaded, read_live_editions(loaded), "fresh")
     assert forces == ChangelogForces("2026-10", frozenset({"force-a", "force-c"}))
     assert _crime_status(loaded) == "source-failed"
 
@@ -131,14 +131,14 @@ def test_changelog_month_without_entry_leaves_crime_recorded(loaded: Conn, tmp_p
     _load_changelog(
         loaded, tmp_path, "Force B Constabulary: Outcome data refresh for September 2026."
     )
-    forces = read_changelog_forces(loaded, read_live_editions(loaded))
+    forces = read_changelog_forces(loaded, read_live_editions(loaded), "fresh")
     assert forces == ChangelogForces("2026-10", frozenset())
     assert _crime_status(loaded) == "recorded"
 
 
 def test_changelog_no_edition_reads_none_and_crime_not_known(loaded: Conn, tmp_path: Path) -> None:
     _load_crime(loaded, tmp_path)
-    assert read_changelog_forces(loaded, read_live_editions(loaded)) is None
+    assert read_changelog_forces(loaded, read_live_editions(loaded), "fresh") is None
     assert _crime_status(loaded) == "source-failed"
 
 
@@ -155,7 +155,7 @@ def test_changelog_view_not_the_edition_read_gives_no_list(loaded: Conn, tmp_pat
 
     def read(**changes: Any) -> ChangelogForces | None:
         return read_changelog_forces(
-            loaded, {**live, changelog.SOURCE_ID: replace(edition, **changes)}
+            loaded, {**live, changelog.SOURCE_ID: replace(edition, **changes)}, "fresh"
         )
 
     assert read() == ChangelogForces("2026-10", frozenset({"force-a"}))
@@ -168,3 +168,22 @@ def test_changelog_view_not_the_edition_read_gives_no_list(loaded: Conn, tmp_pat
     # empty list; a view that is empty while the edition says 1 row is not.
     loaded.execute("DELETE FROM area.police_uk_changelog_current")
     assert read(row_count=1) is None
+
+
+def test_changelog_latest_run_not_fresh_gives_no_list_and_crime_not_known(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """Codex P1 on #574: a changelog loaded once stays live after a later failed fetch or tidy,
+    so its list may be stale. The state file's word for the changelog ("fresh", "late",
+    "failing", or None when unknown or the file is missing) gates it: only "fresh" gives the list.
+    Here the load names force-b only, so a stale list would read "recorded" for force-a."""
+    _load_crime(loaded, tmp_path)
+    _load_changelog(loaded, tmp_path, "Force B Constabulary: Crime data refresh for May 2026.")
+    editions = read_live_editions(loaded)
+    assert read_changelog_forces(loaded, editions, "fresh") == ChangelogForces(
+        "2026-10", frozenset({"force-b"})
+    )
+    assert _crime_status(loaded, "fresh") == "recorded"
+    for state in ("failing", "late", None, "", "FRESH", "unknown"):
+        assert read_changelog_forces(loaded, editions, state) is None, state
+        assert _crime_status(loaded, state) == "source-failed", state

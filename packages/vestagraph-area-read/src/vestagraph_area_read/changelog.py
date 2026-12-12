@@ -5,6 +5,10 @@ crime in the newest month heading, and its publisher date is the first day of th
 month that names no force is an edition with no rows, still dated). This turns the live edition
 into R6's `ChangelogForces`, which the crime topic compares with its own edition's month.
 
+`state` is the changelog's state from the pipeline's state file ("fresh", "late", "failing", or
+None when unknown); anything but "fresh" gives `None` without reading the database. R7 passes it
+through, and R8's state reader supplies it; until then the caller passes None.
+
 No live edition, one without a publisher date or row count, or rows that do not match the
 edition (row count, month) give `None`: the crime topic then reads "Not known right now" (rule 7),
 never "recorded". R7 calls this inside the request's snapshot, with the live editions it has
@@ -27,8 +31,14 @@ _ROWS = "SELECT month, force FROM area.police_uk_changelog_current"
 
 
 def read_changelog_forces(
-    conn: psycopg.Connection[Any], editions: Mapping[str, Edition]
+    conn: psycopg.Connection[Any], editions: Mapping[str, Edition], state: str | None
 ) -> ChangelogForces | None:
+    # A changelog loaded once stays live after a later failed fetch or tidy, so its list may be
+    # stale (Codex P1 on #574). The state file's word for it gates it: only "fresh" (its latest run
+    # succeeded) gives a list; "late", "failing", an unknown word or None (state unknown, file
+    # missing) give none, and crime reads "Not known right now" (rule 7).
+    if state != "fresh":
+        return None
     edition = editions.get(SOURCE_ID)
     if edition is None or edition.publisher_date is None:
         return None
