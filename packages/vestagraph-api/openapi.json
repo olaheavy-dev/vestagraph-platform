@@ -671,27 +671,13 @@
             "title": "Nation"
           },
           "place": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Place"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/Place"
           },
           "sources": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/SourceUse"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "items": {
+              "$ref": "#/components/schemas/SourceUse"
+            },
+            "type": "array",
             "title": "Sources"
           },
           "result": {
@@ -2596,6 +2582,8 @@
           "state",
           "postcode",
           "nation",
+          "place",
+          "sources",
           "result",
           "records"
         ],

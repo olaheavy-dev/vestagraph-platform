@@ -24,6 +24,7 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from vestagraph_pipeline.identifiers import (
+    AREA_READER_ROLE,
     column_name,
     index_name,
     qualified_table,
@@ -234,6 +235,22 @@ def _prune(conn: Connection, source: str, big_source: bool) -> None:
         conn.execute(sql.SQL("DROP TABLE IF EXISTS {}").format(qualified_table(source, edition)))
 
 
+def _grant_view_to_reader(conn: Connection, source: str) -> None:
+    """A dropped view loses its grants, so the read-only role's `SELECT` is given again each time
+    the view is made (B2-3 review). Only the view is granted, never the edition table behind it.
+    Where the role does not exist (a database the migrations have not reached), nothing is
+    granted."""
+    exists = conn.execute(
+        "SELECT 1 FROM pg_roles WHERE rolname = %s", (AREA_READER_ROLE,)
+    ).fetchone()
+    if exists is not None:
+        conn.execute(
+            sql.SQL("GRANT SELECT ON {} TO {}").format(
+                qualified_view(source), sql.Identifier(AREA_READER_ROLE)
+            )
+        )
+
+
 def _make_live(
     conn: Connection,
     source: str,
@@ -260,6 +277,7 @@ def _make_live(
                 qualified_table(source, edition),
             )
         )
+        _grant_view_to_reader(conn, source)
     _prune(conn, source, big_source)
 
 

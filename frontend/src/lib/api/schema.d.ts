@@ -159,9 +159,9 @@ export interface components {
        * @constant
        */
       nation: "england";
-      place?: components["schemas"]["Place"] | null;
+      place: components["schemas"]["Place"];
       /** Sources */
-      sources?: components["schemas"]["SourceUse"][] | null;
+      sources: components["schemas"]["SourceUse"][];
       /** Result */
       result: {
         /** @description For every no-record-in-source record of a place search, how far the search looked (TOPIC-09), worked out by the area package from the topic's search limit; the page quotes it and never works one out. */

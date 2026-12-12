@@ -131,6 +131,8 @@ class TopicRows:
     source_id: str
     status: TopicStatus
     rows: tuple[Any, ...] = ()
+    # A record's own subtype, for a topic whose records are told apart by it (amenity places).
+    subtype: str | None = None
 
 
 class NoDataCounter(Protocol):

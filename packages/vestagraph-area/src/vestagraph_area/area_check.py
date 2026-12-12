@@ -178,8 +178,14 @@ def postcode_result(
     priorities: Sequence[Priority],
     postcode: str,
     councils: CouncilArea,
+    *,
+    crosses_border: bool = False,
 ) -> dict[str, Any]:
-    """Exactly one entry of ``area-result.json``'s ``postcodes`` list."""
+    """Exactly one entry of ``area-result.json``'s ``postcodes`` list.
+
+    ``crosses_border`` is decided by the caller with ``border.crosses_border`` from the postcode
+    directory's points; the sample postcodes have no point beside another nation, so it is
+    ``False`` for them."""
     topics = {t.key: t for t in registry.topics}
     records = [r for r in area.records if r.postcode == postcode]
     glance = at_a_glance(registry, area, postcode)
@@ -216,9 +222,7 @@ def postcode_result(
         "nearbyPlaces": _nearby_places(records),
         "searchDistances": _search_distances(records),
         "councilRent": _council_rent(records, councils, council_code_of(records)),
-        # The sample postcodes have no point beside another nation; the database path decides
-        # this from ONSPD inputs (design, "Border crossing").
-        "crossesBorder": False,
+        "crossesBorder": crosses_border,
     }
 
 

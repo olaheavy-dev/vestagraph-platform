@@ -216,3 +216,53 @@ def source_block(source_id: str, on: str) -> dict[str, Any]:
         "synthetic": False,
         "citationUrl": entry.source_url,
     }
+
+
+def load_batch_2(conn: Conn, tmp_path: Path) -> dict[str, Edition]:
+    """Synthetic rows for NB1 4XY's council (E06999001), LSOA (E01999021) and postcode."""
+    tax = ("E9991", "E06999001", "Northbridge", "1440.00", "1680.00", "1920.00", "2160.00",
+           "2640.00", "3120.00", "3600.00", "4320.00", None)  # fmt: skip
+    flood = ("NB1 4XY", *("0" for _ in ea_flood_risk_postcode.COLUMNS[1:]))
+    flood_columns = tuple(ours for _, ours in ea_flood_risk_postcode.COLUMNS)
+    return {
+        "police-uk-crime": load_source(
+            conn, tmp_path, "police-uk-crime", police_uk_crime.COLUMNS,
+            [("force-a", "2026-10", "Burglary", "-1.80000000", "52.50000000")],
+            police_uk_crime.COLUMN_TYPES, date(2026, 10, 1),
+        ),
+        "mhclg-council-tax": load_source(
+            conn, tmp_path, "mhclg-council-tax",
+            tuple(ours for _, ours in mhclg_council_tax.COLUMNS), [tax],
+            dict(mhclg_council_tax.COLUMN_TYPES), date(2026, 3, 25),
+        ),
+        "ons-affordability": load_source(
+            conn, tmp_path, "ons-affordability", ons_affordability.COLUMNS,
+            [("E12999001", "North", "E06999001", "Northbridge", "2025", "8.44")],
+            dict(ons_affordability.COLUMN_TYPES),
+        ),
+        "ons-private-rents": load_source(
+            conn, tmp_path, "ons-private-rents",
+            ("time_period", "area_code", "area_name", "region_or_country_name", "rental_price"),
+            [("2026-10", "E06999001", "Northbridge", "North", "960")],
+            {"rental_price": "numeric"}, date(2026, 11, 18),
+        ),
+        "dft-connectivity": load_source(
+            conn, tmp_path, "dft-connectivity",
+            ("lsoa21_code", "overall_public_transport", "time_period", "version_date"),
+            [("E01999021", "61.07", "Q4 (October to December 2024)", "2025-08-21")],
+            {"overall_public_transport": "numeric"},
+        ),
+        "indices-of-deprivation-2025": load_source(
+            conn, tmp_path, "indices-of-deprivation-2025",
+            ("lsoa_code", "lsoa_name", "council_code", "council_name", "imd_rank", "imd_decile"),
+            [
+                ("E01999021", "Northbridge Central 003", "E06999001", "Northbridge", "2", "3"),
+                ("E01999022", "Northbridge Central 004", "E06999001", "Northbridge", "1", "1"),
+            ],
+            {"imd_rank": "integer", "imd_decile": "integer"},
+        ),
+        "ea-flood-risk-postcode": load_source(
+            conn, tmp_path, "ea-flood-risk-postcode", flood_columns, [flood],
+            dict(ea_flood_risk_postcode.COLUMN_TYPES),
+        ),
+    }  # fmt: skip
