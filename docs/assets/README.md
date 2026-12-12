@@ -117,7 +117,7 @@ Exported on 1 December 2026 from the project's design canvas boards (canvas vers
 
 ## Landing design review (`docs/assets/reviews/2026-12-11-landing/`)
 
-Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the revised forest-and-paper design, the registered park-bench photo in How it works, and the new speaking-street and viewing-notebook concepts. The map, step and evidence illustrations use the existing Vestagraph artwork and the sample data remains synthetic. The full-page captures include the project's illustrative photography by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
+Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the founder-approved v2 landing direction (12 December 2026): the three-surface forest/paper/linen system, unified search bar and anchored energy strip, editorial sources ledger, balanced How it works with the registered park-bench photo and full-width terraced street, and the speaking-street and viewing-notebook concepts floating directly on the showcase band without inner boxes. The map, step and evidence illustrations use the existing Vestagraph artwork and the sample data remains synthetic. The full-page captures include the project's illustrative photography by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
 
 | File | What it shows |
 | --- | --- |

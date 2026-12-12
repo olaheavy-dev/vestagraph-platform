@@ -1,8 +1,16 @@
 # Landing page design review
 
-**11 December 2026 · Baseline `9028b3e` · Artwork-led proposal revised on 12 December 2026 and awaiting approval.**
+**11 December 2026 · Baseline `9028b3e` · Approved v2 landing direction (12 December 2026) — ready for implementation.**
 
 The founder approved the frontend review order (“I approve the review order”). The landing page goes first, followed by Check an area. The founder asked to keep the review in a branch “so we can track it”. This record covers the landing page and the links out of it. The application stays unchanged while the design is under review. In the artwork review, the founder said the illustrations and images are the project's own creative work that “defines the ui” and asked for “adding more not removing”. The artwork-led proposal replaces the earlier reduction. The founder then confirmed “make the street photo full width again and put the park by the step about what’s nearby”. The street establishes the broader neighbourhood. The park sits with the step that explains what a postcode search can show. After reviewing the viewing notebook, the founder said “I like it” and asked to include both new illustrations in the full landing mock-ups before any code changes.
+
+**Final v2 landing direction approved (12 December 2026):** The founder reviewed the v2 refinement and confirmed adopting it into the branch and handing implementation off to Claude Code via a page-by-page GitHub issue. Key v2 refinements captured in all `after-*.webp` and section renders below:
+- **Three deliberate surfaces** (Forest Atlas Cover `#103229` / `#0C211C`, Warm Paper `#FAF8F2` / `#0D1117`, and Quiet Linen/Slate `#F1EDE3` / `#121922`) replacing the seven alternating stripes.
+- **Unvibe pass completed:** removed all uppercase eyebrows (`HOW TO READ A RESULT`, `DATA FROM`, `IN YOUR OWN ASSISTANT`, `COMING NEXT · NOT AVAILABLE YET`) and middot metadata (`England only for now • Free, no account`), added one restrained brand highlight tied to Vestagraph's hearth-dot colour (`then decide.` underlined in warm clay `#E49A74` / `#E8A07A`), and turned the 13 sources into a clean editorial ledger.
+- **Unified hero search & integrated energy bar:** joined the postcode input and high-contrast mint `Search` button (`10.80:1` light, `10.12:1` dark) in one tactile bar, anchored *Check an energy certificate* into the bottom bar of the forest hero, and sharpened dark-mode sample sheet contrast (`#141C24` with `#2A3A47` border).
+- **Balanced "How it works" with zero dead space:** desktop pairs the 3-step sequence (7 cols) beside the founder's park-bench photograph (5 cols, no visible caption per the asset register rule), followed by the full-width terraced-street band; tablet and mobile place the park-bench photograph full-width inside Step 2.
+- **Papercraft illustrations freed from boxes:** both `speaking-street.webp` and `viewing-notebook.webp` sit directly on the Quiet Linen/Slate showcase band in alternating horizontal rows with no inner blue-grey rectangles or repeated card shells.
+- **Verified WCAG AA contrast (calculated):** Light — hero title `12.75:1`, hero muted `9.06:1`, Search button `10.80:1`, body `14.66:1`, secondary `7.66:1`, muted on linen `5.43:1`. Dark — hero title `15.28:1`, hero muted `10.12:1`, Search button `10.12:1`, body `16.40:1`, secondary `9.20:1`, muted on slate `6.82:1`. Zero horizontal overflow across 390, 768 and 1440 px in both themes.
 
 ## Recommendation
 
