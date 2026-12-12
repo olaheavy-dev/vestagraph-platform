@@ -16,4 +16,18 @@ Use the checks that apply to the page. Spend time on findings that change user c
 
 For each material finding, write where it occurs, what the visitor experiences, what you recommend, and how you would verify the result. When revising a previous proposal, name the visible differences so the user knows what they are approving.
 
+## Distinctiveness pass
+
+Run this pass on the current page, the proposal and the implementation. Inspect the whole page and try its main action. Treat the following as signals to investigate. A visual choice earns its place when it serves the content, the audience or the established identity.
+
+| Signal | Review test |
+| --- | --- |
+| An interchangeable first screen | Cover the logo. Can you still tell what this product helps someone do? Use the actual task, a relevant illustration or a real sample to make the purpose visible. |
+| Hype, invented trust signals or generic labels | Look for claims that could sit on any website, unsourced numbers and testimonials, and buttons whose labels conceal their destination. Write in concrete terms using the project's approved wording and evidence. |
+| The same card repeated for different jobs | Check whether the content is a comparison, a sequence, a list, or a decision before picking a layout. A source list and a set of actions need different treatment. |
+| Decoration competing with the task | Inspect gradients, glows, pills, dividers, oversized icon tiles and motion. Keep them where they help people recognise the brand, scan information or understand a state change. Use a number where it conveys order or links a fact to an explanation. |
+| Polish concentrated above the fold | Read the lower copy and use the mobile menu, form and link destinations. Check what happens after an empty submission or an unfinished destination. A polished hero cannot resolve a broken task. |
+
+For Vestagraph, the illustrated postcode sample passes the first test because it shows the product's subject and output. The repeated source cards fail the layout test when they all go to the same destination. The numbered school notes earn their place because each links an explanation to a specific detail.
+
 **Source inspiration.** The distinctiveness and finish checks draw on *Unvibe*, and the staged visual review draws on *Flyer Carousel*, in *Two prompts I design with* by Koladele Olaitan (@publikphigor), 10 December 2026. The workflow and checks above are written for product review. Brand-specific preferences from the guide, promotional advice, export steps and optional services are outside this workflow.

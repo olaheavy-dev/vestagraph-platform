@@ -58,4 +58,6 @@ For this board, the solid swatches tested were cream text on brighter forest (8.
 3. Present the implemented landing with fresh captures and test evidence, then get acceptance.
 4. Review Check an area next. Continue through the founder's approved sequence one page at a time.
 
+The recommended approach is to review every section of the current page and check the destination of its main action. After approval, implement the current page if that scope can be tested independently. For the landing, that means preserving the postcode and sample hand-offs and explaining what is still in development. A complete launch journey still needs a working area result. The [dependency check](skills/product-design-review/SKILL.md#check-dependencies-before-implementing) and [distinctiveness pass](skills/product-design-review/references/review-checklist.md#distinctiveness-pass) capture these review decisions.
+
 The skill remains a project-branch draft. Adoption in the shared agent-workflows kit is a separate process change.
