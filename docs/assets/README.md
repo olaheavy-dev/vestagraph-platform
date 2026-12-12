@@ -129,3 +129,9 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 | `after-desktop.webp` | Revised landing page at 1440 px |
 | `after-desktop-dark.webp` | Revised desktop first screen in dark mode |
 | `after-mobile-empty-search.webp` | Proposed empty-search message at 390 px |
+| `hero-mobile.webp` | Complete proposed search and sample section at 390 px |
+| `hero-tablet.webp` | Complete proposed search and sample section at 768 px |
+| `hero-desktop.webp` | Complete proposed search and sample section at 1440 px |
+| `evidence-mobile.webp` | Proposed evidence example at 390 px |
+| `evidence-tablet.webp` | Proposed evidence example at 768 px |
+| `evidence-desktop.webp` | Proposed evidence example at 1440 px |

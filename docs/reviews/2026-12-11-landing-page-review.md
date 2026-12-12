@@ -31,7 +31,17 @@ The updated mock-ups show these art and icon cuts for approval. The approved boa
 
 ## Before and after
 
-These are full-page views. Open the mobile, tablet or desktop pair at full size to inspect the lower sections as well as the first screen. The before images are local Chromium captures with the development indicator hidden. The after images show a design proposal and draft wording.
+The before images are local Chromium captures with the development indicator hidden. The after images show a design proposal and draft wording.
+
+**Preview correction, 12 December 2026.** The full captures are tall and can become hard to read when a viewer fits the entire image to the window. The shorter previews below show complete sections, including all four rows of the mobile sample. The revised images also give the hero headline more space between letters and words.
+
+| View | Search and complete sample | How to read a result |
+| --- | --- | --- |
+| Mobile · 390 px | [Search and sample](../assets/reviews/2026-12-11-landing/hero-mobile.webp) | [Evidence example](../assets/reviews/2026-12-11-landing/evidence-mobile.webp) |
+| Tablet · 768 px | [Search and sample](../assets/reviews/2026-12-11-landing/hero-tablet.webp) | [Evidence example](../assets/reviews/2026-12-11-landing/evidence-tablet.webp) |
+| Desktop · 1440 px | [Search and sample](../assets/reviews/2026-12-11-landing/hero-desktop.webp) | [Evidence example](../assets/reviews/2026-12-11-landing/evidence-desktop.webp) |
+
+The full-page archive shows the remaining sections.
 
 | View | Before | Proposed |
 | --- | --- | --- |
