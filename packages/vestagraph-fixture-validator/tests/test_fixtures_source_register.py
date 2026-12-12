@@ -58,6 +58,9 @@ CLEARED_BY_0061 = {
     "ea-flood-zones",
     "defra-noise-round-4",
 }
+# Cleared by the founder on 11 Dec 2026 under register line DA-45 (decision 0070's licence
+# register): police.uk's changelog, under OGL v3, on the strength of the About page's licence line.
+CLEARED_BY_DA45 = {"police-uk-changelog"}
 # Cleared on condition (0070) once the agent recorded licenceEvidence from the publisher's page.
 CLEARED_ON_CONDITION_MET = {"indices-of-deprivation-2025"}
 CONDITIONAL_0070 = {
@@ -113,6 +116,8 @@ EXPECTED_CADENCE = {
     # "Monthly updates" (police.uk), monthly CSV (Ofsted), monthly files (Price Paid), monthly
     # (ONS private rents, UK HPI, Bank of England).
     "police-uk-crime": "monthly",
+    # The changelog is read each month with the archive (DA-43).
+    "police-uk-changelog": "monthly",
     "ofsted-inspections": "monthly",
     "hmlr-price-paid": "monthly",
     "ons-private-rents": "monthly",
@@ -288,6 +293,37 @@ def test_source_register_row_change_limit_above_one_rejected() -> None:
     assert _problems(_with_record(_cleared_id(), too_big))
 
 
+def test_source_register_row_change_limit_null_accepted() -> None:
+    """DA-46: null means no row-change check for that source (the changelog's)."""
+
+    def none(record: Json) -> None:
+        record["rowChangeLimit"] = None
+
+    assert _problems(_with_record("police-uk-changelog", none)) == []
+
+
+def test_source_register_only_the_changelog_has_no_row_change_limit() -> None:
+    """The schema enforces it too (an `if` on the id): DA-46, founder, 11 Dec 2026, "No row-change
+    check for it (Recommended)", for the changelog's tiny list only."""
+    without = {i for i, r in _records().items() if r["rowChangeLimit"] is None}
+    assert without == {"police-uk-changelog"}
+
+    def none(record: Json) -> None:
+        record["rowChangeLimit"] = None
+
+    assert _problems(_with_record(_cleared_id(), none)), "null is refused for any other record"
+
+
+def test_source_register_status_decision_is_a_record_number_or_its_own_register_line() -> None:
+    for source_id, record in _records().items():
+        decision = record["statusDecision"]
+        if decision is None:
+            continue
+        assert re.fullmatch(r"[0-9]{4}", decision["decision"]) or (
+            decision["decision"] == decision["register"]
+        ), source_id
+
+
 def test_source_register_licence_evidence_missing_quote_rejected() -> None:
     def partial(record: Json) -> None:
         record["licenceEvidence"] = {
@@ -351,6 +387,7 @@ def test_source_register_sources_expected_set_matches() -> None:
         CLEARED_BY_0070
         | CLEARED_WITH_OSM
         | CLEARED_BY_0061
+        | CLEARED_BY_DA45
         | CLEARED_ON_CONDITION_MET
         | CONDITIONAL_0070
         | STILL_TO_DECIDE
@@ -363,7 +400,11 @@ def test_source_register_status_follows_decisions_0061_and_0070() -> None:
     records = _records()
     cleared = {i for i, r in records.items() if r["status"] == "cleared"}
     assert cleared == (
-        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061 | CLEARED_ON_CONDITION_MET
+        CLEARED_BY_0070
+        | CLEARED_WITH_OSM
+        | CLEARED_BY_0061
+        | CLEARED_BY_DA45
+        | CLEARED_ON_CONDITION_MET
     )
     assert not [i for i, r in records.items() if r["status"] == "blocked"]
 
@@ -372,10 +413,26 @@ def test_source_register_cleared_records_cite_their_decision() -> None:
     records = _records()
     for source_id in CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_ON_CONDITION_MET:
         assert records[source_id]["statusDecision"]["decision"] == "0070", source_id
+    for source_id in CLEARED_BY_DA45:  # decided in a prompt window; no decision record
+        assert records[source_id]["statusDecision"]["decision"] == "DA-45", source_id
     for source_id in CLEARED_BY_0061:
         assert records[source_id]["statusDecision"]["decision"] == "0061", source_id
+    for source_id in CLEARED_BY_DA45:
+        decision = records[source_id]["statusDecision"]
+        assert decision["register"] == "DA-45", source_id
+        assert (
+            records[source_id]["licenceEvidence"]["publisherUrl"] == "https://data.police.uk/about/"
+        )
+        assert (
+            "Open Government Licence v3.0"
+            in records[source_id]["licenceEvidence"]["quotedLicenceLine"]
+        )
     for source_id in (
-        CLEARED_BY_0070 | CLEARED_WITH_OSM | CLEARED_BY_0061 | CLEARED_ON_CONDITION_MET
+        CLEARED_BY_0070
+        | CLEARED_WITH_OSM
+        | CLEARED_BY_0061
+        | CLEARED_BY_DA45
+        | CLEARED_ON_CONDITION_MET
     ):
         assert records[source_id]["statusDecision"]["founderWords"].strip(), source_id
 

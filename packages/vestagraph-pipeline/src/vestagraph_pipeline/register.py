@@ -38,7 +38,7 @@ class SourceRecord:
     allowed_age: str
     big_source: bool
     empty_is_valid: bool
-    row_change_limit: float
+    row_change_limit: float | None  # None: no row-change check for this source (DA-46)
     fields: tuple[FieldSpec, ...] | None
     condition_unmet: bool = False
 
@@ -69,7 +69,7 @@ def _record(raw: dict[str, Any]) -> SourceRecord:
         allowed_age=raw["allowedAge"],
         big_source=raw["bigSource"],
         empty_is_valid=raw["emptyIsValid"],
-        row_change_limit=float(raw["rowChangeLimit"]),
+        row_change_limit=None if raw["rowChangeLimit"] is None else float(raw["rowChangeLimit"]),
         fields=tuple(_field(f) for f in schema["fields"]) if schema is not None else None,
         condition_unmet=bool(decision.get("condition")) and raw["licenceEvidence"] is None,
     )
