@@ -491,6 +491,10 @@ describe("AreaCheck: the real-data answer states (batch 3, F1)", () => {
             expect(follows(title, form)).toBe(true);
             expect(follows(form, button)).toBe(true);
             expect(button.className).toMatch(/btn-primary/);
+            // The button is straight under the form, as the board draws it; the shared "Remember postcodes" panel comes after it.
+            const remember = screen.getByText("Remember postcodes on this device");
+            expect(follows(button, remember)).toBe(true);
+            expect(button.previousElementSibling).toBe(form);
         },
     );
 });

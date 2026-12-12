@@ -10,4 +10,10 @@ describe("StateNotice", () => {
         expect(region.getAttribute("aria-labelledby")).toBe(heading.id);
         expect(container.querySelectorAll("[aria-label]")).toHaveLength(0);
     });
+
+    it("lets the global focus ring show on the heading that takes focus (WCAG 2.4.7), in light as in dark", () => {
+        render(<StateNotice title="Couldn't load this" />);
+        // `outline-none` would hide the ring the project's :focus-visible rule draws (globals.css).
+        expect(screen.getByRole("heading").className).not.toMatch(/outline-none/);
+    });
 });

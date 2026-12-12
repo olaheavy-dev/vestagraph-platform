@@ -209,6 +209,7 @@ export function AreaCheck({
                             online,
                             retry,
                             form: formWithPanel,
+                            formOnly: form,
                             panel,
                             fragment,
                             renderFactAction: factAction,
@@ -227,12 +228,14 @@ function renderState(
         online: boolean;
         retry: () => void;
         form: React.ReactNode;
+        /** The form alone, for the cards that put their own button under it before the Remember panel. */
+        formOnly: React.ReactNode;
         panel: React.ReactNode;
         fragment: Fragment;
         renderFactAction?: FactActionRenderer;
     },
 ) {
-    const { registry, online, retry, form, panel, fragment, renderFactAction } = parts;
+    const { registry, online, retry, form, formOnly, panel, fragment, renderFactAction } = parts;
     switch (state.kind) {
         case "idle":
         case "invalid":
@@ -273,8 +276,9 @@ function renderState(
                             </>
                         }
                     />
-                    {form}
+                    {formOnly}
                     <CheckAnother primary />
+                    {panel}
                 </>
             );
         case "retired":
@@ -290,8 +294,9 @@ function renderState(
                         }
                         reassurance="The postcode list we use says it stopped being used then, so nothing about it has been looked up. A home that had it may now have a different postcode."
                     />
-                    {form}
+                    {formOnly}
                     <CheckAnother primary />
+                    {panel}
                 </>
             );
         case "noLocation":
@@ -308,8 +313,9 @@ function renderState(
                         }
                         reassurance="We don't show distances or nearby places rather than measure them from the wrong spot."
                     />
-                    {form}
+                    {formOnly}
                     <CheckAnother primary />
+                    {panel}
                 </>
             );
         case "lookupUnavailable":
@@ -327,7 +333,7 @@ function renderState(
         case "notCovered":
             return (
                 <>
-                    {form}
+                    {formOnly}
                     <StateNotice
                         title="Not yet covered"
                         cause={
@@ -342,6 +348,7 @@ function renderState(
                         // the design's copy-review list), so the one action is the way back to the field.
                         action={<CheckAnother />}
                     />
+                    {panel}
                 </>
             );
         case "closed":

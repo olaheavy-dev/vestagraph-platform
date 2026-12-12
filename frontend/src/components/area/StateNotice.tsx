@@ -28,7 +28,7 @@ export function StateNotice({
                 id={headingId}
                 tabIndex={-1}
                 data-state-heading={focusTarget ? "" : undefined}
-                className="type-subsection outline-none"
+                className="type-subsection"
             >
                 {title}
             </h2>

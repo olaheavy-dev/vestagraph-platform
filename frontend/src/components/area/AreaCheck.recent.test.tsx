@@ -132,14 +132,16 @@ describe("AreaCheck with Recent postcodes", () => {
         expect(form?.nextElementSibling).toBe(panel);
     });
 
-    it("puts the panel straight under the form after a not found answer too", async () => {
+    it("puts the panel under the card's own button, which is straight under the form, after a not found answer (board order)", async () => {
         checkPostcode.mockResolvedValue(outcome({ state: "notFound" }));
         window.location.hash = "#postcode=NB9%209ZZ";
         render(<AreaCheck registry={registry} samples={samples} />);
         await screen.findAllByText("We don't know this postcode yet");
         const form = screen.getByLabelText("Postcode").closest("form");
         const panel = screen.getByRole("region", { name: "Remember postcodes on this device" });
-        expect(form?.nextElementSibling).toBe(panel);
+        const button = screen.getByRole("button", { name: "Check another postcode" });
+        expect(form?.nextElementSibling).toBe(button);
+        expect(button.nextElementSibling).toBe(panel);
     });
 
     it("opens a listed postcode on the same page when the address fragment changes (RECENT-06)", async () => {
