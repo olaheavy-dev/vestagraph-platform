@@ -692,10 +692,7 @@
           },
           {
             "name": "area_code",
-            "type": "string",
-            "constraints": {
-              "required": true
-            }
+            "type": "string"
           },
           {
             "name": "area_name",
@@ -1227,6 +1224,14 @@
           {
             "name": "overall",
             "type": "number"
+          },
+          {
+            "name": "time_period",
+            "type": "string"
+          },
+          {
+            "name": "version_date",
+            "type": "string"
           }
         ]
       },
