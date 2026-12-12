@@ -1373,6 +1373,60 @@
       "rowChangeLimit": 0.2,
       "tableSchema": null,
       "notes": "Not asked in decision 0070. TO CONFIRM: the Open Parliament Licence's own page returned an error and could not be read, so its terms are not confirmed; no attribution wording is recorded. Version 2.3 (13 Feb 2026). Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40)."
+    },
+    {
+      "id": "police-uk-changelog",
+      "name": "police.uk changelog (forces named for the latest month)",
+      "publisher": "Police data (data.police.uk)",
+      "sourceUrl": "https://data.police.uk/changelog/",
+      "licence": {
+        "name": "Open Government Licence v3.0",
+        "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      },
+      "licenceReadOn": "2026-12-11",
+      "attribution": null,
+      "restrictions": "Read only to learn which forces police.uk names for crime in its newest month (DA-41, DA-43); no text of the page is stored, only the force ids. Never shown as safe or unsafe (rule 4).",
+      "personalData": "None. The page names police forces, never people.",
+      "status": "cleared",
+      "statusDecision": {
+        "decision": "DA-45",
+        "register": "DA-45",
+        "date": "2026-12-11",
+        "founderWords": "Prompt window \"Clear it under OGL v3 (Recommended)\", over keeping it open and asking police.uk and over not using the changelog. The option's reason: the changelog is police.uk's own notes about the crime data it publishes under OGL v3, and that we use only force names from it and show none of its words."
+      },
+      "licenceEvidence": {
+        "publisherUrl": "https://data.police.uk/about/",
+        "dateRead": "2026-12-11",
+        "quotedLicenceLine": "licence: Open Government Licence v3.0"
+      },
+      "recordTopics": [],
+      "featureSwitch": "source:police-uk-changelog",
+      "cadence": "monthly",
+      "allowedAge": "P45D",
+      "bigSource": false,
+      "emptyIsValid": true,
+      "rowChangeLimit": null,
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "month",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[0-9]{4}-(0[1-9]|1[0-2])"
+            }
+          },
+          {
+            "name": "force",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "[a-z0-9-]+"
+            }
+          }
+        ]
+      },
+      "notes": "No attribution wording is given on the publisher's pages, as for police-uk-crime. Has its own record, not a second URL under police-uk-crime (R6b, 11 Dec 2026). The changelog page (read 11 Dec 2026) carries no licence line: the 'licence: Open Government Licence v3.0' lines are on https://data.police.uk/about/, one under each dataset it describes (crime, stop and search), and the page of the crime record says nothing about the changelog; so the licence is not stated on the changelog page itself; the founder cleared it under OGL v3 on 11 Dec 2026 (DA-45), as the publisher's own notes about data it publishes under that licence. The list also changes on its own timetable (a force announces a refresh after the archive is published), so it has its own edition and freshness. emptyIsValid true: a month that names no force gives no rows, and the edition's publisher date still says which month; rowChangeLimit null (DA-46, founder, 11 Dec 2026, \"No row-change check for it (Recommended)\"): the list is two to six forces, so a doubling would fail every later month; the adapter's own checks fail closed instead. Cadence monthly and allowed age P45D follow the crime archive (DA-40). Adapter read on 11 Dec 2026: see sources/police_uk_changelog.py. DA-44: the British Transport Police is never counted, so its `btp` row has no effect on counts."
     }
   ]
 }

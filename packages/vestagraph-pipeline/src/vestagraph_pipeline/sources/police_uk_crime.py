@@ -23,7 +23,8 @@ content is stored here):
 How "this force supplied this month" is read: **from the archive's own member names.** A force
 that did not supply the month has no `-street.csv` file in that month's folder (the October 2026
 folder has 41 street files and none for Greater Manchester, Nottinghamshire, South Wales or the
-British Transport Police). The changelog's prose is not parsed. So every row carries its `force`,
+British Transport Police). The changelog is read separately, by `police_uk_changelog.py`
+(DA-43), for the forces it names; this adapter never reads it. So every row carries its `force`,
 and the forces of an edition are `SELECT DISTINCT force` over the edition. A street file with no
 crime in it would hide its force from that query, so it is refused (`TidyError`) rather than
 accepted: the smallest street file in 36 months was 27 KB, so an empty one means a broken file.

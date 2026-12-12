@@ -15,6 +15,7 @@ postcode directory is in the big set: its adapter finds the newest edition from 
 Geography Portal's listing, so this also notices a change to that listing (#537).
 """
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -28,6 +29,7 @@ from vestagraph_pipeline.sources import (
     ons_affordability,
     ons_postcode_directory,
     ons_private_rents,
+    police_uk_changelog,
     police_uk_crime,
 )
 
@@ -75,6 +77,23 @@ def test_contract_small_source_tidies(source: str, tmp_path: Path) -> None:
 
     assert columns > 0
     assert rows > 0
+
+
+def test_contract_small_police_changelog_tidies(tmp_path: Path) -> None:
+    """The changelog page (177 KB on 11 Dec 2026, DA-43). A layout change, an unknown force name
+    or an entry the parser does not recognise raises `TidyError` here, so it is flagged before
+    crime reads "Not known right now" in production. Unlike the files above, a quiet month names
+    no force, so no rows is a valid answer: only the shape is asserted."""
+    columns, _ = _fetch_and_tidy(police_uk_changelog.ADAPTER, tmp_path)
+
+    assert columns == len(police_uk_changelog.COLUMNS)
+
+    # A page that stops updating, or a newest heading that is misread, would turn crime dark
+    # through the month mismatch: the newest month must be within about 3 months of today.
+    raw = tmp_path / "raw"
+    published = police_uk_changelog.ADAPTER.tidy(raw).publisher_date
+    assert published is not None
+    assert (datetime.now(UTC).date() - published).days < 120
 
 
 @pytest.mark.parametrize("source", sorted(BIG))
