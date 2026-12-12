@@ -37,7 +37,7 @@ def _rows() -> list[TopicRows]:
             "council-tax",
             "mhclg-council-tax",
             "covered",
-            (("Northbridge", "1440.00", None, None, None, None, None, None, None),),
+            (("Northbridge", "2026-27", "1440.00", None, None, None, None, None, None, None),),
         ),
         TopicRows(
             "deprivation-rank",
