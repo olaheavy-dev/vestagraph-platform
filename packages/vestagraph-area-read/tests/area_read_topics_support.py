@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import itertools
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -33,7 +32,7 @@ from vestagraph_area_read.topics import (
     read_topic,
 )
 from vestagraph_pipeline.raw_store import LocalRawStore
-from vestagraph_pipeline.register import FieldSpec, load_register
+from vestagraph_pipeline.register import load_register
 from vestagraph_pipeline.run import TidyResult, run_source
 from vestagraph_pipeline.sources import (
     dft_connectivity,
@@ -64,6 +63,16 @@ INDEXES: dict[str, tuple[str, ...]] = {
     "ons-affordability": ons_affordability.INDEX_COLUMNS,
     "ons-private-rents": ons_private_rents.INDEX_COLUMNS,
     "police-uk-crime": police_uk_crime.INDEX_COLUMNS,
+}
+# Each adapter's declared column types, for the schema columns a test does not fill.
+DECLARED_TYPES: dict[str, Mapping[str, str]] = {
+    "dft-connectivity": dft_connectivity.COLUMN_TYPES,
+    "ea-flood-risk-postcode": ea_flood_risk_postcode.COLUMN_TYPES,
+    "indices-of-deprivation-2025": iod_2025.COLUMN_TYPES,
+    "mhclg-council-tax": mhclg_council_tax.COLUMN_TYPES,
+    "ons-affordability": ons_affordability.COLUMN_TYPES,
+    "ons-private-rents": ons_private_rents.COLUMN_TYPES,
+    "police-uk-crime": police_uk_crime.COLUMN_TYPES,
 }
 NB1_POINT = GridPoint(400_000, 300_000)
 
@@ -110,10 +119,14 @@ def load_source(
 ) -> Edition:
     """Load `rows` as the source's live edition and return it as the read path sees it."""
     record = load_register(REGISTER_FILE)[source_id]
-    if record.fields is None:
-        # The register has no Table Schema for this source yet, so the pipeline would refuse it;
-        # the test gives the first column as the only checked field.
-        record = replace(record, fields=(FieldSpec(columns[0], "string", required=True),))
+    assert record.fields is not None, f"{source_id} has no Table Schema in the register"
+    # The checks need every schema column, so those the test does not give load as NULLs of the
+    # adapter's declared type.
+    extra = [f.name for f in record.fields if f.name not in columns]
+    declared = DECLARED_TYPES[source_id]
+    column_types = {**{n: declared[n] for n in extra if n in declared}, **column_types}
+    columns = (*columns, *extra)
+    rows = [(*row, *(None,) * len(extra)) for row in rows]
     adapter = RowsAdapter(columns, rows, column_types, publisher_date, INDEXES[source_id])
     outcome = run_source(conn, LocalRawStore(tmp_path / "raw" / source_id), record, adapter, NOW)
     if outcome != "live":

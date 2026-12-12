@@ -560,3 +560,24 @@ def test_validate_fixtures_covers_the_source_register(tmp_path: Path) -> None:
 
 def test_validate_fixtures_real_register_passes() -> None:
     assert validate_fixtures(fixtures_directory()) == []
+
+
+BATCH_2_TABLE_SCHEMA_SOURCES = {
+    "dft-connectivity",
+    "indices-of-deprivation-2025",
+    "mhclg-council-tax",
+    "ons-affordability",
+    "ons-private-rents",
+}
+
+
+def test_register_batch_2_sources_have_table_schemas() -> None:
+    records = _records()
+    for source_id in BATCH_2_TABLE_SCHEMA_SOURCES:
+        schema = records[source_id]["tableSchema"]
+        assert schema is not None, source_id
+        names = [field["name"] for field in schema["fields"]]
+        assert len(names) == len(set(names)), source_id
+        # R10a: no range, list or pattern is invented; only `required` is set, on key columns.
+        for field in schema["fields"]:
+            assert set(field.get("constraints", {})) <= {"required"}, (source_id, field["name"])

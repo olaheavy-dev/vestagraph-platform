@@ -528,7 +528,61 @@
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "ecode",
+            "type": "string"
+          },
+          {
+            "name": "ons_code",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "authority",
+            "type": "string"
+          },
+          {
+            "name": "band_a",
+            "type": "number"
+          },
+          {
+            "name": "band_b",
+            "type": "number"
+          },
+          {
+            "name": "band_c",
+            "type": "number"
+          },
+          {
+            "name": "band_d",
+            "type": "number"
+          },
+          {
+            "name": "band_e",
+            "type": "number"
+          },
+          {
+            "name": "band_f",
+            "type": "number"
+          },
+          {
+            "name": "band_g",
+            "type": "number"
+          },
+          {
+            "name": "band_h",
+            "type": "number"
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ]
+      },
       "notes": "The research quotes 'All content is available under the Open Government Licence v3.0, except where otherwise stated'; the workbook cover adds 'Crown copyright © 2026'. No attribution wording is recorded. Table 9 (bands A to H, 296 council rows). Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
@@ -561,7 +615,40 @@
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "country_region_code",
+            "type": "string"
+          },
+          {
+            "name": "country_region_name",
+            "type": "string"
+          },
+          {
+            "name": "local_authority_code",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "local_authority_name",
+            "type": "string"
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "ratio",
+            "type": "number"
+          }
+        ]
+      },
       "notes": "Workbook wording quoted in docs/reviews/2026-11-16-city-explorer-sources.md. Council ratio in Table 5c; released 26 March 2026, next March 2027. Cadence yearly as the research records the publisher's rate; allowed age P400D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
@@ -594,7 +681,173 @@
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "time_period",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "area_code",
+            "type": "string"
+          },
+          {
+            "name": "area_name",
+            "type": "string"
+          },
+          {
+            "name": "region_or_country_name",
+            "type": "string"
+          },
+          {
+            "name": "index",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change",
+            "type": "number"
+          },
+          {
+            "name": "annual_change",
+            "type": "number"
+          },
+          {
+            "name": "rental_price",
+            "type": "number"
+          },
+          {
+            "name": "index_one_bed",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_one_bed",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_one_bed",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_one_bed",
+            "type": "number"
+          },
+          {
+            "name": "index_two_bed",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_two_bed",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_two_bed",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_two_bed",
+            "type": "number"
+          },
+          {
+            "name": "index_three_bed",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_three_bed",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_three_bed",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_three_bed",
+            "type": "number"
+          },
+          {
+            "name": "index_four_or_more_bed",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_four_or_more_bed",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_four_or_more_bed",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_four_or_more_bed",
+            "type": "number"
+          },
+          {
+            "name": "index_detached",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_detached",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_detached",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_detached",
+            "type": "number"
+          },
+          {
+            "name": "index_semidetached",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_semidetached",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_semidetached",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_semidetached",
+            "type": "number"
+          },
+          {
+            "name": "index_terraced",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_terraced",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_terraced",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_terraced",
+            "type": "number"
+          },
+          {
+            "name": "index_flat_maisonette",
+            "type": "number"
+          },
+          {
+            "name": "monthly_change_flat_maisonette",
+            "type": "number"
+          },
+          {
+            "name": "annual_change_flat_maisonette",
+            "type": "number"
+          },
+          {
+            "name": "rental_price_flat_maisonette",
+            "type": "number"
+          }
+        ]
+      },
       "notes": "No attribution wording is recorded. The 21 Oct 2026 workbook cover still says 'in development' while the bulletin says official statistics from 20 May 2026: recheck at build (data-gaps research). Rechecked 11 Dec 2026: the cover still says \"official statistics in development\" on the 18 Nov 2026 edition. Cadence monthly as the research records the publisher's rate; allowed age P45D follows it (founder's decision of 8 Dec 2026, DA-40)."
     },
     {
@@ -823,7 +1076,165 @@
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "lsoa21_code",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "employment_walking",
+            "type": "number"
+          },
+          {
+            "name": "education_walking",
+            "type": "number"
+          },
+          {
+            "name": "healthcare_walking",
+            "type": "number"
+          },
+          {
+            "name": "leisure_and_community_walking",
+            "type": "number"
+          },
+          {
+            "name": "shopping_walking",
+            "type": "number"
+          },
+          {
+            "name": "residential_walking",
+            "type": "number"
+          },
+          {
+            "name": "overall_walking",
+            "type": "number"
+          },
+          {
+            "name": "employment_cycling",
+            "type": "number"
+          },
+          {
+            "name": "education_cycling",
+            "type": "number"
+          },
+          {
+            "name": "healthcare_cycling",
+            "type": "number"
+          },
+          {
+            "name": "leisure_and_community_cycling",
+            "type": "number"
+          },
+          {
+            "name": "shopping_cycling",
+            "type": "number"
+          },
+          {
+            "name": "residential_cycling",
+            "type": "number"
+          },
+          {
+            "name": "overall_cycling",
+            "type": "number"
+          },
+          {
+            "name": "business_public_transport",
+            "type": "number"
+          },
+          {
+            "name": "education_public_transport",
+            "type": "number"
+          },
+          {
+            "name": "healthcare_public_transport",
+            "type": "number"
+          },
+          {
+            "name": "leisure_and_community_public_transport",
+            "type": "number"
+          },
+          {
+            "name": "shopping_public_transport",
+            "type": "number"
+          },
+          {
+            "name": "residential_public_transport",
+            "type": "number"
+          },
+          {
+            "name": "overall_public_transport",
+            "type": "number"
+          },
+          {
+            "name": "employment_driving",
+            "type": "number"
+          },
+          {
+            "name": "education_driving",
+            "type": "number"
+          },
+          {
+            "name": "healthcare_driving",
+            "type": "number"
+          },
+          {
+            "name": "leisure_and_community_driving",
+            "type": "number"
+          },
+          {
+            "name": "shopping_driving",
+            "type": "number"
+          },
+          {
+            "name": "residential_driving",
+            "type": "number"
+          },
+          {
+            "name": "overall_driving",
+            "type": "number"
+          },
+          {
+            "name": "employment_overall",
+            "type": "number"
+          },
+          {
+            "name": "education_overall",
+            "type": "number"
+          },
+          {
+            "name": "healthcare_overall",
+            "type": "number"
+          },
+          {
+            "name": "leisure_and_community_overall",
+            "type": "number"
+          },
+          {
+            "name": "shopping_overall",
+            "type": "number"
+          },
+          {
+            "name": "residential_overall",
+            "type": "number"
+          },
+          {
+            "name": "overall",
+            "type": "number"
+          },
+          {
+            "name": "time_period",
+            "type": "string"
+          },
+          {
+            "name": "version_date",
+            "type": "string"
+          }
+        ]
+      },
       "notes": "The file's 'license: TBA' names no other licence. Publication scheme: https://www.gov.uk/government/organisations/department-for-transport/about/publication-scheme#crown-copyright. Published 29 Sep 2025 (ODS). No attribution wording is recorded. Adapter notes (11 Dec 2026): the Metadata sheet says \"Annual (tentative)\" with next update \"TBD\" (read 11 Dec 2026), so cadence stays unknown. The 2022 sheet that holds council names only (a local authority district sheet) is not used. Measured memory: reading the LSOA sheet peaks at about 598 MB and the full tidy at about 634 MB (11 Dec 2026). Cadence stays unknown: the file's Metadata gives \"Annual (tentative)\" with the next update \"TBD\" (read 11 Dec 2026), not a firm schedule; the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
     },
     {
@@ -923,7 +1334,237 @@
       "bigSource": false,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "lsoa_code",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "lsoa_name",
+            "type": "string"
+          },
+          {
+            "name": "council_code",
+            "type": "string"
+          },
+          {
+            "name": "council_name",
+            "type": "string"
+          },
+          {
+            "name": "imd_score",
+            "type": "number"
+          },
+          {
+            "name": "imd_rank",
+            "type": "integer"
+          },
+          {
+            "name": "imd_decile",
+            "type": "integer"
+          },
+          {
+            "name": "income_score",
+            "type": "number"
+          },
+          {
+            "name": "income_rank",
+            "type": "integer"
+          },
+          {
+            "name": "income_decile",
+            "type": "integer"
+          },
+          {
+            "name": "employment_score",
+            "type": "number"
+          },
+          {
+            "name": "employment_rank",
+            "type": "integer"
+          },
+          {
+            "name": "employment_decile",
+            "type": "integer"
+          },
+          {
+            "name": "education_score",
+            "type": "number"
+          },
+          {
+            "name": "education_rank",
+            "type": "integer"
+          },
+          {
+            "name": "education_decile",
+            "type": "integer"
+          },
+          {
+            "name": "health_score",
+            "type": "number"
+          },
+          {
+            "name": "health_rank",
+            "type": "integer"
+          },
+          {
+            "name": "health_decile",
+            "type": "integer"
+          },
+          {
+            "name": "crime_score",
+            "type": "number"
+          },
+          {
+            "name": "crime_rank",
+            "type": "integer"
+          },
+          {
+            "name": "crime_decile",
+            "type": "integer"
+          },
+          {
+            "name": "barriers_score",
+            "type": "number"
+          },
+          {
+            "name": "barriers_rank",
+            "type": "integer"
+          },
+          {
+            "name": "barriers_decile",
+            "type": "integer"
+          },
+          {
+            "name": "living_environment_score",
+            "type": "number"
+          },
+          {
+            "name": "living_environment_rank",
+            "type": "integer"
+          },
+          {
+            "name": "living_environment_decile",
+            "type": "integer"
+          },
+          {
+            "name": "idaci_score",
+            "type": "number"
+          },
+          {
+            "name": "idaci_rank",
+            "type": "integer"
+          },
+          {
+            "name": "idaci_decile",
+            "type": "integer"
+          },
+          {
+            "name": "idaopi_score",
+            "type": "number"
+          },
+          {
+            "name": "idaopi_rank",
+            "type": "integer"
+          },
+          {
+            "name": "idaopi_decile",
+            "type": "integer"
+          },
+          {
+            "name": "children_young_people_score",
+            "type": "number"
+          },
+          {
+            "name": "children_young_people_rank",
+            "type": "integer"
+          },
+          {
+            "name": "children_young_people_decile",
+            "type": "integer"
+          },
+          {
+            "name": "adult_skills_score",
+            "type": "number"
+          },
+          {
+            "name": "adult_skills_rank",
+            "type": "integer"
+          },
+          {
+            "name": "adult_skills_decile",
+            "type": "integer"
+          },
+          {
+            "name": "geographical_barriers_score",
+            "type": "number"
+          },
+          {
+            "name": "geographical_barriers_rank",
+            "type": "integer"
+          },
+          {
+            "name": "geographical_barriers_decile",
+            "type": "integer"
+          },
+          {
+            "name": "wider_barriers_score",
+            "type": "number"
+          },
+          {
+            "name": "wider_barriers_rank",
+            "type": "integer"
+          },
+          {
+            "name": "wider_barriers_decile",
+            "type": "integer"
+          },
+          {
+            "name": "indoors_score",
+            "type": "number"
+          },
+          {
+            "name": "indoors_rank",
+            "type": "integer"
+          },
+          {
+            "name": "indoors_decile",
+            "type": "integer"
+          },
+          {
+            "name": "outdoors_score",
+            "type": "number"
+          },
+          {
+            "name": "outdoors_rank",
+            "type": "integer"
+          },
+          {
+            "name": "outdoors_decile",
+            "type": "integer"
+          },
+          {
+            "name": "total_population_mid_2022",
+            "type": "integer"
+          },
+          {
+            "name": "dependent_children_0_15_mid_2022",
+            "type": "integer"
+          },
+          {
+            "name": "older_population_60_plus_mid_2022",
+            "type": "integer"
+          },
+          {
+            "name": "working_age_population_18_66_mid_2022",
+            "type": "integer"
+          }
+        ]
+      },
       "notes": "Recorded at decision 0070: 'OGL on the GOV.UK release, licence to confirm'; the licence was then found stated on the statistical release page (see licenceEvidence, read 11 Dec 2026). Released 30 Oct 2025. Statistical release: https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025/english-indices-of-deprivation-2025-statistical-release. Cadence stays unknown: the research records no update rate and the update rate is not confirmed (the B2-8 adapter, 11 Dec 2026, did not check the release page for it); the allowed age is a conservative P400D until the founder sets a cadence (DA-40)."
     },
     {

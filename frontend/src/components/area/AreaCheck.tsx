@@ -23,15 +23,24 @@ import { useOnline } from "./useOnline";
 import { useOpenTopic } from "./useOpenTopic";
 import { usePanelLayout } from "./usePanelLayout";
 
-const NATION_NAMES: { [nation in NotCovered["nation"]]: string } = {
+const NATION_NAMES: { [nation in Exclude<NotCovered["nation"], "crown-dependency">]: string } = {
     wales: "Wales",
     scotland: "Scotland",
     "northern-ireland": "Northern Ireland",
-    // The API's answer says only "a Crown dependency" (R1: one `crown-dependency` value for both), so the card names both places it
-    // could be rather than guess one. Interim (FE-109): a later backend task adds the place to the answer; AREA-55 (one place per card)
-    // is switched on then, and this line is replaced.
-    "crown-dependency": "the Channel Islands or the Isle of Man",
 };
+
+// A Crown dependency is named from the answer's `place` (FE-109), never guessed.
+const PLACE_NAMES: { [place in NonNullable<NotCovered["place"]>]: string } = {
+    "channel-islands": "the Channel Islands",
+    "isle-of-man": "the Isle of Man",
+};
+
+function placeName(state: { nation: NotCovered["nation"]; place: NotCovered["place"] }): string {
+    if (state.nation !== "crown-dependency") return NATION_NAMES[state.nation];
+    // The answer check (check.ts) refuses a Crown dependency without a known place, so a missing one is a programming error.
+    if (!state.place) throw new Error("a Crown dependency answer without its place");
+    return PLACE_NAMES[state.place];
+}
 
 const CLOSED_LINE = "Checking a new postcode is not available yet.";
 
@@ -338,9 +347,8 @@ function renderState(
                         title="Not yet covered"
                         cause={
                             <>
-                                <Postcode>{state.postcode}</Postcode> is in{" "}
-                                {NATION_NAMES[state.nation]}. Vestagraph covers England only for
-                                now.
+                                <Postcode>{state.postcode}</Postcode> is in {placeName(state)}.
+                                Vestagraph covers England only for now.
                             </>
                         }
                         reassurance="We don't show results here rather than show the wrong rules or sources."
