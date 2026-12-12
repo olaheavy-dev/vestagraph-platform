@@ -179,7 +179,19 @@ function crime(facts: AreaRecord[]): string[] {
         years.size === 1
             ? `${months.map(monthName).join(" and ")} ${months[0]?.slice(0, 4)}`
             : months.map(monthYear).join(" and ");
-    return [`Counts within 1 mile for ${words}`];
+    return [`Counts within 1 mile for ${words}`, ...crimeNotes(facts)];
+}
+
+/** The crime records' own note (DA-42: the count may be lower than the real figure), once each, wherever the count shows. */
+export function crimeNotes(facts: AreaRecord[]): string[] {
+    return [
+        ...new Set(
+            facts
+                .filter((record) => record.topic === "crime")
+                .map((record) => text(record.note))
+                .filter((note): note is string => note !== undefined),
+        ),
+    ];
 }
 
 const article = (word: string): string => (/^[aeiou]/i.test(word) ? "an" : "a");
@@ -284,9 +296,17 @@ function connectivity(facts: AreaRecord[]): string[] {
     const record = facts.find((entry) => entry.topic === "transport-connectivity");
     if (!record) return [];
     const values = valuesOf(record);
-    return [
-        `Decile ${numberText(values.decile) ?? NOT_KNOWN} of 10 on the published connectivity measure (${text(values.edition) ?? NOT_KNOWN})`,
-    ];
+    const edition = text(values.edition) ?? NOT_KNOWN;
+    // The published score is quoted as published (the DfT metric publishes scores, not deciles); a record that holds a decile reads as one.
+    const score = text(values.score) ?? numberText(values.score);
+    if (score !== undefined)
+        return [
+            `${score} on a scale of 0 to 100 on the published connectivity measure (${edition})`,
+        ];
+    const decile = numberText(values.decile);
+    if (decile !== undefined)
+        return [`Decile ${decile} of 10 on the published connectivity measure (${edition})`];
+    return [`${NOT_KNOWN} on the published connectivity measure (${edition})`];
 }
 
 function greenSpace(facts: AreaRecord[]): string[] {
@@ -367,4 +387,33 @@ export function summarise(
             // A topic this build has no line for: the row says "No record in this source" or "Not known right now" (view.ts).
             return done([]);
     }
+}
+
+// An ONS neighbourhood (LSOA) code, such as E01999021: a join key, not a name a visitor can read.
+const NEIGHBOURHOOD_CODE = /^[EW]01\d{6}$/;
+
+/**
+ * The records with any neighbourhood that is named only by its code given the name another record of the answer holds for the same
+ * neighbourhood (deprivation names it), in the level and in the label's trailing code. A real connectivity record names the code because
+ * its file names no neighbourhood. With no name known the code stays: nothing is guessed.
+ */
+export function namedRecords(records: AreaRecord[]): AreaRecord[] {
+    const name = records
+        .map((record) => record.level)
+        .find(
+            (level) =>
+                level.kind === "neighbourhood" &&
+                level.areaName &&
+                !NEIGHBOURHOOD_CODE.test(level.areaName),
+        )?.areaName;
+    if (!name) return records;
+    return records.map((record) => {
+        const code = record.level.kind === "neighbourhood" ? record.level.areaName : undefined;
+        if (!code || !NEIGHBOURHOOD_CODE.test(code)) return record;
+        return {
+            ...record,
+            label: record.label.split(code).join(name),
+            level: { ...record.level, areaName: name },
+        };
+    });
 }

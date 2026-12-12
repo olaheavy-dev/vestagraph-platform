@@ -865,12 +865,12 @@ Then(
     },
 );
 Then(
-    /^Transport connectivity quotes the decile and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official position, and says it does not establish journey times or frequency \(in "How we got this", FE-34; the record's limit\)$/,
+    /^Transport connectivity quotes the score \("<score> on a scale of 0 to 100", as the source publishes it\) and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official figure, and says it does not establish journey times or frequency \(in "How we got this", FE-34; the record's limit\)$/,
     async ({ page }) => {
         await openTopic(page, "Transport connectivity");
         const connectivity = values("NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1");
         const fact = factOf(page, "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1");
-        await expect(fact).toContainText(`${text(connectivity.decile)} of 10`);
+        await expect(fact).toContainText(`${text(connectivity.score)} on a scale of 0 to 100`);
         await expect(fact).toContainText(untagged(connectivity.edition));
         await expect(fact).toContainText(
             `Neighbourhood: ${untagged(record("NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1").level.areaName)}`,
@@ -886,7 +886,16 @@ Then(
         for (const name of ["Air quality", "Transport connectivity"]) {
             await openTopic(page, name);
             const shown = (await detail(page).innerText()).toLowerCase();
-            expect(shown, name).not.toMatch(
+            // Connectivity quotes the source's own score and measure name ("Overall (public transport)"); those two are the source's words,
+            // not a score of ours, so they are taken out before the check. Anything else that reads as a score or a merge still fails.
+            const ours =
+                name === "Transport connectivity"
+                    ? shown
+                          .replace(/\d+(\.\d+)? on a scale of 0 to 100/g, "")
+                          .replace(/overall \(public transport\)/g, "")
+                          .replace(/^score$/m, "")
+                    : shown;
+            expect(ours, name).not.toMatch(
                 /\bscore\b|\bgrade\b|combined|overall|\brank(ed|ing)?\b/,
             );
         }
