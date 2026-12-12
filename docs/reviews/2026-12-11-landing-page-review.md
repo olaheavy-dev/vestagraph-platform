@@ -75,9 +75,9 @@ The terraced-street, park-bench and kitchen photos are existing illustrative ima
 
 ## Optional assistant illustration refinement
 
-**Proposed replacement drawing.** The previous refinement kept the existing illustration and added two sample cards. The founder pointed out that it was the same artwork with unnecessary extra size. The new proposal changes the drawing itself and fits the existing space. A question bubble points to a bus stop on a folded map, with a small source record below it. It reuses the bus pin from the landing map for continuity. The section's copy and layout keep their existing size.
+**Proposed replacement artwork.** The founder asked for a more creative direction after the line-drawing study. This version uses a miniature terraced street on a speech-bubble base. The street connects the scene to the rest of Vestagraph, the bubble represents conversation, and the paper slip represents a sourced fact. The artwork uses the original space without increasing the section height or changing the copy.
 
-The drawing shows how the assistant can retrieve a sourced fact about a place. It uses Vestagraph's own visual language and shows no third-party interface, sample response or judgement about a home.
+[Open the new artwork](../assets/reviews/2026-12-11-landing/assistant-example/speaking-street.webp). This original review concept was made with the built-in OpenAI image generation tool. It is a transparent asset for the two existing theme surfaces and stays outside the application while under review.
 
 | Width | Light | Dark |
 | --- | --- | --- |
@@ -85,7 +85,14 @@ The drawing shows how the assistant can retrieve a sourced fact about a place. I
 | Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-tablet-light.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-tablet-light.webp) | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-tablet-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-tablet-dark.webp) |
 | Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-desktop-light.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-desktop-light.webp) | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-desktop-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-desktop-dark.webp) |
 
-These are matching section captures of the earlier landing proposal and the compact replacement drawing. The full-page mock-ups above still show the earlier illustration treatment. [Assistant setup specification](../specs/pilot/use-in-chatgpt-or-claude.feature)
+These are matching section captures of the earlier landing proposal and the new miniature streetscape. The full-page mock-ups above still show the earlier illustration treatment. [Assistant setup specification](../specs/pilot/use-in-chatgpt-or-claude.feature)
+
+<details>
+<summary>Image generation prompt</summary>
+
+Create an original compact editorial illustration for the Vestagraph website. The illustration will appear at about 260 × 143 CSS pixels in a section about asking one's own ChatGPT or Claude for sourced neighbourhood facts. One sculptural idea, not a collection of icons: a tiny British terraced neighbourhood stands on a die-cut, isometric paper terrain slab, and the slab itself has the unmistakable outline of a single speech bubble, including a pronounced tail that is part of the ground. A small cream index-card slip emerges diagonally from a slot in the front edge of the slab, with two short abstract engraved rules and a tiny rusty-red punched dot to suggest a source record. No other floating symbols. Think a tactile architectural model crossed with a printed field guide. Three simple attached homes with pointed dark forest roofs, one dusty brick and two cream facades, a narrow street and one sculpted sage tree. Keep the features broad and legible at thumbnail size. Matte paper and painted wood, crisp isometric planes, quietly handcrafted. Use Vestagraph's forest green #153F35, warm paper #F4F1E7, desaturated sage #B8CEBC, muted slate blue and a tiny earthy rust accent. The composition is wide, roughly 1.8:1, centered, snug framing with small even transparent margins, visually stable from left to right. All parts of the silhouette are inside the image. True transparent background (alpha) so it can sit on both a light and a dark panel. A subtle internal contact shadow is fine. No rectangular background, no long external cast shadow, no decorative sparkles, no arrows, no map pins, no question-mark glyph, no logos, no letters, no readable text, no numbers, no captions, no UI chrome, no generic floating cards. The speech-bubble-shaped street must be the first thing you see, not a rectangular map with a bubble floating above it.
+
+</details>
 
 ## Current critique
 

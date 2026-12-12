@@ -160,7 +160,7 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 
 ### Assistant illustration review (`docs/assets/reviews/2026-12-11-landing/assistant-example/`)
 
-Local Chromium captures of the existing connection illustration and a proposed compact replacement drawing. The replacement uses the bus pin from the existing map artwork. Both use the same section layout and artwork size.
+Local Chromium captures of the existing connection illustration and a proposed miniature streetscape. Both use the same section layout and artwork size.
 
 | Files | What they show |
 | --- | --- |
@@ -170,6 +170,7 @@ Local Chromium captures of the existing connection illustration and a proposed c
 | `before-tablet-dark.webp`, `after-tablet-dark.webp` | Earlier and proposed assistant artwork at 768 px in dark mode |
 | `before-desktop-light.webp`, `after-desktop-light.webp` | Earlier and proposed assistant artwork at 1440 px in light mode |
 | `before-desktop-dark.webp`, `after-desktop-dark.webp` | Earlier and proposed assistant artwork at 1440 px in dark mode |
+| `speaking-street.webp` | Transparent miniature streetscape on a speech-bubble base, generated using the built-in OpenAI image generation tool. Proposed review artwork only |
 
 ## Pilot visual direction (`docs/assets/reviews/2026-12-12-pilot/`)
 
