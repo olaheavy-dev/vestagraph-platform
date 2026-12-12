@@ -509,8 +509,8 @@ def test_found_unknown_exception_in_a_topic_is_that_topics_source_failed_only(
 
 
 def test_found_sql_text_never_holds_postcode(loaded: Conn, tmp_path: Path) -> None:
-    """Every statement of a found check, and every parameter set apart from the lookup's own
-    bound text, is free of the typed postcode."""
+    """No statement text of a found check holds the typed postcode (it travels only as the
+    lookup's bound parameter, never in SQL text)."""
     load_batch_2(loaded, tmp_path)
     seen: list[str] = []
 

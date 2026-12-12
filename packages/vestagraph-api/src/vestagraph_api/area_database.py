@@ -2,8 +2,8 @@
 role's connection string.
 
 Settings follow the official documentation for `create_engine` and the connection pool
-(https://docs.sqlalchemy.org/en/20/core/engines.html and
-https://docs.sqlalchemy.org/en/20/core/pooling.html):
+(https://docs.sqlalchemy.org/en/21/core/engines.html and
+https://docs.sqlalchemy.org/en/21/core/pooling.html):
 
 - `hide_parameters=True`: SQL parameters (the typed postcode) are never put in a log line or an
   exception message by SQLAlchemy;

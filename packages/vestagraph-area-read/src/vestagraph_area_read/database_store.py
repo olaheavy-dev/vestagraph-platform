@@ -37,6 +37,7 @@ carries anything.
 from __future__ import annotations
 
 import logging
+import math
 import time
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager
@@ -90,7 +91,11 @@ ConnectionFactory = Callable[[], AbstractContextManager[psycopg.Connection[Any]]
 BUDGET_SECONDS = 5.0
 TOPIC_SECONDS = 2.0
 POSTCODE_SOURCE = "ons-postcode-directory"
-_BORDER_METRES = int(SEARCH_LIMIT_METRES)
+# The topics that read police.uk's changelog (DA-43).
+_NEEDS_CHANGELOG = ("crime",)
+_BORDER_METRES = math.ceil(
+    SEARCH_LIMIT_METRES
+)  # whole metres, rounded up so the box is never short
 
 # Any live Welsh or Scottish postcode point inside a box as wide as the largest place search limit
 # (design, "Border crossing"). The box only selects inputs; `crosses_border` decides with
@@ -110,9 +115,6 @@ _log = logging.getLogger(__name__)
 
 class _BudgetUsed(Exception):  # noqa: N818
     """The request's time budget is gone before a statement could start."""
-
-
-_NEEDS_CHANGELOG = ("crime",)
 
 
 class _EditionChanged(Exception):  # noqa: N818
