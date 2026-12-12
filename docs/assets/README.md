@@ -154,7 +154,8 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 | `before-evidence-tablet.webp` | Original evidence example at 768 px |
 | `before-hero-desktop.webp` | Original search and complete sample at 1440 px |
 | `before-evidence-desktop.webp` | Original evidence example at 1440 px |
-| `neighbourhood-photos-desktop.webp` | Proposed How it works pairing of the founder's existing terraced-street and park-bench photos, generated with ChatGPT (OpenAI) |
+| `how-it-works-desktop.webp` | Proposed How it works section with the existing park-bench image placed beside the nearby step. Photo by the founder, generated with ChatGPT (OpenAI) |
+| `street-band-desktop.webp` | Proposed full-width band showing the founder's existing terraced-street photo, generated with ChatGPT (OpenAI) |
 | `questions-mobile-dark.webp` | Proposed dark mobile Questions section with the founder's existing illustrative kitchen photograph, generated with ChatGPT (OpenAI) |
 
 ## Pilot visual direction (`docs/assets/reviews/2026-12-12-pilot/`)

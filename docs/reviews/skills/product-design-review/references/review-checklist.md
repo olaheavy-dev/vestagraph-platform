@@ -16,6 +16,12 @@ Use the checks that apply to the page. Spend time on findings that change user c
 
 For each material finding, write where it occurs, what the visitor experiences, what you recommend, and how you would verify the result. When revising a previous proposal, name the visible differences so the user knows what they are approving.
 
+## Artwork and placement
+
+- Identify the artwork that defines the product's character. Keep its identity in view when proposing changes of size, crop or placement. Explain any proposed removal or substitution.
+- Decide what each visual adds before drawing the layout. An illustration can explain a step or a relationship. Photography can show a place, a texture or a feeling. Use existing project artwork where it already fits, and propose new work where an image would make a missing idea visible.
+- Place each image next to the step or idea it illustrates. Test the reading order when the layout stacks and keep a distinct role for each image if two share a section. Use the final crops to verify that the main subject remains visible. For Vestagraph, let the street establish the neighbourhood as a full-width scene and place the park by the explanation of what a postcode check can show.
+
 ## Visual delivery checks
 
 - **Coverage.** For a page with both themes, deliver six matched pairs across mobile, tablet and desktop. Review the full page in each combination, including the lower sections and footer. Add short captures of complete sections where the full-height image would be hard to inspect. Mark a theme as unavailable when the product has no baseline for it.
