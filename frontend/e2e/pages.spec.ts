@@ -1,6 +1,8 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { checkPage } from "./support/a11y";
 import { checkDetail } from "./support/report-checks";
+import type { AreaApi, FoundAnswer } from "./support/area-api";
+import { sampleAnswer } from "../src/lib/area/sample-answers";
 import { test } from "./support/fixtures";
 
 // Every page that exists, checked once per project (light and dark, 390 and 1440 px) with checkPage: axe, target
@@ -155,4 +157,52 @@ test.describe("at 390 px", () => {
         expect(new Set(cards).size).toBe(1);
         expect(cards[0]).toBe(16);
     });
+});
+
+// Real-data shapes (F1b, FE-110): an answer shaped like the database path's, with the crime note (DA-42), a recorded council-rent record
+// whose caption holds no figure (TOPIC-34) and a connectivity score. The answer is the sample's own records under another postcode, with the note and the rent caption set;
+// the figures are the sample's, none is typed here.
+async function openRealShapes(page: Page, areaApi: AreaApi, topic: string) {
+    const answer = sampleAnswer("NB1 4XY");
+    if (answer?.state !== "found") throw new Error("NB1 4XY is not found");
+    const real = structuredClone(answer);
+    real.postcode = "NB2 2AA";
+    real.result.postcode = "NB2 2AA";
+    for (const record of real.records) {
+        record.postcode = "NB2 2AA";
+        if (record.topic === "crime") record.note = CRIME_NOTE;
+    }
+    real.result.councilRent = {
+        councilCode: null,
+        kind: "missing",
+        values: { topic: "rent", pattern: "missing", reason: "not-known" },
+    };
+    areaApi.answer(200, real as unknown as FoundAnswer);
+    await page.goto(`/area#postcode=NB2%202AA&topic=${topic}`);
+    const detail = page.locator("[data-topic-detail]");
+    await expect(detail).toBeVisible();
+    return detail;
+}
+const CRIME_NOTE =
+    "This police force publishes some crimes without a location, so this count may be lower than the real figure.";
+
+test("the crime topic draws the note with the count and passes axe", async ({ page, areaApi }) => {
+    const detail = await openRealShapes(page, areaApi, "crime");
+    await expect(detail.getByText(CRIME_NOTE).first()).toBeVisible();
+    await checkDetail(page, "the crime note");
+});
+
+test("the rent line says Not known when the caption has no figure, and passes axe", async ({
+    page,
+    areaApi,
+}) => {
+    const detail = await openRealShapes(page, areaApi, "housing-affordability");
+    await expect(
+        detail.getByText("Council-wide average private rent: Not known").first(),
+    ).toBeVisible();
+    await expect(detail.getByRole("region", { name: /Average private rent/ })).toContainText(
+        "Council-wide average private rent: Not known",
+    );
+    await expect(detail).not.toContainText("£0");
+    await checkDetail(page, "the rent line");
 });

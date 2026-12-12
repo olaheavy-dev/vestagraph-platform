@@ -4,7 +4,7 @@ switch, so the database path can be compared with the sample path.
 Every input here is read from the sample files (`postcode-area.json`, `area-result.json`'s source
 store), never typed a second time: the council tax bands, the deprivation rank, the crime counts,
 the flood counts and the rest come from the sample's own records. What the sample does not hold
-(a connectivity score, the crime points that make the counts) is made here, and says so.
+(the crime points that make the counts) is made here, and says so.
 
 Rule 2: no calculated figure is typed. The crime points are placed by the arithmetic in
 `CRIME_OFFSETS`; each distance is worked out by `vestagraph_area.straight_line_metres` and checked
@@ -255,16 +255,17 @@ def seed_all(conn: Conn, tmp_path: Path, store: SampleAreaStore) -> None:
         {"rental_price": "numeric"}, date(2026, 11, 18),
     )  # fmt: skip
 
-    # The sample holds a decile for connectivity, the real file a score: the score is made here
-    # (the sample has none) and the difference is asserted in the test. The sample's NB7 1RR
+    # The sample holds the connectivity score (the real shape); NB7 1RR's 50.00 is made here.
+    # The sample's NB7 1RR
     # lookup failed, so its neighbourhood is listed twice: a source that holds one neighbourhood
     # more than once is not known (a broken edition), which is `source-failed`.
-    period = nb1["transport-connectivity"]["value"]["edition"]
+    connectivity = nb1["transport-connectivity"]["value"]
+    period = connectivity["edition"]
     load_source(
         conn, tmp_path, "dft-connectivity",
         ("lsoa21_code", "overall_public_transport", "time_period", "version_date"),
         [
-            ("E01999021", "61.07", period, "2025-08-21"),
+            ("E01999021", connectivity["score"], period, "2025-08-21"),
             (NB7_LSOA, "50.00", period, "2025-08-21"),
             (NB7_LSOA, "50.00", period, "2025-08-21"),
         ],

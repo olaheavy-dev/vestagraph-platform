@@ -865,12 +865,12 @@ Then(
     },
 );
 Then(
-    /^Transport connectivity quotes the decile and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official position, and says it does not establish journey times or frequency \(in "How we got this", FE-34; the record's limit\)$/,
+    /^Transport connectivity quotes the score \("<score> on a scale of 0 to 100", as the source publishes it\) and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official figure, and says it does not establish journey times or frequency \(in "How we got this", FE-34; the record's limit\)$/,
     async ({ page }) => {
         await openTopic(page, "Transport connectivity");
         const connectivity = values("NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1");
         const fact = factOf(page, "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1");
-        await expect(fact).toContainText(`${text(connectivity.decile)} of 10`);
+        await expect(fact).toContainText(`${text(connectivity.score)} on a scale of 0 to 100`);
         await expect(fact).toContainText(untagged(connectivity.edition));
         await expect(fact).toContainText(
             `Neighbourhood: ${untagged(record("NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1").level.areaName)}`,
@@ -883,13 +883,23 @@ Then(
 Then(
     /^the two are never added, averaged or merged into one score, grade or ranking of ours \(decision 0054\)$/,
     async ({ page }) => {
-        for (const name of ["Air quality", "Transport connectivity"]) {
-            await openTopic(page, name);
-            const shown = (await detail(page).innerText()).toLowerCase();
-            expect(shown, name).not.toMatch(
-                /\bscore\b|\bgrade\b|combined|overall|\brank(ed|ing)?\b/,
-            );
-        }
+        const merged = /\bscore\b|\bgrade\b|combined|overall|\brank(ed|ing)?\b/;
+        await openTopic(page, "Air quality");
+        expect((await detail(page).innerText()).toLowerCase(), "Air quality").not.toMatch(merged);
+        // Connectivity quotes the source's own score and measure name (the record's words, not a score of ours). Only those, and the single
+        // "Score" row label, are taken out; the score must appear exactly twice (the headline and the fact row), exactly as the record holds it, and nothing else may read as a score.
+        await openTopic(page, "Transport connectivity");
+        const connectivity = values("NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1");
+        const quoted = `${text(connectivity.score)} on a scale of 0 to 100`.toLowerCase();
+        const shown = (await detail(page).innerText()).toLowerCase();
+        expect(shown.split(quoted).length - 1, "the record's score: headline and fact row").toBe(2);
+        expect(shown.split("on a scale of 0 to 100").length - 1, "no other scale phrase").toBe(2);
+        const ours = shown
+            .split(quoted)
+            .join("")
+            .replace(untagged(connectivity.measure).toLowerCase(), "")
+            .replace(/^score$/m, "");
+        expect(ours, "Transport connectivity").not.toMatch(merged);
         // Each topic is its own detail: the air quality detail holds no connectivity figure and the other way round.
         await expect(detail(page).getByText(/nitrogen dioxide|PM2\.5/i)).toHaveCount(0);
     },

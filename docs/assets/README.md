@@ -204,3 +204,40 @@ Local Chromium captures for the [Check an area design review](../reviews/2026-12
 | `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 390 px in light and dark mode |
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 1440 px in light and dark mode |
+
+## About the data design review (`docs/assets/reviews/2026-12-12-about-the-data/`)
+
+Local Chromium captures for the [About the data design review](../reviews/2026-12-12-about-the-data-review.md). Before images show the live Next.js `/about-the-data` page on `main` (post-#587) with `Getting around` expanded. After images show the proposed design incorporating the founder's registered `07-about-the-data-banner.jpg` photo (generated with ChatGPT, OpenAI, credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery)). Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current and proposed above-the-fold `/about-the-data` at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current and proposed above-the-fold `/about-the-data` at 1440 × 900 in dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/about-the-data` at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/about-the-data` at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/about-the-data` at 1440 px in light and dark mode |
+
+## How it works design review (`docs/assets/reviews/2026-12-12-how-it-works/`)
+
+Local Chromium captures for the [How it works design review](../reviews/2026-12-12-how-it-works-review.md). Before images show the live Next.js `/how-it-works` page on `main` (post-#589). After images show the proposed Editorial Field Guide incorporating the founder's registered `06-home-viewing.jpg` photo (generated with ChatGPT, OpenAI, credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery)). Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current and proposed above-the-fold `/how-it-works` at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current and proposed above-the-fold `/how-it-works` at 1440 × 900 in dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/how-it-works` at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/how-it-works` at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/how-it-works` at 1440 px in light and dark mode |
+
+## Energy certificate design review (`docs/assets/reviews/2026-12-12-energy-certificate/`)
+
+Local Chromium captures for the [Check an energy certificate design review](../reviews/2026-12-12-energy-certificate-review.md). Before images show the live draft stub on `main` (post-#592). After images show the proposed empty lookup state and shown certificate dossier rendered from synthetic fixture `0000-0000-0000-0000-0001` in `packages/fixtures/generated/energy-certificate-result.json`. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current draft stub and proposed above-the-fold `/energy-certificate` result at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current draft stub and proposed above-the-fold `/energy-certificate` result at 1440 × 900 in dark mode |
+| `after-empty-desktop.webp`, `after-empty-desktop-dark.webp` | Proposed empty lookup state (before search) at 1440 px in light and dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current draft stub and proposed full `/energy-certificate` result at 1440 px in light and dark mode |

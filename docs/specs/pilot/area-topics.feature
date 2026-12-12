@@ -458,6 +458,6 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     Given the result for "NB1 4XY" is open
     When the visitor opens "Air quality" and then "Transport connectivity"
     Then Air quality quotes the pollutant, year, concentration and unit of records "NB1-4XY-AREA-AIR-QUALITY-1" and "-2" for the neighbourhood, and says a yearly average does not establish the air at this street (in "How we got this", FE-34; the record's limit)
-    And Transport connectivity quotes the decile and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official position, and says it does not establish journey times or frequency (in "How we got this", FE-34; the record's limit)
+    And Transport connectivity quotes the score ("<score> on a scale of 0 to 100", as the source publishes it) and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official figure, and says it does not establish journey times or frequency (in "How we got this", FE-34; the record's limit)
     And the two are never added, averaged or merged into one score, grade or ranking of ours (decision 0054)
     And a missing air quality figure reads "No air quality figure for this area in this source" and a failed connectivity lookup reads "Not known right now", never "clean", "good" or zero (rule 7)
