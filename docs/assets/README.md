@@ -204,3 +204,15 @@ Local Chromium captures for the [Check an area design review](../reviews/2026-12
 | `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 390 px in light and dark mode |
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 1440 px in light and dark mode |
+
+## About the data design review (`docs/assets/reviews/2026-12-12-about-the-data/`)
+
+Local Chromium captures for the [About the data design review](../reviews/2026-12-12-about-the-data-review.md). Before images show the live Next.js `/about-the-data` page on `main` (post-#587) with `Getting around` expanded. After images show the proposed design incorporating the founder's registered `07-about-the-data-banner.jpg` photo (generated with ChatGPT, OpenAI, credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery)). Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current and proposed above-the-fold `/about-the-data` at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current and proposed above-the-fold `/about-the-data` at 1440 × 900 in dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/about-the-data` at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/about-the-data` at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/about-the-data` at 1440 px in light and dark mode |
