@@ -60,7 +60,7 @@ enable_error_code = [
 python_version = "3.14"
 explicit_package_bases = true
 # conftest.py files only re-export fixtures from a uniquely named support module; mypy refuses two modules named "conftest".
-exclude = ["packages/vestagraph-pipeline/tests/conftest\\.py$"]
+exclude = ["packages/vestagraph-pipeline/tests/conftest\\.py$", "packages/vestagraph-area-read/tests/conftest\\.py$"]
 mypy_path = [
   "packages/vestagraph-engine/src",
   "packages/vestagraph-generator/src",

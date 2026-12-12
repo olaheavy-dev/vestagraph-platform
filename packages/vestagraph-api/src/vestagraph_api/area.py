@@ -18,15 +18,16 @@ from fastapi import APIRouter, Request, Response
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field, WithJsonSchema
 from vestagraph_area_read import store as area_store
+from vestagraph_area_read.postcodes import PostcodeLookupFailed, normalise_postcode
 
 from vestagraph_api.contract_schemas import RECORD_SCHEMA, RESULT_SCHEMA
-from vestagraph_api.postcode_format import normalise_postcode
 from vestagraph_api.problems import (
     MEDIA_TYPE,
     POSTCODE_LOOKUP_UNAVAILABLE,
     Problem,
     ProblemDetails,
     ValidationProblem,
+    postcode_lookup_unavailable,
     problem_schema,
 )
 
@@ -163,7 +164,16 @@ async def area_check(
             ],
         )
     store: area_store.AreaStore = request.app.state.area_store
-    answer = store.check(body.postcode)
+    lookup_failed = False
+    answer: area_store.AreaAnswer | None = None
+    try:
+        answer = store.check(body.postcode)
+    except PostcodeLookupFailed:
+        lookup_failed = True
+    if lookup_failed or answer is None:
+        # Raised outside the `except` block: the problem carries no cause, no context and no
+        # postcode (decisions 0014 and 0046).
+        raise postcode_lookup_unavailable()
     match answer:
         case area_store.NotFound():
             return NotFound(state="notFound")

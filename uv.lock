@@ -2199,11 +2199,15 @@ name = "vestagraph-area-read"
 version = "0.0.0"
 source = { editable = "packages/vestagraph-area-read" }
 dependencies = [
+    { name = "psycopg", extra = ["binary"] },
     { name = "vestagraph-area" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "vestagraph-area", editable = "packages/vestagraph-area" }]
+requires-dist = [
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3,<4" },
+    { name = "vestagraph-area", editable = "packages/vestagraph-area" },
+]
 
 [[package]]
 name = "vestagraph-engine"
