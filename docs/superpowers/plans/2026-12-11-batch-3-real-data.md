@@ -23,3 +23,5 @@
 **Added 12 Dec 2026 (FE-109, founder: "API names the place (Recommended)"):** R5b, the answer names the Crown dependency (`place`: `channel-islands` or `isle-of-man`, from ONSPD's country code); the card quotes it and AREA-55 is switched on. Builds on R1, R5 and F1; agent merge.
 
 **Added 11 Dec 2026 (R6 report and the founder's DA-43):** R6b, police.uk changelog adapter (DA-43: "Pipeline reads the changelog (Recommended)"); R10a, Table Schemas for the batch 2 sources, because R6 found that several register records have none, so the pipeline refuses to make them live.
+
+**Added 12 Dec 2026 (R9's parity review, FE-110):** F1b (the page draws the crime note, shows connectivity's score and says "Not known" for a rent line with no figure) and R6c (the council tax year stored and shown). Founder: "Fix all four, in this batch (Recommended)"; connectivity "Show the score (Recommended)". The live switch waits for both.

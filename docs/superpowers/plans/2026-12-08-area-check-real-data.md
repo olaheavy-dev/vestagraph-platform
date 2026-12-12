@@ -202,6 +202,20 @@ New `Found` fields are optional in this task and filled on the sample path as th
 - [ ] **Step 1:** Write `test_register_batch_2_sources_have_table_schemas`, `test_register_table_schema_fields_are_adapter_columns` (per source).
 - [ ] **Step 2–4.** **Step 5:** Commit `feat: Table Schemas for the batch 2 sources`.
 
+### F1b: Real-data shapes on the page (batch 3, before the live switch; agent merge; FE-110)
+*Added 12 Dec 2026 after R9's parity review.* **Files:** `frontend/src/lib/area/summaries.ts`, `topic-detail.ts` and the rent line view; the sample data and its generated copies.
+
+**Acceptance:** the crime topic draws the record's `note` (DA-42's "count may be lower" note) wherever the count shows; transport connectivity shows the record's `score` (no "Decile Not known"), and its title and level never show an LSOA code as a name when a name is known; a council rent record that is recorded but whose caption has no figure shows "Council-wide average private rent: Not known" (TOPIC-34), never nothing; the sample's connectivity record takes the real score shape; the parity test (R9) narrows its connectivity exception. Wording drafts go to the copy review.
+
+**Tests:** Vitest `crime note drawn with the count`, `connectivity shows the score`, `rent line with no figure says not known`; Playwright for the crime note and the rent line at 390 px with axe.
+
+### R6c: The council tax year stored and shown (batch 3, before the live switch; agent merge; FE-110)
+*Added 12 Dec 2026 after R9's parity review.* **Files:** the council tax adapter (`mhclg_council_tax.py`: the tax year from the publisher's own file or page, cited), its Table Schema field, the council tax topic module (`taxYear` in the record), tests.
+
+**Acceptance:** the council tax record carries the tax year the publisher states; a file whose year cannot be read fails the tidy (never a guessed year, rule 1); TOPIC-52's tax year shows on the page.
+
+**Tests:** `test_council_tax_tidy_reads_tax_year`, `test_council_tax_tidy_year_unreadable_fails`, `test_topic_council_tax_record_has_tax_year`.
+
 ### R10: Neon, first load, timing and memory (batch 3; founder tasks, then agent)
 - [ ] **Founder:** create the Neon project (London, Launch plan, 0070), keeping the 5-minute scale-to-zero (question 2); set the reader role's password in Neon and SOPS.
 - [ ] **Founder, before the first migration:** confirm on Neon that the migrating role has CREATEROLE (migration 0002 creates `vestagraph_area_reader`), or create that role by hand (`CREATE ROLE vestagraph_area_reader LOGIN`, then `ALTER ROLE vestagraph_area_reader SET default_transaction_read_only = on`); then set its password.

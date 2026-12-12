@@ -191,3 +191,16 @@ Local Chromium captures of the current “Coming next” section and the propose
 | File | What it shows |
 | --- | --- |
 | `final-look.webp` | [Pilot visual direction](../reviews/2026-12-12-pilot-design-direction.md), captured locally in Chromium. Composes the existing landing and evidence proposals with a new, labelled area-result reference based on synthetic project records. Includes the project wordmark and map art. Review material only. |
+
+## Check an area design review (`docs/assets/reviews/2026-12-12-area/`)
+
+Local Chromium captures for the [Check an area design review](../reviews/2026-12-12-area-page-review.md). Before images show the live Next.js `/area` page on `main` (post-#582) for synthetic postcodes `NB1 4XY` and `NB7 1RR`. After images show the proposed v2 elevation carrying forward Landing v2's three-surface atlas system. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current and proposed above-the-fold `/area` (`NB1 4XY`) at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current and proposed above-the-fold `/area` (`NB1 4XY`) at 1440 × 900 in dark mode |
+| `before-sparse-desktop.webp`, `after-sparse-desktop.webp` | Current and proposed sparse/not-known `/area` (`NB7 1RR`) at 1440 × 900 in light mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 1440 px in light and dark mode |
