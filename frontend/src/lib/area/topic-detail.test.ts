@@ -328,7 +328,7 @@ describe("topicDetail: places (Everyday places, Places of worship)", () => {
     it("shows a gap in its own words and keeps What to do next to the gap question and the reviewed checks (TOPIC-10)", () => {
         const detail = nb1("everyday-places");
         expect(detail.gaps.map((gap) => [gap.context.recordId, gap.label])).toEqual([
-            ["NB1-4XY-AREA-AMENITY-6", "No childcare found within 3.1 miles in this source"],
+            ["NB1-4XY-AREA-AMENITY-6", "No childcare found nearby in this source"],
         ]);
         expect(detail.whatToDoNext.asks).toEqual([
             "Which childcare provider do people living here use, and how far away is it?",

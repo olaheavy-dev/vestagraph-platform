@@ -493,8 +493,9 @@ describe("resultView: the search distance in a gap (TOPIC-09, DA-20)", () => {
         expect(label(nb7(), "NB7-1RR-AREA-AMENITY-2")).toBe(
             "No supermarket found within 3.1 miles in this source (synthetic)",
         );
+        // A "nearby" label is the record's own wording, quoted by REPORT-11 and the compare page as it stands; it is not changed.
         expect(label(nb7(), "NB7-1RR-AREA-SOLD-PRICE-1")).toBe(
-            "No sold prices within 500 m in this source (synthetic)",
+            "No sold prices nearby in this source (synthetic)",
         );
     });
 

@@ -146,16 +146,15 @@ const isGap = (record: AreaRecord): boolean => GAP_STATUSES.includes(record.stat
 
 /**
  * A place search's "no record" label with the distance the search looked, quoted from the answer (TOPIC-09): "No supermarket found in
- * this source" reads "No supermarket found within 3.1 miles in this source", and "No sold prices nearby in this source" reads "No sold
- * prices within 500 m in this source". The distance is the answer's own `display` string; nothing is worked out here (rule 2).
+ * this source" reads "No supermarket found within 3.1 miles in this source". A "nearby" label is left as it is. The distance is the answer's own `display` string; nothing is worked out here (rule 2).
  */
 function withSearchDistance(label: string, distance: string | undefined): string {
     // A label that already says how far it looked is left alone, so the distance is never said twice. A label with no " in this source"
     // to put it in is left as it is too: the page adds no wording of its own (the distance stays in `searchDistance`).
     if (distance === undefined || label.includes(" within ")) return label;
-    if (label.includes(" nearby in this source")) {
-        return label.replace(" nearby in this source", ` within ${distance} in this source`);
-    }
+    // A "nearby" label ("No sold prices nearby in this source") is the record's own wording, which REPORT-11 and the compare page quote
+    // as it stands, so only a label like "No supermarket found in this source" (TOPIC-09's example) takes the distance.
+    if (label.includes(" nearby ")) return label;
     if (label.includes(" in this source")) {
         return label.replace(" in this source", ` within ${distance} in this source`);
     }

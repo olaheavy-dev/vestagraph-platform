@@ -5,7 +5,6 @@ import {
     areaResultFor,
     foundAnswerFor,
     NON_SAMPLE_POSTCODE,
-    sampleFoundPostcode,
     sampleUnknownPostcode,
     topicNames,
 } from "../support/area-answers";
@@ -301,18 +300,19 @@ Then(
 
 // ---- TOPIC-09: a gap shows its search distance ----
 
-const NB1 = sampleFoundPostcode();
+const NB7 = "NB7 1RR";
 const detail = (page: Page) => page.locator("[data-topic-detail]");
 
 Given("a topic has a gap where the source holds no record", async ({ page }) => {
-    // NB1 4XY's Everyday places has the childcare gap (NB1-4XY-AREA-AMENITY-6); its search looked as far as area-result.json says.
-    await page.goto(`/area#postcode=${encodeURIComponent(NB1)}`);
-    await expect(page.getByRole("heading", { level: 1, name: NB1 })).toBeVisible();
+    // NB7 1RR's Everyday places has the supermarket gap (NB7-1RR-AREA-AMENITY-2, "No supermarket found in this source"); its search looked
+    // as far as area-result.json says.
+    await page.goto(`/area#postcode=${encodeURIComponent(NB7)}`);
+    await expect(page.getByRole("heading", { level: 1, name: NB7 })).toBeVisible();
 });
 
 const searched = () => {
-    const entry = areaResultFor(NB1).searchDistances.find(
-        (item) => item.recordId === "NB1-4XY-AREA-AMENITY-6",
+    const entry = areaResultFor(NB7).searchDistances.find(
+        (item) => item.recordId === "NB7-1RR-AREA-AMENITY-2",
     );
     if (!entry) throw new Error("No search distance for the childcare gap");
     return entry.display;
@@ -322,7 +322,7 @@ Then(
     /^the gap shows its label, for example "No supermarket found within <the search distance> in this source"$/,
     async ({ page }) => {
         await expect(detail(page).locator("[data-gap]")).toContainText(
-            `No childcare found within ${searched()} in this source`,
+            `No supermarket found within ${searched()} in this source`,
         );
     },
 );

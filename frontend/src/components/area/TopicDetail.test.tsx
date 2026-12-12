@@ -39,7 +39,7 @@ describe("TopicDetail: the parts, in the order of the design (B29, TOPIC-01 with
         draw("NB1 4XY", "everyday-places");
         const title = screen.getByRole("heading", { level: 2, name: "Everyday places" });
         const fact = screen.getByRole("heading", { name: "Mill Court pharmacy" });
-        const gap = screen.getByText("No childcare found within 3.1 miles in this source");
+        const gap = screen.getByText("No childcare found nearby in this source");
         const next = screen.getByRole("heading", { name: "What to do next" });
         const explain = screen.getByRole("heading", { name: "Explain this" });
         const stamp = screen.getAllByText(
