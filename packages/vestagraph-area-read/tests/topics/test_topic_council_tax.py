@@ -69,6 +69,17 @@ def test_topic_council_tax_record_has_tax_year(conn: Conn, tmp_path: Path) -> No
     assert changed["value"]["taxYear"] == "2027-28"
 
 
+def test_topic_council_tax_row_without_year_fails(conn: Conn, tmp_path: Path) -> None:
+    """The register makes the year required, so a stored row with none is corrupt data: the topic
+    fails (like a missing authority), and never leaves the year out (rule 7)."""
+    _load(conn, tmp_path)
+    conn.execute("ALTER TABLE area.mhclg_council_tax_e1 ALTER COLUMN tax_year DROP NOT NULL")
+    conn.execute("UPDATE area.mhclg_council_tax_e1 SET tax_year = NULL")
+    records, _ = check_topic(conn, topic, place(council="E06999001"))
+    assert [r["status"] for r in records] == ["source-failed"]
+    assert "value" not in records[0]
+
+
 def test_council_tax_covered_no_rows_no_record_in_source(conn: Conn, tmp_path: Path) -> None:
     """Fellshire's every band is `[x]` (stored as no value): covered, code known, nothing found."""
     _load(conn, tmp_path)

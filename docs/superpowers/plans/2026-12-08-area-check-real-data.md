@@ -202,7 +202,7 @@ New `Found` fields are optional in this task and filled on the sample path as th
 - [ ] **Step 1:** Write `test_register_batch_2_sources_have_table_schemas`, `test_register_table_schema_fields_are_adapter_columns` (per source).
 - [ ] **Step 2–4.** **Step 5:** Commit `feat: Table Schemas for the batch 2 sources`.
 
-### F1b: Real-data shapes on the page (batch 3, before the live switch; agent merge; FE-110)
+### F1b: Real-data shapes on the page (batch 3, before the live switch; founder merge: the licence register; FE-110)
 *Added 12 Dec 2026 after R9's parity review.* **Files:** `frontend/src/lib/area/summaries.ts`, `topic-detail.ts` and the rent line view; the sample data and its generated copies.
 
 **Acceptance:** the crime topic draws the record's `note` (DA-42's "count may be lower" note) wherever the count shows; transport connectivity shows the record's `score` (no "Decile Not known"), and its title and level never show an LSOA code as a name when a name is known; a council rent record that is recorded but whose caption has no figure shows "Council-wide average private rent: Not known" (TOPIC-34), never nothing; the sample's connectivity record takes the real score shape; the parity test (R9) narrows its connectivity exception. Wording drafts go to the copy review.

@@ -360,6 +360,17 @@ def test_council_tax_tidy_reads_tax_year(tmp_path: Path) -> None:
         [["Published by MHCLG on 25 March 2026"]],  # a date is never turned into a year
         [["Council Tax levels: Tables 1 - 9 for 2026-28"]],  # the two years do not follow
         [["Council Tax levels: Tables 1 - 9 for 2026-27x"]],
+        [["Council Tax levels: Tables 1 - 9 for 2025-27"]],  # not consecutive years
+        # a bad title is not rescued by a good line further down the sheet
+        [["Council Tax levels: Tables 1 - 9 for 2026-28"], [COVER_TITLE]],
+        # the real two-line cover (title, then the date line) with a bad year in the title
+        [
+            ["Council Tax levels: Tables 1 - 9 for 2025-27"],
+            [
+                "Published by the Ministry of Housing, Communities and Local Government "
+                "(MHCLG) on 25 March 2026"
+            ],
+        ],
     ],
 )
 def test_council_tax_tidy_year_unreadable_fails(

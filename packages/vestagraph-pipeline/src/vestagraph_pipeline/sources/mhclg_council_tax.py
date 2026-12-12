@@ -32,11 +32,12 @@ Assumptions (the points a contract test must keep watching):
 5. `publisher_date` comes only from the raw file: the `Cover` sheet has a line, read on
    the real file on 11 Dec 2026: `Published by the Ministry of Housing, Communities and Local
    Government (MHCLG) on 25 March 2026`. It is matched strictly (that whole line, with day,
-   English month name and four-digit year). If the sheet or the line is missing or is not a real
-   date, `publisher_date` is `None` (the tidy does not fail for it) and freshness counts from
-   the fetch.
-6. The tax year (FE-110, batch 3 R6c) comes only from the publisher's own file: the first line of
-   the `Cover` sheet, read on the real 2026-27 file on 12 Dec 2026, is `Council Tax levels:
+   English month name and four-digit year). If the date line is missing or is not a real
+   date, `publisher_date` is `None` (the tidy does not fail for the date) and freshness counts
+   from the fetch. A missing `Cover` sheet
+   does fail the tidy, for the tax year (assumption 6).
+6. The tax year (FE-110, batch 3 R6c) comes only from the publisher's own file: the first non-empty
+   cell of the `Cover` sheet, read on the real 2026-27 file on 12 Dec 2026, is `Council Tax levels:
    Tables 1 - 9 for 2026-27` (the file is named `Tables_1-9_2026-27.ods`, and the `Table_9`
    title says "2026 to 2027"). The line is matched strictly (`for <yyyy>-<yy>`, whole line), and
    the second year must be the year after the first. It is kept as the publisher writes it
@@ -179,16 +180,16 @@ _TAX_YEAR = re.compile(r"Council Tax levels: Tables 1 - 9 for ([0-9]{4})-([0-9]{
 
 
 def _tax_year(raw: Path) -> str:
-    """The tax year on the `Cover` sheet's title line, as published ("2026-27"), or `TidyError`."""
+    """The tax year in the first non-empty cell of the `Cover` sheet ("2026-27"), or `TidyError`."""
     try:
         rows = sheet_rows(raw, "Cover")
     except TidyError:
         raise TidyError("the file has no Cover sheet to read the tax year from") from None
-    for row in rows:
-        for cell in row:
-            found = _TAX_YEAR.fullmatch(cell.strip()) if isinstance(cell, str) else None
-            if found and int(found[2]) == (int(found[1]) + 1) % 100:
-                return f"{found[1]}-{found[2]}"
+    # Only the first non-empty cell (the title) counts: a later line never rescues a bad title.
+    title = next((c for row in rows for c in row if c not in (None, "")), None)
+    found = _TAX_YEAR.fullmatch(title.strip()) if isinstance(title, str) else None
+    if found and int(found[2]) == (int(found[1]) + 1) % 100:
+        return f"{found[1]}-{found[2]}"
     raise TidyError("the Cover sheet has no readable tax year")
 
 

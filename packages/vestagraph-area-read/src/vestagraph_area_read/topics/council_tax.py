@@ -9,8 +9,9 @@ topic to the postcode"). Coverage: England. A held code with no band charge is
 Value: the authority's name, the tax year and each band's charge in pounds, exactly as published
 (`[x]` and `[z]` were stored as no value and are left out, never zero). The tax year (`2026-27`)
 is the one the adapter read from the publisher's own file and stored with every row (R6c, FE-110),
-never worked out from a date (rule 1); a row with no year (not possible under the register's
-required field) leaves `taxYear` out. The record's source date is the publication date.
+never worked out from a date (rule 1). A row with no year is corrupt data (the register makes
+the field required): the topic fails, and never leaves the year out (rule 7). The record's
+source date is the publication date.
 """
 
 from __future__ import annotations
@@ -77,8 +78,7 @@ def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
         return []
     if not authority:
         raise InvalidAreaDataError("the edition names no authority")
-    value: dict[str, Any] = {"authorityName": authority}
-    if tax_year:
-        value["taxYear"] = tax_year
-    value["bands"] = bands
+    if not tax_year:
+        raise InvalidAreaDataError("the edition holds no tax year for the council")
+    value: dict[str, Any] = {"authorityName": authority, "taxYear": tax_year, "bands": bands}
     return [Entry(value=value, label_suffix=authority, source_record_id=place.council)]
