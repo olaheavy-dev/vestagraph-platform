@@ -160,7 +160,8 @@ test.describe("at 390 px", () => {
 });
 
 // Real-data shapes (F1b, FE-110): an answer shaped like the database path's, with the crime note (DA-42), a recorded council-rent record
-// whose caption holds no figure (TOPIC-34) and a connectivity score. Built from the sample's own records, so no figure is typed here.
+// whose caption holds no figure (TOPIC-34) and a connectivity score. The answer is the sample's own records under another postcode, with the note and the rent caption set;
+// the figures are the sample's, none is typed here.
 async function openRealShapes(page: Page, areaApi: AreaApi, topic: string) {
     const answer = sampleAnswer("NB1 4XY");
     if (answer?.state !== "found") throw new Error("NB1 4XY is not found");
