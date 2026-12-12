@@ -223,10 +223,19 @@ def seed_all(conn: Conn, tmp_path: Path, store: SampleAreaStore) -> None:
     tax_rows = []
     for code, record in (("E06999001", nb1["council-tax"]), (NB7_COUNCIL, nb7["council-tax"])):
         charges = [band["annualCharge"] for band in record["value"]["bands"]]
-        tax_rows.append(("E9991", code, record["value"]["authorityName"], *charges, None))
+        tax_rows.append(
+            (
+                "E9991",
+                code,
+                record["value"]["authorityName"],
+                *charges,
+                None,
+                record["value"]["taxYear"],
+            )
+        )
     load_source(
         conn, tmp_path, "mhclg-council-tax",
-        tuple(ours for _, ours in mhclg_council_tax.COLUMNS), tax_rows,
+        mhclg_council_tax.TABLE_COLUMNS, tax_rows,
         dict(mhclg_council_tax.COLUMN_TYPES), date(2026, 3, 25),
     )  # fmt: skip
 

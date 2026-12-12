@@ -58,8 +58,15 @@ def sample_rows() -> list[list[Cell]]:
     ]
 
 
-def make_ods(path: Path, rows: list[list[Cell]] | None = None) -> Path:
-    return write_ods(path, SHEET, sample_rows() if rows is None else rows)
+COVER_TITLE = "Council Tax levels: Tables 1 - 9 for 2026-27"
+
+
+def make_ods(
+    path: Path, rows: list[list[Cell]] | None = None, cover: list[list[Cell]] | None = None
+) -> Path:
+    """The sample sheet plus a `Cover` sheet (by default only the publisher-style title line)."""
+    write_ods(path, SHEET, sample_rows() if rows is None else rows)
+    return _add_cover(path, [[COVER_TITLE]] if cover is None else cover)
 
 
 def tidied(raw: Path) -> tuple[tuple[str, ...], list[tuple[str | None, ...]]]:
@@ -75,6 +82,7 @@ def test_tidy_good_sample_expected_rows(tmp_path: Path) -> None:
         "authority",
         *(f"band_{letter}" for letter in "abcdefgh"),
         "notes",
+        "tax_year",
     )
     assert rows == [
         (
@@ -90,6 +98,7 @@ def test_tidy_good_sample_expected_rows(tmp_path: Path) -> None:
             "1600",
             "1700",
             "[note ad]",
+            "2026-27",
         ),
         (
             "E0000002",
@@ -104,6 +113,7 @@ def test_tidy_good_sample_expected_rows(tmp_path: Path) -> None:
             "7",
             "8",
             None,
+            "2026-27",
         ),
     ]
 
@@ -256,9 +266,8 @@ def test_fetch_current_missing_fails(tmp_path: Path, monkeypatch: pytest.MonkeyP
 # -- publisher date from the workbook's Cover sheet --------------------------------------------
 
 
-def make_ods_with_cover(path: Path, cover: list[list[Cell]]) -> Path:
-    """The sample plus a `Cover` sheet (a second table is added to the one-sheet file)."""
-    make_ods(path)
+def _add_cover(path: Path, cover: list[list[Cell]]) -> Path:
+    """Add a `Cover` sheet to the one-sheet file."""
     cover_xml = "".join(
         "<table:table-row>"
         + "".join(
@@ -287,9 +296,9 @@ def make_ods_with_cover(path: Path, cover: list[list[Cell]]) -> Path:
 
 
 def test_tidy_publisher_date_from_cover_sheet(tmp_path: Path) -> None:
-    raw = make_ods_with_cover(
+    raw = make_ods(
         tmp_path / "raw.ods",
-        [
+        cover=[
             ["Council Tax levels: Tables 1 - 9 for 2026-27"],
             [
                 "Published by the Ministry of Housing, Communities and Local Government "
@@ -310,10 +319,8 @@ def test_tidy_publisher_date_from_cover_sheet(tmp_path: Path) -> None:
     ],
 )
 def test_tidy_no_cover_date_is_none(tmp_path: Path, cover: list[list[Cell]]) -> None:
-    raw = make_ods_with_cover(tmp_path / "raw.ods", cover)
+    raw = make_ods(tmp_path / "raw.ods", cover=[[COVER_TITLE], *cover])
     assert source.MhclgCouncilTaxAdapter().tidy(raw).publisher_date is None
-    # A workbook with no Cover sheet at all is also fine.
-    assert source.ADAPTER.tidy(make_ods(tmp_path / "plain.ods")).publisher_date is None
 
 
 @pytest.mark.parametrize("cell", ["14,71.70", "1,47,1.70", "1,4711.70", ",471.70", "1,471,.70"])
@@ -331,3 +338,37 @@ def test_tidy_valid_thousands_comma_is_removed(tmp_path: Path) -> None:
     rows[3][6] = "1,471.70"
     _, tidy_rows = tidied(make_ods(tmp_path / "raw.ods", rows))
     assert "1471.70" in tidy_rows[0]
+
+
+# -- the tax year from the Cover sheet's title line --------------------------------------------
+
+
+def test_council_tax_tidy_reads_tax_year(tmp_path: Path) -> None:
+    """The Cover sheet's first line, "Council Tax levels: Tables 1 - 9 for 2026-27" (read on the
+    real file on 12 Dec 2026), names the year: every row carries it as the publisher writes it."""
+    raw = make_ods(tmp_path / "raw.ods", cover=[["Council Tax levels: Tables 1 - 9 for 2027-28"]])
+    result = source.ADAPTER.tidy(raw)
+    assert result.columns[-1] == "tax_year"
+    assert {row[-1] for row in result.rows} == {"2027-28"}
+
+
+@pytest.mark.parametrize(
+    "cover",
+    [
+        None,  # no Cover sheet at all
+        [["Council Tax levels: Tables 1 - 9"]],  # no year
+        [["Published by MHCLG on 25 March 2026"]],  # a date is never turned into a year
+        [["Council Tax levels: Tables 1 - 9 for 2026-28"]],  # the two years do not follow
+        [["Council Tax levels: Tables 1 - 9 for 2026-27x"]],
+    ],
+)
+def test_council_tax_tidy_year_unreadable_fails(
+    tmp_path: Path, cover: list[list[Cell]] | None
+) -> None:
+    raw = (
+        write_ods(tmp_path / "raw.ods", SHEET, sample_rows())
+        if cover is None
+        else make_ods(tmp_path / "raw.ods", cover=cover)
+    )
+    with pytest.raises(TidyError, match="tax year"):
+        source.ADAPTER.tidy(raw)

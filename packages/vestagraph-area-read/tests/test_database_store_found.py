@@ -407,9 +407,9 @@ def test_found_switch_mid_request_one_edition_only(
     source-failed, never a record from another edition."""
     first = load_source(
         loaded, tmp_path, "mhclg-council-tax",
-        tuple(ours for _, ours in mhclg_council_tax.COLUMNS),
+        mhclg_council_tax.TABLE_COLUMNS,
         [("E9991", "E06999001", "Old", "1.00", "2.00", "3.00", "4.00", "5.00", "6.00", "7.00",
-          "8.00", None)],
+          "8.00", None, "2026-27")],
         dict(mhclg_council_tax.COLUMN_TYPES), date(2026, 2, 1),
     )  # fmt: skip
     load_batch_2(loaded, tmp_path)  # council tax edition 2 is live now

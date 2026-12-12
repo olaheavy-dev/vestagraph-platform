@@ -237,7 +237,7 @@ def load_batch_2(
 ) -> dict[str, Edition]:
     """Synthetic rows for NB1 4XY's council (E06999001), LSOA (E01999021) and postcode."""
     tax = ("E9991", "E06999001", "Northbridge", "1440.00", "1680.00", "1920.00", "2160.00",
-           "2640.00", "3120.00", "3600.00", "4320.00", None)  # fmt: skip
+           "2640.00", "3120.00", "3600.00", "4320.00", None, "2026-27")  # fmt: skip
     flood = ("NB1 4XY", *("0" for _ in ea_flood_risk_postcode.COLUMNS[1:]))
     flood_columns = tuple(ours for _, ours in ea_flood_risk_postcode.COLUMNS)
     return {
@@ -248,7 +248,7 @@ def load_batch_2(
         ),
         "mhclg-council-tax": load_source(
             conn, tmp_path, "mhclg-council-tax",
-            tuple(ours for _, ours in mhclg_council_tax.COLUMNS), [tax],
+            mhclg_council_tax.TABLE_COLUMNS, [tax],
             dict(mhclg_council_tax.COLUMN_TYPES), date(2026, 3, 25),
         ),
         "ons-affordability": load_source(

@@ -194,8 +194,7 @@ def test_parity_sample_postcodes_same_answer(conn: Conn, tmp_path: Path) -> None
     assert nb1["crime"] == {"id": ("NB1-4XY-AREA-CRIME-1", "NB1-4XY-AREA-CRIME-2")}
     assert nb1["deprivation-rank"] == {}
     assert nb1["council-rent"] == {}
-    # The council tax file has no tax year (it is in the publisher's page address).
-    assert nb1["council-tax"] == {"value.taxYear": (ABSENT, "2026-27")}
+    assert nb1["council-tax"] == {}
     # The real sheet's title, not the sample's "(synthetic example)" wording.
     sample_ratio = _by_topic(nb1_sample.records, "2026-08")["affordability"]["value"]
     assert nb1["affordability"] == {
@@ -231,7 +230,7 @@ def test_parity_sample_postcodes_same_answer(conn: Conn, tmp_path: Path) -> None
     nb7 = differences[NB7]
     for topic in ("crime", "affordability", "council-rent", "deprivation-rank"):
         assert nb7[topic] == {}, topic
-    assert nb7["council-tax"] == {"value.taxYear": (ABSENT, "2026-27")}  # as for NB1 4XY
+    assert nb7["council-tax"] == {}
     assert nb7["flood-risk-postcode"] == {}
     assert set(nb7["transport-connectivity"]) == {"level.areaName"}
     assert nb7["transport-connectivity"]["level.areaName"][0] == "E01999031"

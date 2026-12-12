@@ -42,7 +42,7 @@ NOW = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
 REQUIRED = {
     "dft-connectivity": {"lsoa21_code"},
     "indices-of-deprivation-2025": {"lsoa_code"},
-    "mhclg-council-tax": {"ons_code"},
+    "mhclg-council-tax": {"ons_code", "tax_year"},
     "ons-affordability": {"local_authority_code", "year"},
     "ons-private-rents": {"time_period"},
 }

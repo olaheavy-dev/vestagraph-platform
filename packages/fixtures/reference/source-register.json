@@ -580,6 +580,13 @@
           {
             "name": "notes",
             "type": "string"
+          },
+          {
+            "name": "tax_year",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
           }
         ]
       },

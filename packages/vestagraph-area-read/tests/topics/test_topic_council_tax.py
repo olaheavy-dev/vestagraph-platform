@@ -14,14 +14,15 @@ from vestagraph_area_read.topics import council_tax as topic
 from vestagraph_pipeline.sources import mhclg_council_tax
 
 SOURCE = "mhclg-council-tax"
-COLUMNS = tuple(ours for _, ours in mhclg_council_tax.COLUMNS)
+COLUMNS = mhclg_council_tax.TABLE_COLUMNS
 TYPES = dict(mhclg_council_tax.COLUMN_TYPES)
 PUBLISHED = date(2026, 3, 25)
 ROWS: list[tuple[Any, ...]] = [
     # ecode, ons_code, authority, band_a .. band_h, notes
     ("E9991", "E06999001", "Northbridge", "1440.00", "1680.00", "1920.00", "2160.00",
-     "2640.00", "3120.00", "3600.00", "4320.00", None),
-    ("E9992", "E06999002", "Fellshire", None, None, None, None, None, None, None, None, "[x]"),
+     "2640.00", "3120.00", "3600.00", "4320.00", None, "2026-27"),
+    ("E9992", "E06999002", "Fellshire", None, None, None, None, None, None, None, None, "[x]",
+     "2026-27"),
 ]  # fmt: skip
 
 
@@ -30,14 +31,15 @@ def _load(conn: Conn, tmp_path: Path) -> Edition:
 
 
 def test_council_tax_rows_found_recorded(conn: Conn, tmp_path: Path) -> None:
-    """Each band's charge is the published text, unchanged ("1440.00" stays "1440.00"). The
-    edition holds no tax year, so none is written; the source date is the publication date."""
+    """Each band's charge is the published text, unchanged ("1440.00" stays "1440.00"). The tax
+    year is the one the edition stores; the source date is the publication date."""
     _load(conn, tmp_path)
     records, counter = check_topic(conn, topic, place(council="E06999001"))
     (record,) = records
     assert record["status"] == "recorded"
     assert record["value"] == {
         "authorityName": "Northbridge",
+        "taxYear": "2026-27",
         "bands": [
             {"band": "A", "annualCharge": "1440.00"},
             {"band": "B", "annualCharge": "1680.00"},
@@ -54,6 +56,17 @@ def test_council_tax_rows_found_recorded(conn: Conn, tmp_path: Path) -> None:
     assert record["sourceRecordId"] == "E06999001"
     assert record["source"] == source_block(SOURCE, "2026-03-25")
     assert counter.counts == []
+
+
+def test_topic_council_tax_record_has_tax_year(conn: Conn, tmp_path: Path) -> None:
+    """The record's `taxYear` is the year the edition stores (read from the publisher's file by
+    the adapter), as published ("2026-27"), never worked out from the dates."""
+    _load(conn, tmp_path)
+    (record,), _ = check_topic(conn, topic, place(council="E06999001"))
+    assert record["value"]["taxYear"] == "2026-27"
+    conn.execute("UPDATE area.mhclg_council_tax_e1 SET tax_year = '2027-28'")
+    (changed,), _ = check_topic(conn, topic, place(council="E06999001"))
+    assert changed["value"]["taxYear"] == "2027-28"
 
 
 def test_council_tax_covered_no_rows_no_record_in_source(conn: Conn, tmp_path: Path) -> None:

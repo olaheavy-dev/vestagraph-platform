@@ -99,9 +99,9 @@ _KEYED: Mapping[str, tuple[Any, ...]] = {
     ),
     "council-tax": (
         "mhclg-council-tax",
-        tuple(ours for _, ours in mhclg_council_tax.COLUMNS),
+        mhclg_council_tax.TABLE_COLUMNS,
         dict(mhclg_council_tax.COLUMN_TYPES),
-        [("E1", "E06999001", "N", *(["1.00"] * 8), None)],
+        [("E1", "E06999001", "N", *(["1.00"] * 8), None, "2026-27")],
         council_tax,
         "E06999001",
     ),
