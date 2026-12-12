@@ -43,7 +43,7 @@ def _rows() -> list[TopicRows]:
             "deprivation-rank",
             "indices-of-deprivation-2025",
             "covered",
-            (("Northbridge Central 003", 2, 3, 3, 3),),
+            (("Northbridge Central 003", 2, 3, 3, 3, 3),),
         ),
         TopicRows("affordability", "ons-affordability", "source-failed"),
         TopicRows("crime", "police-uk-crime", "not-covered"),
@@ -190,7 +190,7 @@ def test_deprivation_rank_ranked_rows_not_the_highest_rank_source_failed() -> No
         "deprivation-rank",
         "indices-of-deprivation-2025",
         "covered",
-        (("Northbridge Central 003", 2, 3, 4, 3),),
+        (("Northbridge Central 003", 2, 3, 4, 3, 3),),
     )
     assert _one(rows, EDITIONS)["status"] == "source-failed"
 
@@ -210,6 +210,6 @@ def test_deprivation_rank_broken_edition_missing_rank_source_failed() -> None:
         "deprivation-rank",
         "indices-of-deprivation-2025",
         "covered",
-        (("Northbridge Central 003", None, None, 4, 3),),
+        (("Northbridge Central 003", None, None, 4, 3, 3),),
     )
     assert _one(rows, EDITIONS)["status"] == "source-failed"
