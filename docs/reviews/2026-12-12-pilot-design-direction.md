@@ -57,6 +57,9 @@ Every subsequent page review inherits these decisions by default unless a page h
   - **Distinct layout per page job:** Share the 3-surface palette, fonts, icons and container rail (`20 px` mobile / `32 px` tablet / `40 px` desktop) without cloning `/area`'s vertical list onto reference or explainer pages.
   - **Interactive provenance / process stages:** Multi-step visual flows use tactile `150–200 ms` click-to-inspect stage highlights (never ambient looping animations).
   - **Filterable reference directories & amber caveat panels:** Reference registers use accessible chapter filter tabs, 2-column scannable tiles, and side-by-side amber **What it can’t tell you** callouts when expanded.
+- **From How it works `/how-it-works` (Editorial Field Guide approved 12 December 2026):**
+  - **Editorial Field Guide for long-form reference/explainer pages:** Sticky numbered *On this page* contents rail (`<nav>` label, never an extra `<h2>` so spec heading counts stay exact) alongside a comfortable `≤ 62 ch` reading column on Warm Paper.
+  - **Distinct trust-boundary callouts & non-interactive UI specimens:** Elevate core product boundaries (such as *What it never does*) into an amber-tinted callout, and pair prose explanations of UI elements (gap chips, source stamps, report choices) with calm, non-interactive specimens rather than abstract prose alone.
 
 ## Applying the design kit to the landing
 
