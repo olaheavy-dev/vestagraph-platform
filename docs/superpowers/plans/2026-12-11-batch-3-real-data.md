@@ -21,3 +21,5 @@
 **Order:** B1 first (boards), alongside R1, R2 and R3 (different files); then R4; R5; R6 and R8; R6b (the changelog adapter, DA-43) after R6; R7 and R9; F1 after B1's review and R1; R10a (Table Schemas, founder merge) before R10; R10 when the founder is ready; R11 before the live switch. Pull requests are grouped by the files they touch; founder merges: R10a (the licence register), R11, R6b if it adds a register record (and any workflow or `deploy/` change a task needs).
 
 **Added 11 Dec 2026 (R6 report and the founder's DA-43):** R6b, police.uk changelog adapter (DA-43: "Pipeline reads the changelog (Recommended)"); R10a, Table Schemas for the batch 2 sources, because R6 found that several register records have none, so the pipeline refuses to make them live.
+
+**Added 12 Dec 2026 (R9's parity review, FE-110):** F1b (the page draws the crime note, shows connectivity's score and says "Not known" for a rent line with no figure) and R6c (the council tax year stored and shown). Founder: "Fix all four, in this batch (Recommended)"; connectivity "Show the score (Recommended)". The live switch waits for both.
