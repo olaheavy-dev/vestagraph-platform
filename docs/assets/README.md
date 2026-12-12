@@ -160,7 +160,7 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 
 ### Assistant illustration review (`docs/assets/reviews/2026-12-11-landing/assistant-example/`)
 
-Local Chromium captures of the earlier proposal and the optional sample-question treatment. They reuse the founder's original connection drawing and the project's synthetic transport data.
+Local Chromium captures of the existing connection illustration and a proposed compact replacement drawing. The replacement uses the bus pin from the existing map artwork. Both use the same section layout and artwork size.
 
 | Files | What they show |
 | --- | --- |

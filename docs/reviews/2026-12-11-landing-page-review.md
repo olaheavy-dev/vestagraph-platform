@@ -75,9 +75,9 @@ The terraced-street, park-bench and kitchen photos are existing illustrative ima
 
 ## Optional assistant illustration refinement
 
-**Proposal for review.** Keep the founder's connection drawing and give it a concrete example below it. A plain-language question sits beside the sourced fact on desktop. The two parts stack in reading order on tablet and mobile. The distance is drawn from the same synthetic area result as the hero. The source line comes from the sample transport record. The example names the straight-line method so the figure reads as context, not a walking route.
+**Proposed replacement drawing.** The previous refinement kept the existing illustration and added two sample cards. The founder pointed out that it was the same artwork with unnecessary extra size. The new proposal changes the drawing itself and fits the existing space. A question bubble points to a bus stop on a folded map, with a small source record below it. It reuses the bus pin from the landing map for continuity. The section's copy and layout keep their existing size.
 
-The existing scene says that two services connect. The example shows what the connection gives the visitor. It keeps the drawing visible, the connection link prominent within the section, and the development and privacy notes unchanged. The labels and sample question are proposed copy. The example is a static illustration of the exchange. It does not simulate or predict a reply from either assistant.
+The drawing shows how the assistant can retrieve a sourced fact about a place. It uses Vestagraph's own visual language and shows no third-party interface, sample response or judgement about a home.
 
 | Width | Light | Dark |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ The existing scene says that two services connect. The example shows what the co
 | Tablet · 768 px | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-tablet-light.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-tablet-light.webp) | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-tablet-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-tablet-dark.webp) |
 | Desktop · 1440 px | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-desktop-light.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-desktop-light.webp) | [Before](../assets/reviews/2026-12-11-landing/assistant-example/before-desktop-dark.webp) · [Proposed](../assets/reviews/2026-12-11-landing/assistant-example/after-desktop-dark.webp) |
 
-These are matching section captures of the earlier landing proposal and this optional refinement. The full-page mock-ups above still show the earlier illustration treatment. [Assistant setup specification](../specs/pilot/use-in-chatgpt-or-claude.feature)
+These are matching section captures of the earlier landing proposal and the compact replacement drawing. The full-page mock-ups above still show the earlier illustration treatment. [Assistant setup specification](../specs/pilot/use-in-chatgpt-or-claude.feature)
 
 ## Current critique
 
