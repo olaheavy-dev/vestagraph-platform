@@ -5,11 +5,14 @@ The fixed order is the order of the published categories in ``crimeValue.counts.
 crime-categories, without its "all-crime" total). The counts and shares below are worked by hand.
 """
 
+import json
 from fractions import Fraction
 
 import pytest
+from area_support import fixtures_directory
 from vestagraph_area.crime import (
     CRIME_CATEGORIES,
+    CRIME_SEARCH_LIMIT_METRES,
     CategoryCount,
     CrimePoint,
     crime_counts,
@@ -139,3 +142,18 @@ def test_unlocated_share_negative_count_raises_value_error() -> None:
     """A count below zero is a data error, refused rather than turned into a share."""
     with pytest.raises(ValueError, match="negative"):
         unlocated_share(-1, 1)
+
+
+def test_crime_search_limit_is_one_international_mile() -> None:
+    """The crime search is 1 mile (design "Crime: forces missing a month"). The international
+    mile is 1,609.344 m exactly, so the limit is the exact fraction 1609344/1000, never a float."""
+    assert Fraction(1609344, 1000) == CRIME_SEARCH_LIMIT_METRES
+
+
+def test_crime_search_limit_equals_the_wording_files_level_radius() -> None:
+    """The crime record's level says radius 1609.344 m (area-record-wording.json); the limit the
+    read path decides with must be the same number, or the label would say another radius."""
+    wording = json.loads(
+        (fixtures_directory() / "reference" / "area-record-wording.json").read_text("utf-8")
+    )["topics"]
+    assert Fraction(str(wording["crime"]["level"]["radiusMetres"])) == CRIME_SEARCH_LIMIT_METRES

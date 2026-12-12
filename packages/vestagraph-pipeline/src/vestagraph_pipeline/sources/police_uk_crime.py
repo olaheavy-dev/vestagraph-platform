@@ -81,6 +81,10 @@ COLUMNS: tuple[str, ...] = ("force", *(ours for _, ours in _HEADERS))
 # written). `month` is the text `YYYY-MM` (no date type fits a month).
 COLUMN_TYPES = {"longitude": "numeric", "latitude": "numeric"}
 
+# Indexes made with every edition (R6 review I2): the read path counts a force's month and selects
+# the crimes in a latitude band.
+INDEX_COLUMNS: tuple[str, ...] = ("force", "latitude")
+
 _MEMBER = re.compile(r"(?P<month>[0-9]{4}-[0-9]{2})/(?P=month)-(?P<force>[a-z0-9-]+)-street\.csv")
 _MONTH = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")
 _NUMBER = re.compile(r"-?[0-9]+(\.[0-9]+)?")
@@ -142,6 +146,7 @@ class PoliceUkCrimeAdapter:
             rows=self._rows(raw, month, [(f, i.filename, p) for f, i, p in plan]),
             publisher_date=date(year, number, 1),
             column_types=COLUMN_TYPES,
+            index_columns=INDEX_COLUMNS,
         )
 
     # -- internals ---------------------------------------------------------------------------

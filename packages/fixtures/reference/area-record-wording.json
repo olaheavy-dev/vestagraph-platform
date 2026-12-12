@@ -28,12 +28,27 @@
     },
     "crime": {
       "coverage": "England, Wales and Northern Ireland police forces (not Scotland)",
-      "doesNotEstablish": "Counts of recorded incidents by category and month. Not a safety rating or a crime rate, and not the risk at this home: counts depend on reporting, force and recording, locations are approximate and moved to the nearest anonymous map point, and the data lags by months.",
+      "doesNotEstablish": "Counts of recorded incidents by category and month. Not a safety rating or a crime rate, and not the risk at this home: counts depend on reporting, force and recording, locations are approximate and moved to the nearest anonymous map point, and the data lags by months. The count does not include crimes on the railway recorded by British Transport Police.",
       "level": {
         "kind": "radius",
         "radiusMetres": 1609.344
       },
-      "unlocatedNote": "This police force publishes some crimes without a location, so this count may be lower than the real figure."
+      "recordedLabel": "Recorded crime counts",
+      "unlocatedNote": "This police force publishes some crimes without a location, so this count may be lower than the real figure.",
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No recorded crimes nearby in this source",
+          "doesNotEstablish": "No matching record in this source does not mean no crime happened nearby: counts depend on reporting and recording, and some crimes are published without a location."
+        },
+        "not-covered": {
+          "label": "Recorded crime not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish anything about this place."
+        },
+        "source-failed": {
+          "label": "Recorded crime lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean there is no crime nearby."
+        }
+      }
     },
     "sold-price": {
       "coverage": "England and Wales",
@@ -60,6 +75,12 @@
       "walkingMethod": "routing over paths",
       "doesNotEstablishBySubtype": {
         "place-of-worship": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete."
+      },
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "None found in this source",
+          "doesNotEstablish": "No matching record in this source does not mean none exists."
+        }
       }
     },
     "planning": {
@@ -76,6 +97,21 @@
       "doesNotEstablish": "A published position for a small neighbourhood area. It does not describe any one home, street or person, and is not a verdict on the area.",
       "level": {
         "kind": "neighbourhood"
+      },
+      "recordedLabel": "Overall deprivation position",
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No deprivation position for this area in this source",
+          "doesNotEstablish": "No matching record in this source does not describe the area either way."
+        },
+        "not-covered": {
+          "label": "Deprivation position not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish anything about this place."
+        },
+        "source-failed": {
+          "label": "Deprivation lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean the area is more or less deprived."
+        }
       }
     },
     "transport-connectivity": {
@@ -84,7 +120,16 @@
       "level": {
         "kind": "neighbourhood"
       },
+      "recordedLabel": "Public transport connectivity score",
       "gapLabels": {
+        "no-record-in-source": {
+          "label": "No transport connectivity score for this area in this source",
+          "doesNotEstablish": "No matching record in this source does not mean connectivity is poor or good."
+        },
+        "not-covered": {
+          "label": "Transport connectivity not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish anything about this place."
+        },
         "source-failed": {
           "label": "Transport connectivity lookup failed; not known right now",
           "doesNotEstablish": "A failed lookup does not mean connectivity is poor or good."
@@ -122,6 +167,21 @@
       "doesNotEstablish": "Charges by band for the whole council. They do not establish which band any one home is in or the bill for it.",
       "level": {
         "kind": "local-authority"
+      },
+      "recordedLabel": "Council tax charges by band",
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No council tax charges for this council in this source",
+          "doesNotEstablish": "No matching record in this source does not mean no council tax is charged."
+        },
+        "not-covered": {
+          "label": "Council tax charges not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish anything about this place."
+        },
+        "source-failed": {
+          "label": "Council tax lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean no council tax is charged."
+        }
       }
     },
     "affordability": {
@@ -130,10 +190,19 @@
       "level": {
         "kind": "local-authority"
       },
+      "recordedLabel": "House price to earnings ratio",
       "gapLabels": {
         "no-record-in-source": {
           "label": "No affordability ratio for this area in this source",
           "doesNotEstablish": "No matching record in this source does not mean homes there are affordable or unaffordable."
+        },
+        "not-covered": {
+          "label": "Affordability ratio not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish anything about this place."
+        },
+        "source-failed": {
+          "label": "Affordability lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean homes there are affordable or unaffordable."
         }
       }
     },
@@ -143,7 +212,16 @@
       "level": {
         "kind": "postcode"
       },
+      "recordedLabel": "Properties by flood risk category, this postcode",
       "gapLabels": {
+        "no-record-in-source": {
+          "label": "This postcode is not listed in this source",
+          "doesNotEstablish": "The source lists only postcodes in areas at risk from rivers and the sea. A postcode not listed does not mean no property here can flood, and it says nothing about surface water."
+        },
+        "not-covered": {
+          "label": "Flood-risk postcode figures not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish anything about this place."
+        },
         "source-failed": {
           "label": "Flood-risk postcode lookup failed; not known right now",
           "doesNotEstablish": "A failed lookup does not mean there is no flood risk."
@@ -155,6 +233,12 @@
       "doesNotEstablish": "Published admissions figures describe a past year. They do not establish a place, the chance of a place, or what a future year will look like.",
       "level": {
         "kind": "from-postcode-centre"
+      },
+      "gapLabels": {
+        "not-covered": {
+          "label": "Admissions figures not covered for this school",
+          "doesNotEstablish": "This source does not cover the school's admissions. It does not establish how places are allocated."
+        }
       }
     },
     "bus-departures": {
@@ -162,6 +246,12 @@
       "doesNotEstablish": "Departure times do not establish that a bus runs on time, is not full, or runs on a bank holiday or school holiday. The timetable can change.",
       "level": {
         "kind": "from-postcode-centre"
+      },
+      "gapLabels": {
+        "no-record-in-source": {
+          "label": "No departure times recorded for this stop in this source",
+          "doesNotEstablish": "No matching record in this source does not mean no bus stops here. The timetable on the stop is the check."
+        }
       }
     },
     "radon": {
@@ -197,10 +287,19 @@
       "level": {
         "kind": "local-authority"
       },
+      "recordedLabel": "Average private rent",
       "gapLabels": {
         "no-record-in-source": {
           "label": "No average private rent for this area in this source",
           "doesNotEstablish": "A council-wide average, not this street. It does not say what any one home would rent for."
+        },
+        "not-covered": {
+          "label": "Average private rent not covered for this area",
+          "doesNotEstablish": "This source does not cover the area. It does not establish anything about this place."
+        },
+        "source-failed": {
+          "label": "Average private rent lookup failed; not known right now",
+          "doesNotEstablish": "A failed lookup does not mean rents there are high or low."
         }
       }
     }

@@ -72,6 +72,9 @@ COLUMNS: tuple[tuple[str, str], ...] = (
 # Column types (decision BE-54): each band charge is money in pounds as published (`1471.7`), so
 # `numeric` (exact, never binary). Codes, names and notes stay text.
 COLUMN_TYPES = {f"band_{letter}": "numeric" for letter in _BANDS}
+
+# Indexes made with every edition (R6 review I2): the read path looks a council up by its code.
+INDEX_COLUMNS: tuple[str, ...] = ("ons_code",)
 _BAND_START = 3
 _BAND_END = _BAND_START + len(_BANDS)
 _ONS = 1
@@ -113,6 +116,7 @@ class MhclgCouncilTaxAdapter:
             rows=iter(rows),
             publisher_date=_cover_date(raw),
             column_types=COLUMN_TYPES,
+            index_columns=INDEX_COLUMNS,
         )
 
 

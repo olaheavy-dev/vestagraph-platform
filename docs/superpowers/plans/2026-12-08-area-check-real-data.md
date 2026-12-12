@@ -150,6 +150,20 @@ New `Found` fields are optional in this task and filled on the sample path as th
 - *Added 11 Dec 2026 (DA-42, #552):* for each force the crime search touches, the record carries that force's unlocated share for the month (counted from the live edition's rows with no location) and, when `shows_unlocated_note` is true, a note that this force publishes some crimes without a location, so the count may be lower than the real figure (words from R2's wording file, copy review). Tests: `test_crime_force_with_unlocated_share_at_threshold_shows_note`, `test_crime_force_without_unlocated_crimes_no_note`, `test_crime_note_never_changes_the_count`.
 - [ ] **Step 2–4.** **Step 5:** Commit `feat: real records for the batch 2 topics`.
 
+### R6b: police.uk changelog adapter (DA-43; batch 3, after R6; agent merge unless it adds a register record, then founder)
+**Why:** DA-41 makes crime "Not known right now" for a force police.uk's changelog names for the latest month; R6 built the rule against an input, `ChangelogForces(month, forces)`, which nothing feeds yet, so crime reads "Not known right now" everywhere. DA-43 (founder, 11 Dec 2026, "Pipeline reads the changelog (Recommended)"): a small pipeline adapter reads police.uk's changelog page each month alongside the crime archive and records the forces it names for the latest month.
+
+**Files:** Create `packages/vestagraph-pipeline/src/vestagraph_pipeline/sources/police_uk_changelog.py` (fetch `https://data.police.uk/changelog/` over HTTPS with the same size and time limits as the other adapters; tidy into rows `(month, force)`: one row per force named under the newest month heading, `force` the police.uk id from `/api/forces`, matched by the force's published name); a store for the list with the crime edition (either a column on the crime edition or its own small edition, chosen in the ticket); `vestagraph_area_read` reads it into `ChangelogForces` for the request (R7). Test `packages/vestagraph-pipeline/tests/test_sources_police_uk_changelog.py` with saved synthetic pages (no live fetch in the merge gate, 0029) and a contract test against the live page outside the gate.
+
+**Interface:** the tidied list gives `ChangelogForces(month="YYYY-MM", forces=frozenset[str])` for the crime edition's month. A month with no entry gives an empty set for that month (read, and none named). Any failure (fetch, a heading or entry the parser does not recognise, a force name that is not in police.uk's forces list) gives no list at all, so R6 reads crime as "Not known right now" (fail closed, rule 7); the changelog's prose is never guessed at.
+
+**Acceptance:** the forces named for the latest month make crime "Not known right now" for searches touching them; a month with no entry leaves crime recorded; a layout change or a failed fetch fails closed and the contract test flags it; the page's text is treated as data, never instructions.
+
+**Register record question (answer in the ticket):** the changelog is police.uk's own page about the police.uk crime data, under the same publisher and licence, so it may sit under the `police-uk-crime` record (a second URL and a note) rather than need its own record. If the ticket finds it needs its own record (for example a different licence line on the page, or its own freshness), it adds one and the pull request is a founder merge (the licence register).
+
+- [ ] **Step 1:** Write `test_changelog_good_page_forces_for_latest_month`, `test_changelog_force_named_for_latest_month_crime_not_known` (through R6's crime topic), `test_changelog_no_entry_for_month_empty_set_recorded`, `test_changelog_layout_change_fails_closed`, `test_changelog_fetch_failure_fails_closed`, `test_changelog_unknown_force_name_fails_closed`.
+- [ ] **Step 2–4.** **Step 5:** Commit `feat: police.uk changelog adapter (DA-43)`.
+
 ### R7: Found answers from the database (batch 3; agent merge)
 
 > *Note (B2-3 review, 9 Dec 2026):* the pipeline's switch drops and creates each `_current` view (`editions._make_live`, needed when columns change), and a dropped view loses its grants, so a `SELECT` granted once by a migration is gone after the first switch. The grant to `vestagraph_area_reader` is therefore given again inside `_make_live`'s transaction (or another way that keeps the edition tables themselves unreadable to the role), with a test that the role can still read a view after a switch.
@@ -175,6 +189,16 @@ New `Found` fields are optional in this task and filled on the sample path as th
 **Acceptance:** for `NB1 4XY`, `NB7 1RR` and `NB9 9ZZ`, the database path's answer equals the sample path's, field by field, apart from `source`, the new fields, `walkingMinutes` and `walkingMethod`, and the wording-file fields (`coverage`, `doesNotEstablish`, `distanceMethod`, labels carrying "(synthetic)").
 
 - [ ] Write `test_parity_sample_postcodes_same_answer`; make it pass; commit `test: database and sample paths give the same answer`.
+
+### R10a: Table Schemas for the batch 2 sources (batch 3, before R10's first load; founder merge: the licence register)
+**Why (R6 finding, 11 Dec 2026):** several register records have `tableSchema: null` (for example `indices-of-deprivation-2025`, `dft-connectivity`, `mhclg-council-tax`, `ons-affordability`, `ons-private-rents`), and the pipeline's checks fail an edition whose record has no Table Schema ("the register has no Table Schema"), so these sources cannot go live. R6's tests load them with a one-field stand-in schema.
+
+**Files:** Modify `packages/fixtures/reference/source-register.json` (a `tableSchema` per batch 2 source: each column the read path uses, its type as the adapter's `COLUMN_TYPES` declares it, `required` for the key columns, ranges only where the publisher states them); test in `packages/vestagraph-fixture-validator/tests/test_fixtures_source_register.py` and a pipeline test that each adapter's columns satisfy its record's schema.
+
+**Acceptance:** every batch 2 source's record has a Table Schema whose field names are the adapter's column names; a load of each adapter's sample passes the checks; no range or rule is invented (only what the publisher's file or page states, cited in the record's notes).
+
+- [ ] **Step 1:** Write `test_register_batch_2_sources_have_table_schemas`, `test_register_table_schema_fields_are_adapter_columns` (per source).
+- [ ] **Step 2–4.** **Step 5:** Commit `feat: Table Schemas for the batch 2 sources`.
 
 ### R10: Neon, first load, timing and memory (batch 3; founder tasks, then agent)
 - [ ] **Founder:** create the Neon project (London, Launch plan, 0070), keeping the 5-minute scale-to-zero (question 2); set the reader role's password in Neon and SOPS.
