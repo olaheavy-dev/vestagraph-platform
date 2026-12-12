@@ -310,6 +310,24 @@
       },
       "allOf": [
         {
+          "description": "DA-46: only the police.uk changelog's record may have no row-change limit.",
+          "if": {
+            "properties": {
+              "id": {
+                "const": "police-uk-changelog"
+              }
+            },
+            "required": ["id"]
+          },
+          "else": {
+            "properties": {
+              "rowChangeLimit": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
           "if": {
             "properties": {
               "status": {

@@ -294,19 +294,34 @@ def test_source_register_row_change_limit_above_one_rejected() -> None:
 
 
 def test_source_register_row_change_limit_null_accepted() -> None:
-    """DA-46: null means no row-change check for that source."""
+    """DA-46: null means no row-change check for that source (the changelog's)."""
 
     def none(record: Json) -> None:
         record["rowChangeLimit"] = None
 
-    assert _problems(_with_record(_cleared_id(), none)) == []
+    assert _problems(_with_record("police-uk-changelog", none)) == []
 
 
 def test_source_register_only_the_changelog_has_no_row_change_limit() -> None:
-    """The schema cannot say which record may use null, so this test does (DA-46: founder, 11 Dec
-    2026, "No row-change check for it (Recommended)", for the changelog's tiny list only)."""
+    """The schema enforces it too (an `if` on the id): DA-46, founder, 11 Dec 2026, "No row-change
+    check for it (Recommended)", for the changelog's tiny list only."""
     without = {i for i, r in _records().items() if r["rowChangeLimit"] is None}
     assert without == {"police-uk-changelog"}
+
+    def none(record: Json) -> None:
+        record["rowChangeLimit"] = None
+
+    assert _problems(_with_record(_cleared_id(), none)), "null is refused for any other record"
+
+
+def test_source_register_status_decision_is_a_record_number_or_its_own_register_line() -> None:
+    for source_id, record in _records().items():
+        decision = record["statusDecision"]
+        if decision is None:
+            continue
+        assert re.fullmatch(r"[0-9]{4}", decision["decision"]) or (
+            decision["decision"] == decision["register"]
+        ), source_id
 
 
 def test_source_register_licence_evidence_missing_quote_rejected() -> None:
