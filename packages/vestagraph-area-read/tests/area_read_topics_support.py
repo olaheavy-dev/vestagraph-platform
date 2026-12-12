@@ -268,3 +268,34 @@ def load_batch_2(
             dict(ea_flood_risk_postcode.COLUMN_TYPES),
         ),
     }  # fmt: skip
+
+
+def load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
+    """The police.uk changelog edition for October 2026 (R6b's own adapter, with a prepared page
+    in place of the download): each entry names a force's late or partial data. By default only
+    "force-a" is named, so the Metropolitan Police (a real force code in the tests) is not."""
+    import json
+
+    from vestagraph_pipeline.sources import police_uk_changelog
+
+    forces = json.dumps(
+        [
+            {"id": "metropolitan", "name": "Metropolitan Police Service"},
+            {"id": "force-a", "name": "Force A Police"},
+        ]
+    )
+    # An edition with no rows is refused by the checks, so by default one other force is named.
+    entries = entries or ("Force A Police: Crime data not provided for October 2026.",)
+    items = "".join(f"<li>{entry}</li>" for entry in entries)
+    page = f'<h2 id="known-issues">Known Issues</h2><h2>October 2026</h2><ul>{items}</ul>'
+
+    class _Page:
+        def fetch(self, dest: Path) -> None:
+            dest.write_text(json.dumps({"changelog": page, "forces": forces}))
+
+        def tidy(self, raw: Path) -> TidyResult:
+            return police_uk_changelog.ADAPTER.tidy(raw)
+
+    record = load_register(REGISTER_FILE)[police_uk_changelog.SOURCE_ID]
+    store = LocalRawStore(tmp_path / "raw" / police_uk_changelog.SOURCE_ID)
+    assert run_source(conn, store, record, _Page(), NOW) == "live"

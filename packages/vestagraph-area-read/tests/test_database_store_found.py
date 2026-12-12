@@ -28,6 +28,7 @@ from area_read_topics_support import (
     add_postcodes,
     assert_valid_record,
     load_batch_2,
+    load_changelog,
     load_source,
     longitude_latitude,
 )
@@ -38,7 +39,7 @@ from vestagraph_area_read.database_store import DatabaseAreaStore
 from vestagraph_area_read.postcodes import PostcodeLookupFailed
 from vestagraph_area_read.reference import load_reference
 from vestagraph_area_read.store import Found
-from vestagraph_area_read.topics import ChangelogForces, Coverage, Edition, Place, TopicContext
+from vestagraph_area_read.topics import Coverage, Edition, Place, TopicContext
 from vestagraph_pipeline.editions import rollback
 from vestagraph_pipeline.sources import (
     mhclg_council_tax,
@@ -206,7 +207,7 @@ def test_found_records_valid_and_every_counted_topic_has_one(loaded: Conn, tmp_p
 # E23000001, police.uk id "metropolitan"), so the crime topic can really record.
 FAR = GridPoint(450_000, 350_000)
 FAR_POSTCODE = "NB31 1AA"
-CHANGELOG = ChangelogForces("2026-10", frozenset())
+FRESH = {"changelog_state": lambda: "fresh"}  # R8 wires the state file; tests say what it says
 
 
 def _load_far_postcode_with_crime(conn: Conn, tmp_path: Path) -> None:
@@ -219,6 +220,22 @@ def _load_far_postcode_with_crime(conn: Conn, tmp_path: Path) -> None:
     )  # fmt: skip
     longitude, latitude = longitude_latitude(conn, GridPoint(FAR.easting + 100, FAR.northing))
     load_batch_2(conn, tmp_path, [("metropolitan", "2026-10", "Burglary", longitude, latitude)])
+    load_changelog(conn, tmp_path)  # October 2026 names another force only
+
+
+def test_crime_without_a_changelog_state_is_source_failed(loaded: Conn, tmp_path: Path) -> None:
+    """Until R8 wires the state file the store has no state for the changelog, so crime reads
+    "Not known right now" (never recorded), although its own data and the changelog are loaded."""
+    _load_far_postcode_with_crime(loaded, tmp_path)
+    answer = _check(_store(loaded), FAR_POSTCODE)
+    assert _statuses(answer)["crime"] == {"source-failed"}
+    assert _statuses(answer)["council-tax"] == {"recorded"}
+
+
+def test_crime_with_a_late_changelog_state_is_source_failed(loaded: Conn, tmp_path: Path) -> None:
+    _load_far_postcode_with_crime(loaded, tmp_path)
+    late = _store(loaded, changelog_state=lambda: "late")
+    assert _statuses(_check(late, FAR_POSTCODE))["crime"] == {"source-failed"}
 
 
 def test_topic_timeout_source_failed_others_shown(loaded: Conn, tmp_path: Path) -> None:
@@ -226,15 +243,13 @@ def test_topic_timeout_source_failed_others_shown(loaded: Conn, tmp_path: Path) 
     slow statement it reads `recorded`. The slow statement is cancelled by the topic's own time
     limit, crime is source-failed, and every later topic still answers."""
     _load_far_postcode_with_crime(loaded, tmp_path)
-    control = _check(_store(loaded, changelog_forces=CHANGELOG), FAR_POSTCODE)
+    control = _check(_store(loaded, **FRESH), FAR_POSTCODE)
     assert _statuses(control)["crime"] == {"recorded"}
 
     def slow(conn: Conn) -> None:
         conn.execute("SELECT pg_sleep(3)")
 
-    store = _store(
-        loaded, modules=_modules(slow, at=0), topic_seconds=1.0, changelog_forces=CHANGELOG
-    )
+    store = _store(loaded, modules=_modules(slow, at=0), topic_seconds=1.0, **FRESH)
     answer = _check(store, FAR_POSTCODE)
     statuses = _statuses(answer)
     assert TOPIC_MODULES[0].RECORD_TOPIC == "crime"

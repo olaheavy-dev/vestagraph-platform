@@ -58,6 +58,7 @@ from vestagraph_area_read.builder import (
     build_records,
     pending_topic_rows,
 )
+from vestagraph_area_read.changelog import read_changelog_forces
 from vestagraph_area_read.editions import read_live_editions
 from vestagraph_area_read.postcodes import (
     PostcodeLookupFailed,
@@ -74,7 +75,6 @@ from vestagraph_area_read.store import (
     Retired,
 )
 from vestagraph_area_read.topics import (
-    ChangelogForces,
     Edition,
     NoDataCounter,
     NoDataReason,
@@ -112,6 +112,9 @@ class _BudgetUsed(Exception):  # noqa: N818
     """The request's time budget is gone before a statement could start."""
 
 
+_NEEDS_CHANGELOG = ("crime",)
+
+
 class _EditionChanged(Exception):  # noqa: N818
     """A view no longer answers the edition read at the start of the request."""
 
@@ -135,7 +138,8 @@ class _Budgeted:
     """A connection that, before each statement, sets `statement_timeout` to the smaller of one
     topic's limit and the time left of the request's budget, and refuses to start a statement once
     the budget is gone. A topic's several statements therefore share the one 5 s budget, not 2 s
-    each. Topics only call `execute`."""
+    each. Topics may only call `conn.execute` (the cast to a `psycopg.Connection` below hides that
+    this class has no other method): a topic that needs another method must extend this class."""
 
     def __init__(
         self,
@@ -174,7 +178,7 @@ class DatabaseAreaStore:
         *,
         reference: AreaReference,
         modules: Sequence[TopicModule] = TOPIC_MODULES,
-        changelog_forces: ChangelogForces | None = None,
+        changelog_state: Callable[[], str | None] = lambda: None,
         counter: NoDataCounter | None = None,
         budget_seconds: float = BUDGET_SECONDS,
         topic_seconds: float = TOPIC_SECONDS,
@@ -184,7 +188,7 @@ class DatabaseAreaStore:
         self._connect = connect
         self._reference = reference
         self._modules = tuple(modules)
-        self._context = TopicContext(reference.police_force_areas, changelog_forces)
+        self._changelog_state = changelog_state
         self._counter: NoDataCounter = counter if counter is not None else _Discard()
         self._budget = budget_seconds
         self._topic_seconds = topic_seconds
@@ -280,7 +284,7 @@ class DatabaseAreaStore:
             if edition is None or remaining <= 0:
                 rows.append(TopicRows(topic, source, "source-failed"))
                 continue
-            rows.append(self._read_one(conn, module, place, edition, started))
+            rows.append(self._read_one(conn, module, place, edition, started, editions))
         return rows
 
     def _read_one(
@@ -290,6 +294,7 @@ class DatabaseAreaStore:
         place: Place,
         edition: Edition,
         started: float,
+        editions: Mapping[str, Edition],
     ) -> TopicRows:
         topic, source = module.RECORD_TOPIC, module.SOURCE_ID
         read: TopicRows | None = None
@@ -305,12 +310,34 @@ class DatabaseAreaStore:
                     ),
                 )
                 _require_edition(budgeted, source, edition.number)
-                read = read_topic(budgeted, module, place, self._context, self._counter)
+                read = read_topic(
+                    budgeted,
+                    module,
+                    place,
+                    self._context_for(budgeted, module, editions),
+                    self._counter,
+                )
         except Exception:
             failed = True
         if failed or read is None:
             return TopicRows(topic, source, "source-failed")
         return read
+
+    def _context_for(
+        self,
+        conn: psycopg.Connection[Any],
+        module: TopicModule,
+        editions: Mapping[str, Edition],
+    ) -> TopicContext:
+        """What a topic needs besides the database: the force mapping and, for crime, the forces
+        police.uk's changelog names. The changelog is read here, inside the topic's savepoint and
+        time limit, from the editions the request already read. Its state comes from
+        `changelog_state` (R8 wires the state file; until then it is None and crime reads "Not
+        known right now")."""
+        if module.RECORD_TOPIC not in _NEEDS_CHANGELOG:
+            return TopicContext(self._reference.police_force_areas)
+        forces = read_changelog_forces(conn, editions, self._changelog_state())
+        return TopicContext(self._reference.police_force_areas, forces)
 
     def _found(
         self,
