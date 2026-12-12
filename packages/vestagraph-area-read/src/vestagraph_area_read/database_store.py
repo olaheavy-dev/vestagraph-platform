@@ -1,13 +1,14 @@
-"""The database store: the postcode lookup and the border inputs (batch 3, R5).
+"""The database store: the postcode lookup (batch 3, R5).
 
 It answers what the postcode alone decides: not found, not covered, retired, no location. The
 topics come in R6 and the found answer in R7, so a found postcode raises `NotImplementedError`
 here rather than answer with made-up facts (rule 7); the API refuses to start with
 `AREA_DATA_SOURCE=database` until R7 lands, so no request reaches that line.
 
-The "border inputs" are what a found postcode gives the later tasks: its grid point (integers, as
-the database holds them, BE-54) and its council, LSOA and police force codes, on `PostcodeResult`
-from `lookup`.
+A found postcode gives the later tasks its own grid point (integers, as the database holds them,
+BE-54) and its council, LSOA and police force codes, on `PostcodeResult` from `lookup`. These are
+not the design's "border inputs" (the live non-England postcode points inside the largest search
+box, which `crosses_border` needs): that query comes in R7.
 
 Privacy (decisions 0014 and 0046): the typed postcode is bound as text by `lookup_postcode`; it
 reaches no log line, no SQL text and no exception. A failure to connect or to query raises the
