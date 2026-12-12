@@ -100,7 +100,8 @@ MAX_UNCOMPRESSED_BYTES = 8 * 1024**3
 _MAIN_MEMBER = re.compile(r"(?:.*/)?ONSPD_[A-Z]{3}_[0-9]{4}_UK\.csv", re.IGNORECASE)
 # The council names file in the same archive (ONSPD November 2026, read on 12 Dec 2026): the member
 # `Documents/LAD Local Authority District names and codes UK as at 04_25.csv`, header
-# `LAD25CD,LAD25NM,LAD25NMW` (code, name, Welsh name), 361 codes for England, Wales and Scotland.
+# `LAD25CD,LAD25NM,LAD25NMW` (code, name, Welsh name), 361 rows: England, Wales, Scotland and
+# Northern Ireland's 11 (whose postcodes are not loaded).
 # The date in the member's name and the year in the header change with the edition.
 _NAMES_MEMBER = re.compile(
     r"(?:.*/)?Documents/LAD Local Authority District names and codes UK"

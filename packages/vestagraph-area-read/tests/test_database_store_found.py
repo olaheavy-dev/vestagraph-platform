@@ -248,24 +248,32 @@ def test_topic_timeout_source_failed_others_shown(loaded: Conn, tmp_path: Path) 
 def test_topic_time_limit_is_the_time_left_of_the_request_budget(
     loaded: Conn, tmp_path: Path
 ) -> None:
-    """Each topic's `statement_timeout` is the smaller of 2 s and the time left of the 5 s budget,
-    measured from the start of the request: with 4 s used before the first topic, 1 s is left,
-    so the limit is 1 s (not 2 s)."""
+    """Before EACH statement of a topic, `statement_timeout` is the smaller of 2 s and the time
+    left of the 5 s budget, measured from the start of the request: with 4 s used it is 1 s, with
+    4.5 s used 500 ms; with the budget gone the statement is not started and the topic is
+    source-failed (the next topics are skipped the same way)."""
     load_batch_2(loaded, tmp_path)
+    now = [0.0]
     seen: list[str] = []
-    times = iter([0.0, 0.1, 0.1, 0.1, 4.0])
 
-    def now() -> float:
-        return next(times, 4.0)
-
-    def record(conn: Conn) -> None:
+    def shown(conn: Conn) -> str:
         row = conn.execute("SHOW statement_timeout").fetchone()
         assert row is not None
-        seen.append(str(row[0]))
+        return str(row[0])
 
-    store = _store(loaded, modules=_modules(record, at=0), clock=now, budget_seconds=5.0)
-    _check(store)
-    assert seen == ["1s"]
+    def record(conn: Conn) -> None:
+        now[0] = 4.0
+        seen.append(shown(conn))
+        now[0] = 4.5
+        seen.append(shown(conn))
+        now[0] = 5.5
+        seen.append(shown(conn))  # never reached: the budget is gone
+
+    store = _store(loaded, modules=_modules(record, at=0), clock=lambda: now[0], budget_seconds=5.0)
+    answer = _check(store)
+    assert seen == ["1s", "500ms"]
+    assert _statuses(answer)["crime"] == {"source-failed"}
+    assert _statuses(answer)["council-tax"] == {"source-failed"}  # no budget left for later topics
 
 
 def test_budget_used_before_the_lookup_is_a_lookup_failure(loaded: Conn) -> None:
@@ -298,6 +306,10 @@ def test_found_error_while_building_the_answer_is_a_lookup_failure_without_the_p
     error = caught.value
     assert (error.__cause__, error.__context__) == (None, None)
     rendered = "".join(traceback.format_exception_only(error)) + caplog.text
+    # One fixed event with the error's class name only (review N4): seen, never explained.
+    events = [r.getMessage() for r in caplog.records if "area_check_failed" in r.getMessage()]
+    assert events == ["area_check_failed kind=InvalidAreaDataError"]
+    assert all(r.exc_info is None for r in caplog.records if "area_check_failed" in r.getMessage())
     assert "NB1" not in rendered
     assert "4XY" not in rendered
 

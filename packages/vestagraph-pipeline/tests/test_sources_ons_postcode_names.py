@@ -2,12 +2,12 @@
 
 The real archive (ONSPD November 2026, read on 12 Dec 2026 with ranged requests, no full download)
 holds `Documents/LAD Local Authority District names and codes UK as at 04_25.csv` with the header
-`LAD25CD,LAD25NM,LAD25NMW` (code, name, Welsh name; 361 codes for England, Wales and Scotland). In
-the same read, every non-blank `lad26cd` of the 2026 directory file (Northern Ireland and the
-crown dependencies' placeholder aside) was in that names file. The adapter reads it in `tidy` and
-writes the council's name next to its code (`lad_name`), so the name shares the edition, the source
-and the licence. A council code with no name fails the tidy, and no value is ever named in the
-message.
+`LAD25CD,LAD25NM,LAD25NMW` (code, name, Welsh name; 361 rows: England, Wales, Scotland and
+Northern Ireland's 11, whose postcodes are not loaded). In the same read, every non-blank
+`lad26cd` of the 2026 directory file (Northern Ireland and the crown dependencies' placeholder
+aside) was in that names file. The adapter reads it in `tidy` and writes the council's name next to
+its code (`lad_name`), so the name shares the edition, the source and the licence. A council code
+with no name fails the tidy, and no value is ever named in the message.
 """
 
 from __future__ import annotations
@@ -98,3 +98,14 @@ def test_onspd_tidy_names_file_year_in_its_header_may_change(tmp_path: Path) -> 
 def test_onspd_tidy_names_file_missing_a_column_tidy_error(tmp_path: Path) -> None:
     with pytest.raises(TidyError):
         _rows(_archive(tmp_path, b"code,name\nE06999001,Northbridge\n"))
+
+
+def test_onspd_tidy_names_member_date_may_change_with_the_edition(tmp_path: Path) -> None:
+    """The next edition's member reads "as at 04_26" and its headers LAD26CD and LAD26NM."""
+    names = names_file(SAMPLE.read_bytes())
+    names = names.replace(b"LAD25CD,LAD25NM,LAD25NMW", b"LAD26CD,LAD26NM,LAD26NMW")
+    raw = write_archive(
+        tmp_path / "raw.zip",
+        {MAIN_MEMBER: SAMPLE.read_bytes(), NAMES_MEMBER.replace("04_25", "04_26"): names},
+    )
+    assert _rows(raw)["NB1 4XY"][COLUMNS.index("lad_name")] == "Northbridge"

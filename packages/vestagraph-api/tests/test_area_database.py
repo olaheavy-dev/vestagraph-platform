@@ -254,6 +254,10 @@ async def test_area_check_error_building_the_answer_503_without_postcode_or_reco
     assert response.json()["type"] == LOOKUP_UNAVAILABLE
     logged = capsys.readouterr().out + caplog.text
     assert "/api/area-check" in logged  # the access line is there: the capture works
+    # One fixed event with the exception's class name: no message, no traceback (review N4).
+    assert "area_check_failed kind=InvalidAreaDataError" in logged
+    assert "Traceback" not in logged
+    assert "a broken record" not in logged
     for text in (response.text, logged):
         assert "NB1" not in text
         assert "4XY" not in text

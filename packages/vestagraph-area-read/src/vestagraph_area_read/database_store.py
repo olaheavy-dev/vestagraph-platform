@@ -36,11 +36,12 @@ carries anything.
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import Any, cast
 
 import psycopg
 from psycopg import sql
@@ -104,6 +105,13 @@ BORDER_QUERY = (
 )
 
 
+_log = logging.getLogger(__name__)
+
+
+class _BudgetUsed(Exception):  # noqa: N818
+    """The request's time budget is gone before a statement could start."""
+
+
 class _EditionChanged(Exception):  # noqa: N818
     """A view no longer answers the edition read at the start of the request."""
 
@@ -121,6 +129,30 @@ def _require_edition(conn: psycopg.Connection[Any], source_id: str, number: int)
     row = conn.execute(sql.SQL("SELECT edition FROM {} LIMIT 1").format(view)).fetchone()
     if row is None or row[0] != number:
         raise _EditionChanged("the view does not answer the edition read")
+
+
+class _Budgeted:
+    """A connection that, before each statement, sets `statement_timeout` to the smaller of one
+    topic's limit and the time left of the request's budget, and refuses to start a statement once
+    the budget is gone. A topic's several statements therefore share the one 5 s budget, not 2 s
+    each. Topics only call `execute`."""
+
+    def __init__(
+        self,
+        conn: psycopg.Connection[Any],
+        left: Callable[[], float],
+        topic_seconds: float,
+    ) -> None:
+        self._conn = conn
+        self._left = left
+        self._topic_seconds = topic_seconds
+
+    def execute(self, query: Any, params: Any = None) -> Any:
+        remaining = self._left()
+        if remaining <= 0:
+            raise _BudgetUsed("the request's budget is used up")
+        _set_time_limit(self._conn, min(self._topic_seconds, remaining))
+        return self._conn.execute(query, params)
 
 
 def _set_time_limit(conn: psycopg.Connection[Any], seconds: float) -> None:
@@ -174,13 +206,18 @@ class DatabaseAreaStore:
 
     def check(self, typed: str) -> AreaAnswer:
         failed = False
+        kind = ""
         answer: AreaAnswer | None = None
         try:
             with self._connect() as conn:
                 answer = self._answer(conn, typed)
-        except Exception:
+        except Exception as error:
             failed = True
+            kind = type(error).__qualname__
         if failed or answer is None:
+            # One fixed event with the error's class name only: no message, no traceback, so a
+            # programming error is seen without a postcode or record id reaching the log.
+            _log.error("area_check_failed kind=%s", kind or "unknown")
             # Outside the `except` block: neither `__cause__` nor `__context__` is set. Any error,
             # not only a database one, ends here: the record reader's own messages carry record
             # ids (and so the postcode), and the API logs an unhandled error's traceback.
@@ -243,7 +280,7 @@ class DatabaseAreaStore:
             if edition is None or remaining <= 0:
                 rows.append(TopicRows(topic, source, "source-failed"))
                 continue
-            rows.append(self._read_one(conn, module, place, edition, remaining))
+            rows.append(self._read_one(conn, module, place, edition, started))
         return rows
 
     def _read_one(
@@ -252,16 +289,23 @@ class DatabaseAreaStore:
         module: TopicModule,
         place: Place,
         edition: Edition,
-        remaining: float,
+        started: float,
     ) -> TopicRows:
         topic, source = module.RECORD_TOPIC, module.SOURCE_ID
         read: TopicRows | None = None
         failed = False
         try:
             with conn.transaction():  # a SAVEPOINT: the snapshot stays if this topic fails
-                _set_time_limit(conn, min(self._topic_seconds, remaining))
-                _require_edition(conn, source, edition.number)
-                read = read_topic(conn, module, place, self._context, self._counter)
+                budgeted = cast(
+                    "psycopg.Connection[Any]",
+                    _Budgeted(
+                        conn,
+                        lambda: self._budget - (self._clock() - started),
+                        self._topic_seconds,
+                    ),
+                )
+                _require_edition(budgeted, source, edition.number)
+                read = read_topic(budgeted, module, place, self._context, self._counter)
         except Exception:
             failed = True
         if failed or read is None:
