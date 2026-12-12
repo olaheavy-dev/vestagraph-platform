@@ -176,6 +176,7 @@ def build_records(
     wording: Mapping[str, Mapping[str, Any]],
     *,
     checked_on: date,
+    neighbourhood_name: str | None = None,
 ) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     numbers: dict[str, int] = {}
@@ -184,9 +185,15 @@ def build_records(
         words = wording[read.topic]
         edition = editions.get(read.source_id)
         status, found = _outcome(module, read, place, edition)
-        # A topic with no module yet has no rows to name an area from: a neighbourhood level
-        # (green space, air quality) carries the LSOA's code, as deprivation's fallback does.
-        area_name = place.lsoa21 if module is None else module.area_name(place, read.rows)
+        # A topic with no module yet has no rows to name an area from. The record schema needs a
+        # name for a neighbourhood level, so it carries the LSOA's published name when the caller
+        # has it (the deprivation read's), and the LSOA's code only as the last resort, as
+        # deprivation rank's own fallback does.
+        area_name = (
+            neighbourhood_name or place.lsoa21
+            if module is None
+            else module.area_name(place, read.rows)
+        )
         source = _source(register[read.source_id], edition, checked_on)
         note = None
         crime_found = read.topic == crime.RECORD_TOPIC and status in _FOUND

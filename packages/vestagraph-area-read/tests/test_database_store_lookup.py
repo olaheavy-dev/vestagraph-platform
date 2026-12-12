@@ -59,6 +59,7 @@ def test_database_store_found_point_and_codes(loaded: Conn) -> None:
         "E01999021",
     )
     assert result.police_force == "E23999001"
+    assert result.council_name == "Northbridge"  # from ONSPD's council names file
 
 
 def test_database_store_wales_not_covered(loaded: Conn) -> None:

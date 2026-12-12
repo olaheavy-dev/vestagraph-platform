@@ -102,9 +102,6 @@ BORDER_QUERY = (
     "AND (doterm IS NULL OR (dointr IS NOT NULL AND doterm < dointr)) "
     "AND osgrdind NOT IN (6, 9)"
 )
-# The council's published name, for the header: the first of these topics whose rows name exactly
-# one council (council tax's authority, affordability's and private rents' own area name).
-_COUNCIL_NAME_TOPICS = ("council-tax", "affordability", "council-rent")
 
 
 class _EditionChanged(Exception):  # noqa: N818
@@ -181,10 +178,12 @@ class DatabaseAreaStore:
         try:
             with self._connect() as conn:
                 answer = self._answer(conn, typed)
-        except psycopg.Error, PostcodeLookupFailed, _EditionChanged:
+        except Exception:
             failed = True
         if failed or answer is None:
-            # Outside the `except` block: neither `__cause__` nor `__context__` is set.
+            # Outside the `except` block: neither `__cause__` nor `__context__` is set. Any error,
+            # not only a database one, ends here: the record reader's own messages carry record
+            # ids (and so the postcode), and the API logs an unhandled error's traceback.
             raise PostcodeLookupFailed("postcode lookup failed")
         return answer
 
@@ -192,22 +191,33 @@ class DatabaseAreaStore:
         started = self._clock()
         with conn.transaction():
             conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-            _set_time_limit(conn, min(self._topic_seconds, self._budget))
+            self._limit(conn, started)
             editions = read_live_editions(conn)
             postcode_edition = editions.get(POSTCODE_SOURCE)
             if postcode_edition is None:
                 raise PostcodeLookupFailed("postcode lookup failed")
+            self._limit(conn, started)
             _require_edition(conn, POSTCODE_SOURCE, postcode_edition.number)
+            self._limit(conn, started)
             result = lookup_postcode(conn, typed)
             answer = _not_found_answer(result)
             if answer is not None:
                 return answer
             place = _place_of(result)
+            self._limit(conn, started)
             border_points = self._border_points(conn, place)
             rows = self._read_topics(conn, place, editions, started)
         return self._found(
             place, rows, editions, crosses_border(place.point, border_points, SEARCH_LIMIT_METRES)
         )
+
+    def _limit(self, conn: psycopg.Connection[Any], started: float) -> None:
+        """Before each statement of the lookup phase: its time limit is the smaller of one topic's
+        and the time left of the request's budget. With none left the check ends (the 503)."""
+        remaining = self._budget - (self._clock() - started)
+        if remaining <= 0:
+            raise PostcodeLookupFailed("postcode lookup failed")
+        _set_time_limit(conn, min(self._topic_seconds, remaining))
 
     def _border_points(self, conn: psycopg.Connection[Any], place: Place) -> list[GridPoint]:
         box = {
@@ -266,7 +276,7 @@ class DatabaseAreaStore:
         crossed_border: bool,
     ) -> Found:
         rows = [*module_rows, *pending_topic_rows(self._reference.registry)]
-        records = self._records(place, rows, editions)
+        records = self._records(place, rows, editions, _neighbourhood_name(module_rows))
         area = PostcodeArea(
             postcodes=(place.postcode,),
             unknown_postcodes=(),
@@ -275,7 +285,7 @@ class DatabaseAreaStore:
         )
         return Found(
             postcode=place.postcode,
-            place=_place(place, module_rows),
+            place=_place(place),
             sources=_sources(records, editions),
             result=postcode_result(
                 self._reference.registry,
@@ -290,7 +300,11 @@ class DatabaseAreaStore:
         )
 
     def _records(
-        self, place: Place, rows: list[TopicRows], editions: Mapping[str, Edition]
+        self,
+        place: Place,
+        rows: list[TopicRows],
+        editions: Mapping[str, Edition],
+        neighbourhood_name: str | None,
     ) -> list[dict[str, Any]]:
         """Records for every topic. A topic whose rows cannot be turned into records (any
         exception, not only bad published data) is built again as `source-failed`: it fails
@@ -304,7 +318,13 @@ class DatabaseAreaStore:
             built: list[dict[str, Any]] | None
             try:
                 built = build_records(
-                    place, group, reference.register, editions, reference.wording, checked_on=today
+                    place,
+                    group,
+                    reference.register,
+                    editions,
+                    reference.wording,
+                    checked_on=today,
+                    neighbourhood_name=neighbourhood_name,
                 )
             except Exception:
                 built = None
@@ -313,7 +333,13 @@ class DatabaseAreaStore:
                     TopicRows(r.topic, r.source_id, "source-failed", (), r.subtype) for r in group
                 ]
                 built = build_records(
-                    place, failed, reference.register, editions, reference.wording, checked_on=today
+                    place,
+                    failed,
+                    reference.register,
+                    editions,
+                    reference.wording,
+                    checked_on=today,
+                    neighbourhood_name=neighbourhood_name,
                 )
             records += built
         order = {topic: index for index, topic in enumerate(RECORD_TOPIC_ORDER)}
@@ -340,6 +366,16 @@ def _not_found_answer(result: PostcodeResult) -> AreaAnswer | None:
     raise PostcodeLookupFailed("postcode lookup failed")  # an outcome this match misses
 
 
+def _neighbourhood_name(rows: Sequence[TopicRows]) -> str | None:
+    """The LSOA's published name, from the deprivation read, for the neighbourhood level of a
+    topic with no module yet; none when that read did not name exactly one."""
+    for row in rows:
+        if row.topic == "deprivation-rank" and row.status == "covered":
+            names = {r[0] for r in row.rows if r[0]}
+            return names.pop() if len(names) == 1 else None
+    return None
+
+
 def _place_of(result: PostcodeResult) -> Place:
     unusable = False
     place: Place | None = None
@@ -352,20 +388,17 @@ def _place_of(result: PostcodeResult) -> Place:
     return place
 
 
-def _place(place: Place, rows: Sequence[TopicRows]) -> dict[str, Any]:
-    """The header: the council's name as a loaded source publishes it (there is no separate names
-    list loaded), with ONSPD's own code. A name no source gives is null, never the code (rule 7),
-    and then so is the council, whose contract needs both."""
-    by_topic = {row.topic: row for row in rows}
-    for topic in _COUNCIL_NAME_TOPICS:
-        row = by_topic.get(topic)
-        if row is None or row.status != "covered":
-            continue
-        names = {r[0] for r in row.rows if r[0]}
-        if len(names) == 1:
-            name = names.pop()
-            return {"name": name, "council": {"code": place.council, "name": name}}
-    return {"name": None, "council": None}
+def _place(place: Place) -> dict[str, Any]:
+    """The header: the council's name from ONSPD's own council names file (loaded with the
+    postcode directory edition, so one edition, one source), with ONSPD's own code. A council the
+    edition does not name has a null name, never its code (rule 7), and then so is the council,
+    whose contract needs both."""
+    if place.council_name is None:
+        return {"name": None, "council": None}
+    return {
+        "name": place.council_name,
+        "council": {"code": place.council, "name": place.council_name},
+    }
 
 
 def _sources(

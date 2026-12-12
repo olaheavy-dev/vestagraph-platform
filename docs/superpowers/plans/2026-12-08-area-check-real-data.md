@@ -188,6 +188,8 @@ New `Found` fields are optional in this task and filled on the sample path as th
 
 **Acceptance:** for `NB1 4XY`, `NB7 1RR` and `NB9 9ZZ`, the database path's answer equals the sample path's, field by field, apart from `source`, the new fields, `walkingMinutes` and `walkingMethod`, and the wording-file fields (`coverage`, `doesNotEstablish`, `distanceMethod`, labels carrying "(synthetic)").
 
+*R7 note (12 Dec 2026):* until a task builds the council rent series from the private rents edition (the council-rent topic reads only the newest month, so it cannot feed `captions`), `result.councilRent` is a gap on the database path (it carries the topic's own gap reason), while the sample path gives a caption: R9 expects that one difference for `NB1 4XY`. The council-rent record already carries the found council's code (`value.councilCode`).
+
 - [ ] Write `test_parity_sample_postcodes_same_answer`; make it pass; commit `test: database and sample paths give the same answer`.
 
 ### R10a: Table Schemas for the batch 2 sources (batch 3, before R10's first load; founder merge: the licence register)

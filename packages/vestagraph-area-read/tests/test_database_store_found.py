@@ -11,6 +11,7 @@ decides with `within()`.
 
 from __future__ import annotations
 
+import traceback
 from collections.abc import Callable, Sequence
 from contextlib import nullcontext
 from datetime import date
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import psycopg
+import pytest
 from area_read_topics_support import (
     NB1_POINT,
     REGISTER,
@@ -27,12 +29,16 @@ from area_read_topics_support import (
     assert_valid_record,
     load_batch_2,
     load_source,
+    longitude_latitude,
 )
+from vestagraph_area.grid import GridPoint
+from vestagraph_area_read import database_store
 from vestagraph_area_read.builder import TOPIC_MODULES
 from vestagraph_area_read.database_store import DatabaseAreaStore
+from vestagraph_area_read.postcodes import PostcodeLookupFailed
 from vestagraph_area_read.reference import load_reference
 from vestagraph_area_read.store import Found
-from vestagraph_area_read.topics import Coverage, Edition, Place, TopicContext
+from vestagraph_area_read.topics import ChangelogForces, Coverage, Edition, Place, TopicContext
 from vestagraph_pipeline.editions import rollback
 from vestagraph_pipeline.sources import (
     mhclg_council_tax,
@@ -108,24 +114,40 @@ def _modules(hook: Callable[[Conn], None] | None = None, at: int = 0) -> list[_H
     return modules
 
 
-def test_found_place_council_name_from_names_list(loaded: Conn, tmp_path: Path) -> None:
-    """The council's name is a published one: the council tax file's authority for ONSPD's OSLAUA
-    (there is no separate names list loaded; the design's names list is the sources' own names).
+def test_found_place_council_name_from_names_list(loaded: Conn) -> None:
+    """The council's name is the one in ONSPD's own council names file, loaded with the postcode
+    directory edition (`lad_name`), so it is there even when every topic source is missing.
     The council's code is ONSPD's own."""
-    load_batch_2(loaded, tmp_path)
     answer = _check(_store(loaded))
     assert answer.place == {
         "name": "Northbridge",
         "council": {"code": "E06999001", "name": "Northbridge"},
     }
-
-
-def test_found_place_no_published_name_gives_null_never_the_code(loaded: Conn) -> None:
-    """No council source is live: the name is not known, so it is null (rule 7), and the council
-    is null too, because the contract's council needs both a code and a name."""
-    answer = _check(_store(loaded))
-    assert answer.place == {"name": None, "council": None}
     assert set().union(*_statuses(answer).values()) == {"source-failed"}
+
+
+def test_found_place_name_does_not_come_from_a_topic_source(loaded: Conn, tmp_path: Path) -> None:
+    """A topic source that spells the council differently does not change the header's name."""
+    load_batch_2(loaded, tmp_path)
+    loaded.execute("UPDATE area.mhclg_council_tax_e1 SET authority = 'Northbridge Borough Council'")
+    answer = _check(_store(loaded))
+    assert answer.place["name"] == "Northbridge"
+    assert _record(answer, "council-tax")["value"]["authorityName"] == "Northbridge Borough Council"
+
+
+def test_found_place_no_name_in_the_directory_gives_null_never_the_code(loaded: Conn) -> None:
+    """A postcode whose council has no name in the loaded edition (a tidy refuses this, so only an
+    edition from before names were loaded can hold it): the name is null (rule 7), never the code,
+    and the council is null too, because the contract's council needs both."""
+    add_postcodes(
+        loaded,
+        [
+            ("NB30 1AA", "198001", None, 420_000, 320_000, 1, "E92000001", "E06999009",
+             "E01999001", "E01999011", "E01999021", "E23999001"),
+        ],
+    )  # fmt: skip
+    answer = _check(_store(loaded), "NB30 1AA")
+    assert answer.place == {"name": None, "council": None}
 
 
 def test_found_sources_list_provenance(loaded: Conn, tmp_path: Path) -> None:
@@ -180,23 +202,127 @@ def test_found_records_valid_and_every_counted_topic_has_one(loaded: Conn, tmp_p
     assert answer.result["postcode"] == "NB1 4XY"
 
 
+# A postcode far from every other, in a real police force area (the Metropolitan Police, ONS code
+# E23000001, police.uk id "metropolitan"), so the crime topic can really record.
+FAR = GridPoint(450_000, 350_000)
+FAR_POSTCODE = "NB31 1AA"
+CHANGELOG = ChangelogForces("2026-10", frozenset())
+
+
+def _load_far_postcode_with_crime(conn: Conn, tmp_path: Path) -> None:
+    add_postcodes(
+        conn,
+        [
+            (FAR_POSTCODE, "198001", None, FAR.easting, FAR.northing, 1, "E92000001", "E06999001",
+             "E01999001", "E01999011", "E01999021", "E23000001"),
+        ],
+    )  # fmt: skip
+    longitude, latitude = longitude_latitude(conn, GridPoint(FAR.easting + 100, FAR.northing))
+    load_batch_2(conn, tmp_path, [("metropolitan", "2026-10", "Burglary", longitude, latitude)])
+
+
 def test_topic_timeout_source_failed_others_shown(loaded: Conn, tmp_path: Path) -> None:
-    """The failing topic is the first one that would otherwise be recorded (deprivation rank, after
-    crime, which reads source-failed in these rows for its own reason): its statement is cancelled
-    by the topic's own time limit, it is source-failed, and every later topic still answers."""
-    load_batch_2(loaded, tmp_path)
+    """The failing topic is the FIRST one (crime), and crime really can record here: without the
+    slow statement it reads `recorded`. The slow statement is cancelled by the topic's own time
+    limit, crime is source-failed, and every later topic still answers."""
+    _load_far_postcode_with_crime(loaded, tmp_path)
+    control = _check(_store(loaded, changelog_forces=CHANGELOG), FAR_POSTCODE)
+    assert _statuses(control)["crime"] == {"recorded"}
 
     def slow(conn: Conn) -> None:
         conn.execute("SELECT pg_sleep(3)")
 
-    store = _store(loaded, modules=_modules(slow, at=1), topic_seconds=1.0)
-    answer = _check(store)
+    store = _store(
+        loaded, modules=_modules(slow, at=0), topic_seconds=1.0, changelog_forces=CHANGELOG
+    )
+    answer = _check(store, FAR_POSTCODE)
     statuses = _statuses(answer)
-    assert TOPIC_MODULES[1].RECORD_TOPIC == "deprivation-rank"
-    assert statuses["deprivation-rank"] == {"source-failed"}
+    assert TOPIC_MODULES[0].RECORD_TOPIC == "crime"
+    assert statuses["crime"] == {"source-failed"}
+    assert "value" not in _record(answer, "crime")
+    assert statuses["deprivation-rank"] == {"recorded"}
     assert statuses["transport-connectivity"] == {"recorded"}
     assert statuses["council-tax"] == {"recorded"}
-    assert "value" not in _record(answer, "deprivation-rank")
+
+
+def test_topic_time_limit_is_the_time_left_of_the_request_budget(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """Each topic's `statement_timeout` is the smaller of 2 s and the time left of the 5 s budget,
+    measured from the start of the request: with 4 s used before the first topic, 1 s is left,
+    so the limit is 1 s (not 2 s)."""
+    load_batch_2(loaded, tmp_path)
+    seen: list[str] = []
+    times = iter([0.0, 0.1, 0.1, 0.1, 4.0])
+
+    def now() -> float:
+        return next(times, 4.0)
+
+    def record(conn: Conn) -> None:
+        row = conn.execute("SHOW statement_timeout").fetchone()
+        assert row is not None
+        seen.append(str(row[0]))
+
+    store = _store(loaded, modules=_modules(record, at=0), clock=now, budget_seconds=5.0)
+    _check(store)
+    assert seen == ["1s"]
+
+
+def test_budget_used_before_the_lookup_is_a_lookup_failure(loaded: Conn) -> None:
+    """The budget covers the whole request: if it is gone before the lookup's statements, the
+    check ends as the 503 lookup failure, never an answer built on no time."""
+    times = iter([0.0, 6.0])
+    store = _store(loaded, clock=lambda: next(times, 6.0), budget_seconds=5.0)
+    with pytest.raises(PostcodeLookupFailed) as caught:
+        store.check("NB1 4XY")
+    assert (caught.value.__cause__, caught.value.__context__) == (None, None)
+
+
+def test_found_error_while_building_the_answer_is_a_lookup_failure_without_the_postcode(
+    loaded: Conn, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Review I2: any exception after the lookup (here the record reader, whose own messages carry
+    the record id, and so the postcode) ends as the fixed-message lookup failure, with no cause and
+    no context, so no log line or response can carry the postcode or a record id."""
+    from vestagraph_area.records import InvalidAreaDataError
+
+    load_batch_2(loaded, tmp_path)
+
+    def broken(raw: dict[str, Any]) -> Any:
+        raise InvalidAreaDataError(f"record '{raw['id']}': a broken record")
+
+    monkeypatch.setattr(database_store, "area_record", broken)
+    caplog.set_level("DEBUG")
+    with pytest.raises(PostcodeLookupFailed) as caught:
+        _store(loaded).check("NB1 4XY")
+    error = caught.value
+    assert (error.__cause__, error.__context__) == (None, None)
+    rendered = "".join(traceback.format_exception_only(error)) + caplog.text
+    assert "NB1" not in rendered
+    assert "4XY" not in rendered
+
+
+def test_found_neighbourhood_gap_names_the_lsoa_the_deprivation_record_names(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """A topic with no module and a neighbourhood level (green space, air quality) carries the same
+    published neighbourhood name as the deprivation record, not the LSOA code (review M7)."""
+    load_batch_2(loaded, tmp_path)
+    answer = _check(_store(loaded))
+    assert _record(answer, "green-space")["level"] == {
+        "kind": "neighbourhood",
+        "areaName": "Northbridge Central 003",
+    }
+    assert _record(answer, "air-quality")["level"]["areaName"] == "Northbridge Central 003"
+
+
+def test_found_neighbourhood_gap_without_a_published_name_uses_the_code_only_as_a_last_resort(
+    loaded: Conn,
+) -> None:
+    """The record schema needs a name for a neighbourhood level and the deprivation source is not
+    live: the LSOA's own code stands in (the same fallback deprivation rank uses), never nothing."""
+    answer = _check(_store(loaded))
+    assert _record(answer, "green-space")["level"]["areaName"] == "E01999021"
 
 
 def test_missing_view_first_topic_others_shown(loaded: Conn, tmp_path: Path) -> None:

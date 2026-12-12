@@ -218,7 +218,9 @@ def source_block(source_id: str, on: str) -> dict[str, Any]:
     }
 
 
-def load_batch_2(conn: Conn, tmp_path: Path) -> dict[str, Edition]:
+def load_batch_2(
+    conn: Conn, tmp_path: Path, crime_rows: list[tuple[Any, ...]] | None = None
+) -> dict[str, Edition]:
     """Synthetic rows for NB1 4XY's council (E06999001), LSOA (E01999021) and postcode."""
     tax = ("E9991", "E06999001", "Northbridge", "1440.00", "1680.00", "1920.00", "2160.00",
            "2640.00", "3120.00", "3600.00", "4320.00", None)  # fmt: skip
@@ -227,7 +229,7 @@ def load_batch_2(conn: Conn, tmp_path: Path) -> dict[str, Edition]:
     return {
         "police-uk-crime": load_source(
             conn, tmp_path, "police-uk-crime", police_uk_crime.COLUMNS,
-            [("force-a", "2026-10", "Burglary", "-1.80000000", "52.50000000")],
+            crime_rows or [("force-a", "2026-10", "Burglary", "-1.80000000", "52.50000000")],
             police_uk_crime.COLUMN_TYPES, date(2026, 10, 1),
         ),
         "mhclg-council-tax": load_source(

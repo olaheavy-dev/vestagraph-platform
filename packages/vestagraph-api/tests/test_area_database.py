@@ -229,3 +229,32 @@ async def test_healthz_answers_while_area_check_slow() -> None:
     assert health_took < 1.0
     assert check_took >= 1.5
     assert answer.json() == {"state": "notFound"}
+
+
+async def test_area_check_error_building_the_answer_503_without_postcode_or_record_id(
+    client: tuple[httpx.AsyncClient, FastAPI],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Review I2: an error after the lookup (here the record reader, whose own messages carry the
+    record id and so the postcode) is the fixed 503, and neither the response nor any log line
+    holds the postcode or a record id built from it."""
+    from vestagraph_area.records import InvalidAreaDataError
+    from vestagraph_area_read import database_store
+
+    def broken(raw: dict[str, Any]) -> Any:
+        raise InvalidAreaDataError(f"record '{raw['id']}': a broken record")
+
+    monkeypatch.setattr(database_store, "area_record", broken)
+    http, _ = client
+    caplog.set_level("DEBUG")
+    response = await _post(http)
+    assert response.status_code == 503
+    assert response.json()["type"] == LOOKUP_UNAVAILABLE
+    logged = capsys.readouterr().out + caplog.text
+    assert "/api/area-check" in logged  # the access line is there: the capture works
+    for text in (response.text, logged):
+        assert "NB1" not in text
+        assert "4XY" not in text
+        assert "AREA-" not in text

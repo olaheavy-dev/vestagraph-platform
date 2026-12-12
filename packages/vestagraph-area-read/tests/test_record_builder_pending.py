@@ -72,3 +72,17 @@ def test_pending_topic_rows_neighbourhood_level_carries_the_lsoa_code() -> None:
     rows = [r for r in pending_topic_rows(REGISTRY) if r.topic == "green-space"]
     (record,) = build_records(place(), rows, REGISTER, {}, WORDING, checked_on=FETCHED_ON)
     assert record["level"] == {"kind": "neighbourhood", "areaName": "E01999021"}
+
+
+def test_pending_topic_rows_neighbourhood_level_prefers_the_published_name() -> None:
+    rows = [r for r in pending_topic_rows(REGISTRY) if r.topic == "air-quality"]
+    (record,) = build_records(
+        place(),
+        rows,
+        REGISTER,
+        {},
+        WORDING,
+        checked_on=FETCHED_ON,
+        neighbourhood_name="Northbridge Central 003",
+    )
+    assert record["level"] == {"kind": "neighbourhood", "areaName": "Northbridge Central 003"}
