@@ -230,14 +230,14 @@ def _load_far_postcode_with_crime(conn: Conn, tmp_path: Path) -> None:
     load_changelog(conn, tmp_path)  # October 2026 names another force only
 
 
-def test_crime_with_a_fresh_changelog_state_is_recorded(loaded: Conn, tmp_path: Path) -> None:
+def test_crime_fresh_changelog_recorded(loaded: Conn, tmp_path: Path) -> None:
     """The state file's word for the changelog is "fresh" (the default of these tests), so its list
     is trusted: it names another force only, so crime is recorded."""
     _load_far_postcode_with_crime(loaded, tmp_path)
     assert _statuses(_check(_store(loaded), FAR_POSTCODE))["crime"] == {"recorded"}
 
 
-def test_crime_without_a_changelog_state_is_source_failed(loaded: Conn, tmp_path: Path) -> None:
+def test_crime_no_changelog_state_source_failed(loaded: Conn, tmp_path: Path) -> None:
     """The state file has no entry for the changelog, so crime reads "Not known right now" (never
     recorded), although its own data and the changelog are loaded."""
     _load_far_postcode_with_crime(loaded, tmp_path)
@@ -247,9 +247,7 @@ def test_crime_without_a_changelog_state_is_source_failed(loaded: Conn, tmp_path
     assert _statuses(answer)["council-tax"] == {"recorded"}
 
 
-def test_crime_with_a_late_or_failing_changelog_state_is_source_failed(
-    loaded: Conn, tmp_path: Path
-) -> None:
+def test_crime_late_or_failing_changelog_source_failed(loaded: Conn, tmp_path: Path) -> None:
     _load_far_postcode_with_crime(loaded, tmp_path)
     for word in ("late", "failing"):
         store = _store(loaded, states=lambda w=word: live_states(loaded, police_uk_changelog=w))

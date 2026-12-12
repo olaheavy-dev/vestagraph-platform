@@ -27,7 +27,7 @@ from vestagraph_area_read.store import AreaStore
 from vestagraph_api import area, health, report_problem
 from vestagraph_api.area_database import build_engine, connection_factory
 from vestagraph_api.limits import BodyLimit, SecurityHeaders
-from vestagraph_api.log import REQUEST_ID_HEADER, configure_logging, request_context
+from vestagraph_api.log import REQUEST_ID_HEADER, configure_logging, log, request_context
 from vestagraph_api.problems import UnhandledErrors, install_problem_handlers
 from vestagraph_api.settings import Settings, get_settings
 
@@ -48,10 +48,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             )
         engine = build_engine(settings.area_reader_database_url)
         counter = DailyNoDataCounter(lambda: app.state.clock().date())
+        states = StateFile(settings.data_state_file)
+        if states() is None:
+            # Not fatal (every topic then reads "Not known right now", rule 7), but said once:
+            # `/healthz/data`, which alerts on this, comes with R13.
+            log.warning("area_state_file_unreadable")
         store = DatabaseAreaStore(
             connection_factory(engine),
             reference=load_reference(settings.fixtures_dir),
-            states=StateFile(settings.data_state_file),
+            states=states,
             counter=counter,
         )
     app.state.area_engine = engine
@@ -66,11 +71,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     finally:
         if engine is not None:
             engine.dispose()
-        if counter is not None:
-            counter.flush(
-                include_today=True
-            )  # the open day's counts would be lost with the process
     # The open day's counts would be lost with the process, so they go to the log now.
+    if counter is not None:
+        counter.flush(include_today=True)
     report_problem.log_counts(app.state.reports, include_today=True)
 
 

@@ -12,6 +12,7 @@ import pytest
 from asgi_lifespan import LifespanManager
 from fastapi import FastAPI
 from jsonschema import Draft202012Validator
+from pydantic import SecretStr
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 from vestagraph_api.main import create_app
@@ -314,3 +315,29 @@ async def test_area_check_database_error_503_lookup_unavailable_postcode_absent(
     assert "/api/area-check" in logged  # the access line is there: the capture works
     assert "NB1" not in logged
     assert "4XY" not in logged
+
+
+@pytest.mark.parametrize("state_file", [None, "missing"])
+async def test_lifespan_database_source_state_file_unreadable_logs_one_warning(
+    state_file: str | None,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """With the database source and no readable state file the API still starts (every topic
+    reads "Not known right now"), but it says so once at start-up, since `/healthz/data` is not
+    there yet to alert on it."""
+    app = create_app(
+        Settings(
+            _env_file=None,
+            app_env="test",
+            area_check_open=True,
+            area_data_source="database",
+            area_reader_database_url=SecretStr("postgresql://reader:x@127.0.0.1:1/none"),
+            data_state_file=None if state_file is None else tmp_path / state_file,
+        )
+    )
+    async with LifespanManager(app):
+        pass
+    logged = capsys.readouterr().out + caplog.text
+    assert logged.count("area_state_file_unreadable") == 1

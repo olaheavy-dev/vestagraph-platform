@@ -259,14 +259,16 @@ class DatabaseAreaStore:
             place = _place_of(result)
             self._limit(conn, started)
             border_points = self._border_points(conn, place)
-            rows = self._read_topics(conn, place, editions, started, states)
+            # Lateness first: crime trusts the changelog only while it is not late now.
+            late = self._late_sources(states or {}, editions, now)
+            rows = self._read_topics(conn, place, editions, started, states, late)
         return self._found(
             place,
             rows,
             editions,
             crosses_border(place.point, border_points, SEARCH_LIMIT_METRES),
             states,
-            now,
+            late,
         )
 
     def _limit(self, conn: psycopg.Connection[Any], started: float) -> None:
@@ -293,6 +295,7 @@ class DatabaseAreaStore:
         editions: Mapping[str, Edition],
         started: float,
         states: Mapping[str, SourceState] | None,
+        late: frozenset[str],
     ) -> list[TopicRows]:
         rows: list[TopicRows] = []
         for module in self._modules:
@@ -304,7 +307,9 @@ class DatabaseAreaStore:
             if states is None or source not in states or edition is None or remaining <= 0:
                 rows.append(TopicRows(topic, source, "source-failed"))
                 continue
-            rows.append(self._read_one(conn, module, place, edition, started, editions, states))
+            rows.append(
+                self._read_one(conn, module, place, edition, started, editions, states, late)
+            )
         return rows
 
     def _read_one(
@@ -316,6 +321,7 @@ class DatabaseAreaStore:
         started: float,
         editions: Mapping[str, Edition],
         states: Mapping[str, SourceState],
+        late: frozenset[str],
     ) -> TopicRows:
         topic, source = module.RECORD_TOPIC, module.SOURCE_ID
         read: TopicRows | None = None
@@ -335,7 +341,7 @@ class DatabaseAreaStore:
                     budgeted,
                     module,
                     place,
-                    self._context_for(budgeted, module, editions, states),
+                    self._context_for(budgeted, module, editions, states, late),
                     self._counter,
                 )
         except Exception:
@@ -350,6 +356,7 @@ class DatabaseAreaStore:
         module: TopicModule,
         editions: Mapping[str, Edition],
         states: Mapping[str, SourceState],
+        late: frozenset[str],
     ) -> TopicContext:
         """What a topic needs besides the database: the force mapping and, for crime, the forces
         police.uk's changelog names. The changelog is read here, inside the topic's savepoint and
@@ -358,19 +365,30 @@ class DatabaseAreaStore:
         if module.RECORD_TOPIC not in _NEEDS_CHANGELOG:
             return TopicContext(self._reference.police_force_areas)
         listed = states.get(CHANGELOG_SOURCE)
-        forces = read_changelog_forces(conn, editions, listed.state if listed else None)
+        # Trusted only when the file's word is "fresh" AND it is not late now, worked out for this
+        # request like every other source (the word can be hours or weeks old).
+        word = listed.state if listed and CHANGELOG_SOURCE not in late else None
+        forces = read_changelog_forces(conn, editions, word)
         return TopicContext(self._reference.police_force_areas, forces)
 
-    def _late_sources(self, states: Mapping[str, SourceState], now: datetime) -> frozenset[str]:
+    def _late_sources(
+        self,
+        states: Mapping[str, SourceState],
+        editions: Mapping[str, Edition],
+        now: datetime,
+    ) -> frozenset[str]:
         """The sources more than their allowed age past their last confirmation, worked out now
         from the state file's last-confirmed time and the register's `allowedAge`, not from the
         file's one-word state (which can be hours old). A source the register does not know, or
-        never confirmed, is late."""
+        never confirmed, is late, and so is one whose state-file entry names another edition than
+        the live one (its confirmation is not the live edition's; safe side, not source-failed)."""
         late = set()
         for source, state in states.items():
             entry = self._reference.register.get(source)
             allowed = entry.allowed_age if entry is not None else None
-            if is_late(state.last_confirmed_at, allowed, now):
+            live = editions.get(source)
+            other_edition = live is not None and live.number != state.edition
+            if other_edition or is_late(state.last_confirmed_at, allowed, now):
                 late.add(source)
         return frozenset(late)
 
@@ -381,10 +399,9 @@ class DatabaseAreaStore:
         editions: Mapping[str, Edition],
         crossed_border: bool,
         states: Mapping[str, SourceState] | None,
-        now: datetime,
+        late: frozenset[str],
     ) -> Found:
         rows = [*module_rows, *pending_topic_rows(self._reference.registry)]
-        late = self._late_sources(states or {}, now)
         records = self._records(place, rows, editions, _neighbourhood_name(module_rows), late)
         area = PostcodeArea(
             postcodes=(place.postcode,),

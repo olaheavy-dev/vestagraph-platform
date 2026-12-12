@@ -235,6 +235,8 @@ So a missing force would make a 1-mile count look lower than it is, which rule 7
 
 There is no **Live** value (the area check makes no live outside calls) and no **Fallback** (0029 allows only a named alternative source, and none is named). 0029's label rule follows: every shown value is **Cached** ("with when it was fetched": `confirmedOn`); a Cached value past its refresh period is **stale**; a missing one is **Unavailable**.
 
+*R8, 12 Dec 2026 (rulings):* lateness is worked out per request for every source, the changelog included: crime trusts the changelog's list only when the state file's word is "fresh" and the changelog is not late now. A source whose state-file entry names a different edition number than the live edition (the file is hours old, or the live edition was switched back) is treated as late: its confirmation is not the live edition's. It is not `source-failed` (that would make gaps in the seconds between a switch and the next file write) and not fresh. A state file that disappears after a good read counts as missing (the last read is not kept). The API logs `area_state_file_unreadable` once at start-up when the database source has no readable state file.
+
 **The anonymous no-data counter** (0014 allows "how often a source has no data"): one integer per day, source and reason (`unknown-code` or `force-missing`), with no postcode, area code or time finer than the day. *Agent's call:* it lives in the API's memory and a finished day's counts are written to the API's log, exactly as Report a problem's counts are today (0069 Assessment 3), so a check still writes nothing to Neon.
 
 ## About the data and `/healthz/data`

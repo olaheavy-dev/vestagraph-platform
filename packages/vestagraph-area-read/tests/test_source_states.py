@@ -4,7 +4,7 @@ test per row of the status table, against the pipeline's PostGIS test database w
 Lateness is worked out per request from the state file's last-confirmed time and the register's
 `allowedAge`, never from the state file's word. The crime source's allowed age is P45D, so the
 worked example uses it: last confirmed 1 Oct 2026 00:00 UTC; checked 16 Nov 2026 00:00 UTC is 46
-days (1 Oct to 31 Oct is 30 days, 1 Nov to 16 Nov is 16 more), which is more than 45: late. Checked
+days (1 Oct to 1 Nov is 31 days, then 15 more to 16 Nov), which is more than 45: late. Checked
 15 Nov 2026 00:00 UTC it is 45 days: not more than 45, so not late.
 """
 
@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from area_read_support import Conn
 from area_read_topics_support import (
@@ -32,7 +33,7 @@ from test_database_store_found import (
     _store,
 )
 from vestagraph_area_read.reference import read_register
-from vestagraph_area_read.state import StateFile, is_late, parse_allowed_age
+from vestagraph_area_read.state import SourceState, StateFile, is_late, parse_allowed_age
 
 CONFIRMED = datetime(2026, 10, 1, tzinfo=UTC)
 LONG_AGO = datetime(2020, 1, 1, tzinfo=UTC)  # past the P400D allowed age
@@ -40,9 +41,11 @@ DEPRIVATION = "indices-of-deprivation-2025"
 
 
 def _crime_store(conn: Conn, now: datetime, **overrides: Any) -> Any:
+    # The changelog was confirmed just now unless a test says otherwise: only crime is late here.
+    options = {"police_uk_changelog__confirmed": now, **overrides}
     return _store(
         conn,
-        states=lambda: live_states(conn, confirmed=CONFIRMED, **overrides),
+        states=lambda: live_states(conn, confirmed=CONFIRMED, **options),
         now=lambda: now,
     )
 
@@ -163,7 +166,7 @@ def test_source_failed_never_zero_or_none(loaded: Conn, tmp_path: Path) -> None:
     assert '"count": 0' not in text
 
 
-def test_lateness_is_a_strict_difference_in_utc() -> None:
+def test_is_late_exact_allowed_age_not_late() -> None:
     """More than the allowed age is late; exactly the allowed age is not; never confirmed or no
     readable allowed age is late. Across the clock change (UTC+1 to UTC) the difference is counted
     in UTC, not by wall clocks."""
@@ -176,7 +179,7 @@ def test_lateness_is_a_strict_difference_in_utc() -> None:
     assert parse_allowed_age("P2W1D") == timedelta(days=15)
 
 
-def test_state_file_read_again_when_it_changes(tmp_path: Path) -> None:
+def test_state_file_changed_read_again(tmp_path: Path) -> None:
     path = tmp_path / "data-state.json"
     provider = StateFile(path)
     assert provider() is None  # no file yet
@@ -201,3 +204,84 @@ def test_state_file_read_again_when_it_changes(tmp_path: Path) -> None:
     assert provider() is None  # a time with no zone is not the pipeline's file
     path.unlink()
     assert provider() is None
+
+
+def test_crime_fresh_word_but_late_changelog_source_failed(loaded: Conn, tmp_path: Path) -> None:
+    """The state file says "fresh" for the changelog, but its last confirmation is past its
+    allowed age (P45D) at this request: its list is not trusted, so crime reads source-failed
+    (DA-41, "Not known right now"), and with a confirmation within age it is recorded."""
+    _load_far_postcode_with_crime(loaded, tmp_path)
+    now = datetime(2026, 11, 15, tzinfo=UTC)  # 45 days after CONFIRMED: crime itself is not late
+    within = _crime_store(loaded, now)
+    assert _statuses(_check(within, FAR_POSTCODE))["crime"] == {"recorded"}
+    late_changelog = _crime_store(
+        loaded, now, police_uk_changelog="fresh", police_uk_changelog__confirmed=LONG_AGO
+    )
+    assert _statuses(_check(late_changelog, FAR_POSTCODE))["crime"] == {"source-failed"}
+
+
+def test_is_late_non_utc_times_across_clock_change_counted_in_utc() -> None:
+    """Europe/London goes from UTC+1 to UTC on 25 Oct 2026. 12:00 on 24 Oct (11:00 UTC) to 11:00
+    on 26 Oct (11:00 UTC) is exactly 48 hours, though the wall clocks differ by 47 hours."""
+    london = ZoneInfo("Europe/London")
+    confirmed = datetime(2026, 10, 24, 12, 0, tzinfo=london)
+    now = datetime(2026, 10, 26, 11, 0, tzinfo=london)
+    assert is_late(confirmed, timedelta(hours=47, minutes=30), now)  # wall clocks say 47 h
+    assert not is_late(confirmed, timedelta(hours=48), now)
+
+
+def test_found_sources_confirmed_on_uses_the_utc_day(loaded: Conn, tmp_path: Path) -> None:
+    """Confirmed at 00:30 on 1 Oct in UTC+1 is 23:30 UTC on 30 Sep: `confirmedOn` is 2026-09-30."""
+    load_batch_2(loaded, tmp_path)
+    plus_one = datetime(2026, 10, 1, 0, 30, tzinfo=timezone(timedelta(hours=1)))
+    store = _store(loaded, states=lambda: live_states(loaded, confirmed=plus_one))
+    by_id = {s["sourceId"]: s for s in _check(store).sources}
+    assert by_id["mhclg-council-tax"]["confirmedOn"] == "2026-09-30"
+
+
+def test_state_file_deleted_after_good_read_is_missing(tmp_path: Path) -> None:
+    """The design: no readable file means no source can be shown as confirmed. The last good read
+    is not kept."""
+    path = tmp_path / "data-state.json"
+    entry = {
+        "state": "fresh",
+        "edition": 1,
+        "publisherDate": None,
+        "lastConfirmedAt": "2026-10-02T03:00:00+00:00",
+    }
+    path.write_text(json.dumps({"police-uk-crime": entry}), encoding="utf-8")
+    provider = StateFile(path)
+    assert provider() is not None
+    path.unlink()
+    assert provider() is None
+
+
+def test_late_sources_source_not_in_register_late(loaded: Conn) -> None:
+    """A source the register does not know has no allowed age, so it is late, never fresh."""
+    store = _store(loaded)
+    state = SourceState("fresh", 1, None, NOW)
+    late = store._late_sources({"not-in-register": state}, {}, NOW)
+    assert late == frozenset({"not-in-register"})
+
+
+def test_found_sources_edition_differs_from_state_file_source_late(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """The state file still names another edition (hours old, or the live edition was switched
+    back): its confirmation is not the live edition's, so the source reads late, not fresh and not
+    source-failed."""
+    load_batch_2(loaded, tmp_path)
+
+    def states() -> dict[str, SourceState]:
+        found = live_states(loaded)
+        tax = found["mhclg-council-tax"]
+        found["mhclg-council-tax"] = SourceState(
+            tax.state, tax.edition + 1, tax.publisher_date, tax.last_confirmed_at
+        )
+        return found
+
+    answer = _check(_store(loaded, states=states))
+    by_id = {s["sourceId"]: s for s in answer.sources}
+    assert by_id["mhclg-council-tax"]["freshness"] == "late"
+    assert by_id["ons-affordability"]["freshness"] == "fresh"
+    assert _statuses(answer)["council-tax"] == {"stale"}
