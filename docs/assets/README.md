@@ -158,6 +158,19 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 | `street-band-desktop.webp` | Proposed full-width band showing the founder's existing terraced-street photo, generated with ChatGPT (OpenAI) |
 | `questions-mobile-dark.webp` | Proposed dark mobile Questions section with the founder's existing illustrative kitchen photograph, generated with ChatGPT (OpenAI) |
 
+### Assistant illustration review (`docs/assets/reviews/2026-12-11-landing/assistant-example/`)
+
+Local Chromium captures of the earlier proposal and the optional sample-question treatment. They reuse the founder's original connection drawing and the project's synthetic transport data.
+
+| Files | What they show |
+| --- | --- |
+| `before-mobile-light.webp`, `after-mobile-light.webp` | Earlier and proposed assistant artwork at 390 px in light mode |
+| `before-mobile-dark.webp`, `after-mobile-dark.webp` | Earlier and proposed assistant artwork at 390 px in dark mode |
+| `before-tablet-light.webp`, `after-tablet-light.webp` | Earlier and proposed assistant artwork at 768 px in light mode |
+| `before-tablet-dark.webp`, `after-tablet-dark.webp` | Earlier and proposed assistant artwork at 768 px in dark mode |
+| `before-desktop-light.webp`, `after-desktop-light.webp` | Earlier and proposed assistant artwork at 1440 px in light mode |
+| `before-desktop-dark.webp`, `after-desktop-dark.webp` | Earlier and proposed assistant artwork at 1440 px in dark mode |
+
 ## Pilot visual direction (`docs/assets/reviews/2026-12-12-pilot/`)
 
 | File | What it shows |
