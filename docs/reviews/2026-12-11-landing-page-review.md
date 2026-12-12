@@ -1,6 +1,6 @@
 # Landing page design review
 
-**11 December 2026 · Baseline `9028b3e` · Artwork-refined proposal awaiting approval.**
+**11 December 2026 · Baseline `9028b3e` · Final proposed design reviewed on 12 December 2026 and awaiting approval.**
 
 The founder approved the frontend review order (“I approve the review order”). The landing page goes first, followed by Check an area. The founder asked to keep the review in a branch “so we can track it”. This record covers the landing page and the links out of it. The application stays unchanged while the design is under review.
 
@@ -33,7 +33,7 @@ The updated mock-ups show these art and icon cuts for approval. The approved boa
 
 ## Before and after
 
-The before images are local Chromium captures with the development indicator hidden. The after images show a design proposal and draft wording.
+The before images are local Chromium captures with the development indicator hidden. The after images show a design proposal and draft wording. Both show the same sample at the same viewport width in light mode. The short hero pairs include the energy certificate link even though it moves below the sample in the proposal.
 
 **Preview correction, 12 December 2026.** The full captures are tall and can become hard to read when a viewer fits the entire image to the window. The paired previews below show the same sections at the same widths, including all four rows of the mobile sample. The revised images also give the hero headline more space between letters and words.
 
@@ -100,6 +100,11 @@ The [landing specification](../specs/screens/01-landing.feature) and [approved b
 The current frontend serves its own fonts, sizes photos for different screens and keeps the generated map artwork out of the browser's JavaScript bundle. Both versions of the sample art still appear in the page markup, even when only one version is visible. Measure the production build on a throttled phone profile before changing how the artwork is delivered. Compare loading speed, layout stability and input responsiveness to the baseline. No map library, font, dependency or new illustration is needed for this proposal. [Client bundle test](../../frontend/src/components/landing/client-bundle.test.ts) · [Web Vitals](https://web.dev/articles/vitals)
 
 ## Verification and approval
+
+On 12 December I reran the [page-by-page review skill](skills/product-design-review/SKILL.md) against the landing using the [pilot context](2026-12-12-pilot-design-direction.md). I checked that the field preserves what the visitor types and confirmed that empty input, a partial postcode and a town receive the same placeholder feedback today. A complete postcode and the sample link still reach the unfinished area page. About the data, chat, the certificate and assistant setup also still lead to unfinished pages. The final proposal keeps the forest search and the sample design from the earlier review. The new captures show the energy link in both halves of every short comparison so placement can be assessed fairly.
+
+**Scope for approval.** The landing layout and artwork choices, revised landing copy, and the proposed empty and unavailable search feedback. The shared header and footer remain as they are. Check an area and the other unfinished routes stay in their own review slots. The matched images are the proposal to approve before application work starts. The pilot board's area-result excerpt is context for this review.
+
 
 I inspected the current page and the revised proposal in local Chromium at 390, 768 and 1440 px in both themes. At those sizes the renders had no page-wide horizontal overflow. Automated accessibility scans across all six width and theme combinations flagged no issues in the default state of either the current page or the revised mock-up. Keyboard checks exercised the FAQ, menu and a map tooltip. These mock-ups are visual proposals. Production performance, screen-reader behaviour, real touch devices, Safari, Firefox, and end-to-end loading and recovery remain to be checked as the feature work lands.
 
