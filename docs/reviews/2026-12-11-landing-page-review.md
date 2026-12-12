@@ -6,6 +6,8 @@ The founder approved the frontend review order (“I approve the review order”
 
 ## Recommendation
 
+See the [proposed pilot look](2026-12-12-pilot-design-direction.md) for how the landing hands off to the rest of the application.
+
 Treat the first screen like the cover of a neighbourhood atlas. The first proposal mostly improved spacing and order, so the founder could not see the elevation. The revised mock-ups make a stronger visual choice. A full-width forest surface frames the search and a warm-paper sample panel. Fine lines pick up the angles of the map. A solid mint Search button and a larger headline create a clear focal point. Dark mode uses a deeper forest surface and a darker sample panel. Carry those colour roles through the existing theme tokens if approved.
 
 Make the landing page feel like the first step in checking an area. Put the England scope and search near the top. Let the sample map and its list show the kind of answer someone can expect. Put the evidence example next, before the complete source list. A person should be able to answer three questions quickly. Can I check my area? What will I see? Where do the facts come from?

@@ -141,3 +141,9 @@ Local Chromium captures for the [landing design review](../reviews/2026-12-11-la
 | `before-evidence-tablet.webp` | Original evidence example at 768 px |
 | `before-hero-desktop.webp` | Original search and complete sample at 1440 px |
 | `before-evidence-desktop.webp` | Original evidence example at 1440 px |
+
+## Pilot visual direction (`docs/assets/reviews/2026-12-12-pilot/`)
+
+| File | What it shows |
+| --- | --- |
+| `final-look.webp` | [Pilot visual direction](../reviews/2026-12-12-pilot-design-direction.md), captured locally in Chromium. Composes the existing landing and evidence proposals with a new, labelled area-result reference based on synthetic project records. Includes the project wordmark and map art. Review material only. |
