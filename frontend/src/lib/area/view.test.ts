@@ -182,7 +182,7 @@ describe("resultView: topics", () => {
             "Decile 3 of 10 for overall deprivation (2025), where 1 is the most deprived tenth of neighbourhoods in England: a rank compared with other neighbourhoods, not a measure of this street or home",
         ]);
         expect(lines("transport-connectivity")).toEqual([
-            "Decile 8 of 10 on the published connectivity measure (2025)",
+            "61.07 on a scale of 0 to 100 on the published connectivity measure (2025)",
         ]);
         expect(lines("green-space")).toEqual([
             "“94% of homes in the area within 300 metres of an accessible green space, as published” (2024)",
@@ -454,7 +454,7 @@ describe("resultView: a real answer that differs from the sample (Review Focus 2
         ["NB1-4XY-AREA-RADON-1", "classLabel", "radon"],
         ["NB1-4XY-AREA-AFFORDABILITY-1", "ratio", "housing-affordability"],
         ["NB1-4XY-AREA-DEPRIVATION-RANK-1", "decile", "deprivation"],
-        ["NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1", "decile", "transport-connectivity"],
+        ["NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1", "score", "transport-connectivity"],
         ["NB1-4XY-AREA-GREEN-SPACE-1", "publishedFigure", "green-space"],
         ["NB1-4XY-AREA-PLANNING-1", "applicationStatus", "planning-nearby"],
     ])("%s without %s still renders and says Not known there", (id, field, key) => {
@@ -607,6 +607,75 @@ describe("resultView: the council-wide rent line (TOPIC-33, TOPIC-34)", () => {
         };
         const view = resultView(answer, registry, { sample: false, placeName: null });
         expect(row(view, "housing-affordability").lines[1]).toBe(
+            "Council-wide average private rent: Not known",
+        );
+    });
+});
+
+describe("resultView: real-data shapes (F1b, FE-110)", () => {
+    const CRIME_NOTE =
+        "This police force publishes some crimes without a location, so this count may be lower than the real figure.";
+    const lineOf = (answer: Found, key: string) =>
+        row(resultView(answer, registry, { sample: false, placeName: null }), key).lines;
+
+    it("crime note drawn with the count", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) if (record.topic === "crime") record.note = CRIME_NOTE;
+        const lines = lineOf(answer, "crime");
+        expect(lines[0]).toContain("Counts within 1 mile for");
+        expect(lines).toContain(CRIME_NOTE);
+        expect(lines.filter((line) => line === CRIME_NOTE)).toHaveLength(1);
+    });
+
+    it("draws no crime note when the record has none", () => {
+        expect(lineOf(structuredClone(found("NB1 4XY")), "crime").join(" ")).not.toContain(
+            "may be lower",
+        );
+    });
+
+    it("connectivity shows the score", () => {
+        const lines = lineOf(structuredClone(found("NB1 4XY")), "transport-connectivity");
+        expect(lines.join(" ")).toContain("61.07 on a scale of 0 to 100");
+        expect(lines.join(" ")).not.toContain("Decile");
+        expect(lines.join(" ")).not.toContain("Not known");
+    });
+
+    it("names the neighbourhood, not its code, when a name is known", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
+            if (record.topic === "transport-connectivity") {
+                record.level = { kind: "neighbourhood", areaName: "E01999011" };
+                record.label = "Public transport connectivity score, E01999011";
+            }
+        }
+        const view = resultView(answer, registry, { sample: false, placeName: null });
+        expect(row(view, "transport-connectivity").level).toBe(
+            "Neighbourhood: Northbridge Central 003",
+        );
+    });
+
+    it("keeps a different neighbourhood's code as a code: no name is borrowed from another neighbourhood", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
+            if (record.topic === "transport-connectivity") {
+                record.level = { kind: "neighbourhood", areaName: "E01999099" };
+                record.label = "Public transport connectivity score, E01999099";
+            }
+        }
+        const view = resultView(answer, registry, { sample: false, placeName: null });
+        expect(row(view, "transport-connectivity").level).toBe("Neighbourhood: E01999099");
+    });
+
+    it("rent line with no figure says not known", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        answer.result.councilRent = {
+            councilCode: null,
+            kind: "missing",
+            values: { topic: "rent", pattern: "missing", reason: "not-known" },
+        };
+        expect(lineOf(answer, "housing-affordability")).toContain(
             "Council-wide average private rent: Not known",
         );
     });

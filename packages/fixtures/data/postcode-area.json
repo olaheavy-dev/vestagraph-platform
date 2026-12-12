@@ -961,9 +961,9 @@
       "status": "recorded",
       "label": "Public transport connectivity position, Northbridge Central (synthetic)",
       "value": {
-        "measure": "Public transport connectivity (synthetic example)",
+        "measure": "Overall (public transport)",
         "edition": "2025 (synthetic)",
-        "decile": 8
+        "score": "61.07"
       },
       "level": {
         "kind": "neighbourhood",

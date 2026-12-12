@@ -17,16 +17,19 @@ const text = (value: unknown): string | null =>
  *   provisional, so the latest figure is provisional when that count is not "0".
  * - A caption that is `missing` but still holds its latest point (`value`, `period`, `pointStatus`) shows that point.
  * - Any other caption (no council, a gap, not comparable, a figure that is missing) reads "Not known", never a figure and never zero
- *   (TOPIC-34, rule 7). The gap's own words ("No average private rent for this area in this source") come from the council-rent
- *   record and are drawn as a gap row.
+ *   (TOPIC-34, rule 7), when the council-rent record is recorded (`recorded`). When the record is itself a gap there is no line: the
+ *   gap's own words ("No average private rent for this area in this source") are drawn as a gap row.
  */
-export function councilRentLine(rent: CouncilRentAnswer): string | null {
+export function councilRentLine(rent: CouncilRentAnswer, recorded: boolean): string | null {
+    // A gap record draws its own gap row ("No average private rent for this area in this source"), never a line here.
+    if (!recorded) return null;
     const values = rent.values;
     const amount = text(values.toValue) ?? text(values.value);
     const period = text(values.toPeriod) ?? text(values.period);
     if (rent.councilCode === null || amount === null || period === null) {
-        // No council or no figure: only a postcode that has a council gets a line at all; a gap is the record's own gap row.
-        return rent.councilCode === null ? null : `${RENT_LABEL}: ${NOT_KNOWN}`;
+        // A recorded council-rent record whose caption holds no figure (no council code, a gap or a missing point) reads "Not known"
+        // (TOPIC-34, rule 7), never nothing and never a figure.
+        return `${RENT_LABEL}: ${NOT_KNOWN}`;
     }
     const money = formatMoney(amount);
     if (money === NOT_KNOWN) return `${RENT_LABEL}: ${NOT_KNOWN}`;

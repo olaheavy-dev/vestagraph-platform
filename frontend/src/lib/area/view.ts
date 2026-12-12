@@ -6,6 +6,7 @@ import { compareMetres, levelLine, NOT_KNOWN, plainName } from "./format";
 import { sourceStamp, type SourceStamp } from "./sources";
 import {
     isFact,
+    namedRecords,
     nearest,
     subjectName,
     summarise,
@@ -264,7 +265,11 @@ function rowFor(
     // Housing affordability also carries the council-wide rent, quoted from the answer's caption (TOPIC-33).
     let note = summary.note;
     if (topic.key === "housing-affordability") {
-        const rentLine = councilRentLine(result.councilRent);
+        const rentRecord = own.find((record) => record.topic === "council-rent");
+        const rentLine = councilRentLine(
+            result.councilRent,
+            rentRecord !== undefined && isFact(rentRecord),
+        );
         if (rentLine !== null) {
             lines = [...lines, rentLine];
             note = own.find((record) => record.topic === "council-rent")?.doesNotEstablish ?? note;
@@ -460,7 +465,8 @@ export function resultView(
     registry: TopicRegistry,
     options: { sample: boolean; placeName: string | null },
 ): ResultView {
-    const { result, records } = answer;
+    const { result } = answer;
+    const records = namedRecords(answer.records);
     const distances: Distances = new Map(
         result.distances.map((distance) => [distance.recordId, distance]),
     );

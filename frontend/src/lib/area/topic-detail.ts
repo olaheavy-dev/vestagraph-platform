@@ -10,7 +10,7 @@ import {
     tidy,
 } from "./format";
 import { sourceStamp, type SourceStamp } from "./sources";
-import { isFact, POLLUTANTS, valuesOf, type Distance } from "./summaries";
+import { crimeNotes, isFact, namedRecords, POLLUTANTS, valuesOf, type Distance } from "./summaries";
 import type { AreaRecord, Found, TopicRegistry } from "./types";
 import { recordsFor, type CouncilRef, type GapLine, type Link, type ResultView } from "./view";
 
@@ -139,7 +139,8 @@ export function topicDetail(
         answer.result.distances.map((distance) => [distance.recordId, distance]),
     );
     const places = new Map(view.places.map((place) => [place.recordId, place]));
-    const own = recordsFor(topic, answer.records);
+    const named = namedRecords(answer.records);
+    const own = recordsFor(topic, named);
     const facts = own.filter(isFact);
     const used = new Set<string>();
 
@@ -269,6 +270,8 @@ export function topicDetail(
             const month = monthOf(record);
             return base(record, {
                 title: month ? monthYear(month) : NOT_KNOWN,
+                // DA-42: the record's own note, drawn with the count it qualifies (and so part of the fact's `shown`).
+                lines: crimeNotes([record]),
                 rows: list(valuesOf(record).counts).map((entry) => {
                     const category = text(entry.category);
                     return {
@@ -424,10 +427,19 @@ export function topicDetail(
                 return group.map((record) => {
                     const values = valuesOf(record);
                     const decile = count(values.decile);
+                    const score = text(values.score) ?? figure(values.score);
+                    // The published score as published (0 to 100); a record that holds only a decile shows the decile.
+                    const position =
+                        score !== undefined || decile === undefined
+                            ? {
+                                  label: "Score",
+                                  value: score ? `${score} on a scale of 0 to 100` : NOT_KNOWN,
+                              }
+                            : { label: "Decile", value: `${decile} of 10` };
                     return base(record, {
                         rows: [
                             { label: "Measure", value: orNotKnown(text(values.measure)) },
-                            { label: "Decile", value: decile ? `${decile} of 10` : NOT_KNOWN },
+                            position,
                             { label: "Edition", value: orNotKnown(text(values.edition)) },
                         ],
                     });
@@ -539,7 +551,7 @@ export function topicDetail(
                 // The figure is in the answer's rent caption, not in the record (which holds only the council code): quoted, never
                 // typed or worked out (TOPIC-33). A caption with no council or no figure draws no fact; the record's own gap row says so.
                 return group.flatMap((record) => {
-                    const line = councilRentLine(answer.result.councilRent);
+                    const line = councilRentLine(answer.result.councilRent, isFact(record));
                     return line === null
                         ? []
                         : [base(record, { lines: [line], limit: record.doesNotEstablish })];
@@ -555,7 +567,7 @@ export function topicDetail(
     const gaps = view.gaps
         .filter((gap) => gap.topicKey === key)
         .flatMap((gap) => {
-            const record = answer.records.find((entry) => entry.id === gap.recordId);
+            const record = named.find((entry) => entry.id === gap.recordId);
             return record
                 ? [
                       {

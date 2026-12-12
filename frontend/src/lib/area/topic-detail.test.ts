@@ -445,12 +445,12 @@ describe("topicDetail: Broadband, Radon, Air quality, Connectivity, Green space"
         const connectivity = nb1("transport-connectivity");
         expect(ids(connectivity)).toEqual(["NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1"]);
         expect(connectivity.facts[0]?.rows).toEqual([
-            { label: "Measure", value: "Public transport connectivity" },
-            { label: "Decile", value: "8 of 10" },
+            { label: "Measure", value: "Overall (public transport)" },
+            { label: "Score", value: "61.07 on a scale of 0 to 100" },
             { label: "Edition", value: "2025" },
         ]);
         expect(everyText(air) + everyText(connectivity)).not.toMatch(
-            /score|combined|\bgood\b|\bclean\b|\brank(ed|ing)?\b/i,
+            /combined|\bgood\b|\bclean\b|\brank(ed|ing)?\b/i,
         );
     });
 
@@ -786,6 +786,86 @@ describe("topicDetail: what the Report a problem slot is given (REPORT-21, REPOR
         expect(gap?.context.shown).toEqual([
             "Not known right now",
             "We don't hold a current copy of this source. This is not the same as no flood risk.",
+        ]);
+    });
+});
+
+describe("topicDetail: real-data shapes (F1b, FE-110)", () => {
+    const CRIME_NOTE =
+        "This police force publishes some crimes without a location, so this count may be lower than the real figure.";
+
+    it("crime note drawn with the count", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) if (record.topic === "crime") record.note = CRIME_NOTE;
+        const detail = detailOf(answer, "crime");
+        const months = detail.facts.filter((entry) => entry.rows.length > 0);
+        expect(months.length).toBeGreaterThan(0);
+        for (const month of months) {
+            expect(month.lines).toEqual([CRIME_NOTE]);
+            expect(month.context.shown).toContain(CRIME_NOTE);
+        }
+    });
+
+    it("connectivity shows the score and never a decile that is not known", () => {
+        const fact0 = nb1("transport-connectivity").facts[0];
+        expect(fact0?.rows.map((row) => row.label)).toEqual(["Measure", "Score", "Edition"]);
+        expect(JSON.stringify(fact0)).not.toContain("Decile");
+    });
+
+    it("rent line with no figure says not known", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        answer.result.councilRent = {
+            councilCode: null,
+            kind: "missing",
+            values: { topic: "rent", pattern: "missing", reason: "not-known" },
+        };
+        const detail = detailOf(answer, "housing-affordability");
+        expect(fact(detail, "NB1-4XY-AREA-COUNCIL-RENT-1").lines).toEqual([
+            "Council-wide average private rent: Not known",
+        ]);
+    });
+
+    it("names the neighbourhood in the title and level, not the code", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
+            if (record.topic === "transport-connectivity") {
+                record.level = { kind: "neighbourhood", areaName: "E01999011" };
+                record.label = "Public transport connectivity score, E01999011";
+            }
+        }
+        const first = detailOf(answer, "transport-connectivity").facts[0];
+        expect(first?.title).toBe("Public transport connectivity score, Northbridge Central 003");
+        expect(first?.level).toBe("Neighbourhood: Northbridge Central 003");
+    });
+
+    it("keeps a different neighbourhood's code as a code", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            if (record.topic === "deprivation-rank") record.sourceRecordId = "E01999011";
+            if (record.topic === "transport-connectivity") {
+                record.level = { kind: "neighbourhood", areaName: "E01999099" };
+                record.label = "Public transport connectivity score, E01999099";
+            }
+        }
+        const first = detailOf(answer, "transport-connectivity").facts[0];
+        expect(first?.title).toBe("Public transport connectivity score, E01999099");
+        expect(first?.level).toBe("Neighbourhood: E01999099");
+    });
+
+    it("reads a connectivity record with neither a score nor a decile as Not known", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records)
+            if (record.topic === "transport-connectivity") {
+                const value = record.value as Record<string, unknown>;
+                delete value.score;
+                delete value.decile;
+            }
+        const first = detailOf(answer, "transport-connectivity").facts[0];
+        expect(first?.rows).toEqual([
+            { label: "Measure", value: "Overall (public transport)" },
+            { label: "Score", value: "Not known" },
+            { label: "Edition", value: "2025" },
         ]);
     });
 });
