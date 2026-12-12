@@ -17,9 +17,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.telemetry import TelemetryConfig
 from sqlalchemy.engine import Engine
+from vestagraph_area_read.counter import DailyNoDataCounter
 from vestagraph_area_read.database_store import DatabaseAreaStore
 from vestagraph_area_read.reference import load_reference
 from vestagraph_area_read.sample_store import SampleAreaStore
+from vestagraph_area_read.state import StateFile
 from vestagraph_area_read.store import AreaStore
 
 from vestagraph_api import area, health, report_problem
@@ -35,6 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     sample = SampleAreaStore(settings.fixtures_dir)
     engine: Engine | None = None
+    counter: DailyNoDataCounter | None = None
     store: AreaStore = sample
     if settings.area_data_source == "database":
         if settings.area_reader_database_url is None:
@@ -44,8 +47,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 "(the secret file /run/secrets/area_reader_database_url)"
             )
         engine = build_engine(settings.area_reader_database_url)
+        counter = DailyNoDataCounter(lambda: app.state.clock().date())
         store = DatabaseAreaStore(
-            connection_factory(engine), reference=load_reference(settings.fixtures_dir)
+            connection_factory(engine),
+            reference=load_reference(settings.fixtures_dir),
+            states=StateFile(settings.data_state_file),
+            counter=counter,
         )
     app.state.area_engine = engine
     app.state.area_store = store
@@ -59,6 +66,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     finally:
         if engine is not None:
             engine.dispose()
+        if counter is not None:
+            counter.flush(
+                include_today=True
+            )  # the open day's counts would be lost with the process
     # The open day's counts would be lost with the process, so they go to the log now.
     report_problem.log_counts(app.state.reports, include_today=True)
 

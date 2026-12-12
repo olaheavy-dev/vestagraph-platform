@@ -22,6 +22,7 @@ from vestagraph_area.grid import GridPoint
 from vestagraph_area_read.builder import build_records
 from vestagraph_area_read.editions import read_live_editions
 from vestagraph_area_read.reference import read_register, read_wording
+from vestagraph_area_read.state import SourceState
 from vestagraph_area_read.topics import (
     ENGLAND,
     Edition,
@@ -299,3 +300,27 @@ def load_changelog(conn: Conn, tmp_path: Path, *entries: str) -> None:
     record = load_register(REGISTER_FILE)[police_uk_changelog.SOURCE_ID]
     store = LocalRawStore(tmp_path / "raw" / police_uk_changelog.SOURCE_ID)
     assert run_source(conn, store, record, _Page(), NOW) == "live"
+
+
+def live_states(
+    conn: Conn,
+    *,
+    confirmed: datetime | None = NOW,
+    state: str = "fresh",
+    **overrides: str | datetime | None,
+) -> dict[str, SourceState]:
+    """The state file's entries for every live edition, as the pipeline would write them: each
+    last confirmed at `confirmed`, each in `state`. `overrides` replaces one source's entry:
+    `source_id=...` gives that source another state word, and `source_id__confirmed=...` another
+    confirmation time (None: never confirmed); an override named with `None` state removes it."""
+    states: dict[str, SourceState] = {}
+    for source_id, edition in read_live_editions(conn).items():
+        key = source_id.replace("-", "_")
+        word = overrides.get(key, state)
+        if word is None:
+            continue
+        moment = overrides.get(f"{key}__confirmed", confirmed)
+        assert isinstance(word, str)
+        assert moment is None or isinstance(moment, datetime)
+        states[source_id] = SourceState(word, edition.number, edition.publisher_date, moment)
+    return states

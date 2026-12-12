@@ -22,7 +22,7 @@ Values never hold a postcode except the record's own `postcode` and `id`, as tod
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import date
 from typing import Any
 
@@ -96,7 +96,7 @@ RECORD_TOPIC_ORDER: tuple[str, ...] = (
 )
 _ORDER = {topic: index for index, topic in enumerate(RECORD_TOPIC_ORDER)}
 _NAMED_LEVELS = ("neighbourhood", "local-authority")
-_FOUND = ("recorded", "no-record-in-source")
+_FOUND = ("recorded", "stale", "no-record-in-source")
 
 
 def pending_topic_rows(registry: Registry) -> list[TopicRows]:
@@ -177,7 +177,11 @@ def build_records(
     *,
     checked_on: date,
     neighbourhood_name: str | None = None,
+    late_sources: Collection[str] = (),
 ) -> list[dict[str, Any]]:
+    """`late_sources` are the sources more than their allowed age past their last confirmation,
+    worked out for this request (R8): a record of a late source that has a value is `stale`, and
+    keeps it; a gap stays a gap (a `stale` record needs a value, rule 7)."""
     records: list[dict[str, Any]] = []
     numbers: dict[str, int] = {}
     for read in sorted(topic_rows, key=lambda r: _ORDER[r.topic]):
@@ -185,6 +189,8 @@ def build_records(
         words = wording[read.topic]
         edition = editions.get(read.source_id)
         status, found = _outcome(module, read, place, edition)
+        if status == "recorded" and read.source_id in late_sources:
+            status = "stale"
         # A topic with no module yet has no rows to name an area from. The record schema needs a
         # name for a neighbourhood level, so it carries the LSOA's published name when the caller
         # has it (the deprivation read's), and the LSOA's code only as the last resort, as
@@ -200,7 +206,7 @@ def build_records(
         if crime_found and crime.shows_note(read.rows):
             note = words["unlocatedNote"]
 
-        if status == "recorded":
+        if status in ("recorded", "stale"):
             shaped = [
                 {
                     "label": words["recordedLabel"]

@@ -39,7 +39,7 @@ _KNOWN = "SELECT 1 FROM area.indices_of_deprivation_2025_current WHERE lsoa_code
 _ROWS = (
     "SELECT lsoa_name, imd_rank, imd_decile, "
     "(SELECT max(imd_rank) FROM area.indices_of_deprivation_2025_current), "
-    "(SELECT count(imd_rank) FROM area.indices_of_deprivation_2025_current) "
+    "(SELECT count(DISTINCT imd_rank) FROM area.indices_of_deprivation_2025_current) "
     "FROM area.indices_of_deprivation_2025_current WHERE lsoa_code = %s"
 )
 
