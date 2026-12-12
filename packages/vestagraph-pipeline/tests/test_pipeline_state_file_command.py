@@ -9,9 +9,10 @@ import psycopg
 import pytest
 from edition_support import SOURCE, record
 from vestagraph_area_read.state import StateFile
-from vestagraph_pipeline.__main__ import main
+from vestagraph_pipeline.__main__ import _REGISTER_PATH, main
 from vestagraph_pipeline.checks import run_checks
 from vestagraph_pipeline.editions import load_candidate, switch_live
+from vestagraph_pipeline.register import load_register
 
 Conn = psycopg.Connection[Any]
 CONFIRMED = datetime(2026, 12, 1, 0, 0, tzinfo=UTC)
@@ -74,3 +75,43 @@ def test_state_file_command_output_read_by_api_state_reader(
     assert entry.state == "fresh"
     assert entry.edition == 1
     assert entry.last_confirmed_at == CONFIRMED
+
+
+def test_state_file_command_default_register_is_bundled_register() -> None:
+    assert _REGISTER_PATH.is_file()
+    assert any(r.status == "cleared" for r in load_register(_REGISTER_PATH).values())
+
+
+def test_state_file_command_no_live_sources_writes_nothing(
+    psycopg_url: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("DATABASE_URL_DIRECT", psycopg_url)
+    target = tmp_path / "state.json"
+    assert main(["state-file", str(target)], register=REGISTER, now=NOW) == 1
+    assert list(tmp_path.iterdir()) == []
+    assert "no live sources found" in capsys.readouterr().err
+
+
+def test_state_file_command_url_unset_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("DATABASE_URL_DIRECT", raising=False)
+    assert main(["state-file", str(tmp_path / "s.json")], register=REGISTER, now=NOW) == 1
+    assert "DATABASE_URL_DIRECT is not set" in capsys.readouterr().err
+
+
+def test_state_file_command_missing_folder_says_so(
+    conn: Conn,
+    psycopg_url: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _live(conn)
+    monkeypatch.setenv("DATABASE_URL_DIRECT", psycopg_url)
+    target = tmp_path / "missing" / "state.json"
+    assert main(["state-file", str(target)], register=REGISTER, now=NOW) == 1
+    assert "folder does not exist" in capsys.readouterr().err

@@ -55,6 +55,12 @@ def main(
     except Exception:  # never show the error: it could hold the connection string
         sys.stderr.write(_FAILED + "\n")
         return 1
+    if not states:
+        sys.stderr.write("no live sources found; state file not written\n")
+        return 1
+    if not args.path.parent.is_dir():
+        sys.stderr.write("the target folder does not exist; state file not written\n")
+        return 1
     write_state_file(args.path, states)
     sys.stdout.write(f"wrote {len(states)} sources to the state file\n")
     return 0
