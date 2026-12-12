@@ -2620,6 +2620,21 @@
               "crown-dependency"
             ],
             "title": "Nation"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "channel-islands",
+                  "isle-of-man"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
           }
         },
         "type": "object",

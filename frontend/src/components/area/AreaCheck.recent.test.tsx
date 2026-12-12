@@ -69,7 +69,10 @@ describe("AreaCheck with Recent postcodes", () => {
 
     it.each<[string, CheckOutcome]>([
         ["not covered", outcome({ state: "notCovered", nation: "wales" })],
-        ["a Crown dependency", outcome({ state: "notCovered", nation: "crown-dependency" })],
+        [
+            "a Crown dependency",
+            outcome({ state: "notCovered", nation: "crown-dependency", place: "isle-of-man" }),
+        ],
         ["retired", outcome({ state: "retired", retiredOn: "2024-03" })],
         ["without a location", outcome({ state: "noLocation" })],
         ["the postcode lookup down", { kind: "lookupUnavailable" }],

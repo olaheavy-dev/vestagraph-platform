@@ -18,6 +18,8 @@ class NotFound:
 @dataclass(frozen=True, slots=True)
 class NotCovered:
     nation: Literal["wales", "scotland", "northern-ireland", "crown-dependency"]
+    # Named only for a Crown dependency, from the postcode list's country code (FE-109).
+    place: Literal["channel-islands", "isle-of-man"] | None = None
 
 
 @dataclass(frozen=True, slots=True)

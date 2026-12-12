@@ -175,11 +175,16 @@ describe("useAreaCheck", () => {
             "a crown dependency",
             {
                 kind: "answer",
-                answer: { state: "notCovered", nation: "crown-dependency" },
+                answer: { state: "notCovered", nation: "crown-dependency", place: "isle-of-man" },
                 sample: false,
                 placeName: null,
             },
-            { kind: "notCovered", postcode: "NB2 2AA", nation: "crown-dependency" },
+            {
+                kind: "notCovered",
+                postcode: "NB2 2AA",
+                nation: "crown-dependency",
+                place: "isle-of-man",
+            },
         ],
         [
             "the lookup being unavailable",
