@@ -308,6 +308,7 @@ Feature: Check an area
 
   # fixture still to add: no postcode in `postcode-area.json` crosses a border yet, and there is no data step for it; until a border fixture exists the scenario is @ui only (B9, `docs/reviews/2026-11-14-pilot-design-review.md`).
   # B9 fixes that places beyond the border may be missing; the wording and the one action are from the approved states board (canvas version 178).
+  # 12 Dec 2026 (FE-109, founder: "Leave out until pages exist (Recommended)"): the link part of this scenario waits for its page, so the scenario stays out of `frontend/e2e/in-scope.ts`; the link is added when the England-only page is built. The rest is built and covered by Vitest.
   @ui
   Scenario: AREA-32 a search that crosses the border says places across it may be missing
     Given the user is on Check an area
@@ -489,6 +490,7 @@ Feature: Check an area
     Then a card headed "This postcode is no longer in use" is shown, with "ZZ2 0AA was retired in" and the month and year from the list's end date (never typed) and "The postcode list we use says it stopped being used then, so nothing about it has been looked up. A home that had it may now have a different postcode."
     And the one action is to check another postcode, no topic is shown and no topic shows as empty, and the postcode stays after "#postcode=" only
 
+  # 12 Dec 2026 (FE-109, founder: "API names the place (Recommended)"): the API will name the place (Jersey, Guernsey or the Isle of Man) in a later backend task; until then the card says "the Channel Islands or the Isle of Man" and this scenario stays out of `frontend/e2e/in-scope.ts`. It is switched on when the answer names the place.
   @ui
   Scenario: AREA-55 a postcode in a Crown dependency shows the not yet covered card with that place
     Given the user is on Check an area
@@ -511,6 +513,7 @@ Feature: Check an area
     And no topic is shown, and the card never says the postcode does not exist
 
   # Replaces nothing: AREA-48 stays for the sample's desktop link. The real header names the council, from the postcode's council code (founder 8 Dec 2026, question 3: "The council's name (Recommended)"). AREA-48 quotes the link as "About Northbridge (sample)" but the fixture's council name is "Northbridge (synthetic)": follow the fixture, and the copy review should settle the label and the arrow in "About <council> →".
+  # 12 Dec 2026 (FE-109, founder: "Leave out until pages exist (Recommended)"): the link part of this scenario waits for its page, so the scenario stays out of `frontend/e2e/in-scope.ts`; the link is added when City Explorer's page for a council is built. The rest is built and covered by Vitest.
   @ui
   Scenario: AREA-58 the place header, on a phone and on a real postcode, names the council and links to its page
     Given the user has checked a postcode that has a council, on a phone or on desktop
