@@ -6,16 +6,24 @@ process are opened and closed in lifespan.
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, MutableMapping
+from collections.abc import AsyncIterator, Callable, MutableMapping
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.telemetry import TelemetryConfig
+from sqlalchemy.engine import Engine
+from vestagraph_area_read.database_store import DatabaseAreaStore
+from vestagraph_area_read.reference import load_reference
+from vestagraph_area_read.sample_store import SampleAreaStore
+from vestagraph_area_read.store import AreaStore
 
-from vestagraph_api import area, health
+from vestagraph_api import area, health, report_problem
+from vestagraph_api.area_database import build_engine, connection_factory
 from vestagraph_api.limits import BodyLimit, SecurityHeaders
 from vestagraph_api.log import REQUEST_ID_HEADER, configure_logging, request_context
 from vestagraph_api.problems import UnhandledErrors, install_problem_handlers
@@ -24,8 +32,35 @@ from vestagraph_api.settings import Settings, get_settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    app.state.area = area.load_area_data(app.state.settings.fixtures_dir)
-    yield
+    settings: Settings = app.state.settings
+    sample = SampleAreaStore(settings.fixtures_dir)
+    engine: Engine | None = None
+    store: AreaStore = sample
+    if settings.area_data_source == "database":
+        if settings.area_reader_database_url is None:
+            # Stop at start rather than answer from the wrong source.
+            raise RuntimeError(
+                "AREA_DATA_SOURCE=database needs the read-only role's connection string "
+                "(the secret file /run/secrets/area_reader_database_url)"
+            )
+        engine = build_engine(settings.area_reader_database_url)
+        store = DatabaseAreaStore(
+            connection_factory(engine), reference=load_reference(settings.fixtures_dir)
+        )
+    app.state.area_engine = engine
+    app.state.area_store = store
+    # The report-a-problem index still reads the sample data's registry and records.
+    app.state.area = sample.data
+    app.state.reports = report_problem.build_state(
+        app.state.settings, app.state.area, app.state.clock
+    )
+    try:
+        yield
+    finally:
+        if engine is not None:
+            engine.dispose()
+    # The open day's counts would be lost with the process, so they go to the log now.
+    report_problem.log_counts(app.state.reports, include_today=True)
 
 
 def _not_health(scope: MutableMapping[str, Any]) -> bool:
@@ -39,7 +74,14 @@ def _not_health(scope: MutableMapping[str, Any]) -> bool:
 TELEMETRY: TelemetryConfig = {"auto_configure": False, "exclude": _not_health}
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def _london_now() -> datetime:
+    return datetime.now(ZoneInfo("Europe/London"))
+
+
+def create_app(
+    settings: Settings | None = None, clock: Callable[[], datetime] | None = None
+) -> FastAPI:
+    """``clock`` (an aware datetime) is for tests: the report counts take their day from it."""
     settings = settings or get_settings()
     configure_logging(settings)
     docs = settings.docs_on
@@ -53,6 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         telemetry=TELEMETRY,
     )
     app.state.settings = settings
+    app.state.clock = clock or _london_now
     app.state.readiness_checks = {}
     install_problem_handlers(app)
     # Registered before request_context, which therefore wraps it: a 413 still gets an access line.
@@ -77,4 +120,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(health.root_router)
     app.include_router(area.router)
+    app.include_router(report_problem.router)
     return app

@@ -15,11 +15,11 @@ members = ["packages/vestagraph-*"]
 [dependency-groups]
 dev = [
   "asgi-lifespan>=2.1.0",
-  "coverage>=7.17.5,<8",
+  "coverage>=7.18.0,<8",
   "httpx>=0.29.0",
-  "hypothesis>=6.170.23,<7",
+  "hypothesis>=6.170.28,<7",
   "import-linter>=2.15",
-  "mutmut>=3.8,<4",
+  "mutmut>=3.10.0,<4",
   "mypy>=2.4,<3",
   "pytest>=9.2,<10",
   "pytest-bdd>=9.0.1,<10",
@@ -59,13 +59,16 @@ enable_error_code = [
 ]
 python_version = "3.14"
 explicit_package_bases = true
+# conftest.py files only re-export fixtures from a uniquely named support module; mypy refuses two modules named "conftest".
+exclude = ["packages/vestagraph-pipeline/tests/conftest\\.py$", "packages/vestagraph-area-read/tests/conftest\\.py$"]
 mypy_path = [
   "packages/vestagraph-engine/src",
   "packages/vestagraph-generator/src",
   "packages/vestagraph-fixture-validator/src",
   "packages/vestagraph-area/src",
-  "packages/vestagraph-placeholder/src",
+  "packages/vestagraph-area-read/src",
   "packages/vestagraph-api/src",
+  "packages/vestagraph-pipeline/src",
   "packages/specs/tests",
   "tools",
 ]
@@ -78,13 +81,21 @@ files = [
   "packages/vestagraph-fixture-validator/tests",
   "packages/vestagraph-area/src",
   "packages/vestagraph-area/tests",
-  "packages/vestagraph-placeholder/src",
-  "packages/vestagraph-placeholder/tests",
+  "packages/vestagraph-area-read/src",
+  "packages/vestagraph-area-read/tests",
   "packages/vestagraph-api/src",
   "packages/vestagraph-api/tests",
+  "packages/vestagraph-pipeline/src",
+  "packages/vestagraph-pipeline/tests",
   "packages/specs/tests",
   "tools",
 ]
+
+# boto3 and botocore ship no type information (the separate boto3-stubs package is not on the approved list, WW-25),
+# so the raw store types the client as Any (register line BE-41).
+[[tool.mypy.overrides]]
+module = ["boto3", "botocore.*"]
+ignore_missing_imports = true
 
 [tool.pytest]
 minversion = "9.0"
@@ -97,14 +108,17 @@ pythonpath = [
   "packages/vestagraph-generator/tests",
   "packages/vestagraph-fixture-validator/tests",
   "packages/vestagraph-area/tests",
+  "packages/vestagraph-area-read/tests",
   "packages/vestagraph-api/tests",
+  "packages/vestagraph-pipeline/tests",
   "packages/specs/tests",
   "tools",
 ]
 filterwarnings = ["error"]
 # Gherkin tags become pytest markers (pytest-bdd); `strict = true` above makes an unregistered tag fail, as the C# runner's
-# categories did not. These are Gherkin tags only (docs/specs/README.md): never put them on an ordinary Python test, because
-# `make test` runs `-m "not ui and not mcp and not withdrawn"` over the whole run.
+# categories did not. All but `live` are Gherkin tags only (docs/specs/README.md): never put them on an ordinary Python
+# test, because `make test` runs `-m "not ui and not mcp and not withdrawn and not live"` over the whole run. `live` is the
+# one marker for ordinary Python tests (a call to a real outside service, decision 0029); never use it as a Gherkin tag.
 markers = [
   "screen: a screen specification",
   "story: a story specification",
@@ -114,22 +128,23 @@ markers = [
   "mcp: Gherkin tag, MCP server steps, not run by make test (decision 0043)",
   "withdrawn: Gherkin tag, a scenario that is no longer needed, kept for its ID",
   "ai03: Gherkin tag, a scenario the AI-03 evaluation set must cover",
+  "live: calls a real outside service, run by hand or nightly, never by make test or CI (decision 0029)",
 ]
 
 [tool.coverage.run]
 branch = true
-source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_placeholder", "vestagraph_api"]
+source_pkgs = ["vestagraph_engine", "vestagraph_generator", "vestagraph_fixture_validator", "vestagraph_area", "vestagraph_area_read", "vestagraph_api", "vestagraph_pipeline"]
 # Report only: no fail_under (decision 0039 section 4).
 
 # The architecture rule (design 2026-11-26, #93), run by `make lint` through `lint-imports`: the API may use the area
 # package, but nothing the API sits on may use the API, and the API must not use the generator.
 [tool.importlinter]
-root_packages = ["vestagraph_api", "vestagraph_area", "vestagraph_engine", "vestagraph_generator"]
+root_packages = ["vestagraph_api", "vestagraph_area", "vestagraph_area_read", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 
 [[tool.importlinter.contracts]]
-name = "The area, engine and generator packages do not import the API"
+name = "The area, area-read, engine, generator and pipeline packages do not import the API"
 type = "forbidden"
-source_modules = ["vestagraph_area", "vestagraph_engine", "vestagraph_generator"]
+source_modules = ["vestagraph_area", "vestagraph_area_read", "vestagraph_engine", "vestagraph_generator", "vestagraph_pipeline"]
 forbidden_modules = ["vestagraph_api"]
 
 [[tool.importlinter.contracts]]
@@ -137,3 +152,9 @@ name = "The API does not import the generator"
 type = "forbidden"
 source_modules = ["vestagraph_api"]
 forbidden_modules = ["vestagraph_generator"]
+
+[[tool.importlinter.contracts]]
+name = "The read package does not import the API, the generator or the pipeline"
+type = "forbidden"
+source_modules = ["vestagraph_area_read"]
+forbidden_modules = ["vestagraph_api", "vestagraph_generator", "vestagraph_pipeline"]

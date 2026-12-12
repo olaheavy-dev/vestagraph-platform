@@ -1,0 +1,454 @@
+{
+  "$schema": "../schema/police-force-areas.schema.json",
+  "sources": {
+    "ons": {
+      "publisher": "Office for National Statistics, Open Geography Portal",
+      "title": "Police Force Areas (December 2023) Names and Codes in the UK (service PFA_DEC_2023_UK_NC)",
+      "url": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/PFA_DEC_2023_UK_NC/FeatureServer/0/query?where=1%3D1&outFields=*&orderByFields=PFA23CD&f=json",
+      "dateRead": "2026-12-11",
+      "note": "The 2023 list matches ONSPD's PFA23CD column (November 2026 User Guide). Its 39 E23 and 4 W15 rows are used; the Scotland, Northern Ireland and two placeholder rows are left out (police.uk publishes no street files for Scotland, and Northern Ireland postcodes are not loaded)."
+    },
+    "policeUk": {
+      "publisher": "police.uk (Home Office)",
+      "title": "Forces (API method forces)",
+      "url": "https://data.police.uk/api/forces",
+      "dateRead": "2026-12-11",
+      "note": "44 forces. The id is the force name in the crime archive's file names (<month>/<month>-<force>-street.csv)."
+    }
+  },
+  "matchRule": "A row is matched when exactly one police.uk force name is the ONS name followed by one space and \"Police\", \"Constabulary\", \"Service\" or \"Police Service\" (letter case ignored). One row is confirmed instead, with its note: E23000034 (controller ruling on R6, 11 Dec 2026).",
+  "forces": [
+    {
+      "pfaCode": "E23000001",
+      "onsName": "Metropolitan Police",
+      "policeUkId": "metropolitan",
+      "policeUkName": "Metropolitan Police Service",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000002",
+      "onsName": "Cumbria",
+      "policeUkId": "cumbria",
+      "policeUkName": "Cumbria Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000003",
+      "onsName": "Lancashire",
+      "policeUkId": "lancashire",
+      "policeUkName": "Lancashire Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000004",
+      "onsName": "Merseyside",
+      "policeUkId": "merseyside",
+      "policeUkName": "Merseyside Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000005",
+      "onsName": "Greater Manchester",
+      "policeUkId": "greater-manchester",
+      "policeUkName": "Greater Manchester Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000006",
+      "onsName": "Cheshire",
+      "policeUkId": "cheshire",
+      "policeUkName": "Cheshire Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000007",
+      "onsName": "Northumbria",
+      "policeUkId": "northumbria",
+      "policeUkName": "Northumbria Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000008",
+      "onsName": "Durham",
+      "policeUkId": "durham",
+      "policeUkName": "Durham Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000009",
+      "onsName": "North Yorkshire",
+      "policeUkId": "north-yorkshire",
+      "policeUkName": "North Yorkshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000010",
+      "onsName": "West Yorkshire",
+      "policeUkId": "west-yorkshire",
+      "policeUkName": "West Yorkshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000011",
+      "onsName": "South Yorkshire",
+      "policeUkId": "south-yorkshire",
+      "policeUkName": "South Yorkshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000012",
+      "onsName": "Humberside",
+      "policeUkId": "humberside",
+      "policeUkName": "Humberside Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000013",
+      "onsName": "Cleveland",
+      "policeUkId": "cleveland",
+      "policeUkName": "Cleveland Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000014",
+      "onsName": "West Midlands",
+      "policeUkId": "west-midlands",
+      "policeUkName": "West Midlands Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000015",
+      "onsName": "Staffordshire",
+      "policeUkId": "staffordshire",
+      "policeUkName": "Staffordshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000016",
+      "onsName": "West Mercia",
+      "policeUkId": "west-mercia",
+      "policeUkName": "West Mercia Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000017",
+      "onsName": "Warwickshire",
+      "policeUkId": "warwickshire",
+      "policeUkName": "Warwickshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000018",
+      "onsName": "Derbyshire",
+      "policeUkId": "derbyshire",
+      "policeUkName": "Derbyshire Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000019",
+      "onsName": "Nottinghamshire",
+      "policeUkId": "nottinghamshire",
+      "policeUkName": "Nottinghamshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000020",
+      "onsName": "Lincolnshire",
+      "policeUkId": "lincolnshire",
+      "policeUkName": "Lincolnshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000021",
+      "onsName": "Leicestershire",
+      "policeUkId": "leicestershire",
+      "policeUkName": "Leicestershire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000022",
+      "onsName": "Northamptonshire",
+      "policeUkId": "northamptonshire",
+      "policeUkName": "Northamptonshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000023",
+      "onsName": "Cambridgeshire",
+      "policeUkId": "cambridgeshire",
+      "policeUkName": "Cambridgeshire Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000024",
+      "onsName": "Norfolk",
+      "policeUkId": "norfolk",
+      "policeUkName": "Norfolk Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000025",
+      "onsName": "Suffolk",
+      "policeUkId": "suffolk",
+      "policeUkName": "Suffolk Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000026",
+      "onsName": "Bedfordshire",
+      "policeUkId": "bedfordshire",
+      "policeUkName": "Bedfordshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000027",
+      "onsName": "Hertfordshire",
+      "policeUkId": "hertfordshire",
+      "policeUkName": "Hertfordshire Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000028",
+      "onsName": "Essex",
+      "policeUkId": "essex",
+      "policeUkName": "Essex Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000029",
+      "onsName": "Thames Valley",
+      "policeUkId": "thames-valley",
+      "policeUkName": "Thames Valley Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000030",
+      "onsName": "Hampshire",
+      "policeUkId": "hampshire",
+      "policeUkName": "Hampshire Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000031",
+      "onsName": "Surrey",
+      "policeUkId": "surrey",
+      "policeUkName": "Surrey Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000032",
+      "onsName": "Kent",
+      "policeUkId": "kent",
+      "policeUkName": "Kent Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000033",
+      "onsName": "Sussex",
+      "policeUkId": "sussex",
+      "policeUkName": "Sussex Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000034",
+      "onsName": "London, City of",
+      "policeUkId": "city-of-london",
+      "policeUkName": "City of London Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ],
+      "note": "Confirmed from both lists, read 11 Dec 2026: the names differ only in form (ONS writes \"London, City of\"; police.uk \"City of London Police\"). The City of London's police force area is policed by the City of London Police. Not matched by the rule above."
+    },
+    {
+      "pfaCode": "E23000035",
+      "onsName": "Devon & Cornwall",
+      "policeUkId": "devon-and-cornwall",
+      "policeUkName": "Devon & Cornwall Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000036",
+      "onsName": "Avon and Somerset",
+      "policeUkId": "avon-and-somerset",
+      "policeUkName": "Avon and Somerset Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000037",
+      "onsName": "Gloucestershire",
+      "policeUkId": "gloucestershire",
+      "policeUkName": "Gloucestershire Constabulary",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000038",
+      "onsName": "Wiltshire",
+      "policeUkId": "wiltshire",
+      "policeUkName": "Wiltshire Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "E23000039",
+      "onsName": "Dorset",
+      "policeUkId": "dorset",
+      "policeUkName": "Dorset Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "W15000001",
+      "onsName": "North Wales",
+      "policeUkId": "north-wales",
+      "policeUkName": "North Wales Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "W15000002",
+      "onsName": "Gwent",
+      "policeUkId": "gwent",
+      "policeUkName": "Gwent Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "W15000003",
+      "onsName": "South Wales",
+      "policeUkId": "south-wales",
+      "policeUkName": "South Wales Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    },
+    {
+      "pfaCode": "W15000004",
+      "onsName": "Dyfed-Powys",
+      "policeUkId": "dyfed-powys",
+      "policeUkName": "Dyfed-Powys Police",
+      "sources": [
+        "ons",
+        "policeUk"
+      ]
+    }
+  ],
+  "unmatched": []
+}

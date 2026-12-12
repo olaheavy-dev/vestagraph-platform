@@ -11,7 +11,7 @@ Feature: Share a link and Recent postcodes (on an area result, compare and the l
 
   Required states (design "States to cover"; PECR and 0014):
     Share: share sheet on a phone -> SHARE-01; copied on desktop -> SHARE-02; copy failed with the link shown and selected -> SHARE-03; only the postcode in the link -> SHARE-04, SHARE-05; opening a shared link -> SHARE-06, SHARE-07
-    Recent postcodes: off by default -> RECENT-01, RECENT-02; turned on, asking nothing else and starting empty -> RECENT-03; on and empty -> RECENT-04; on with entries (up to 5, newest first) -> RECENT-05, RECENT-06; postcodes added from a check, compare and a shared link -> RECENT-07; cleared -> RECENT-08; older than 12 months dropped -> RECENT-14; turned off -> RECENT-09; storage unavailable -> RECENT-10; never sent to us -> RECENT-11; separate from councils -> RECENT-12; keyboard, size, dark twin -> RECENT-13
+    Recent postcodes: off by default -> RECENT-01, RECENT-02; turned on, asking nothing else and starting empty -> RECENT-03; on and empty -> RECENT-04; on with entries (up to 5, newest first) -> RECENT-05, RECENT-06; postcodes added from a check and a shared link -> RECENT-07 (the compare part waits for the compare ticket); cleared -> RECENT-08; older than 12 months dropped -> RECENT-14; turned off -> RECENT-09; storage unavailable -> RECENT-10; never sent to us -> RECENT-11; separate from councils -> RECENT-12; keyboard, size, dark twin -> RECENT-13
 
   # ---- Share a link (design section 2) ----
 
@@ -55,7 +55,7 @@ Feature: Share a link and Recent postcodes (on an area result, compare and the l
   Scenario: SHARE-06 opening a shared link runs the search as if the postcode had been typed
     Given the visitor opens a shared link holding "NB1 4XY"
     When the page has loaded
-    Then the result for "NB1 4XY" is shown as if typed, with the same loading, not found and not covered states as a typed search (AREA-05, AREA-06, AREA-08)
+    Then the result for "NB1 4XY" is shown as if typed, with the same loading, not found and not covered states as a typed search (AREA-57, AREA-06, AREA-08)
     And nothing about the visit is stored or logged, except the Recent postcodes list when the visitor has turned it on (RECENT-07), and no analytics event, error report or page title holds the postcode (SHARE-05)
 
   @ui
@@ -110,9 +110,10 @@ Feature: Share a link and Recent postcodes (on an area result, compare and the l
     And the list is read from the browser, not asked of a server
 
   @ui
-  Scenario: RECENT-07 postcodes checked, entered on compare or opened from a shared link are added while it is on
+  Scenario: RECENT-07 postcodes checked or opened from a shared link are added while it is on
+    # 5 Dec 2026 (ticket C1): there is no compare page yet, so this scenario's compare part waits for the compare ticket. The title and the When changed to drop it. The title was "RECENT-07 postcodes checked, entered on compare or opened from a shared link are added while it is on", and the When was: When the visitor checks "NB1 4XY", compares "NB1 4XY" with "NB7 1RR" and opens a shared link holding another postcode. The compare part returns with that ticket.
     Given the setting is on
-    When the visitor checks "NB1 4XY", compares "NB1 4XY" with "NB7 1RR" and opens a shared link holding another postcode
+    When the visitor checks "NB1 4XY" and opens a shared link holding another postcode
     Then each postcode is added once, newest first, and a postcode that is not found or outside England is not added (agent's call, open to the founder: a postcode with no result is not worth opening again)
     And with the setting off none of these is kept (RECENT-01)
 

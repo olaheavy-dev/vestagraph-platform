@@ -55,6 +55,47 @@ export const BOARDS = [
         display: true,
         informational: true,
     },
+    // Check an area, B2 (#153): the result. The phone boards are compared as one page; the desktop boards draw a map this batch has no
+    // counterpart for (FE-105), and AreaStatesPilot and ShareStates hold several frames side by side, so those three only report.
+    { file: "AreaResult", route: "/area#sample", width: 390, theme: "light" },
+    { file: "AreaResultDark", route: "/area#sample", width: 390, theme: "dark" },
+    {
+        file: "AreaResultDesktop",
+        route: "/area#sample",
+        width: 1440,
+        theme: "light",
+        informational: true,
+    },
+    {
+        file: "AreaResultDesktopDark",
+        route: "/area#sample",
+        width: 1440,
+        theme: "dark",
+        informational: true,
+    },
+    {
+        file: "AreaStatesPilot",
+        route: "/area#postcode=NB7%201RR",
+        width: 390,
+        theme: "light",
+        informational: true,
+    },
+    { file: "ShareStates", route: "/area#sample", width: 390, theme: "light", informational: true },
+    // Check an area, B3 (#153): a topic's detail. TopicSheets holds four phone sheets side by side (Schools, Recorded crime, Deprivation,
+    // Flood), so it only reports; TopicPanelFlood is the one desktop panel the built page has a counterpart for.
+    {
+        file: "TopicSheets",
+        route: "/area#postcode=NB1%204XY&topic=schools",
+        width: 390,
+        theme: "light",
+        informational: true,
+    },
+    {
+        file: "TopicPanelFlood",
+        route: "/area#postcode=NB1%204XY&topic=flood",
+        width: 1440,
+        theme: "light",
+    },
 ];
 
 // Built pages that are also shot alone, at a phone's and a desktop's width, in both themes.

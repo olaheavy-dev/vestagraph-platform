@@ -1,7 +1,7 @@
 # 0057: ChatGPT call details: anonymous totals only
 
 **ID:** SE-05  
-**Status:** Proposed until the founder merges and accepts it (a privacy rule, on the founder-only merge list); the founder's choices were made 15 Nov 2026 in prompt windows  
+**Status:** Accepted (founder, 8 Dec 2026, prompt window: "Accept it (Recommended)"); the founder's choices were made 15 Nov 2026 in prompt windows  
 **Date:** 2026-11-15  
 **Stage:** 5b (before the public MCP server launches)  
 **Applies, without changing:** [0014](0014-privacy-and-data-protection.md) (SE-02): "Keep nothing about anonymous visitors", with only anonymous counts, now applied to the tool calls the MCP server receives. [0051](0051-ai-in-the-public-pilot.md) and [0056](0056-no-on-page-chat-in-the-pilot.md) stand: no postcode, place name or tool argument in any log; rate limits a global and a per-host cap.

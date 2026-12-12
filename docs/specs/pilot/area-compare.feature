@@ -9,7 +9,7 @@ Feature: Compare two postcodes (two area results side by side, topic by topic)
   Rule 7: a gap on one side is never blank, zero or a clean result. Three cases, each with the area result's own approved wording: a topic whose source holds no record reads that record's own gap line (TOPIC-09, AREA-47, for example "No sold prices nearby in this source"; the topic still counts as found); a topic whose source is down reads "Not known right now" (AREA-07); a topic outside the covered area reads "Not yet covered". "Not known" is the label of an outcome (a not-known count, a priority), never a replacement for a record's own gap line.
   Rule 6: a postcode outside England reads "Not yet covered" on its own side (AREA-01, AREA-08).
   Boards: `ComparePhone`, `CompareDesktop` and `CompareStates`, each with a `…Dark` twin, in the canvas section 'Pilot 8 · Compare, share, report' on the page 'Pilot · public area check' (checked against canvas version 1795107206-3e0d, 19 Nov 2026). Wording below that is not marked "approved" is the design's or the area result's own wording.
-  Wording status: approved wording is reused from the area result (AREA-04, AREA-05, AREA-07, AREA-08, AREA-30, PRIO) and from compare councils (CITY2-04, CITY2-27). Proposed wording, for the founder's copy review before build: the compare page's heading, subtitle and the empty second-postcode line "Add a second postcode to see the two side by side." (drawn on `CompareStates` card 1; COMPARE-01, COMPARE-03), "Compare with another postcode" and "Share this comparison" on the area result and compare (COMPARE-01, COMPARE-29), and the "How we got this" note (COMPARE-28). Each is marked "proposed" at its scenario.
+  Wording status: approved wording is reused from the area result (AREA-04, AREA-07, AREA-08, AREA-30, PRIO) and from compare councils (CITY2-04, CITY2-27). Proposed wording, for the founder's copy review before build: the unknown-postcode card of AREA-57 ("We don't know this postcode yet", reused by COMPARE-07; proposed in batch 3), the compare page's heading, subtitle and the empty second-postcode line "Add a second postcode to see the two side by side." (drawn on `CompareStates` card 1; COMPARE-01, COMPARE-03), "Compare with another postcode" and "Share this comparison" on the area result and compare (COMPARE-01, COMPARE-29), and the "How we got this" note (COMPARE-28). Each is marked "proposed" at its scenario.
   Data scenarios (no tag) check the sample data with the area result steps in docs/specs/README.md. Every other scenario is `@ui`, because the outcome is on the page, in the browser or in what the server logs.
 
   Board-to-scenario map (drawn in plan Task 3; each board has a Dark twin, COMPARE-36):
@@ -81,7 +81,7 @@ Feature: Compare two postcodes (two area results side by side, topic by topic)
   Scenario: COMPARE-07 an unknown second postcode shows only that it wasn't found
     Given the visitor has opened compare from the result for "NB1 4XY"
     When the visitor enters a well-formed postcode that the sample data doesn't know, "NB9 9ZZ"
-    Then that side shows "We couldn't find that postcode" as AREA-05 does, and no topic row shows empty or a clean result for it
+    Then that side shows "We don't know this postcode yet" as AREA-57 does (AREA-05 is withdrawn), and no topic row shows empty or a clean result for it
     And the first postcode's side stays as it was
 
   # At a glance for each (FE-22, FE-41): each side's own counts, never a difference.

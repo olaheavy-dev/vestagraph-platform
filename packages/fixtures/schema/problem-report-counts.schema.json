@@ -177,8 +177,7 @@
         "source",
         "reason",
         "count",
-        "topic",
-        "localAuthority"
+        "topic"
       ],
       "additionalProperties": false,
       "properties": {
@@ -201,7 +200,7 @@
           "$ref": "#/$defs/localAuthority"
         }
       },
-      "description": "Used for every topic that may not carry a record ID (see recordIdTopics), for a record worked out from a postcode or that is a home-based service, and for gaps (the record's own gap line, Not known right now, Not yet covered). Counted by topic and council only."
+      "description": "Used for every topic that may not carry a record ID (see recordIdTopics), for a record worked out from a postcode or that is a home-based service, and for gaps (the record's own gap line, Not known right now, Not yet covered). Counted by topic and council only. localAuthority is absent when our data holds no council code for the area (never guessed; rule 7)."
     },
     "councilFigureCount": {
       "type": "object",

@@ -55,7 +55,7 @@ describe("the API proxy", () => {
         const response = await call(["v1", "me"]);
         expect(response.status).toBe(200);
         expect(await response.json()).toEqual({ id: "u_1" });
-        expect(seen[0]).toMatchObject({ method: "GET", url: "/v1/me?after=abc&limit=2" });
+        expect(seen[0]).toMatchObject({ method: "GET", url: "/api/v1/me?after=abc&limit=2" });
     });
 
     it("keeps the base URL's own path", async () => {
@@ -63,7 +63,7 @@ describe("the API proxy", () => {
             baseUrl: `${baseUrl}/backend`,
             credentials: {},
         });
-        expect(seen[0]!.url).toBe("/backend/v1/me");
+        expect(seen[0]!.url).toBe("/backend/api/v1/me");
     });
 
     it("streams a request body through", async () => {
@@ -124,7 +124,7 @@ describe("the API proxy", () => {
     });
 
     it("hands a redirect back instead of following it, with a Location that stays in /api", async () => {
-        answer = (respond) => respond(307, { location: `${baseUrl}/v1/other?x=1` });
+        answer = (respond) => respond(307, { location: `${baseUrl}/api/v1/other?x=1` });
         const response = await call(["v1", "me"]);
         expect(response.status).toBe(307);
         expect(response.headers.get("location")).toBe("/api/v1/other?x=1");
@@ -132,7 +132,7 @@ describe("the API proxy", () => {
     });
 
     it("rewrites a relative Location against the backend's own address", async () => {
-        answer = (respond) => respond(303, { location: "/v1/created/7" });
+        answer = (respond) => respond(303, { location: "/api/v1/created/7" });
         const response = await call(["v1", "me"]);
         expect(response.headers.get("location")).toBe("/api/v1/created/7");
     });
@@ -142,6 +142,29 @@ describe("the API proxy", () => {
         const response = await call(["v1", "me"]);
         expect(response.status).toBe(307);
         expect(response.headers.get("location")).toBeNull();
+    });
+
+    // Pinning tests: the redirect boundary already held when these were written.
+    it.each([
+        ["/healthz"],
+        ["/api/../healthz"],
+        ["/api/%2e%2e/healthz"],
+        ["/apix/foo"],
+        ["/api"],
+        ["//evil.example/api/x"],
+    ])("drops a Location on the backend's own host outside /api/: %s", async (location) => {
+        answer = (respond) => respond(307, { location });
+        const response = await call(["v1", "me"]);
+        expect(response.status).toBe(307);
+        expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("forwards an encoded dot-dot segment encoded, so it cannot climb out of /api/", async () => {
+        await forward(new Request("http://frontend.test/api/x"), ["%2e%2e", "healthz"], {
+            baseUrl,
+            credentials: {},
+        });
+        expect(seen[0]!.url).toBe("/api/%252e%252e/healthz");
     });
 
     it("sets a locked-down Content-Security-Policy on every answer", async () => {
@@ -178,7 +201,7 @@ describe("the API proxy", () => {
             baseUrl,
             credentials: {},
         });
-        expect(seen[0]!.url).toBe("/v1/a%3Fb%23c");
+        expect(seen[0]!.url).toBe("/api/v1/a%3Fb%23c");
     });
 
     it("answers 503 when no backend is configured", async () => {

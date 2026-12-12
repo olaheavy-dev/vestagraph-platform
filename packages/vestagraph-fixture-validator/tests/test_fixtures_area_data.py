@@ -26,7 +26,9 @@ _TOPICS = [
     "school-inspection", "broadband", "bank-rate", "commute", "planning", "leasehold-company",
 ]  # fmt: skip
 
-_CRIME_FIELDS = ["month", "counts", "neighbourhoodTeam"]
+# `forces` (DA-42, batch 3 R6): each touched force's crimes with and without a location and whether
+# the "may be lower" note shows. Counts and a yes/no, never a rating or a score (rule 4).
+_CRIME_FIELDS = ["month", "counts", "neighbourhoodTeam", "forces"]
 _HEALTHCARE_SUBTYPES = ["pharmacy", "hospital", "gp-surgery", "clinic", "dentist"]
 _AMENITY_SUBTYPES = [
     "supermarket", "shop", "park", "pharmacy", "police-station", "hospital", "gp-surgery",
@@ -164,6 +166,14 @@ def test_area_schema_file_has_no_rating_or_score_field_on_crime() -> None:
 
     assert crime["additionalProperties"] is False
     assert sorted(crime["properties"]) == sorted(_CRIME_FIELDS)
+    force = crime["properties"]["forces"]["items"]
+    assert force["additionalProperties"] is False
+    assert sorted(force["properties"]) == [
+        "crimesWithLocation",
+        "crimesWithoutLocation",
+        "force",
+        "showsUnlocatedNote",
+    ]
 
 
 def test_area_every_distance_names_its_synthetic_method() -> None:

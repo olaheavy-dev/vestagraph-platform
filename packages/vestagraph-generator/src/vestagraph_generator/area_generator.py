@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from vestagraph_area.area_check import json_number, postcode_result
+from vestagraph_area.council_records import read_council_area
 from vestagraph_area.records import read_postcode_area, read_registry, read_sample_priorities
 
 __all__ = ["FILE_NAME", "generate_area", "json_number"]
@@ -26,9 +27,10 @@ def generate_area(fixtures_directory: Path) -> str:
     registry = read_registry(data / "pilot-topics.json")
     area = read_postcode_area(data / "postcode-area.json")
     priorities = read_sample_priorities(data / "sample-priorities.json", registry)
+    councils = read_council_area(data / "council-area.json")
 
     postcodes = [
-        postcode_result(registry, area, priorities, postcode)
+        postcode_result(registry, area, priorities, postcode, councils)
         for postcode in sorted(p for p in area.postcodes if area.nations[p] == "england")
     ]
     document = {

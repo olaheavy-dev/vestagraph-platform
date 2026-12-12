@@ -133,11 +133,10 @@ test("PR-1: Privacy's headings, lists and leads use the same column and sizes (l
     expect(
         await lead.evaluate((el) => Number(getComputedStyle(el).fontWeight)),
     ).toBeGreaterThanOrEqual(600);
-    // PR-4: the three Remembering choices are a bulleted list with a 22 px indent.
-    const list = page
-        .getByRole("region", { name: "Remembering things on your device" })
-        .getByRole("list");
-    await expect(list.getByRole("listitem")).toHaveCount(3);
+    // PR-4 (the three Remembering choices as a 22 px list) returns with that section (SE-13, Recent postcodes). Until then
+    // the list of hosting services is the page's one list, with the same indent.
+    const list = page.getByRole("region", { name: "Hosting and security" }).getByRole("list");
+    await expect(list.getByRole("listitem")).toHaveCount(4);
     expect(await list.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("22px");
 });
 
@@ -209,12 +208,7 @@ test("AC-1 and AC-3: Accessibility has the board's intro and a stand-alone exter
     await expect(link).toHaveText(/↗$/);
 });
 
-for (const path of [
-    "/chat",
-    "/energy-certificate",
-    "/about-the-data",
-    "/use-in-chatgpt-or-claude",
-]) {
+for (const path of ["/chat", "/energy-certificate", "/use-in-chatgpt-or-claude"]) {
     test(`stub ${path}: sits in the shell and the inner column, with the draft in the placeholder box`, async ({
         page,
     }) => {

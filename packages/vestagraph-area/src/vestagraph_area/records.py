@@ -81,6 +81,8 @@ class AreaRecord:
     status: str
     label: str
     value: dict[str, Any] | None
+    # The area name of a local-authority level; None for any other level or an unnamed one.
+    council_name: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,6 +186,11 @@ def _record(raw: dict[str, Any]) -> AreaRecord:
     topic = get_field(raw, "topic", str, where)
     if topic == "bus-departures" and value is not None:
         _check_departures_value(value, where)
+    level = raw.get("level")
+    council_name = None
+    if isinstance(level, dict) and level.get("kind") == "local-authority":
+        name = level.get("areaName")
+        council_name = name if isinstance(name, str) and name != "" else None
     return AreaRecord(
         id=record_id,
         postcode=get_field(raw, "postcode", str, where),
@@ -192,7 +199,14 @@ def _record(raw: dict[str, Any]) -> AreaRecord:
         status=status,
         label=get_field(raw, "label", str, where),
         value=value,
+        council_name=council_name,
     )
+
+
+def area_record(raw: dict[str, Any]) -> AreaRecord:
+    """One record in the JSON shape of ``postcodeAreaItem`` as an ``AreaRecord`` (the database
+    path builds its records as JSON and reads them through the same checks as the sample file)."""
+    return _record(raw)
 
 
 def _check_departures_value(value: dict[str, Any], where: str) -> None:

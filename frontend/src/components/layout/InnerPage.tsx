@@ -25,10 +25,11 @@ export function InnerPage({
             width="inner"
             className={`inner-page flex flex-col gap-5 pb-7 md:gap-8 md:pb-10 ${back ? "pt-2" : "pt-15"}`}
         >
-            <div className="flex flex-col gap-2">
+            <div data-page-head="" className="flex flex-col gap-2">
                 {back ? (
                     <Link
                         href="/"
+
                         className="text-link inline-flex min-h-11 items-center self-start text-base font-medium md:text-[1.0625rem]"
                     >
                         ← Back to Vestagraph

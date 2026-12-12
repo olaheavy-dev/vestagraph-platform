@@ -20,7 +20,7 @@ export function HeroCard({ places, postcode }: { places: HeroPlaces; postcode: s
             {places.rows.length === 0 ? (
                 <p className="m-0 text-sm text-(--color-text-secondary)">Not known</p>
             ) : (
-                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                <ul role="list" className="m-0 flex list-none flex-col gap-2 p-0">
                     {places.rows.map((row) => {
                         const category: PinCategory | undefined = CATEGORY_OF.get(row.recordId);
                         const distance = splitDistance(row.display);

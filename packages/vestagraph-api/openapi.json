@@ -109,6 +109,12 @@
                     },
                     {
                       "$ref": "#/components/schemas/NotCovered"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Retired"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NoLocation"
                     }
                   ],
                   "title": "Response Area Check Api Area Check Post",
@@ -117,9 +123,262 @@
                     "mapping": {
                       "found": "#/components/schemas/Found",
                       "notFound": "#/components/schemas/NotFound",
-                      "notCovered": "#/components/schemas/NotCovered"
+                      "notCovered": "#/components/schemas/NotCovered",
+                      "retired": "#/components/schemas/Retired",
+                      "noLocation": "#/components/schemas/NoLocation"
                     }
                   }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is not valid, or the text is not a postcode by FE-90's rule: says where and why, never the value.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    },
+                    "errors": {
+                      "items": {
+                        "properties": {
+                          "loc": {
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "integer"
+                                }
+                              ]
+                            },
+                            "type": "array",
+                            "title": "Loc"
+                          },
+                          "msg": {
+                            "type": "string",
+                            "title": "Msg"
+                          },
+                          "type": {
+                            "type": "string",
+                            "title": "Type"
+                          }
+                        },
+                        "type": "object",
+                        "required": [
+                          "loc",
+                          "msg",
+                          "type"
+                        ],
+                        "title": "ErrorItem"
+                      },
+                      "type": "array",
+                      "title": "Errors"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "errors"
+                  ],
+                  "title": "ValidationProblem",
+                  "description": "A 422: where and why, never the submitted values."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The area check is not open yet (title: Not available yet), or the postcode lookup could not reach its database (type: https://vestagraph.com/problems/postcode-lookup-unavailable).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report-problem/challenge": {
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Challenge",
+        "operationId": "challenge_api_report_problem_challenge_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reports are not open yet (title: Not available yet).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report-problem": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Report Problem",
+        "operationId": "report_problem_api_report_problem_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Not accepted: the bot check failed, the proof was used before, or the report names something our data does not hold (title: Report not accepted).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
                 }
               }
             }
@@ -204,8 +463,58 @@
               }
             }
           },
+          "429": {
+            "description": "The overall cap is reached (title: Too many reports).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait: the length of the cap's window.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Detail"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status"
+                  ],
+                  "title": "ProblemDetails",
+                  "description": "The body of every error response (RFC 9457), as problem_response builds it. For the\nOpenAPI description only."
+                }
+              }
+            }
+          },
           "503": {
-            "description": "The area check is not open yet (title: Not available yet).",
+            "description": "Reports are not open yet (title: Not available yet).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -267,6 +576,84 @@
         ],
         "title": "AreaCheckRequest"
       },
+      "ChallengeParameters": {
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "keyLength": {
+            "type": "integer",
+            "title": "Keylength"
+          },
+          "keyPrefix": {
+            "type": "string",
+            "title": "Keyprefix"
+          },
+          "nonce": {
+            "type": "string",
+            "title": "Nonce"
+          },
+          "salt": {
+            "type": "string",
+            "title": "Salt"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "title": "Expiresat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "algorithm",
+          "cost",
+          "keyLength",
+          "keyPrefix",
+          "nonce",
+          "salt",
+          "expiresAt"
+        ],
+        "title": "ChallengeParameters"
+      },
+      "ChallengeResponse": {
+        "properties": {
+          "parameters": {
+            "$ref": "#/components/schemas/ChallengeParameters"
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parameters",
+          "signature"
+        ],
+        "title": "ChallengeResponse"
+      },
+      "Council": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "Council"
+      },
       "Found": {
         "properties": {
           "state": {
@@ -283,8 +670,88 @@
             "const": "england",
             "title": "Nation"
           },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceUse"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
           "result": {
             "properties": {
+              "searchDistances": {
+                "items": {
+                  "properties": {
+                    "recordId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "metres": {
+                      "oneOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^-?[0-9]+\\.[0-9]+$"
+                        }
+                      ]
+                    },
+                    "display": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "recordId",
+                    "metres",
+                    "display"
+                  ]
+                },
+                "type": "array",
+                "description": "For every no-record-in-source record of a place search, how far the search looked (TOPIC-09), worked out by the area package from the topic's search limit; the page quotes it and never works one out."
+              },
+              "councilRent": {
+                "properties": {
+                  "councilCode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "trend",
+                      "missing",
+                      "not-comparable",
+                      "single-point"
+                    ]
+                  },
+                  "values": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "councilCode",
+                  "kind",
+                  "values"
+                ],
+                "description": "The council-wide rent caption for the postcode's council (the same caption council-result.json holds for that council), or a gap with no council and no figure (AGENTS.md rule 7). The page words it; it never works out a figure."
+              },
+              "crossesBorder": {
+                "type": "boolean",
+                "description": "True when the place search reaches into Wales or Scotland, so the page can say places beyond the border may be missing (AREA-32, AREA-35). Decided by the area package; false on the sample path."
+              },
               "postcode": {
                 "type": "string",
                 "minLength": 1
@@ -578,7 +1045,10 @@
               "distances",
               "busesPerHour",
               "priorities",
-              "nearbyPlaces"
+              "nearbyPlaces",
+              "searchDistances",
+              "councilRent",
+              "crossesBorder"
             ],
             "title": "Result"
           },
@@ -897,6 +1367,40 @@
                               "name",
                               "force"
                             ]
+                          },
+                          "forces": {
+                            "items": {
+                              "properties": {
+                                "force": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                                  "description": "The police.uk force id."
+                                },
+                                "crimesWithLocation": {
+                                  "type": "integer",
+                                  "minimum": 0.0
+                                },
+                                "crimesWithoutLocation": {
+                                  "type": "integer",
+                                  "minimum": 0.0,
+                                  "description": "Rows with no co-ordinates, and rows whose co-ordinates the publisher zeroed (they cannot be placed)."
+                                },
+                                "showsUnlocatedNote": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "force",
+                                "crimesWithLocation",
+                                "crimesWithoutLocation",
+                                "showsUnlocatedNote"
+                              ]
+                            },
+                            "type": "array",
+                            "minItems": 1,
+                            "description": "Real records only (DA-42, batch 3 R6): each police force the 1-mile search touches, with the month's crimes it published with and without a usable location (inputs counted from the live edition), and whether vestagraph_area says its share without a location is 1% or more, so the record's note shows. The counts above never change because of this."
                           }
                         },
                         "additionalProperties": false,
@@ -1244,6 +1748,23 @@
                   "then": {
                     "properties": {
                       "value": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "score"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "decile"
+                            ]
+                          },
+                          {
+                            "required": [
+                              "rank"
+                            ]
+                          }
+                        ],
                         "properties": {
                           "measure": {
                             "type": "string",
@@ -1265,6 +1786,11 @@
                           "ofAreas": {
                             "type": "integer",
                             "minimum": 1.0
+                          },
+                          "score": {
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                            "description": "The published score, 0 to 100, as a decimal string exactly as published (the DfT transport connectivity metric publishes scores, not ranks; batch 3 R6)."
                           }
                         },
                         "additionalProperties": false,
@@ -1278,7 +1804,7 @@
                             "ofAreas"
                           ]
                         },
-                        "description": "A published transport connectivity measure for an area, as a position in the published ranking. Not a journey time or a service promise."
+                        "description": "A published transport connectivity measure for an area: a published score (the DfT metric, real records) or a position in a published ranking (decile or rank). Not a journey time or a service promise."
                       }
                     }
                   }
@@ -1396,7 +1922,7 @@
                           "taxYear": {
                             "type": "string",
                             "pattern": "^\\d{4}-\\d{2}$",
-                            "description": "For example 2026-27."
+                            "description": "For example 2026-27. Absent on a real record while the council tax edition does not hold its tax year (batch 3 R6): the year is never guessed from the publication date (rule 1); the record's source date is the publication date."
                           },
                           "bands": {
                             "items": {
@@ -1434,7 +1960,6 @@
                         "type": "object",
                         "required": [
                           "authorityName",
-                          "taxYear",
                           "bands"
                         ],
                         "description": "Published council tax charges by band for one local authority and year. The band of a particular home is not known from this."
@@ -1914,6 +2439,16 @@
                   "minLength": 1
                 },
                 "value": true,
+                "sourceId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "description": "The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7)."
+                },
+                "sourceRecordId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The source's own public identifier for the thing (a school URN, a NaPTAN code, a flood warning area code); absent where the source has none. Report a problem counts a fact by this, never by the record id, which holds the postcode (#349)."
+                },
                 "source": {
                   "allOf": [
                     {
@@ -2047,10 +2582,27 @@
           "state",
           "postcode",
           "nation",
+          "place",
+          "sources",
           "result",
           "records"
         ],
         "title": "Found"
+      },
+      "NoLocation": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "noLocation",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "NoLocation",
+        "description": "A postcode we know that the directory gives no usable point (PO Boxes, mainly)."
       },
       "NotCovered": {
         "properties": {
@@ -2064,7 +2616,8 @@
             "enum": [
               "wales",
               "scotland",
-              "northern-ireland"
+              "northern-ireland",
+              "crown-dependency"
             ],
             "title": "Nation"
           }
@@ -2089,6 +2642,228 @@
           "state"
         ],
         "title": "NotFound"
+      },
+      "Place": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "council": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Council"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "council"
+        ],
+        "title": "Place",
+        "description": "The header's place: the council's name (founder, question 3) and the council itself."
+      },
+      "ReportRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "bank-of-england",
+              "bgs-ukhsa-radon",
+              "bus-open-data-service",
+              "census-2021",
+              "council-school-admissions",
+              "defra-air-quality",
+              "dft-transport-connectivity",
+              "environment-agency",
+              "get-information-about-schools",
+              "hm-land-registry",
+              "indices-of-deprivation",
+              "mhclg-council-tax",
+              "naptan",
+              "natural-england",
+              "ofcom",
+              "ofsted",
+              "ons-affordability",
+              "ons-population",
+              "ons-private-rents",
+              "openstreetmap",
+              "planning-data-platform",
+              "police-uk",
+              "uk-house-price-index"
+            ],
+            "title": "Source"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "getting-around",
+              "everyday-places",
+              "places-of-worship",
+              "schools",
+              "planning-nearby",
+              "flood",
+              "crime",
+              "sold-nearby",
+              "broadband",
+              "air-quality",
+              "radon",
+              "council-tax-by-band",
+              "housing-affordability",
+              "deprivation",
+              "transport-connectivity",
+              "green-space"
+            ],
+            "title": "Topic"
+          },
+          "recordId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordid"
+          },
+          "council": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[EWSN]0[2-9][0-9]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Council"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "wrong",
+              "out-of-date",
+              "missing-something"
+            ],
+            "title": "Reason"
+          },
+          "altcha": {
+            "type": "string",
+            "maxLength": 4096,
+            "title": "Altcha"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "topic",
+          "recordId",
+          "council",
+          "reason",
+          "altcha"
+        ],
+        "title": "ReportRequest",
+        "description": "Exactly these keys and nothing else (REPORT-20): no postcode, date, time, free text or\nclient key. The day is stamped by the server."
+      },
+      "Retired": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "const": "retired",
+            "title": "State"
+          },
+          "retiredOn": {
+            "type": "string",
+            "title": "Retiredon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "retiredOn"
+        ],
+        "title": "Retired",
+        "description": "A postcode that existed and has been terminated (ONSPD `DOTERM`)."
+      },
+      "SourceUse": {
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "title": "Sourceid",
+            "description": "On the sample path a key of record-sources.json (for example police-uk); on the database path the id of the source register (for example police-uk-crime). Do not look sample ids up in the register."
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "cached",
+              "unavailable"
+            ],
+            "title": "Provenance"
+          },
+          "editionDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Editiondate"
+          },
+          "confirmedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedon"
+          },
+          "freshness": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fresh",
+                  "late"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freshness"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sourceId",
+          "provenance",
+          "editionDate",
+          "confirmedOn",
+          "freshness"
+        ],
+        "title": "SourceUse",
+        "description": "One source an answer used. A sample is never fetched, so `confirmedOn` and `freshness`\nare null there; null never reads as fresh."
       }
     }
   }

@@ -1,8 +1,10 @@
 /**
  * The same-origin API proxy behind `/api/*` (src/app/api/[...path]/route.ts).
  *
- * The browser calls `/api/v1/...` on the frontend's own origin, so the backend needs no CORS and
- * its credentials never reach the browser: this forwards the request to `API_BASE_URL`, read on
+ * The browser calls `/api/...` on the frontend's own origin, so the backend needs no CORS and
+ * its credentials never reach the browser: this forwards `/api/<rest>` to
+ * `{API_BASE_URL}/api/<rest>`, keeping the prefix as Caddy does in production (the API's routes
+ * start with `/api`). `API_BASE_URL` is read on
  * every request (Next.js rewrites are fixed at build time, so one image can't move between
  * environments with them). Only a short list of request headers goes through; the browser's
  * cookies and Authorization never do, and the signed-in user's credentials are attached here,
@@ -77,14 +79,15 @@ function unsafe(segment: string): boolean {
  * API, and none at all for anything else (the backend's own address must not reach the browser).
  */
 function apiLocation(location: string, target: URL, base: string): string | null {
+    const apiBase = `${base}api/`;
     let resolved: URL;
     try {
         resolved = new URL(location, target);
     } catch {
         return null;
     }
-    if (!resolved.href.startsWith(base)) return null;
-    return `/api/${resolved.href.slice(base.length)}`;
+    if (!resolved.href.startsWith(apiBase)) return null;
+    return `/api/${resolved.href.slice(apiBase.length)}`;
 }
 
 export async function forward(
@@ -101,7 +104,7 @@ export async function forward(
     }
 
     const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-    const target = new URL(path.map(encodeURIComponent).join("/"), base);
+    const target = new URL(["api", ...path.map(encodeURIComponent)].join("/"), base);
     target.search = new URL(request.url).search;
 
     const headers = new Headers();

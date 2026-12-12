@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { act } from "react";
 import { Hero } from "./Hero";
 
 describe("Hero", () => {
@@ -48,6 +49,17 @@ describe("Hero", () => {
         expect(
             energy.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
+    });
+
+    it("Hero_default_putsRecentPostcodesUnderTheEnglandLineAndKeepsTheSearchBoxFirst (LAND-22)", async () => {
+        const { container } = render(<Hero />);
+        await act(async () => {});
+        const line = screen.getByText(/^England only for now/);
+        const panel = screen.getByRole("heading", { name: "Remember postcodes on this device" });
+        expect(line.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        const first = container.querySelector("input, button, a[href]");
+        expect(first).toBe(screen.getByLabelText("Postcode, town or city"));
+        expect(window.localStorage.length).toBe(0);
     });
 });
 

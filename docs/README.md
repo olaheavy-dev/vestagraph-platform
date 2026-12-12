@@ -38,6 +38,7 @@ Planned folders, added when their stage starts: `.design/<feature>/` at the repo
 | [Stage 2 plan](planning/stage-2-plan.md) | Approved sample data, data contract, tasks and gate | Stage 2 |
 | [.NET 11 and C# 15 plan](planning/dotnet-11-and-csharp-15-plan.md) | Superseded by decision 0049 (back to Python); kept because older records link to it | History |
 | [Specifications](specs/README.md) | The prototype specification: rules, templates, and the executable screen, story and MCP features | Stage 3 onwards |
+| [Social content plan](planning/social-content-plan.md) | Video series that "drive" through the website for TikTok, Instagram and X, with the rules every post follows (idea, not scheduled) | Idea |
 | [Ordered backlog](planning/backlog.md) | Every issue from the stage 2 close-out to stage 6, in order, by milestone | All stages |
 | [Python port ledger](planning/python-port-ledger.md) | Every former C# test and worked case, with the Python test that replaces it; complete, and .NET was removed in P8 (decision 0049) | Python port |
 | [Document review, 23 Oct 2026](reviews/2026-10-23-document-review.md) | Corrections and specification gaps found in the first review | Record |

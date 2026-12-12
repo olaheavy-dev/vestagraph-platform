@@ -49,6 +49,7 @@ Feature: Landing
 
   @ui
   # Changed 14 Nov 2026 (FE-37): the link reads "Try a sample".
+  # Replaced by LAND-29 (11 Dec 2026; decision 0070, founder 8 Dec 2026, "Remove; illustration instead (Recommended)"). Stays active and tested until F4 removes "Try a sample"; F4 then marks it @withdrawn and removes it from frontend/e2e/in-scope.ts.
   Scenario: LAND-04 the sample link opens the sample area
     Given the user is on the landing page
     When the user chooses "Try a sample"
@@ -63,6 +64,7 @@ Feature: Landing
 
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY, the hero's nearest places)
   # Changed 1 Dec 2026: the card shows the nearest place of each Nearby kind (FE-95), not the four nearest places.
+  # Replaced by LAND-29 (11 Dec 2026; decision 0070, founder 8 Dec 2026). Stays active and tested until F4 replaces the hero's example result; F4 then marks it @withdrawn and removes it from frontend/e2e/in-scope.ts.
   @ui
   Scenario: LAND-06 the hero's places come from the sample data
     Given the user is not signed in
@@ -82,6 +84,7 @@ Feature: Landing
     When the user opens the landing page
     Then each "Data from" card shows a source's name and what it covers, with no logo and no "can't tell you" line, and links to About the data, where the source's limits are
 
+  # Replaced by the figure-free showcase board LandingShowcase (canvas version 464, FE-108), built by F4; stays active until then.
   @ui
   Scenario: LAND-09 the example result is labelled as a sample
     Given the user is not signed in
@@ -226,3 +229,11 @@ Feature: Landing
     Given the chat is paused for everyone or is down
     When the user is on the landing page
     Then the link beside the postcode box is shown as usual, because the landing never asks the chat for its state, and the postcode search works (WCHAT-56)
+
+  # Added 11 Dec 2026 (batch 3, task B1; board in canvas version 462; the showcase board in 464, approved by the founder on 11 Dec 2026). WORDING STATUS: the alt text is PROPOSED (agent's draft), for the end-of-batch copy review; the rest of the landing's words are unchanged. This scenario is @ui and is NOT in the e2e list until F4 builds it. For F4: LAND-01 and LAND-02 stay, and LAND-07 (a static hero map) and LAND-11 (the hero's places as text on a phone) describe the old hero card, so F4 revisits them with LAND-06. LAND-09 (the sample Schools card in "How to read a result") stays until F4 replaces that card with a figure-free board (founder, 11 Dec 2026, "Replace it, figure-free (Recommended)", FE line in the register); F4 then withdraws LAND-09 and adds its replacement.
+  @ui
+  Scenario: LAND-29 a figure-free illustration replaces "Try a sample" and the example result
+    Given the user is not signed in
+    When the user opens the landing page
+    Then the search box is still the first control, there is no "Try a sample" link and no example result, and no sample postcode, place name, distance or figure is shown anywhere in the hero
+    And the hero shows an illustration with no figures in it, whose alt text is the proposed "An illustration of a map with a pin and a few nearby places, drawn to show what a result looks like. It shows no real place."

@@ -9,7 +9,7 @@ vi.mock("@/fonts/fonts", () => ({
 
 describe("root layout metadata", () => {
     it("is titled Vestagraph, with no template placeholder text", () => {
-        expect(metadata.title).toBe("Vestagraph");
+        expect(metadata.title).toEqual({ default: "Vestagraph", template: "%s · Vestagraph" });
         expect(metadata.description).toBeUndefined();
     });
 });

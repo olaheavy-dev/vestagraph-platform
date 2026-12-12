@@ -23,3 +23,15 @@ def test_compose_web_api_base_url_host_is_allowed_by_the_api() -> None:
     api_host = urlsplit(_setting("API_BASE_URL")).hostname
     allowed_hosts = json.loads(_setting("ALLOWED_HOSTS").strip("'"))
     assert api_host in allowed_hosts
+
+
+def test_compose_api_mounts_the_altcha_hmac_secret_as_a_file() -> None:
+    # #507, infra #185: infra passes secrets only as files, so the API reads the bot-check key from
+    # /run/secrets/altcha_hmac_secret (vestagraph_api.settings.SECRETS_DIR), never the environment.
+    text = COMPOSE.read_text(encoding="utf-8")
+    api = text.split("\n  api:\n", 1)[1].split("\n  web:\n", 1)[0]
+    assert re.search(r"^    secrets:\n      - altcha_hmac_secret$", api, re.M)
+    assert re.search(
+        r"^secrets:\n  altcha_hmac_secret:\n    file: <SECRETS_DIR>/altcha_hmac_secret$", text, re.M
+    )
+    assert "ALTCHA_HMAC_SECRET" not in text

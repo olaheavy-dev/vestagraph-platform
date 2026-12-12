@@ -1,0 +1,19 @@
+{
+  "secret": "test-only-secret-not-for-production-0001",
+  "challenge": {
+    "parameters": {
+      "algorithm": "PBKDF2/SHA-256",
+      "cost": 10,
+      "keyLength": 32,
+      "keyPrefix": "00",
+      "nonce": "1dde0168e06768ad72719db37e42bf15",
+      "salt": "2b580ca3bd24a7633e67530c2505f554"
+    },
+    "signature": "736f2645dc3ed1703fd94f10a44c60021e7a49e0de097cbdd07eae5c777f8e06"
+  },
+  "solution": {
+    "counter": 356,
+    "derivedKey": "00561a4358e0f9e687d86e58b4d4e28ecaca6e396ad9c4a7d9a8c5d33b2221c2"
+  },
+  "payload": "eyJjaGFsbGVuZ2UiOiB7InBhcmFtZXRlcnMiOiB7ImFsZ29yaXRobSI6ICJQQktERjIvU0hBLTI1NiIsICJjb3N0IjogMTAsICJrZXlMZW5ndGgiOiAzMiwgImtleVByZWZpeCI6ICIwMCIsICJub25jZSI6ICIxZGRlMDE2OGUwNjc2OGFkNzI3MTlkYjM3ZTQyYmYxNSIsICJzYWx0IjogIjJiNTgwY2EzYmQyNGE3NjMzZTY3NTMwYzI1MDVmNTU0In0sICJzaWduYXR1cmUiOiAiNzM2ZjI2NDVkYzNlZDE3MDNmZDk0ZjEwYTQ0YzYwMDIxZTdhNDllMGRlMDk3Y2JkZDA3ZWFlNWM3NzdmOGUwNiJ9LCAic29sdXRpb24iOiB7ImNvdW50ZXIiOiAzNTYsICJkZXJpdmVkS2V5IjogIjAwNTYxYTQzNThlMGY5ZTY4N2Q4NmU1OGI0ZDRlMjhlY2FjYTZlMzk2YWQ5YzRhN2Q5YThjNWQzM2IyMjIxYzIifX0="
+}

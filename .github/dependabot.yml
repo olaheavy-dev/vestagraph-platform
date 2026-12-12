@@ -7,8 +7,6 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
-    labels:
-      - "dependencies"
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -40,8 +38,6 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
-    labels:
-      - "dependencies"
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -96,8 +92,6 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
-    labels:
-      - "dependencies"
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -122,8 +116,6 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
-    labels:
-      - "dependencies"
     commit-message:
       prefix: "chore"
       include: "scope"

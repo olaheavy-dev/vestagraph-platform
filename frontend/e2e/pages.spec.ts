@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { checkPage } from "./support/a11y";
+import { checkDetail } from "./support/report-checks";
 import { test } from "./support/fixtures";
 
 // Every page that exists, checked once per project (light and dark, 390 and 1440 px) with checkPage: axe, target
@@ -12,6 +13,15 @@ const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/privacy", status: 200, shell: true },
     { path: "/accessibility", status: 200, shell: true },
     { path: "/area", status: 200, shell: true },
+    // The result of the sample postcode (B2): axe, contrast and the 44 px targets run on the real layout; no request is made. A found result
+    // takes focus on its postcode heading (B1, so a keyboard user is not left on a control that went away), so the first Tab does not reach
+    // the skip link: `shell: false` skips that one step, and only that.
+    { path: "/area#sample", status: 200, shell: false },
+    // An open topic (B3): the sheet (390 px) or the panel (1440 px) with a failed flood lookup, axe, contrast and the 44 px targets included.
+    // Focus starts inside it, so the first Tab does not reach the skip link either.
+    { path: "/area#postcode=NB7%201RR&topic=flood", status: 200, shell: false },
+    // A sheet with no link in it (crime): its scrolling part must be reachable by keyboard (axe: scrollable-region-focusable).
+    { path: "/area#postcode=NB1%204XY&topic=crime", status: 200, shell: false },
     { path: "/about-the-data", status: 200, shell: true },
     { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },
     { path: "/chat", status: 200, shell: true },
@@ -27,6 +37,54 @@ for (const { path, status, shell } of PAGES) {
         await checkPage(page, { theme, width, shell });
     });
 }
+
+// Recent postcodes with the setting on and a list (RECENT-13, the dark twin): the landing passes the page checks with the panel's list shown.
+test("/ with Recent postcodes on and a list passes the page checks", async ({
+    page,
+    theme,
+    width,
+}) => {
+    // About 20 s of its 30 s limit when the machine is quiet (it measures every control on the landing); under load it ran out once
+    // (B2-6's make check, 9 Dec 2026). test.slow() triples the limit; the checks are unchanged.
+    test.slow();
+    await page.addInitScript(() => {
+        if (window.localStorage.getItem("vestagraph.recent-postcodes") !== null) return;
+        const today = new Date();
+        const pad = (n: number) => String(n).padStart(2, "0");
+        const addedOn = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+        window.localStorage.setItem(
+            "vestagraph.recent-postcodes",
+            JSON.stringify({
+                version: 1,
+                entries: ["NB7 1RR", "NB1 4XY"].map((postcode) => ({ postcode, addedOn })),
+            }),
+        );
+    });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Open the result for NB7 1RR" })).toBeVisible();
+    await checkPage(page, { theme, width, shell: true });
+});
+
+// Report a problem with its choices open (REPORT-12, REPORT-30): axe on the open topic, and each choice at least 44 px tall. checkPage reloads the
+// page, which would close the choices, so this checks the open state itself.
+test("/area with Report a problem's choices open passes axe and the 44 px targets", async ({
+    page,
+}) => {
+    await page.goto("/area#postcode=NB1%204XY&topic=getting-around");
+    const detail = page.locator("[data-topic-detail]");
+    await expect(detail).toBeVisible();
+    await detail
+        .locator('[data-report-problem] button[aria-label^="Report a problem with"]')
+        .first()
+        .click();
+    const choices = detail.locator('[data-report-problem] [role="group"] button');
+    await expect(choices).toHaveCount(4);
+    for (let index = 0; index < 4; index += 1) {
+        const box = await choices.nth(index).boundingBox();
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    await checkDetail(page, "the choices");
+});
 
 // S-2: the landing's content is 1152 px wide and centred (it stays 1152 above 1280 px); an inner page is a centred 720 px
 // column, so its h1 starts 48 px inside it (x = 408 at 1440) and 16 px from the edge on a phone. The header's brand link is

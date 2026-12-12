@@ -63,6 +63,14 @@ export type PostcodeAreaItem = {
   link?: Link;
   note?: string;
   value?: unknown;
+  /**
+   * The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7).
+   */
+  sourceId?: string;
+  /**
+   * The source's own public identifier for the thing (a school URN, a NaPTAN code, a flood warning area code); absent where the source has none. Report a problem counts a fact by this, never by the record id, which holds the postcode (#349).
+   */
+  sourceRecordId?: string;
   source: Source;
 } & {
   /**
@@ -121,6 +129,14 @@ export type PostcodeAreaItem = {
   link?: Link;
   note?: string;
   value?: unknown;
+  /**
+   * The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7).
+   */
+  sourceId?: string;
+  /**
+   * The source's own public identifier for the thing (a school URN, a NaPTAN code, a flood warning area code); absent where the source has none. Report a problem counts a fact by this, never by the record id, which holds the postcode (#349).
+   */
+  sourceRecordId?: string;
   source: Source;
 };
 export type Level = {

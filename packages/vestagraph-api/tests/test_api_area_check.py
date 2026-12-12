@@ -16,6 +16,7 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 from vestagraph_api.main import create_app
 from vestagraph_api.settings import Settings
+from vestagraph_area_read import store as area_store
 
 pytestmark = pytest.mark.anyio
 
@@ -98,15 +99,15 @@ async def test_area_check_unknown_returns_not_found(client: httpx.AsyncClient) -
 
 
 async def test_area_check_wales_returns_not_covered(client: httpx.AsyncClient) -> None:
-    response = await client.post("/api/area-check", json={"postcode": "ZZ1 0AA"})
+    response = await client.post("/api/area-check", json={"postcode": "NB4 2WL"})
     assert response.status_code == 200
     assert response.json() == {"state": "notCovered", "nation": "wales"}
 
 
-def test_openapi_not_covered_nation_is_one_of_the_other_nations() -> None:
+def test_openapi_not_covered_nation_is_one_of_the_other_nations_or_a_crown_dependency() -> None:
     app = create_app(Settings(_env_file=None, app_env="test"))
     nation = app.openapi()["components"]["schemas"]["NotCovered"]["properties"]["nation"]
-    assert nation["enum"] == ["wales", "scotland", "northern-ireland"]
+    assert nation["enum"] == ["wales", "scotland", "northern-ireland", "crown-dependency"]
 
 
 @pytest.mark.parametrize(
@@ -169,7 +170,7 @@ async def test_area_check_crash_with_postcode_in_message_logs_no_postcode(
         except KeyError as inner:
             raise RuntimeError("no record for postcode NB1 4XY") from inner
 
-    monkeypatch.setattr("vestagraph_api.area.postcode_result", explode)
+    monkeypatch.setattr("vestagraph_area_read.sample_store.postcode_result", explode)
     app = create_app(
         Settings(_env_file=None, app_env="test", area_check_open=True, log_json=log_json)
     )
@@ -226,3 +227,90 @@ def test_settings_defaults_fixtures_dir_is_the_repository_fixtures() -> None:
     settings = Settings(_env_file=None)
     assert settings.fixtures_dir == FIXTURES
     assert (settings.fixtures_dir / "data" / "postcode-area.json").is_file()
+
+
+async def test_lifespan_database_source_without_connection_string_refuses_to_start() -> None:
+    # No sample answer may stand in for the database when its connection string is missing.
+    app = create_app(
+        Settings(
+            _env_file=None, app_env="production", area_check_open=True, area_data_source="database"
+        )
+    )
+    with pytest.raises(RuntimeError, match="AREA_DATA_SOURCE=database needs"):
+        async with LifespanManager(app):
+            pass
+    assert not hasattr(app.state, "area_store")
+
+
+async def _post_with_store(store: object, postcode: str) -> httpx.Response:
+    app = create_app(Settings(_env_file=None, app_env="test", area_check_open=True))
+    async with LifespanManager(app) as manager:
+        app.state.area_store = store
+        transport = httpx.ASGITransport(app=manager.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            return await client.post("/api/area-check", json={"postcode": postcode})
+
+
+class _StubStore:
+    def __init__(self, answer: object) -> None:
+        self._answer = answer
+
+    def check(self, typed: str) -> object:
+        return self._answer
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        (area_store.NotFound(), {"state": "notFound"}),
+        (area_store.Retired("2020-03"), {"state": "retired", "retiredOn": "2020-03"}),
+        (area_store.NoLocation(), {"state": "noLocation"}),
+        (area_store.NotCovered("wales"), {"state": "notCovered", "nation": "wales"}),
+        (area_store.NotCovered("scotland"), {"state": "notCovered", "nation": "scotland"}),
+        (
+            area_store.NotCovered("northern-ireland"),
+            {"state": "notCovered", "nation": "northern-ireland"},
+        ),
+        (
+            area_store.NotCovered("crown-dependency"),
+            {"state": "notCovered", "nation": "crown-dependency"},
+        ),
+    ],
+    ids=["not-found", "retired", "no-location", "wales", "scotland", "ni", "crown-dependency"],
+)
+async def test_area_check_each_lookup_outcome_one_api_answer(
+    answer: object, expected: dict[str, str]
+) -> None:
+    response = await _post_with_store(_StubStore(answer), "NB1 4XY")
+    assert response.status_code == 200
+    assert response.json() == expected
+
+
+async def test_area_check_database_error_503_lookup_unavailable_postcode_absent(
+    capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    """A database error is a 503 of its own type; the postcode is in no reply or log line."""
+    from vestagraph_area_read.postcodes import PostcodeLookupFailed
+
+    class _Failing:
+        def check(self, typed: str) -> object:
+            failed = False
+            try:
+                raise ValueError(f"database said no to {typed}")
+            except ValueError:
+                failed = True
+            if failed:
+                raise PostcodeLookupFailed("postcode lookup failed")
+            raise AssertionError
+
+    caplog.set_level("DEBUG")
+    response = await _post_with_store(_Failing(), "NB1 4XY")
+    assert response.status_code == 503
+    assert response.json()["type"] == "https://vestagraph.com/problems/postcode-lookup-unavailable"
+    assert "NB1" not in response.text
+    assert "4XY" not in response.text
+    # structlog prints to stdout (the root handler is replaced), so read that, not only caplog.
+    logged = capsys.readouterr().out + caplog.text
+    assert "/api/area-check" in logged  # the access line is there: the capture works
+    assert "NB1" not in logged
+    assert "4XY" not in logged

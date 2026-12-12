@@ -1,6 +1,7 @@
 import { SearchBox } from "./SearchBox";
 import { HeroLinks } from "./HeroLinks";
 import { HeroMap } from "./HeroMap";
+import { LandingRecentPostcodes } from "@/components/recent/LandingRecentPostcodes";
 import { HeroMapArt } from "@/components/art/HeroMapArt";
 import { Container } from "@/components/layout/Container";
 import { heroPlaces, samplePostcode } from "@/lib/hero-places";
@@ -39,6 +40,7 @@ export function Hero() {
                             . Wales, Scotland and Northern Ireland aren{"’"}t covered yet.
                         </span>
                     </p>
+                    <LandingRecentPostcodes />
                 </div>
                 <div className="rise rise-d2">
                     <HeroMap

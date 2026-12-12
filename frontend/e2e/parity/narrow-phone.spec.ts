@@ -33,15 +33,21 @@ for (const width of WIDTHS) {
             await open(page, width, size);
             const panel = page.locator("svg[role=img]:visible").first().locator("xpath=../../..");
             await panel.scrollIntoViewIfNeeded();
-            const box = (await panel.boundingBox())!;
-            const card = (await page.locator(".hero-card").boundingBox())!;
-            const eyebrow = (await page.locator(".hero-card p").first().boundingBox())!;
-            expect(card.y, "card top is inside the panel").toBeGreaterThanOrEqual(box.y - 0.5);
-            expect(card.y + card.height, "card bottom is inside the panel").toBeLessThanOrEqual(
-                box.y + box.height + 0.5,
-            );
-            expect(eyebrow.y).toBeGreaterThanOrEqual(box.y);
-            expect(eyebrow.y + eyebrow.height).toBeLessThanOrEqual(box.y + box.height);
+            // Measured once the web fonts have loaded and the layout has settled: straight after the page opens (the Standard path has
+            // no other step) the card was once measured 57 px taller, before the layout had settled (#498's make check, 7 Dec 2026). The
+            // assertions are unchanged, so a real overflow still fails after the retries.
+            await page.evaluate(() => document.fonts.ready);
+            await expect(async () => {
+                const box = (await panel.boundingBox())!;
+                const card = (await page.locator(".hero-card").boundingBox())!;
+                const eyebrow = (await page.locator(".hero-card p").first().boundingBox())!;
+                expect(card.y, "card top is inside the panel").toBeGreaterThanOrEqual(box.y - 0.5);
+                expect(card.y + card.height, "card bottom is inside the panel").toBeLessThanOrEqual(
+                    box.y + box.height + 0.5,
+                );
+                expect(eyebrow.y).toBeGreaterThanOrEqual(box.y);
+                expect(eyebrow.y + eyebrow.height).toBeLessThanOrEqual(box.y + box.height);
+            }).toPass({ timeout: 5_000 });
             await expect(page.locator(".hero-card p").first()).toBeVisible();
             const uncovered = await page.evaluate(() => {
                 const links = [...document.querySelectorAll("[data-pins=phone] a")];

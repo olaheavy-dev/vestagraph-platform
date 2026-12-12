@@ -1,11 +1,19 @@
 """The per-postcode area result and the typed-postcode lookup."""
 
 import json
+from typing import Any
 
 import pytest
 from area_support import fixtures_directory
-from vestagraph_area.area_check import check_postcode, postcode_result
+from vestagraph_area.area_check import (
+    _council_rent,
+    check_postcode,
+    council_code_of,
+    postcode_result,
+)
+from vestagraph_area.council_records import read_council_area
 from vestagraph_area.records import (
+    AreaRecord,
     PostcodeArea,
     read_postcode_area,
     read_registry,
@@ -21,7 +29,8 @@ def test_postcode_result_each_sample_equals_generated_entry(postcode: str) -> No
     priorities = read_sample_priorities(fixtures / "data" / "sample-priorities.json", registry)
     generated = json.loads((fixtures / "generated" / "area-result.json").read_text("utf-8"))
     expected = next(p for p in generated["postcodes"] if p["postcode"] == postcode)
-    assert postcode_result(registry, area, priorities, postcode) == expected
+    councils = read_council_area(fixtures / "data" / "council-area.json")
+    assert postcode_result(registry, area, priorities, postcode, councils) == expected
 
 
 def _area() -> PostcodeArea:
@@ -44,6 +53,78 @@ def test_check_postcode_any_text_is_not_found() -> None:
 
 
 def test_check_postcode_wales_is_not_covered() -> None:
-    lookup = check_postcode(_area(), "zz1 0aa")
+    lookup = check_postcode(_area(), "nb4 2wl")
     assert lookup.state == "notCovered"
     assert lookup.nation == "wales"
+
+
+def _answer(postcode: str) -> dict[str, Any]:
+    fixtures = fixtures_directory()
+    registry = read_registry(fixtures / "data" / "pilot-topics.json")
+    area = read_postcode_area(fixtures / "data" / "postcode-area.json")
+    priorities = read_sample_priorities(fixtures / "data" / "sample-priorities.json", registry)
+    councils = read_council_area(fixtures / "data" / "council-area.json")
+    return postcode_result(registry, area, priorities, postcode, councils)
+
+
+def test_postcode_result_no_record_gap_has_search_distance() -> None:
+    """Each no-record-in-source record of a limit-searched topic carries the distance searched.
+
+    Working: stops, schools and everyday places were searched to the 5 km place search limit,
+    5,000 m. 5,000 / 1,609.344 = 3.1068 miles = 31.068 tenths, which rounds to 31 tenths, so
+    "3.1 miles". Sold prices and planning were searched to a 500 m radius: 500 rounds to 500
+    (nearest 10), under 1,610, so "500 m". Bus departures, school inspection and school demand
+    are not searches (the stop or school was found), and keyed areas are not searches either.
+    The gap records in the sample data: NB1 4XY has amenity-6 (5,000 m); NB7 1RR has amenity-2
+    (5,000 m) and sold-price-1 (500 m); its other gaps are bus departures, broadband, air
+    quality, affordability and council rent, which carry none.
+    """
+    assert _answer("NB1 4XY")["searchDistances"] == [
+        {"recordId": "NB1-4XY-AREA-AMENITY-6", "metres": 5000, "display": "3.1 miles"}
+    ]
+    assert _answer("NB7 1RR")["searchDistances"] == [
+        {"recordId": "NB7-1RR-AREA-AMENITY-2", "metres": 5000, "display": "3.1 miles"},
+        {"recordId": "NB7-1RR-AREA-SOLD-PRICE-1", "metres": 500, "display": "500 m"},
+    ]
+
+
+def test_postcode_result_council_rent_matches_council_result() -> None:
+    """NB1 4XY's council-rent record names council E06999001; its caption is that council's
+    "rent" caption in council-result.json, unchanged (the same function made both)."""
+    fixtures = fixtures_directory()
+    generated = json.loads((fixtures / "generated" / "council-result.json").read_text("utf-8"))
+    council = next(c for c in generated["councils"] if c["code"] == "E06999001")
+    expected = next(c for c in council["captions"] if c["topic"] == "rent")
+    assert _answer("NB1 4XY")["councilRent"] == {
+        "councilCode": "E06999001",
+        "kind": expected["kind"],
+        "values": expected["values"],
+    }
+
+
+def test_postcode_result_council_rent_gap_has_no_council_and_no_figure() -> None:
+    """NB7 1RR's council-rent record is a gap with no council code, so the answer is a gap
+    with the record's own status as the reason (rule 7: never a figure)."""
+    assert _answer("NB7 1RR")["councilRent"] == {
+        "councilCode": None,
+        "kind": "missing",
+        "values": {"topic": "rent", "pattern": "missing", "reason": "no-record-in-source"},
+    }
+
+
+@pytest.mark.parametrize("postcode", ["NB1 4XY", "NB7 1RR"])
+def test_postcode_result_sample_crosses_border_false(postcode: str) -> None:
+    """The sample postcodes have no point near Wales or Scotland, so the border never matters."""
+    assert _answer(postcode)["crossesBorder"] is False
+
+
+def test_council_rent_recorded_with_unknown_code_is_a_gap_not_known() -> None:
+    """A council-rent record with status "recorded" that names a code the council data lacks
+    cannot give a caption; the gap's reason is "not-known", never the status "recorded"."""
+    record = AreaRecord(
+        "R", "NB1 4XY", "council-rent", None, "recorded", "L", {"councilCode": "E99999999"}
+    )
+    councils = read_council_area(fixtures_directory() / "data" / "council-area.json")
+    rent = _council_rent([record], councils, council_code_of([record]))
+    assert rent["councilCode"] is None
+    assert rent["values"]["reason"] == "not-known"

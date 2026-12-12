@@ -778,6 +778,35 @@
             }
           },
           "additionalProperties": false
+        },
+        "forces": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Real records only (DA-42, batch 3 R6): each police force the 1-mile search touches, with the month's crimes it published with and without a usable location (inputs counted from the live edition), and whether vestagraph_area says its share without a location is 1% or more, so the record's note shows. The counts above never change because of this.",
+          "items": {
+            "type": "object",
+            "required": ["force", "crimesWithLocation", "crimesWithoutLocation", "showsUnlocatedNote"],
+            "properties": {
+              "force": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "The police.uk force id."
+              },
+              "crimesWithLocation": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "crimesWithoutLocation": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Rows with no co-ordinates, and rows whose co-ordinates the publisher zeroed (they cannot be placed)."
+              },
+              "showsUnlocatedNote": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false

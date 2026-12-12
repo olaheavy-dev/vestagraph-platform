@@ -72,6 +72,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/report-problem/challenge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Challenge */
+    get: operations["challenge_api_report_problem_challenge_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/report-problem": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Report Problem */
+    post: operations["report_problem_api_report_problem_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -80,6 +114,36 @@ export interface components {
     AreaCheckRequest: {
       /** Postcode */
       postcode: string;
+    };
+    /** ChallengeParameters */
+    ChallengeParameters: {
+      /** Algorithm */
+      algorithm: string;
+      /** Cost */
+      cost: number;
+      /** Keylength */
+      keyLength: number;
+      /** Keyprefix */
+      keyPrefix: string;
+      /** Nonce */
+      nonce: string;
+      /** Salt */
+      salt: string;
+      /** Expiresat */
+      expiresAt: number;
+    };
+    /** ChallengeResponse */
+    ChallengeResponse: {
+      parameters: components["schemas"]["ChallengeParameters"];
+      /** Signature */
+      signature: string;
+    };
+    /** Council */
+    Council: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
     };
     /** Found */
     Found: {
@@ -95,8 +159,28 @@ export interface components {
        * @constant
        */
       nation: "england";
+      place: components["schemas"]["Place"];
+      /** Sources */
+      sources: components["schemas"]["SourceUse"][];
       /** Result */
       result: {
+        /** @description For every no-record-in-source record of a place search, how far the search looked (TOPIC-09), worked out by the area package from the topic's search limit; the page quotes it and never works one out. */
+        searchDistances: {
+          recordId: string;
+          metres: number | string;
+          display: string;
+        }[];
+        /** @description The council-wide rent caption for the postcode's council (the same caption council-result.json holds for that council), or a gap with no council and no figure (AGENTS.md rule 7). The page words it; it never works out a figure. */
+        councilRent: {
+          councilCode: string | null;
+          /** @enum {unknown} */
+          kind: "trend" | "missing" | "not-comparable" | "single-point";
+          values: {
+            [key: string]: string;
+          };
+        };
+        /** @description True when the place search reaches into Wales or Scotland, so the page can say places beyond the border may be missing (AREA-32, AREA-35). Decided by the area package; false on the sample path. */
+        crossesBorder: boolean;
         postcode: string;
         glance: {
           found: number;
@@ -225,6 +309,10 @@ export interface components {
         };
         note?: string;
         value?: unknown;
+        /** @description The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7). */
+        sourceId?: string;
+        /** @description The source's own public identifier for the thing (a school URN, a NaPTAN code, a flood warning area code); absent where the source has none. Report a problem counts a fact by this, never by the record id, which holds the postcode (#349). */
+        sourceRecordId?: string;
         /** @description Where a value came from (decisions 0028, 0030). 'label' is the plain-language wording shown to the user. */
         source: {
           /**
@@ -284,6 +372,17 @@ export interface components {
         unknown &
         unknown))[];
     };
+    /**
+     * NoLocation
+     * @description A postcode we know that the directory gives no usable point (PO Boxes, mainly).
+     */
+    NoLocation: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      state: "noLocation";
+    };
     /** NotCovered */
     NotCovered: {
       /**
@@ -295,7 +394,7 @@ export interface components {
        * Nation
        * @enum {string}
        */
-      nation: "wales" | "scotland" | "northern-ireland";
+      nation: "wales" | "scotland" | "northern-ireland" | "crown-dependency";
     };
     /** NotFound */
     NotFound: {
@@ -304,6 +403,118 @@ export interface components {
        * @enum {string}
        */
       state: "notFound";
+    };
+    /**
+     * Place
+     * @description The header's place: the council's name (founder, question 3) and the council itself.
+     */
+    Place: {
+      /** Name */
+      name: string | null;
+      council: components["schemas"]["Council"] | null;
+    };
+    /**
+     * ReportRequest
+     * @description Exactly these keys and nothing else (REPORT-20): no postcode, date, time, free text or
+     *     client key. The day is stamped by the server.
+     */
+    ReportRequest: {
+      /**
+       * Source
+       * @enum {string}
+       */
+      source:
+        | "bank-of-england"
+        | "bgs-ukhsa-radon"
+        | "bus-open-data-service"
+        | "census-2021"
+        | "council-school-admissions"
+        | "defra-air-quality"
+        | "dft-transport-connectivity"
+        | "environment-agency"
+        | "get-information-about-schools"
+        | "hm-land-registry"
+        | "indices-of-deprivation"
+        | "mhclg-council-tax"
+        | "naptan"
+        | "natural-england"
+        | "ofcom"
+        | "ofsted"
+        | "ons-affordability"
+        | "ons-population"
+        | "ons-private-rents"
+        | "openstreetmap"
+        | "planning-data-platform"
+        | "police-uk"
+        | "uk-house-price-index";
+      /**
+       * Topic
+       * @enum {string}
+       */
+      topic:
+        | "getting-around"
+        | "everyday-places"
+        | "places-of-worship"
+        | "schools"
+        | "planning-nearby"
+        | "flood"
+        | "crime"
+        | "sold-nearby"
+        | "broadband"
+        | "air-quality"
+        | "radon"
+        | "council-tax-by-band"
+        | "housing-affordability"
+        | "deprivation"
+        | "transport-connectivity"
+        | "green-space";
+      /** Recordid */
+      recordId: string | null;
+      /** Council */
+      council: string | null;
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "wrong" | "out-of-date" | "missing-something";
+      /** Altcha */
+      altcha: string;
+    };
+    /**
+     * Retired
+     * @description A postcode that existed and has been terminated (ONSPD `DOTERM`).
+     */
+    Retired: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      state: "retired";
+      /** Retiredon */
+      retiredOn: string;
+    };
+    /**
+     * SourceUse
+     * @description One source an answer used. A sample is never fetched, so `confirmedOn` and `freshness`
+     *     are null there; null never reads as fresh.
+     */
+    SourceUse: {
+      /**
+       * Sourceid
+       * @description On the sample path a key of record-sources.json (for example police-uk); on the database path the id of the source register (for example police-uk-crime). Do not look sample ids up in the register.
+       */
+      sourceId: string;
+      /**
+       * Provenance
+       * @enum {string}
+       */
+      provenance: "cached" | "unavailable";
+      /** Editiondate */
+      editionDate: string | null;
+      /** Confirmedon */
+      confirmedOn: string | null;
+      /** Freshness */
+      freshness: ("fresh" | "late") | null;
     };
   };
   responses: never;
@@ -407,7 +618,132 @@ export interface operations {
           "application/json":
             | components["schemas"]["Found"]
             | components["schemas"]["NotFound"]
-            | components["schemas"]["NotCovered"];
+            | components["schemas"]["NotCovered"]
+            | components["schemas"]["Retired"]
+            | components["schemas"]["NoLocation"];
+        };
+      };
+      /** @description The request is not valid, or the text is not a postcode by FE-90's rule: says where and why, never the value. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+            /** Errors */
+            errors: {
+              /** Loc */
+              loc: (string | number)[];
+              /** Msg */
+              msg: string;
+              /** Type */
+              type: string;
+            }[];
+          };
+        };
+      };
+      /** @description The area check is not open yet (title: Not available yet), or the postcode lookup could not reach its database (type: https://vestagraph.com/problems/postcode-lookup-unavailable). */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+    };
+  };
+  challenge_api_report_problem_challenge_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChallengeResponse"];
+        };
+      };
+      /** @description Reports are not open yet (title: Not available yet). */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+    };
+  };
+  report_problem_api_report_problem_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not accepted: the bot check failed, the proof was used before, or the report names something our data does not hold (title: Report not accepted). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
         };
       };
       /** @description The request is not valid: says where and why, never the value. */
@@ -437,7 +773,27 @@ export interface operations {
           };
         };
       };
-      /** @description The area check is not open yet (title: Not available yet). */
+      /** @description The overall cap is reached (title: Too many reports). */
+      429: {
+        headers: {
+          /** @description Seconds to wait: the length of the cap's window. */
+          "Retry-After"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Status */
+            status: number;
+            /** Detail */
+            detail?: string | null;
+          };
+        };
+      };
+      /** @description Reports are not open yet (title: Not available yet). */
       503: {
         headers: {
           [name: string]: unknown;

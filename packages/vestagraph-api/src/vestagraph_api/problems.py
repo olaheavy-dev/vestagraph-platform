@@ -96,6 +96,19 @@ class Problem(Exception):  # noqa: N818 - the template's name, kept so the found
         self.extensions = extensions
 
 
+POSTCODE_LOOKUP_UNAVAILABLE = "https://vestagraph.com/problems/postcode-lookup-unavailable"
+
+
+def postcode_lookup_unavailable() -> Problem:
+    """A 503 for a lookup that could not reach its database (AREA-28). It never carries the
+    postcode, the database's message or a cause (0014, 0046)."""
+    return Problem(
+        503,
+        type_=POSTCODE_LOOKUP_UNAVAILABLE,
+        title="Postcode lookup unavailable",
+    )
+
+
 def problem_response(
     status: int,
     *,

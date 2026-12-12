@@ -14,7 +14,7 @@ def test_read_postcode_area_nations_reads_each_entry() -> None:
     area = read_postcode_area(DATA / "postcode-area.json")
 
     assert area.nations["NB1 4XY"] == "england"
-    assert area.nations["ZZ1 0AA"] == "wales"
+    assert area.nations["NB4 2WL"] == "wales"
 
 
 def test_read_postcode_area_unknown_nation_raises(tmp_path: Path) -> None:

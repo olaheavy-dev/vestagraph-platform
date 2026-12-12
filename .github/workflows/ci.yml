@@ -19,6 +19,21 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    # A throwaway PostGIS server for the pipeline's database tests (decision 0062). The image is the same exact tag and
+    # digest as the one `make check` starts with Docker on a developer's machine (packages/vestagraph-pipeline/tests/pipeline_support.py).
+    # The password is a throwaway value for a container that only lives for this job.
+    services:
+      postgis:
+        image: postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+        env:
+          POSTGRES_PASSWORD: vestagraph_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,7 +41,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv (lowest version in pyproject.toml's range; no cache, decision 0039)
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
           # The lower bound of required-version, so CI uses the uv the team chose and a new uv release never reaches CI
@@ -34,7 +49,7 @@ jobs:
           resolution-strategy: lowest
 
       - name: Set up Node (the version in .node-version, for the web app in frontend/)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           package-manager-cache: false
@@ -46,6 +61,9 @@ jobs:
 
       - name: Run every automated check
         run: make check
+        # Only this step needs the test database's address (the throwaway service above).
+        env:
+          VESTAGRAPH_TEST_DATABASE_URL: postgresql://postgres:vestagraph_test@127.0.0.1:5432/postgres
 
       - name: Upload the coverage report
         if: ${{ !cancelled() }}

@@ -1,8 +1,9 @@
 """Runs every Gherkin scenario in docs/specs/ that is not excluded by tag (decision 0043, SP-03).
 
 The feature files stay where they are (docs/specs/, repository root): nothing is copied here.
-``make test`` adds ``-m "not ui and not mcp and not withdrawn"``, so ``@ui``, ``@mcp`` and
-``@withdrawn`` scenarios are collected but not run, as the C# runner did with NUnit categories.
+``make test`` adds ``-m "not ui and not mcp and not withdrawn and not live"``, so ``@ui``,
+``@mcp`` and ``@withdrawn`` scenarios are collected but not run, as the C# runner did with
+NUnit categories.
 """
 
 from pytest_bdd import scenarios
