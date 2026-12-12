@@ -207,9 +207,18 @@ New `Found` fields are optional in this task and filled on the sample path as th
 - [ ] **Founder, before the first migration:** confirm on Neon that the migrating role has CREATEROLE (migration 0002 creates `vestagraph_area_reader`), or create that role by hand (`CREATE ROLE vestagraph_area_reader LOGIN`, then `ALTER ROLE vestagraph_area_reader SET default_transaction_read_only = on`); then set its password.
 - [ ] **Agent:** check psycopg's automatic prepared statements against Neon's pooled endpoint (PgBouncer in transaction mode can break them): if a check fails with "prepared statement does not exist", set `prepare_threshold=None` on the API's connections (the engine's `connect_args`) and re-measure.
 - [ ] **Founder:** the one-off first load from the PC (0070) for ONSPD and the batch 2 sources; remove the connection string afterwards.
+- [ ] **Founder, after the first load:** run R10b's command to write the state file, and put the file on the server with the secret file (it is what the API reads as `DATA_STATE_FILE`; DA-47).
 - [ ] **Agent:** confirm on Neon's "Monitor query performance" page whether it keeps parameter values; record it with the date read in the design; stop and ask if it does.
 - [ ] **Agent:** `tools/area_check_timing.py` (run by hand, never in CI): 200 checks warm, and the first check after a sleep measured separately (at least 10 sleeps), through the API in its 128 MB container; record medians, the 95th percentile and the container's peak memory, including the 20 English postcodes with the most places within 5 km (chosen from the live editions, central London expected), in `docs/reviews/<date>-area-check-timing.md`. Tests: `test_timing_script_refuses_ci` (it exits when `CI` is set), `test_timing_report_has_no_postcode` (the report lists counts and times only).
 - [ ] If a warm check's 95th percentile is over 1 second, or peak memory is over 100 MB, stop and bring options to the founder.
+
+### R10b: A command that writes the state file (batch 3; agent merge; DA-47)
+**Files:** Modify `packages/vestagraph-pipeline/src/vestagraph_pipeline/__main__.py` or the pipeline's command entry (a `state-file <path>` command), Test `packages/vestagraph-pipeline/tests/test_pipeline_state_file_command.py`.
+
+**Acceptance:** `python -m vestagraph_pipeline state-file <path>` reads `area.editions` and `area.source_state` (through the pipeline's own role), works the states out with `source_states` as of now, and writes the file with `write_state_file` (atomic, no row values, no failure text). It fails with a clear message and writes nothing when the database cannot be read. The API's `StateFile` reads what it writes.
+
+- [ ] Write `test_state_file_command_writes_live_sources`, `test_state_file_command_database_unreadable_writes_nothing`, `test_state_file_command_output_read_by_api_state_reader`; see each fail; build; run.
+- [ ] Commit `feat: a command that writes the data state file (R10b)`.
 
 ### R11: Privacy record and notice for Neon (batch 3, before the live server uses the database; **founder merge**)
 **Files:** Create `docs/decisions/00NN-neon-receives-the-typed-postcode.md`, amending 0069's Assessment 2 **and 0061's DA-06 wording** ("searches never leave our systems" becomes "searches go only to our own database on Neon"): what Neon receives, logs and keeps; the read-only role; where the anonymous counter lives; Neon's location; its transfer basis quoted from Neon's standard DPA with the date read (question 4's answer). Modify the Privacy notice's area check section and its PRIV scenarios, the register (DA-06 and SE lines), the status file.
@@ -224,11 +233,18 @@ New `Found` fields are optional in this task and filled on the sample path as th
 **Acceptance and tests:** as R6 per topic, plus `test_<topic>_distance_from_vestagraph_area` (the SQL returns no distance column used for display), `test_<topic>_search_limit_uses_within`, `test_planning_council_not_publishing_not_covered`, `test_sold_price_no_house_number`.
 
 ### R13: About the data and `/healthz/data` from the register (batch 4; agent merge)
-**Files:** Create `packages/vestagraph-api/src/vestagraph_api/about_data.py` (`GET /api/about-the-data`), Modify `health.py` (`GET /healthz/data`), `settings.py` (`DATA_STATE_FILE`), `openapi.json`. Test `tests/test_about_data.py`, `tests/test_healthz_data.py`.
+**Files:** Create `packages/vestagraph-api/src/vestagraph_api/about_data.py` (`GET /api/about-the-data`), Modify `health.py` (`GET /healthz/data`), `settings.py` (`DATA_STATE_FILE` exists since R8), `openapi.json`. Test `tests/test_about_data.py`, `tests/test_healthz_data.py`.
 
 **Acceptance:** About the data lists only `cleared` sources, each with link, licence, attribution and dates; `/healthz/data` lists only ids and states, with lateness worked out as in R8; neither opens a database connection; a missing state file gives 503 on `/healthz/data`.
 
 - [ ] Write `test_about_data_only_cleared_sources`, `test_about_data_no_database_connection`, `test_healthz_data_ids_and_states_only`, `test_healthz_data_missing_file_503`, `test_healthz_data_late_from_allowed_age`; commit `feat: About the data and /healthz/data from the register (DA-05)`.
+
+### R13b: The server timer that rewrites the state file (batch 4; agent merge, infrastructure steps founder; DA-47)
+**Files:** the group B design's systemd fallback (a service and timer that run the pipeline's sources and then R10b's command, writing the file the API reads). Any `deploy/` or infrastructure file is a founder merge.
+
+**Acceptance:** after each pipeline run the state file is rewritten atomically, so lateness and `/healthz/data` follow the real runs; a failed run leaves the old file and the founder gets the alert.
+
+- [ ] Plan it with the infrastructure repository's "Service request"; test the unit files by dry run.
 
 ### R14: Report a problem with real data (batch 4; agent merge)
 **Files:** Modify `packages/vestagraph-api/src/vestagraph_api/report_store.py` (`build_index` from the register, counted topics and the live ONSPD council list in the state file), `report_problem.py` (`recordId` is a `sourceRecordId`, **looked up in that source's live edition** through the read-only role, REPORT-31 and BE-50's "Record exists in our data"); REPORT-21's fixture points at a seeded record. Tests in `tests/test_report_store.py`, `tests/test_report_problem_database.py`.

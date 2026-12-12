@@ -99,3 +99,39 @@ def test_deprivation_rank_record_validates_against_schema(conn: Conn, tmp_path: 
     for lsoa in ("E01999021", "E01999023", "E01999999"):
         records, _ = check_topic(conn, topic, place(lsoa21=lsoa))
         assert len(records) == 1
+
+
+def test_deprivation_rank_repeated_rank_source_failed(conn: Conn, tmp_path: Path) -> None:
+    """Ranks 1, 1 and 3: three ranked rows and a highest rank of 3 would pass a plain count, but
+    rank 2 is missing and rank 1 is held twice, so the edition is not ranked 1 to N. Counting
+    distinct ranks (2, not 3) catches it: not known, never a position (R6 review, R8)."""
+    rows = [
+        ("E01999021", "Northbridge Central 003", "E06999001", "Northbridge", "1", "1"),
+        ("E01999022", "Northbridge Central 004", "E06999001", "Northbridge", "1", "1"),
+        ("E01999023", "Northbridge Central 005", "E06999001", "Northbridge", "3", "2"),
+    ]
+    load_source(conn, tmp_path, SOURCE, COLUMNS, rows, TYPES)
+    records, _ = check_topic(conn, topic, place(lsoa21="E01999021"))
+    (record,) = records
+    assert record["status"] == "source-failed"
+    assert "value" not in record
+
+
+def test_deprivation_rank_duplicate_rank_no_missing_rank_source_failed(
+    conn: Conn, tmp_path: Path
+) -> None:
+    """Ranks 1, 2, 3 and 3 over four neighbourhoods: the distinct ranks (3) equal the highest rank
+    (3), but four rows are ranked, so a rank is held twice and the edition is not ranked 1 to N.
+    Accepted only when the count, the distinct count and the highest rank are all equal
+    (Codex P1 on #578)."""
+    rows = [
+        ("E01999021", "Northbridge Central 003", "E06999001", "Northbridge", "1", "1"),
+        ("E01999022", "Northbridge Central 004", "E06999001", "Northbridge", "2", "1"),
+        ("E01999023", "Northbridge Central 005", "E06999001", "Northbridge", "3", "2"),
+        ("E01999024", "Northbridge Central 006", "E06999001", "Northbridge", "3", "2"),
+    ]
+    load_source(conn, tmp_path, SOURCE, COLUMNS, rows, TYPES)
+    records, _ = check_topic(conn, topic, place(lsoa21="E01999021"))
+    (record,) = records
+    assert record["status"] == "source-failed"
+    assert "value" not in record
