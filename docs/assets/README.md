@@ -114,3 +114,80 @@ Exported on 1 December 2026 from the project's design canvas boards (canvas vers
 > SOFTWARE.
 
 **Colour variables.** `frontend/src/styles/art-palette.css` holds the light values on `:root` and the dark values in `[data-theme="dark"]` and in the `prefers-color-scheme: dark` block, like `tokens.css`. The hero pin chips use `--art-pin-<kind>`, `--art-pin-<kind>-ink`, `--art-pin-disc` and `--art-pin-edge`.
+
+## Landing design review (`docs/assets/reviews/2026-12-11-landing/`)
+
+Local Chromium captures for the [landing design review](../reviews/2026-12-11-landing-page-review.md). The before images show checkout `9028b3e`. The after images show the founder-approved v2 landing direction (12 December 2026): the three-surface forest/paper/linen system, unified search bar and anchored energy strip, editorial sources ledger, balanced How it works with the registered park-bench photo and full-width terraced street, and the speaking-street and viewing-notebook concepts floating directly on the showcase band without inner boxes. The map, step and evidence illustrations use the existing Vestagraph artwork and the sample data remains synthetic. The full-page captures include the project's illustrative photography by Sunkanmi Olawuwo, generated with ChatGPT (OpenAI), as credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery). Review material only.
+
+| File | What it shows |
+| --- | --- |
+| `before-mobile.webp` | Current landing page at 390 px |
+| `after-mobile.webp` | Proposed landing page at 390 px |
+| `before-tablet.webp` | Current landing page at 768 px |
+| `after-tablet.webp` | Proposed landing page at 768 px |
+| `before-desktop.webp` | Current landing page at 1440 px |
+| `after-desktop.webp` | Revised landing page at 1440 px |
+| `before-mobile-dark.webp` | Current full landing page in dark mode at 390 px |
+| `after-mobile-dark.webp` | Proposed full landing page in dark mode at 390 px |
+| `before-hero-mobile-dark.webp` | Current search and complete sample in dark mode at 390 px |
+| `hero-mobile-dark.webp` | Proposed search and complete sample in dark mode at 390 px |
+| `before-tablet-dark.webp` | Current full landing page in dark mode at 768 px |
+| `after-tablet-dark.webp` | Proposed full landing page in dark mode at 768 px |
+| `before-hero-tablet-dark.webp` | Current search and complete sample in dark mode at 768 px |
+| `hero-tablet-dark.webp` | Proposed search and complete sample in dark mode at 768 px |
+| `before-desktop-dark.webp` | Current full landing page in dark mode at 1440 px |
+| `after-desktop-dark.webp` | Proposed full landing page in dark mode at 1440 px |
+| `before-hero-desktop-dark.webp` | Current search and complete sample in dark mode at 1440 px |
+| `hero-desktop-dark.webp` | Proposed search and complete sample in dark mode at 1440 px |
+| `sources-mobile.webp` | Corrected proposed source list at 390 px in light mode |
+| `sources-mobile-dark.webp` | Corrected proposed source list at 390 px in dark mode |
+| `after-mobile-empty-search.webp` | Proposed empty-search message at 390 px |
+| `hero-mobile.webp` | Complete proposed search and sample section at 390 px |
+| `hero-tablet.webp` | Complete proposed search and sample section at 768 px |
+| `hero-desktop.webp` | Complete proposed search and sample section at 1440 px |
+| `evidence-mobile.webp` | Proposed evidence example at 390 px |
+| `evidence-tablet.webp` | Proposed evidence example at 768 px |
+| `evidence-desktop.webp` | Proposed evidence example at 1440 px |
+| `before-hero-mobile.webp` | Original search and complete sample at 390 px |
+| `before-evidence-mobile.webp` | Original evidence example at 390 px |
+| `before-hero-tablet.webp` | Original search and complete sample at 768 px |
+| `before-evidence-tablet.webp` | Original evidence example at 768 px |
+| `before-hero-desktop.webp` | Original search and complete sample at 1440 px |
+| `before-evidence-desktop.webp` | Original evidence example at 1440 px |
+| `how-it-works-desktop.webp` | Proposed How it works section with the existing park-bench image placed beside the nearby step. Photo by the founder, generated with ChatGPT (OpenAI) |
+| `street-band-desktop.webp` | Proposed full-width band showing the founder's existing terraced-street photo, generated with ChatGPT (OpenAI) |
+| `questions-mobile-dark.webp` | Proposed dark mobile Questions section with the founder's existing illustrative kitchen photograph, generated with ChatGPT (OpenAI) |
+
+### Assistant illustration review (`docs/assets/reviews/2026-12-11-landing/assistant-example/`)
+
+Local Chromium captures of the existing connection illustration and a proposed miniature streetscape. Both use the same section layout and artwork size.
+
+| Files | What they show |
+| --- | --- |
+| `before-mobile-light.webp`, `after-mobile-light.webp` | Earlier and proposed assistant artwork at 390 px in light mode |
+| `before-mobile-dark.webp`, `after-mobile-dark.webp` | Earlier and proposed assistant artwork at 390 px in dark mode |
+| `before-tablet-light.webp`, `after-tablet-light.webp` | Earlier and proposed assistant artwork at 768 px in light mode |
+| `before-tablet-dark.webp`, `after-tablet-dark.webp` | Earlier and proposed assistant artwork at 768 px in dark mode |
+| `before-desktop-light.webp`, `after-desktop-light.webp` | Earlier and proposed assistant artwork at 1440 px in light mode |
+| `before-desktop-dark.webp`, `after-desktop-dark.webp` | Earlier and proposed assistant artwork at 1440 px in dark mode |
+| `speaking-street.webp` | Transparent miniature streetscape on a speech-bubble base, generated using the built-in OpenAI image generation tool. Proposed review artwork only |
+
+### Coming next illustration review (`docs/assets/reviews/2026-12-11-landing/coming-next/`)
+
+Local Chromium captures of the current “Coming next” section and the proposed viewing notebook in the original artwork frame. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-mobile-light.webp`, `after-mobile-light.webp` | Current and proposed artwork at 390 px in light mode |
+| `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed artwork at 390 px in dark mode |
+| `before-tablet-light.webp`, `after-tablet-light.webp` | Current and proposed artwork at 768 px in light mode |
+| `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed artwork at 768 px in dark mode |
+| `before-desktop-light.webp`, `after-desktop-light.webp` | Current and proposed artwork at 1440 px in light mode |
+| `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed artwork at 1440 px in dark mode |
+| `viewing-notebook.webp` | Transparent paper-craft illustration of a lit terraced house unfolding from a viewing notebook, generated using the built-in OpenAI image generation tool |
+
+## Pilot visual direction (`docs/assets/reviews/2026-12-12-pilot/`)
+
+| File | What it shows |
+| --- | --- |
+| `final-look.webp` | [Pilot visual direction](../reviews/2026-12-12-pilot-design-direction.md), captured locally in Chromium. Composes the existing landing and evidence proposals with a new, labelled area-result reference based on synthetic project records. Includes the project wordmark and map art. Review material only. |
