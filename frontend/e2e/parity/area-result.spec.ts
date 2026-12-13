@@ -127,6 +127,42 @@ test.describe("the area result (v3)", () => {
         await expect(page.locator(`${row} [data-headline]`)).toContainText("£184,000");
     });
 
+    test("Larger text at 320 and 390 px: a topic row's summary and headline never overlap and nothing scrolls sideways", async ({
+        page,
+    }) => {
+        await page.evaluate(() =>
+            document.documentElement.setAttribute("data-text-size", "larger"),
+        );
+        expect(await px(page, "html", "font-size")).toBe(22);
+        for (const size of [320, 390]) {
+            await page.setViewportSize({ width: size, height: 900 });
+            await page.waitForTimeout(150);
+            const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            expect(overflow, `${size} px sideways scroll`).toBeLessThanOrEqual(0);
+            for (const key of ["sold-nearby", "deprivation", "broadband"]) {
+                const row = `#topic-${key}`;
+                const body = (await page.locator(`${row} h3`).boundingBox())!;
+                const summary = (await page.locator(`${row} p`).first().boundingBox())!;
+                const metric = (await page.locator(`${row} [data-headline]`).boundingBox())!;
+                const li = (await page.locator(row).boundingBox())!;
+                // The summary keeps a readable width, and the metric either sits clear of it or below it.
+                expect(summary.width, `${size} px ${key} summary width`).toBeGreaterThanOrEqual(
+                    120,
+                );
+                const clearBeside = metric.x >= summary.x + summary.width - 1;
+                const below = metric.y >= summary.y + summary.height - 1;
+                expect(clearBeside || below, `${size} px ${key} overlap`).toBe(true);
+                expect(
+                    metric.x + metric.width,
+                    `${size} px ${key} metric inside row`,
+                ).toBeLessThanOrEqual(li.x + li.width + 1);
+                expect(body.x).toBeGreaterThanOrEqual(li.x);
+            }
+        }
+    });
+
     test("a source stamp: 12 px at 500, a target at least 44 px tall", async ({ page }) => {
         const stamp = "#topic-getting-around [data-stamp]";
         expect(await px(page, stamp, "font-size")).toBe(12);

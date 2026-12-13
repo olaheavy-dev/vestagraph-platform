@@ -18,7 +18,7 @@ function Metric({ headline }: { headline: Headline }) {
         <div
             aria-hidden="true"
             data-headline=""
-            className="flex w-24 flex-none flex-col items-end gap-1 pt-2.5 text-right sm:w-32"
+            className="ml-auto flex w-24 flex-none flex-col items-end gap-1 pt-2.5 text-right sm:w-32"
         >
             <span className="font-display text-lg leading-tight font-semibold tabular-nums">
                 {headline.value}
@@ -67,7 +67,7 @@ export function TopicRow({
     return (
         <li
             id={`topic-${row.key}`}
-            className="atlas-row relative flex items-start gap-3 border-t border-(--color-divider) px-2 py-4 sm:px-3"
+            className="atlas-row relative flex flex-wrap items-start gap-3 border-t border-(--color-divider) px-2 py-4 sm:px-3"
         >
             <span
                 data-tile=""
@@ -76,7 +76,7 @@ export function TopicRow({
             >
                 <Icon name={TOPIC_ICONS[row.key] ?? "document"} size={18} />
             </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-[8rem] flex-1 flex-col gap-1">
                 <h3 className="m-0 text-base font-medium">
                     <span tabIndex={-1} data-jump-heading="" className="outline-none">
                         {onOpen ? (
