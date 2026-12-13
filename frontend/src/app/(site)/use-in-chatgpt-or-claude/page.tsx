@@ -43,6 +43,7 @@ export default function UseInChatgptOrClaude() {
                             <span className="land-pill">In development</span>
                         </p>
                         <ul
+                            role="list"
                             aria-label="In short"
                             className="m-0 flex list-none flex-wrap gap-2 p-0"
                         >

@@ -107,7 +107,7 @@ export function Disclosures() {
                 <section aria-labelledby="howto-sees">
                     <h3 id="howto-sees">What your assistant app sees</h3>
                     <p id="howto-may-send">ChatGPT may send, with a tool call:</p>
-                    <ul aria-label="What ChatGPT may send">
+                    <ul role="list" aria-label="What ChatGPT may send">
                         <li>an anonymised user ID</li>
                         <li>an anonymised conversation ID</li>
                         <li>an anonymised organisation ID, when there is one</li>

@@ -181,6 +181,7 @@ export function StepBoard({ serverAddress }: { serverAddress: string | null }) {
                 >
                     <h2 className="sr-only">Connect in {entry.name}</h2>
                     <ol
+                        role="list"
                         className="howto-grid m-0 list-none p-0"
                         data-app={entry.key}
                         data-reveal={switched ? "true" : "false"}
