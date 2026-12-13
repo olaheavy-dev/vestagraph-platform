@@ -45,7 +45,8 @@ test("V-P3: the Postcode centre pill follows the boards in each theme", async ({
 test("the 404 page's heading sits where the inner pages' headings do, not tucked under the header", async ({
     page,
 }) => {
-    await page.goto("/privacy");
+    // An InnerPage page: the Privacy notice has its own layout since #605.
+    await page.goto("/accessibility");
     const inner = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
     await page.goto("/no-such-page");
     const missing = (await page.getByRole("heading", { level: 1 }).boundingBox())!;

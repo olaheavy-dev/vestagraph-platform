@@ -139,7 +139,9 @@ export default function Privacy() {
                             When you visit, Cloudflare and our server receive your IP address and
                             browser details. “Hosting and security” says what each keeps.
                         </p>
-                        <p>IP addresses are dropped or anonymised before our own logs are written.</p>
+                        <p>
+                            IP addresses are dropped or anonymised before our own logs are written.
+                        </p>
                         <p>
                             Why we handle each thing, on what basis and for how long is in “Checking
                             an area”, “Report a problem counts”, “The bot check”, “Rate limits” and
@@ -181,8 +183,8 @@ export default function Privacy() {
 
                     <Row title="Remembering things on your device">
                         <p>
-                            There is one choice: “Remember postcodes on this device”. It is off until
-                            you press “Turn on”, and nothing is stored before then.
+                            There is one choice: “Remember postcodes on this device”. It is off
+                            until you press “Turn on”, and nothing is stored before then.
                         </p>
                         <p>
                             When it is on, your browser keeps the last 5 postcodes you check, each
@@ -353,8 +355,8 @@ export default function Privacy() {
                         <p>
                             You can ask for a copy of the data we hold about you, to have it
                             corrected or erased, or to have its use restricted. We answer without
-                            undue delay and at the latest within one month. If a request is
-                            complex, the law may let us take longer, and we would tell you.
+                            undue delay and at the latest within one month. If a request is complex,
+                            the law may let us take longer, and we would tell you.
                         </p>
                         <p>
                             You can withdraw your consent to “Remember postcodes on this device” at

@@ -111,11 +111,11 @@ test("S-2: the landing's content box is 1152 px and centred at 1280 and 1440, wi
     }
 });
 
-// How it works left InnerPage in #593, so these use /privacy; when Privacy changes layout too, use /accessibility or the 404 page.
+// How it works left InnerPage in #593 and the Privacy notice in #605, so these use /accessibility.
 test("S-2 and S-3: an inner h1 is 44 px at x = 408 at 1440 (28 px at 16 on a phone), and the h2s have dividers", async ({
     page,
 }) => {
-    await page.goto("/privacy");
+    await page.goto("/accessibility");
     const w = width(page);
     expect(await px(page, "h1", "font-size")).toBe(w >= 768 ? 44 : 28);
     expect((await page.locator("h1").boundingBox())!.x).toBe(
@@ -138,13 +138,13 @@ test("S-3: the landing headline is 72 px from 1024 (40 px on a phone), tracking 
 });
 
 test("S-4: inner-page body text is the secondary grey", async ({ page }) => {
-    await page.goto("/privacy");
+    await page.goto("/accessibility");
     const colour = await style(page, "main section p", "color");
     expect(colour).toBe((await isDark(page)) ? "rgb(177, 183, 189)" : "rgb(74, 90, 83)");
 });
 
 test("S-5: headings use the heading colour and weight (dark: #F5F6F7 at 570)", async ({ page }) => {
-    await page.goto("/privacy");
+    await page.goto("/accessibility");
     const dark = await isDark(page);
     expect(await style(page, "h1", "color")).toBe(dark ? "rgb(245, 246, 247)" : "rgb(24, 41, 35)");
     expect(await style(page, "h1", "font-weight")).toBe(dark ? "570" : "600");

@@ -25,8 +25,9 @@ async function chooseLarger(page: Page) {
     await expect(page.getByRole("dialog")).toBeHidden();
 }
 
-// How it works has its own layout (Editorial Field Guide, #593) and its own checks in how-it-works.spec.ts.
-const PAGES = ["/privacy", "/accessibility"] as const;
+// How it works (Editorial Field Guide, #593) and the Privacy notice (Layered Privacy Notice, #605) have their own layouts and their
+// own checks in how-it-works.spec.ts and privacy.spec.ts.
+const PAGES = ["/accessibility"] as const;
 
 for (const path of PAGES) {
     test.describe(path, () => {

@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { Then, When } from "../support/fixtures";
+import { openSection } from "../support/privacy-rows";
 import { expectNoVerdictWords } from "../support/verdict-words";
 
 // The landing page's sections: LAND-05, 08, 10, 18, 19, 25 and 26.
@@ -100,8 +101,11 @@ Then(
 // LAND-18 and LAND-26 (step 3, "Print or save it", is the board's launch wording, W4-2)
 When(/^the user reads "([^"]+)"(?: \([A-Z]+-\d+\))?$/, async ({ page }, name: string) => {
     // The How it works and Privacy notice scenarios (HOW-03, PRIV-04 and others) read a section of the page they already opened.
-    if (!["/how-it-works", "/privacy"].includes(new URL(page.url()).pathname)) await page.goto("/");
+    const path = new URL(page.url()).pathname;
+    if (!["/how-it-works", "/privacy"].includes(path)) await page.goto("/");
     await page.getByRole("heading", { name, exact: true }).scrollIntoViewIfNeeded();
+    // The Privacy notice's sections 03 to 09 are closed rows (#605): the reader opens the row to read it.
+    if (path === "/privacy") await openSection(page, name);
 });
 
 Then(

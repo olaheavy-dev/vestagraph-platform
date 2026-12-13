@@ -129,6 +129,8 @@ test("the landing's content box is 1152 px wide and centred", async ({ page, wid
 // About the data has its own 1200 px rail since the Option 1 design (#590): 20 px gutters on a phone, box centred at 1440 px (h1 at 160 px).
 const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
     "/about-the-data": { phone: 20, desktop: 160 },
+    // The Privacy notice too since the Layered Privacy Notice design (#605); parity/privacy.spec.ts checks its rail and bands.
+    "/privacy": { phone: 20, desktop: 160 },
 };
 
 // How it works has the shared 1200 px rail (20 px gutter on a phone, 160 px at 1440), checked in parity/how-it-works.spec.ts (#593).

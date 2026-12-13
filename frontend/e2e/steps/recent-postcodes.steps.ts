@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Request } from "@playwright/test";
 import type { AreaApi } from "../support/area-api";
 import { Given, Then, When } from "../support/fixtures";
+import { openSection } from "../support/privacy-rows";
 import { reportDarkTwin } from "../support/report-checks";
 import {
     foundAnswerFor,
@@ -603,6 +604,8 @@ Then(
             has: page.getByRole("heading", { name: "Remembering things on your device" }),
         });
         await expect(section).toHaveCount(1);
+        // The section is a closed row of the Layered Privacy Notice (#605): the reader opens it first.
+        await openSection(page, "Remembering things on your device");
         await expect(
             section.getByText(/There is one choice: “Remember postcodes on this device”/),
         ).toBeVisible();

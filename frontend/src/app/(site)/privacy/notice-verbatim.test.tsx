@@ -5,7 +5,8 @@ import Privacy from "./page";
 // layout only, so every paragraph, list item and link must still be on the page, in the same section and the same order. The
 // controller's name is read from the page (decision 0065 keeps it out of every other file), so "{controller}" stands for it here.
 // The basis labels on the closed rows (`data-basis-pill`) are left out: they quote a phrase from their section and are checked in page.test.tsx.
-const INTRO = "This notice is not finished. The parts marked “To be written before launch (SE-02)” are not yet written.";
+const INTRO =
+    "This notice is not finished. The parts marked “To be written before launch (SE-02)” are not yet written.";
 
 const SECTIONS: Record<string, readonly string[]> = {
     "Who we are": [
@@ -79,7 +80,7 @@ const SECTIONS: Record<string, readonly string[]> = {
         "P: We do not use your data for profiling.",
         "P: You have the right to complain to the ICO, using the ICO's complaint page.",
     ],
-    "Contact": [
+    Contact: [
         "P: You can contact us at privacy@vestagraph.co.uk.",
         "P: Why, and on what basis. Answering a privacy request is on legal obligation.",
         "SPAN: Placeholder · the mail service that receives privacy@ email and how long request emails are kept",
@@ -116,7 +117,9 @@ describe("Privacy notice wording is unchanged by the redesign (#605)", () => {
     it("page_rendered_keepsEveryParagraphListItemAndLinkOfEachSection_inOrder", () => {
         render(<Privacy />);
         const name = controller();
-        const regions = Array.from(document.querySelectorAll("main section, section[aria-labelledby]"));
+        const regions = Array.from(
+            document.querySelectorAll("main section, section[aria-labelledby]"),
+        );
         const found: Record<string, string[]> = {};
         for (const region of regions) {
             const title = region.querySelector("h2")?.textContent ?? "";

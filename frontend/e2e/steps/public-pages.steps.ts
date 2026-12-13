@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { Given, Then, When } from "../support/fixtures";
+import { openSection } from "../support/privacy-rows";
 import { expectNoVerdictWords } from "../support/verdict-words";
 
 // The public pages' scenarios (docs/specs/pilot/public-pages.feature): How it works (HOW-01 to HOW-14). Page-wide checks
@@ -428,8 +429,9 @@ Then(
 
 const privSection = (page: Page, name: string): Locator => section(page, name);
 
-/** The section's text with its whitespace collapsed, placeholders included. */
+/** The section's text with its whitespace collapsed, placeholders included (its row opened first). */
 async function sectionText(page: Page, name: string): Promise<string> {
+    await openSection(page, name);
     return (await privSection(page, name).innerText()).replace(/\s+/g, " ");
 }
 
@@ -1418,7 +1420,10 @@ Then(
 // PRIV-23 to PRIV-25 read several sections at once.
 When(/^the user reads "([^"]+)", (".+)$/, async ({ page }, first: string, rest: string) => {
     const names = [first, ...[...rest.matchAll(/"([^"]+)"/g)].map((match) => match[1] as string)];
-    for (const name of names) await expect(privSection(page, name)).toBeVisible();
+    for (const name of names) {
+        await expect(privSection(page, name)).toBeVisible();
+        await openSection(page, name);
+    }
 });
 
 Then(
@@ -1525,8 +1530,10 @@ Then(
 
 // Reading steps: the scenario's When only names the section(s); the Thens check its words. (The single-section step is in landing-sections.steps.ts.)
 When(/^the user reads "([^"]+)" and "([^"]+)"$/, async ({ page }, a: string, b: string) => {
-    await expect(privSection(page, a)).toBeVisible();
-    await expect(privSection(page, b)).toBeVisible();
+    for (const name of [a, b]) {
+        await expect(privSection(page, name)).toBeVisible();
+        await openSection(page, name);
+    }
 });
 
 // ---- Accessibility statement (A11Y-01 to A11Y-09) ----
