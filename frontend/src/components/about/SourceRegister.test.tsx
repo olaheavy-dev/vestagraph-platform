@@ -13,10 +13,10 @@ describe("SourceRegister", () => {
         render(<SourceRegister rows={rows} />);
         const tabs = screen.getAllByRole("tab");
         expect(tabs.map((tab) => tab.textContent)).toEqual([
-            `All ${rows.length}`,
-            ...CHAPTERS.map((chapter) => `${chapter} ${inChapter(chapter).length}`),
+            `All ${rows.length} topics`,
+            ...CHAPTERS.map((chapter) => `${chapter} ${inChapter(chapter).length} topics`),
         ]);
-        expect(screen.getByRole("tab", { name: `All ${rows.length}` })).toHaveAttribute(
+        expect(screen.getByRole("tab", { name: `All ${rows.length} topics` })).toHaveAttribute(
             "aria-selected",
             "true",
         );
@@ -82,5 +82,24 @@ describe("SourceRegister", () => {
         expect(container.querySelectorAll("details")).toHaveLength(rows.length);
         for (const details of container.querySelectorAll("details"))
             expect(details).not.toHaveAttribute("open");
+    });
+
+    it("register_recordedFacts_showWithTheirFieldNameAndUnrecordedOnesStayPlain", () => {
+        const first = rows[0]!;
+        const recorded = {
+            ...first,
+            sources: [
+                {
+                    ...first.sources[0]!,
+                    link: { kind: "recorded" as const, value: "https://example.test/page" },
+                    licence: { kind: "recorded" as const, value: "Example licence" },
+                },
+            ],
+        };
+        render(<SourceRegister rows={[recorded]} />);
+        expect(screen.getByText("Link: https://example.test/page")).toBeInTheDocument();
+        expect(screen.getByText("Licence: Example licence")).toBeInTheDocument();
+        expect(screen.getByText("Attribution not recorded yet")).toBeInTheDocument();
+        expect(screen.queryByText("Link not recorded yet")).toBeNull();
     });
 });

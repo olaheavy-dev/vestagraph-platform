@@ -244,7 +244,8 @@ export function SourceRegister({
                                 className="about-tab inline-flex min-h-11 min-w-11 items-center gap-2 rounded-xl px-4 text-sm font-medium"
                             >
                                 <span>{tab.name}</span>{" "}
-                                <span className="about-tab-count">{tab.count}</span>
+                                <span className="about-tab-count">{tab.count}</span>{" "}
+                                <span className="sr-only">topics</span>
                             </button>
                         );
                     })}

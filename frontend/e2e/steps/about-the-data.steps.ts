@@ -320,10 +320,10 @@ Then(
     /^the page content sits in the 1200 px rail and the register is one column at 390 px and two columns at 1440 px, with no sideways scroll$/,
     async ({ page }) => {
         const width = page.viewportSize()!.width;
-        // The rail (updated 13 Dec 2026, #590): content up to 1200 px wide, centred, with gutters of 20 px on a phone and 40 px on a desktop.
+        // The rail (updated 13 Dec 2026, #590): a 1200 px box including its gutters (20 px under 768, 32 px to 1023, 40 px from 1024), centred.
         const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-        if (width >= 1280) expect(Math.round(h1.x)).toBe((width - 1200) / 2);
-        else expect(Math.round(h1.x)).toBe(20);
+        const gutter = width < 768 ? 20 : width < 1024 ? 32 : 40;
+        expect(Math.round(h1.x)).toBe(width > 1200 ? (width - 1200) / 2 + gutter : gutter);
         // The keyboard step above opened every row, and an open row spans the grid, so close them first.
         await page.evaluate(() => {
             for (const details of document.querySelectorAll("details")) details.open = false;
@@ -385,7 +385,7 @@ When(/^the user chooses the "([^"]+)" tab with the keyboard$/, async ({ page }, 
         if (await first.evaluate((el) => el === document.activeElement)) break;
     }
     await expect(first).toBeFocused();
-    const names = (await tabs.allTextContents()).map((text) => text.replace(/\s*\d+$/, ""));
+    const names = (await tabs.allTextContents()).map((text) => text.replace(/\s*\d+ topics$/, ""));
     const target = names.indexOf(name);
     expect(target).toBeGreaterThan(0);
     for (let i = 0; i < target; i++) await page.keyboard.press("ArrowRight");
@@ -408,12 +408,12 @@ Then(
     async ({ page }) => {
         const all = expectedTopics();
         await expect(
-            page.getByRole("tab", { name: `All ${all.length}`, exact: true }),
+            page.getByRole("tab", { name: `All ${all.length} topics`, exact: true }),
         ).toBeVisible();
         for (const [chapter, keys] of Object.entries(CHAPTER_KEYS)) {
             const count = all.filter((entry) => keys.includes(entry.topic.key)).length;
             await expect(
-                page.getByRole("tab", { name: `${chapter} ${count}`, exact: true }),
+                page.getByRole("tab", { name: `${chapter} ${count} topics`, exact: true }),
             ).toBeVisible();
         }
     },

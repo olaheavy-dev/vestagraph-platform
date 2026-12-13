@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { aboutTheData } from "@/lib/about-data";
 import AboutTheData from "./page";
 
-// ABOUT-01 to ABOUT-09 (docs/specs/pilot/about-the-data.feature): the page's structure. Its rows come from the sample data, not from this test.
+// ABOUT-01 to ABOUT-11 (docs/specs/pilot/about-the-data.feature): the page's structure. Its rows come from the sample data, not from this test.
 describe("About the data page", () => {
     it("page_rendered_hasOneH1TheIntroAndTheSampleDataLabel", () => {
         render(<AboutTheData />);
@@ -41,6 +41,9 @@ describe("About the data page", () => {
         // The breadcrumb row's "Check an area" and the hand-off card's button.
         expect(toArea).toHaveLength(2);
         expect(container.querySelectorAll("h1")).toHaveLength(1);
+        // Checking a new postcode is closed until the live switch, so the card offers the sample only (rule 1).
+        expect(screen.getByText("Try the synthetic sample on Check an area.")).toBeInTheDocument();
+        expect(screen.queryByText(/check an England postcode/i)).toBeNull();
     });
 
     it("page_rendered_hasTheProvenanceFlowBeforeTheSampleNoticeAndTheRegister", () => {

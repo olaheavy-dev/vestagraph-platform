@@ -7,7 +7,7 @@ import { aboutTheData } from "@/lib/about-data";
 
 export const metadata: Metadata = { title: "About the data" };
 
-// About the data (ABOUT-01 to ABOUT-09, docs/specs/pilot/about-the-data.feature; register line FE-106). The rows are built from the sample data's
+// About the data (ABOUT-01 to ABOUT-11, docs/specs/pilot/about-the-data.feature; register line FE-106). The rows are built from the sample data's
 // own sources and dates by `about-data.ts`, so nothing here names a real dataset, link or licence (rule 1). Look follows the approved Option 1
 // design (Data Transparency Hub; docs/reviews/2026-12-12-about-the-data-review.md, issue #590, founder decision FE-111): the forest atlas
 // header with the banner photo, the "How a fact reaches your screen" flow on the linen band, then the filterable Source register on warm paper.
@@ -75,8 +75,7 @@ export default function AboutTheData() {
                             How a fact reaches your screen
                         </h2>
                         <p className="m-0 text-sm text-(--color-text-secondary) md:max-w-md md:text-right">
-                            Select any stage to inspect what we check. No AI guessing, no hidden
-                            scores.
+                            Select a stage to highlight it. No AI guessing, no hidden scores.
                         </p>
                     </div>
                     <ProvenanceStepper />
@@ -102,7 +101,7 @@ export default function AboutTheData() {
                                 See how these sources look on a postcode
                             </p>
                             <p className="m-0 text-sm text-(--color-text-secondary)">
-                                Try the synthetic sample or check an England postcode.
+                                Try the synthetic sample on Check an area.
                             </p>
                         </div>
                         <Link href="/area" className="btn-primary self-start sm:self-auto">

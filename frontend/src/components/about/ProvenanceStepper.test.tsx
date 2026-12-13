@@ -22,6 +22,21 @@ describe("ProvenanceStepper", () => {
         expect(third).toHaveAttribute("data-selected", "true");
     });
 
+    it("stepper_stage_isNamedByItsWholeVisibleText", () => {
+        // WCAG 2.5.3 (axe label-content-name-mismatch): a button's name must contain its visible text, so the name is the whole card.
+        render(<ProvenanceStepper />);
+        const stage = screen.getByRole("button", {
+            name: /^2\. Checked editions.*licence is checked before use/,
+        });
+        expect(stage).toHaveTextContent("Checked, dated & tested");
+    });
+
+    it("stepper_list_hasListRoleSoSafariKeepsTheListSemantics", () => {
+        render(<ProvenanceStepper />);
+        expect(screen.getByRole("list")).toBeInTheDocument();
+        expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    });
+
     it("stepper_stages_areNativeButtonsSoEnterAndSpaceWorkByKeyboard", () => {
         render(<ProvenanceStepper />);
         for (const stage of screen.getAllByRole("button")) {
@@ -36,6 +51,8 @@ describe("ProvenanceStepper", () => {
         for (const word of ["verified", "safe", "approved"])
             expect(text, word).not.toMatch(new RegExp(`\\b${word}\\b`, "i"));
         expect(text).toContain("Checked, dated & tested");
+        // Rule 1: the page itself shows bands and scores of the publishers, so only our own invention is denied.
+        expect(text).toContain("No made-up scores, bands or verdicts");
         expect(text).toContain("Each source’s licence is checked before use");
     });
 });

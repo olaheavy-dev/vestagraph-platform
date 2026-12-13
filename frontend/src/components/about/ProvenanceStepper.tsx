@@ -34,7 +34,7 @@ const STAGES: readonly {
         label: "3. Shown with limits",
         title: "Honest about gaps",
         body: "Every figure names its source, its date and what it can’t tell you. If a source has no record, or the lookup failed, we show Not known, never zero.",
-        note: "No scores, bands or verdicts",
+        note: "No made-up scores, bands or verdicts",
         icon: "info",
     },
 ];
@@ -43,7 +43,10 @@ export function ProvenanceStepper() {
     // The review draws stage 2 chosen on arrival.
     const [selected, setSelected] = useState(1);
     return (
-        <ol className="about-stages m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-3 md:gap-10">
+        <ol
+            role="list"
+            className="about-stages m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-3 md:gap-10"
+        >
             {STAGES.map((stage, index) => {
                 const on = index === selected;
                 return (
