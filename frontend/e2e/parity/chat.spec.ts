@@ -104,7 +104,9 @@ test("from 1024 px the area result is a labelled region on the quiet linen; belo
 test("nothing about the chat is kept in the browser or the address (WCHAT-75)", async ({
     page,
 }) => {
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(
+        page.getByRole("alert").filter({ hasText: "Chat unavailable right now" }),
+    ).toBeVisible();
     const stored = await page.evaluate(async () => ({
         local: window.localStorage.length,
         session: window.sessionStorage.length,
