@@ -1,0 +1,654 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
+import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { BrandMark } from "@/components/art/BrandMark";
+import { Icon } from "@/components/art/Icon";
+import { DisplayPanel } from "@/components/shell/DisplayPanel";
+import { SiteFooter } from "@/components/shell/SiteFooter";
+import { SkipLink } from "@/components/shell/SkipLink";
+import { useIsPhone } from "@/components/shell/useIsPhone";
+import { COPY, CONSENT, PAUSE_LINES, type PauseKind } from "@/lib/chat/copy";
+import { takeHandover, type Handover } from "@/lib/chat/handover";
+import { firstPause } from "@/lib/chat/pause";
+import {
+    makeReceipt,
+    unconnectedChatService,
+    type ChatService,
+    type CheckCause,
+    type ConsentReceipt,
+} from "@/lib/chat/service";
+import { AreaPanel } from "./AreaPanel";
+import { Thread, type AssistantTurn, type Turn } from "./Thread";
+import { useIsDesktop } from "./useIsDesktop";
+
+type Phase =
+    | { name: "consent" }
+    | { name: "checking" }
+    | { name: "check-failed"; cause: Exclude<CheckCause, "unavailable"> }
+    | { name: "paused"; kind: PauseKind }
+    | { name: "open" };
+
+/** Pauses after which nothing more can be sent in this chat (the rate limit only asks the visitor to wait). */
+const BLOCKING: readonly PauseKind[] = ["unavailable", "monthly", "daily", "own", "turn"];
+/** The bot check runs again before the 6th, 11th, 16th send and so on (WCHAT-120). */
+const RECHECK_EVERY = 5;
+
+const causeText = (cause: Exclude<CheckCause, "unavailable">): string =>
+    cause === "timeout" ? COPY.tookTooLong : COPY.noCrypto;
+
+/**
+ * The chat page (decisions 0063, 0064; the "Sourced Split-Pane AI Workspace" review, FE-111): the forest topbar and the 14-day strip,
+ * the consent card first, then the conversation with its pinned composer, and the area result beside it from 1024 px (a labelled
+ * region) or in a modal sheet below that. Everything lives in this tab's memory: nothing is written to cookies or browser storage,
+ * and no postcode or question goes into an address (WCHAT-66, WCHAT-75). The server is reached only through `service`.
+ */
+export function ChatWorkspace({
+    service = unconnectedChatService,
+    displayPreview,
+    initialHandover,
+}: {
+    service?: ChatService;
+    displayPreview?: string;
+    /** For tests; the page reads the in-memory hand-over itself. */
+    initialHandover?: Handover | null;
+}) {
+    const [handover] = useState<Handover | null>(() =>
+        initialHandover === undefined ? takeHandover() : initialHandover,
+    );
+    const view = handover?.view ?? null;
+    const postcode = view?.postcode ?? null;
+
+    const [phase, setPhase] = useState<Phase>({ name: "consent" });
+    const [turns, setTurns] = useState<Turn[]>([]);
+    const [draft, setDraft] = useState("");
+    const [notice, setNotice] = useState<PauseKind | null>(null);
+    const [recheckFailed, setRecheckFailed] = useState<Exclude<CheckCause, "unavailable"> | null>(
+        null,
+    );
+    const [left, setLeft] = useState<number | null>(null);
+    const [announcement, setAnnouncement] = useState("");
+    const [checkStatus, setCheckStatus] = useState("");
+    const [sheetOpen, setSheetOpen] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [printing, setPrinting] = useState<number | null>(null);
+
+    const receipt = useRef<ConsentReceipt | null>(null);
+    const sends = useRef(0);
+    const nextId = useRef(1);
+    const abort = useRef<AbortController | null>(null);
+    const cardHeading = useRef<HTMLHeadingElement>(null);
+    const composer = useRef<HTMLTextAreaElement>(null);
+    const panelHeading = useRef<HTMLHeadingElement>(null);
+    const sheetOpener = useRef<HTMLButtonElement | null>(null);
+    const checking = useRef(false);
+
+    const desktop = useIsDesktop();
+    const phone = useIsPhone();
+    const panelHeadingId = useId();
+    const cardHeadingId = useId();
+    const streaming = turns.some((turn) => turn.role === "assistant" && turn.streaming);
+    const hasAnswer = turns.some(
+        (turn) =>
+            turn.role === "assistant" && (turn.sentences.length > 0 || turn.widgets.length > 0),
+    );
+    const blocked = notice !== null && BLOCKING.includes(notice);
+    const canSend = phase.name === "open" && !blocked;
+
+    // Arriving: a pause that already applies shows in place of the card, with no check and no receipt (WCHAT-123). Otherwise focus
+    // goes to the card's heading, so a screen reader reads it first (WCHAT-162).
+    useEffect(() => {
+        let live = true;
+        cardHeading.current?.focus();
+        void service.arrival().then((kinds) => {
+            const kind = firstPause(kinds);
+            if (live && kind !== null) setPhase({ name: "paused", kind });
+        });
+        return () => {
+            live = false;
+        };
+    }, [service]);
+
+    // The browser's own leave-page warning while the conversation has an answer (WCHAT-160).
+    useEffect(() => {
+        if (!hasAnswer) return;
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener("beforeunload", warn);
+        return () => window.removeEventListener("beforeunload", warn);
+    }, [hasAnswer]);
+
+    // Print one answer's widget (WCHAT-89): mark its turn, let React draw the mark before the print dialog reads the page, then
+    // clear it. `window.print()` returns when the dialog closes.
+    function printTurn(turnId: number) {
+        flushSync(() => setPrinting(turnId));
+        window.print();
+        setPrinting(null);
+    }
+
+    async function agree() {
+        // One check and one receipt however many taps (WCHAT-114): the button stays focusable but ignores presses while checking.
+        if (checking.current) return;
+        checking.current = true;
+        setPhase({ name: "checking" });
+        setCheckStatus(COPY.checking);
+        const outcome = await service.check();
+        checking.current = false;
+        if (outcome.ok) {
+            receipt.current = makeReceipt(new Date());
+            setCheckStatus("");
+            setPhase({ name: "open" });
+            requestAnimationFrame(() => composer.current?.focus());
+        } else if (outcome.cause === "unavailable") {
+            // The pause card is an alert and announces itself; a status saying the same would read it twice.
+            setCheckStatus("");
+            setPhase({ name: "paused", kind: "unavailable" });
+        } else {
+            setCheckStatus(`${COPY.tryAgain}. ${causeText(outcome.cause)}`);
+            setPhase({ name: "check-failed", cause: outcome.cause });
+        }
+    }
+
+    const updateLast = useCallback((change: (turn: AssistantTurn) => AssistantTurn) => {
+        setTurns((current) => {
+            const last = current.at(-1);
+            if (last?.role !== "assistant") return current;
+            return [...current.slice(0, -1), change(last)];
+        });
+    }, []);
+
+    async function send(text: string) {
+        const message = text.trim();
+        if (!canSend || message === "" || receipt.current === null || streaming) return;
+        setRecheckFailed(null);
+        if (notice === "rate") setNotice(null);
+        if (sends.current > 0 && sends.current % RECHECK_EVERY === 0) {
+            const outcome = await service.check();
+            if (!outcome.ok) {
+                // The message stays in the box and nothing is sent (WCHAT-121).
+                if (outcome.cause === "unavailable") setNotice("unavailable");
+                else setRecheckFailed(outcome.cause);
+                return;
+            }
+        }
+        const controller = new AbortController();
+        abort.current = controller;
+        const userTurn: Turn = { id: nextId.current++, role: "user", text: message };
+        const answer: AssistantTurn = {
+            id: nextId.current++,
+            role: "assistant",
+            sentences: [],
+            widgets: [],
+            loadingWidget: null,
+            steps: [],
+            guardStopped: false,
+            dropped: false,
+            streaming: true,
+        };
+        let accepted = false;
+        const sentences: string[] = [];
+        const accept = () => {
+            if (accepted) return;
+            accepted = true;
+            sends.current += 1;
+            setDraft("");
+            setTurns((current) => [...current, userTurn, answer]);
+            setAnnouncement(COPY.writing);
+        };
+        try {
+            for await (const event of service.send(
+                { text: message, receipt: receipt.current, postcode },
+                controller.signal,
+            )) {
+                if (controller.signal.aborted) break;
+                if (event.type === "paused") {
+                    // A pause keeps the message in the box and counts nothing (WCHAT-127).
+                    const kind = firstPause(event.kinds);
+                    if (kind !== null) setNotice(kind);
+                    if (accepted) updateLast((turn) => ({ ...turn, streaming: false }));
+                    break;
+                }
+                accept();
+                switch (event.type) {
+                    case "sentence":
+                        sentences.push(event.text);
+                        updateLast((turn) => ({
+                            ...turn,
+                            sentences: [...turn.sentences, event.text],
+                        }));
+                        break;
+                    case "widget-loading":
+                        updateLast((turn) => ({ ...turn, loadingWidget: event.kind }));
+                        break;
+                    case "widget":
+                        updateLast((turn) => ({
+                            ...turn,
+                            loadingWidget: null,
+                            widgets: [...turn.widgets, event.widget],
+                        }));
+                        break;
+                    case "steps":
+                        updateLast((turn) => ({ ...turn, steps: event.steps }));
+                        break;
+                    case "guard-stopped":
+                        updateLast((turn) => ({ ...turn, guardStopped: true }));
+                        break;
+                    case "dropped":
+                        updateLast((turn) => ({ ...turn, dropped: true }));
+                        break;
+                    case "done":
+                        setLeft(event.left);
+                        if (event.left === 0) setNotice("own");
+                        break;
+                }
+            }
+        } finally {
+            if (accepted) {
+                updateLast((turn) => ({ ...turn, streaming: false, loadingWidget: null }));
+                // The whole answer, announced once when it ends (WCHAT-62); never an empty one.
+                setAnnouncement(sentences.join(" "));
+            }
+            abort.current = null;
+        }
+    }
+
+    function stop() {
+        abort.current?.abort();
+        updateLast((turn) => ({ ...turn, streaming: false, loadingWidget: null }));
+        requestAnimationFrame(() => composer.current?.focus());
+    }
+
+    function retry() {
+        const lastUser = [...turns].reverse().find((turn) => turn.role === "user");
+        if (lastUser?.role === "user") void send(lastUser.text);
+    }
+
+    function startNewChat() {
+        // Stops a streaming answer first (WCHAT-157); keeps the consent, the day's count and the area (WCHAT-155, WCHAT-156).
+        abort.current?.abort();
+        setTurns([]);
+        setDraft("");
+        setRecheckFailed(null);
+        setNotice((current) => (current === "turn" || current === "rate" ? null : current));
+        setConfirmOpen(false);
+        setAnnouncement("");
+        requestAnimationFrame(() => composer.current?.focus());
+    }
+
+    function newChat() {
+        if (hasAnswer) setConfirmOpen(true);
+        else startNewChat();
+    }
+
+    function openFullResult(button: HTMLButtonElement) {
+        if (desktop) {
+            panelHeading.current?.focus();
+        } else {
+            sheetOpener.current = button;
+            setSheetOpen(true);
+        }
+    }
+
+    function closeSheet() {
+        setSheetOpen(false);
+        // Focus goes back to the button that opened the sheet (WCHAT-05).
+        requestAnimationFrame(() => sheetOpener.current?.focus());
+    }
+
+    function onSubmit(event: FormEvent) {
+        event.preventDefault();
+        void send(draft);
+    }
+
+    const placeholder =
+        phase.name !== "open"
+            ? COPY.consentPlaceholder
+            : phone || postcode === null
+              ? COPY.phonePlaceholder
+              : COPY.areaPlaceholder(postcode);
+
+    const statusLine =
+        left === null ? CONSENT.limits : left === 1 ? COPY.oneLeft : COPY.leftOf(left);
+
+    const regionName = postcode === null ? "Area result" : `Area result for ${postcode}`;
+
+    return (
+        <div className="chat-app">
+            <SkipLink />
+            <header className="chat-topbar" data-print-hide>
+                <div className="chat-topbar-row">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                        <Link
+                            href="/"
+                            aria-label="Vestagraph home"
+                            className="brand-link inline-flex min-h-11 items-center gap-2"
+                        >
+                            <span aria-hidden="true" className="brand-mark flex-none">
+                                <BrandMark />
+                            </span>
+                            <span className="wordmark">vestagraph</span>
+                        </Link>
+                        <span className="chat-ai-badge">AI</span>
+                        <span className="chat-ai-line">{COPY.aiLine}</span>
+                    </div>
+                    <div className="chat-topbar-actions">
+                        {handover === null ? null : (
+                            <button
+                                type="button"
+                                className="btn-quiet chat-back"
+                                onClick={() => window.history.back()}
+                            >
+                                <span aria-hidden="true">←</span> {COPY.backToResult}
+                            </button>
+                        )}
+                        <DisplayPanel preview={displayPreview} />
+                        <button type="button" className="btn-quiet" onClick={newChat}>
+                            <span aria-hidden="true">+</span> {COPY.newChat}
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <p className="chat-strip m-0" data-print-hide>
+                {COPY.disclaimer}{" "}
+                <a
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={COPY.privacyLinkName}
+                    className="chat-strip-link"
+                >
+                    {COPY.privacyLink}
+                </a>
+            </p>
+            <div className="chat-body">
+                <main id="main" tabIndex={-1} className="chat-main outline-none">
+                    <h1 className="sr-only">Ask about an area in the chat</h1>
+                    <noscript>
+                        <p className="chat-notice">
+                            {COPY.needsJavaScript}.{" "}
+                            <a href="/area" className="text-link">
+                                {COPY.backToCheck}
+                            </a>
+                        </p>
+                    </noscript>
+                    {view === null ? null : (
+                        <div className="chat-context" data-print-hide>
+                            <div className="flex flex-col">
+                                <span className="font-display font-semibold">{view.postcode}</span>
+                                {view.sample ? (
+                                    <span className="text-secondary text-sm">
+                                        {COPY.sampleTown}
+                                    </span>
+                                ) : null}
+                            </div>
+                            <button
+                                type="button"
+                                className="btn-quiet"
+                                onClick={(event) => openFullResult(event.currentTarget)}
+                            >
+                                <Icon name="document" size={16} />
+                                {COPY.openFullResult}
+                            </button>
+                        </div>
+                    )}
+                    <div className="chat-scroll">
+                        {phase.name === "paused" ? (
+                            <PauseCard kind={phase.kind} />
+                        ) : phase.name === "open" ? (
+                            <section aria-label={COPY.conversation}>
+                                <Thread
+                                    turns={turns}
+                                    printing={printing}
+                                    actions={{
+                                        onOpenFullResult: openFullResult,
+                                        onCompare: (from) => {
+                                            setDraft(`Compare ${from} with `);
+                                            requestAnimationFrame(() => composer.current?.focus());
+                                        },
+                                        onPrint: printTurn,
+                                        onRetry: retry,
+                                    }}
+                                />
+                            </section>
+                        ) : (
+                            <section className="chat-card" aria-labelledby={cardHeadingId}>
+                                <h2
+                                    id={cardHeadingId}
+                                    ref={cardHeading}
+                                    tabIndex={-1}
+                                    className="flex items-center gap-3 outline-none"
+                                >
+                                    <span className="chat-ai-badge">AI</span>
+                                    <span className="chat-card-title">
+                                        {postcode === null
+                                            ? CONSENT.titleNoArea
+                                            : CONSENT.title(postcode)}
+                                    </span>
+                                </h2>
+                                {service.connected ? null : (
+                                    <p>
+                                        <span className="land-pill text-secondary">
+                                            {COPY.inDevelopment}
+                                        </span>
+                                    </p>
+                                )}
+                                <p>{CONSENT.answers}</p>
+                                <p>{CONSENT.messages}</p>
+                                <p>
+                                    {CONSENT.withdrawBefore}
+                                    <a
+                                        href={`mailto:${CONSENT.email}`}
+                                        className="font-semibold text-(--color-text-primary)"
+                                    >
+                                        {CONSENT.email}
+                                    </a>
+                                    {CONSENT.withdrawAfter}
+                                    <a
+                                        href="/privacy"
+                                        target="_blank"
+                                        rel="noopener"
+                                        aria-label={COPY.privacyLinkName}
+                                        className="text-link underline"
+                                    >
+                                        {COPY.privacyLink}
+                                    </a>
+                                </p>
+                                <p className="chat-limits">{CONSENT.limits}</p>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <button
+                                        type="button"
+                                        className="btn-primary"
+                                        aria-disabled={phase.name === "checking" ? true : undefined}
+                                        onClick={() => void agree()}
+                                    >
+                                        {phase.name === "checking"
+                                            ? COPY.checking
+                                            : phase.name === "check-failed"
+                                              ? COPY.tryAgain
+                                              : COPY.agree}
+                                    </button>
+                                    {phase.name === "check-failed" ? (
+                                        <span className="text-secondary">
+                                            {causeText(phase.cause)}
+                                        </span>
+                                    ) : null}
+                                </div>
+                            </section>
+                        )}
+                        <span role="status" className="sr-only">
+                            {checkStatus}
+                        </span>
+                    </div>
+                    <div className="chat-dock" data-print-hide>
+                        {notice !== null && phase.name === "open" ? (
+                            <Notice kind={notice} onNewChat={startNewChat} />
+                        ) : null}
+                        {recheckFailed === null ? null : (
+                            <div
+                                className="chat-notice flex flex-wrap items-center gap-3"
+                                role="alert"
+                            >
+                                <p className="m-0">{causeText(recheckFailed)}</p>
+                                <button
+                                    type="button"
+                                    className="btn-quiet"
+                                    onClick={() => void send(draft)}
+                                >
+                                    {COPY.tryAgain}
+                                </button>
+                            </div>
+                        )}
+                        {turns.length === 0 && phase.name !== "paused" ? (
+                            <ul role="list" className="chat-starts m-0 list-none p-0">
+                                {COPY.starts.map((start) => (
+                                    <li key={start}>
+                                        <button
+                                            type="button"
+                                            className="chat-chip"
+                                            disabled={!canSend}
+                                            onClick={() => void send(start)}
+                                        >
+                                            {start}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : null}
+                        <form className="chat-composer" onSubmit={onSubmit}>
+                            <label htmlFor="chat-message" className="sr-only">
+                                {COPY.message}
+                            </label>
+                            <textarea
+                                id="chat-message"
+                                ref={composer}
+                                rows={1}
+                                value={draft}
+                                disabled={!canSend}
+                                placeholder={placeholder}
+                                onChange={(event) => setDraft(event.target.value)}
+                                onKeyDown={(event) => {
+                                    if (event.key === "Enter" && !event.shiftKey) {
+                                        event.preventDefault();
+                                        void send(draft);
+                                    }
+                                }}
+                            />
+                            {streaming ? (
+                                <button type="button" className="btn-primary" onClick={stop}>
+                                    {COPY.stop}
+                                </button>
+                            ) : (
+                                <button type="submit" className="btn-primary" disabled={!canSend}>
+                                    {COPY.send}
+                                </button>
+                            )}
+                        </form>
+                        <div className="chat-status">
+                            <span>{phase.name === "open" ? statusLine : COPY.tabOnly}</span>
+                            <span>{COPY.noHistory}</span>
+                        </div>
+                        <span aria-live="polite" className="sr-only" data-chat-announcer>
+                            {announcement}
+                        </span>
+                    </div>
+                </main>
+                <aside aria-label={regionName} className="chat-side" data-print-hide>
+                    <AreaPanel
+                        view={view}
+                        headingRef={desktop ? panelHeading : undefined}
+                        headingId={panelHeadingId}
+                    />
+                </aside>
+            </div>
+            <div className="chat-foot" data-print-hide>
+                <div className="shell-bar">
+                    <Link
+                        href="/"
+                        className="text-link inline-flex min-h-11 items-center font-medium"
+                    >
+                        ← Back to Vestagraph
+                    </Link>
+                </div>
+                <SiteFooter />
+            </div>
+            <ModalOverlay
+                isOpen={sheetOpen}
+                onOpenChange={(open) => (open ? setSheetOpen(true) : closeSheet())}
+                isDismissable
+                className="fixed inset-0 z-50 flex items-end justify-center bg-(--color-surface-overlay)"
+            >
+                <Modal className="chat-sheet">
+                    <Dialog aria-label={regionName} className="flex flex-col gap-3 outline-none">
+                        <div className="flex justify-end">
+                            <Button
+                                aria-label="Close"
+                                onPress={closeSheet}
+                                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-(--color-bg-tertiary) text-(--color-text-primary)"
+                            >
+                                <Icon name="close" size={16} />
+                            </Button>
+                        </div>
+                        <AreaPanel view={view} headingId={`${panelHeadingId}-sheet`} />
+                    </Dialog>
+                </Modal>
+            </ModalOverlay>
+            <ModalOverlay
+                isOpen={confirmOpen}
+                onOpenChange={setConfirmOpen}
+                isDismissable
+                className="fixed inset-0 z-50 flex items-center justify-center bg-(--color-surface-overlay) p-4"
+            >
+                <Modal className="surface-card w-full max-w-md p-5">
+                    <Dialog role="alertdialog" className="flex flex-col gap-4 outline-none">
+                        <Heading slot="title" className="type-subsection m-0">
+                            {COPY.newChatQuestion}
+                        </Heading>
+                        <div className="flex flex-wrap gap-3">
+                            <Button className="btn-primary" onPress={startNewChat}>
+                                {COPY.startNewChat}
+                            </Button>
+                            <Button className="btn-quiet" onPress={() => setConfirmOpen(false)}>
+                                {COPY.cancel}
+                            </Button>
+                        </div>
+                    </Dialog>
+                </Modal>
+            </ModalOverlay>
+        </div>
+    );
+}
+
+/** The line shown in place of the consent card when the chat cannot open (WCHAT-27, WCHAT-123, WCHAT-126), with the way back. */
+function PauseCard({ kind }: { kind: PauseKind }) {
+    return (
+        <section className="chat-card" role={kind === "unavailable" ? "alert" : "status"}>
+            <p className="chat-card-title m-0">{PAUSE_LINES[kind]}</p>
+            {kind === "unavailable" ? <p className="m-0">{COPY.stillWorks}</p> : null}
+            <Link href="/area" className="btn-quiet self-start">
+                {COPY.backToCheck}
+            </Link>
+        </section>
+    );
+}
+
+/** A pause or limit line above the composer: its words and one action (WCHAT-91). */
+function Notice({ kind, onNewChat }: { kind: PauseKind; onNewChat: () => void }) {
+    return (
+        <div
+            className="chat-notice flex flex-wrap items-center gap-3"
+            role={kind === "unavailable" ? "alert" : "status"}
+        >
+            <p className="m-0">{PAUSE_LINES[kind]}</p>
+            {kind === "turn" ? (
+                <button type="button" className="btn-quiet" onClick={onNewChat}>
+                    {COPY.newChat}
+                </button>
+            ) : kind === "rate" ? null : (
+                <Link href="/area" className="btn-quiet">
+                    {COPY.backToCheck}
+                </Link>
+            )}
+        </div>
+    );
+}

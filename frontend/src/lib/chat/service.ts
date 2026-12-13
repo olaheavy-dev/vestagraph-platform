@@ -1,0 +1,77 @@
+import { STATEMENT_VERSION, type PauseKind } from "./copy";
+
+// What the chat page needs from the chat's server. The server (the AI gateway, the bot check and the limiter; decisions 0063, 0064
+// and 0066) is not built yet, so this is the page's side only: the shapes it draws from. The server task fixes the real contract
+// (OpenAPI) and supplies a service that speaks it; until then the page uses `unconnectedChatService`, which fails closed (0063:
+// "it fails closed when the bot check or the limiter can't run"). The page never calculates a figure (rule 2): every distance,
+// walking time and count below arrives as the server wrote it.
+
+/** The consent receipt (WCHAT-113, WCHAT-122): the time of the tap and the statement version shown. Held in the tab's memory only. */
+export type ConsentReceipt = { agreedAt: string; statementVersion: number };
+
+export function makeReceipt(now: Date): ConsentReceipt {
+    return { agreedAt: now.toISOString(), statementVersion: STATEMENT_VERSION };
+}
+
+export type CheckCause = "timeout" | "no-crypto" | "unavailable";
+export type CheckOutcome = { ok: true } | { ok: false; cause: CheckCause };
+
+/** One place in a Nearby widget, quoted from the tool result (WCHAT-13). `display` and `walking` are null when not recorded (rule 7). */
+export type WidgetPlace = { name: string; display: string | null; walking: string | null };
+export type NearbyWidget = {
+    kind: "nearby";
+    postcode: string;
+    sample: boolean;
+    places: WidgetPlace[];
+    sources: string[];
+};
+/** A tool result whose widget the page cannot draw yet (only "nearby" is built); drawn as nothing, never as an empty result. */
+export type OtherWidget = { kind: string; postcode: string };
+export type Widget = NearbyWidget | OtherWidget;
+
+export type StepState = "done" | "now" | "waiting";
+
+/** What the server streams for one message. Sentences arrive only after the output guard has passed them (WCHAT-09). */
+export type ChatEvent =
+    | { type: "sentence"; text: string }
+    | { type: "widget-loading"; kind: string }
+    | { type: "widget"; widget: Widget }
+    | { type: "steps"; steps: { label: string; state: StepState }[] }
+    | { type: "guard-stopped" }
+    | { type: "paused"; kinds: PauseKind[] }
+    | { type: "dropped" }
+    | { type: "done"; left: number | null };
+
+export type OutgoingMessage = { text: string; receipt: ConsentReceipt; postcode: string | null };
+
+export interface ChatService {
+    /** False while the chat's server does not exist: the consent card then carries the "In development" mark. */
+    readonly connected: boolean;
+    /** The pauses that apply on arrival (WCHAT-123); empty when the chat can open. */
+    arrival(): Promise<PauseKind[]>;
+    /** The invisible bot check (ALTCHA), on the consent tap and before every 5 sends after it (WCHAT-113, WCHAT-120). */
+    check(): Promise<CheckOutcome>;
+    send(message: OutgoingMessage, signal: AbortSignal): AsyncIterable<ChatEvent>;
+}
+
+const hasWebCrypto = (): boolean =>
+    typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.subtle !== "undefined";
+
+/**
+ * The service while the chat's server does not exist. It asks nothing over the network and fails closed: arriving shows the consent
+ * card (there is no server to report a pause), the tap's check says the chat is unavailable (or that the browser lacks Web Crypto,
+ * WCHAT-117), and a send is refused as unavailable (WCHAT-28).
+ */
+export const unconnectedChatService: ChatService = {
+    connected: false,
+    arrival: () => Promise.resolve([]),
+    check: () =>
+        Promise.resolve(
+            hasWebCrypto()
+                ? { ok: false, cause: "unavailable" }
+                : { ok: false, cause: "no-crypto" },
+        ),
+    send: async function* () {
+        yield { type: "paused", kinds: ["unavailable"] };
+    },
+};
