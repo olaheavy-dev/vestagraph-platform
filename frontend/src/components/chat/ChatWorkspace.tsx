@@ -173,6 +173,8 @@ export function ChatWorkspace({
         const outcome = await Promise.resolve()
             .then(() => service.check())
             .catch((): CheckOutcome => ({ ok: false, cause: "unavailable" }));
+        // Nothing can change the phase while this check waits: taps are ignored while checking, New chat does nothing before the
+        // chat is open, and the arrival check has already answered (`arrived`). So the outcome always belongs to this tap.
         checking.current = false;
         if (outcome.ok) {
             receipt.current = makeReceipt(new Date());
@@ -232,14 +234,19 @@ export function ChatWorkspace({
         lock.current = token;
         setPending(true);
         try {
-            await sendNow(message, replaces);
+            await sendNow(message, replaces, token);
         } finally {
             // Only this request's own lock: Stop or New chat may already have released it for a newer one.
             if (lock.current === token) release();
         }
     }
 
-    async function sendNow(message: string, replaces: readonly number[]) {
+    /**
+     * The body of a send. Stop and New chat can take the lock away while it waits, so after every await it checks that its token
+     * still owns the lock before applying anything or starting a stream (Codex round 2): a stale request then ends silently.
+     */
+    async function sendNow(message: string, replaces: readonly number[], token: symbol) {
+        const owns = () => lock.current === token;
         if (receipt.current === null) return;
         setRecheckFailed(null);
         if (notice === "rate") setNotice(null);
@@ -247,6 +254,8 @@ export function ChatWorkspace({
             const outcome = await Promise.resolve()
                 .then(() => service.check())
                 .catch((): CheckOutcome => ({ ok: false, cause: "unavailable" }));
+            // Stopped or a new chat started while the check ran: drop the outcome, send nothing.
+            if (!owns()) return;
             if (!outcome.ok) {
                 // The message stays in the box and nothing is sent (WCHAT-121).
                 if (outcome.cause === "unavailable") setNotice("unavailable");
@@ -287,7 +296,8 @@ export function ChatWorkspace({
                 { text: message, receipt: receipt.current, postcode },
                 controller.signal,
             )) {
-                if (controller.signal.aborted) break;
+                // After each awaited event: a stopped or replaced request applies nothing more.
+                if (controller.signal.aborted || !owns()) break;
                 if (event.type === "paused") {
                     // A pause keeps the message in the box and counts nothing (WCHAT-127).
                     const kind = firstPause(event.kinds);
@@ -333,7 +343,7 @@ export function ChatWorkspace({
             }
         } catch {
             // Stopped by the visitor (or New chat): the abort ends the answer quietly, with no notice.
-            if (controller.signal.aborted) return;
+            if (controller.signal.aborted || !owns()) return;
             // Failed after the answer started: the part shown stays, marked as dropped with Retry (WCHAT-16). Failed before anything
             // was shown: the unavailable line, and the message stays in the box (WCHAT-28).
             if (accepted) updateAnswer(answer.id, (turn) => ({ ...turn, dropped: true }));

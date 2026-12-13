@@ -424,6 +424,56 @@ describe("ChatWorkspace: one request at a time (Codex round 1)", () => {
     });
 });
 
+describe("ChatWorkspace: New chat while a re-check is pending (Codex round 2)", () => {
+    it.each([
+        ["passes", { ok: true }],
+        ["fails", { ok: false, cause: "unavailable" }],
+    ] as const)(
+        "test_newChatDuringTheRecheck_whenTheStaleCheck%s_changesNothingInTheNewChat",
+        async (_label, outcome) => {
+            const user = userEvent.setup();
+            const service = fakeService({});
+            let finishCheck: (result: CheckOutcome) => void = () => {};
+            let checks = 0;
+            service.check = () => {
+                checks += 1;
+                // The consent check passes at once; the re-check before the 6th send waits.
+                if (checks === 1) return Promise.resolve({ ok: true });
+                return new Promise((resolve) => {
+                    finishCheck = resolve;
+                });
+            };
+            render(<ChatWorkspace service={service} initialHandover={null} />);
+            await agree(user);
+            const box = screen.getByRole("textbox", { name: COPY.message });
+            for (let i = 1; i <= 5; i += 1) {
+                await user.type(box, `Message ${i}{Enter}`);
+                await waitFor(() => expect(service.sent).toHaveLength(i));
+            }
+            await user.type(box, "Discarded{Enter}");
+            await waitFor(() => expect(checks).toBe(2));
+            await user.click(screen.getByRole("button", { name: /New chat/ }));
+            await user.click(
+                within(await screen.findByRole("alertdialog")).getByRole("button", {
+                    name: COPY.startNewChat,
+                }),
+            );
+            await act(async () => finishCheck(outcome));
+            // The stale request neither sends its question nor pauses the new chat.
+            expect(service.sent).toHaveLength(5);
+            expect(document.querySelector("[data-chat-turn]")).toBeNull();
+            expect(screen.queryByText(PAUSE_LINES.unavailable)).toBeNull();
+            expect(box).toBeEnabled();
+            // The new chat still sends.
+            await user.type(box, "Fresh{Enter}");
+            // Still the 6th counted send, so its own re-check runs first.
+            await waitFor(() => expect(checks).toBe(3));
+            await act(async () => finishCheck({ ok: true }));
+            await waitFor(() => expect(service.sent.at(-1)?.text).toBe("Fresh"));
+        },
+    );
+});
+
 describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-163)", () => {
     it("test_tap_runsOneCheck_opensTheChat_andFocusesTheBox", async () => {
         const user = userEvent.setup();
