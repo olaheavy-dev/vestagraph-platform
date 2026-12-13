@@ -126,7 +126,7 @@ Given("a topic has a gap and fixed check-in-person items", async ({ page }) => {
 
 // ---- When ----
 
-When(/^the visitor opens "((?!Things to check)[^"]+)"$/, async ({ page }, name: string) => {
+When(/^the visitor opens "((?!Things to check|\/)[^"]+)"$/, async ({ page }, name: string) => {
     await openTopic(page, name);
 });
 When(
