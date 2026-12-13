@@ -149,7 +149,7 @@ Then(
         ]);
         // No claim either way.
         expect(await textOf(part(page))).not.toMatch(
-            /card (?:shows|does not show|works) in (?:ChatGPT|Claude)/,
+            /(?<!whether the area )card (?:shows|does not show|works) in (?:ChatGPT|Claude)/,
         );
     },
 );
@@ -170,7 +170,9 @@ Then(
         // Each link follows its own "Not known" line.
         const order = await scope
             .locator("p, a")
-            .evaluateAll((nodes) => nodes.map((node) => (node.textContent ?? "").slice(0, 40)));
+            .evaluateAll((nodes) =>
+                nodes.map((node) => (node.textContent ?? "").replace(/\s+/g, " ").trim()),
+            );
         const index = (start: string) => order.findIndex((text) => text.startsWith(start));
         expect(index("Not known: whether the area card shows in ChatGPT")).toBeLessThan(
             index(chatgpt),
