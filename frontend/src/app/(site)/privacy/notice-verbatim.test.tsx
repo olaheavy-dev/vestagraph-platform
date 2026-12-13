@@ -1,12 +1,12 @@
 import { render } from "@testing-library/react";
 import Privacy from "./page";
+import { PLACEHOLDERS } from "@/lib/placeholders";
 
 // The notice's words, exactly as they were on main before the Layered Privacy Notice redesign (#605, c18cb6b): the redesign changes
 // layout only, so every paragraph, list item and link must still be on the page, in the same section and the same order. The
 // controller's name is read from the page (decision 0065 keeps it out of every other file), so "{controller}" stands for it here.
 // The basis labels on the closed rows (`data-basis-pill`) are left out: they quote a phrase from their section and are checked in page.test.tsx.
-const INTRO =
-    "This notice is not finished. The parts marked “To be written before launch (SE-02)” are not yet written.";
+const INTRO = `This notice is not finished. The parts marked “${PLACEHOLDERS.legalToWrite}” are not yet written.`;
 
 const SECTIONS: Record<string, readonly string[]> = {
     "Who we are": [
@@ -165,7 +165,7 @@ describe("Privacy notice wording is unchanged by the redesign (#605)", () => {
                         title + lines.map((line) => line.replace(/^[A-Z]+: /, "")).join(""),
                 )
                 .join("") +
-            "To be written before launch (SE-02)";
+            PLACEHOLDERS.legalToWrite;
         const squash = (text: string) => text.replace(/\s+/g, "");
         expect(squash(clean(container))).toBe(squash(expected.replace("{controller}", name)));
     });
