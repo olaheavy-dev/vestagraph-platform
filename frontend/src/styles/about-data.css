@@ -141,8 +141,8 @@
 
     .about-tab[aria-selected="true"] {
         border-color: var(--color-text-link);
-        background-color: var(--color-land-mint);
-        color: var(--color-land-on-mint);
+        background-color: var(--color-land-forest);
+        color: var(--color-land-hero-title);
     }
 
     .about-tab-count {

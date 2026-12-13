@@ -21,18 +21,18 @@ export default function AboutTheData() {
     return (
         <div className="about-data" data-about-data="">
             <div className="land-hero">
-                <div className="about-rail-box grid gap-6 pt-3 pb-8 md:pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,32.5rem)] lg:items-center lg:gap-12">
+                <div className="about-rail-box grid gap-6 pt-8 pb-8 md:pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,32.5rem)] lg:items-center lg:gap-12">
                     <div data-page-head="" className="land-copy flex flex-col gap-4">
                         <div className="flex flex-wrap items-center gap-x-5">
                             <Link
                                 href="/"
-                                className="inline-flex min-h-11 items-center text-base font-medium"
+                                className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
                             >
                                 ← Back to Vestagraph
                             </Link>
                             <Link
                                 href="/area"
-                                className="inline-flex min-h-11 items-center text-base font-medium"
+                                className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
                             >
                                 Check an area
                             </Link>
@@ -95,7 +95,7 @@ export default function AboutTheData() {
             <section className="land-paper" aria-labelledby="about-register-heading">
                 <div className="about-rail-box flex flex-col gap-8 py-10 md:py-14">
                     <SourceRegister rows={rows} headingId="about-register-heading" />
-                    <div className="about-handoff flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="about-handoff flex flex-col gap-4 rounded-2xl p-5 md:flex-row md:items-center md:justify-between">
                         <div className="flex flex-col gap-1">
                             <p className="m-0 text-base font-semibold text-(--color-text-primary)">
                                 See how these sources look on a postcode
@@ -104,7 +104,10 @@ export default function AboutTheData() {
                                 Try the synthetic sample on Check an area.
                             </p>
                         </div>
-                        <Link href="/area" className="btn-primary self-start sm:self-auto">
+                        <Link
+                            href="/area"
+                            className="btn-primary w-full whitespace-nowrap md:w-auto"
+                        >
                             Check an area <span aria-hidden="true">→</span>
                         </Link>
                     </div>

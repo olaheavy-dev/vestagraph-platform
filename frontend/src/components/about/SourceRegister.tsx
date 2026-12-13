@@ -142,7 +142,7 @@ function Topic({ row }: { row: TopicRow }) {
                     <path d="M6 9l6 6 6-6" />
                 </svg>
             </summary>
-            <div className="grid gap-5 px-4 pt-1 pb-5 md:grid-cols-2">
+            <div className="grid items-start gap-5 px-4 pt-1 pb-5 md:grid-cols-2">
                 <div className="flex flex-col gap-5">
                     <div className="about-sources-well flex flex-col gap-2 rounded-xl p-4">
                         <h4 className="text-sm font-semibold text-(--color-text-primary)">
@@ -255,7 +255,7 @@ export function SourceRegister({
                 role="tabpanel"
                 id={`${id}-panel`}
                 aria-labelledby={`${id}-tab-${tabs.findIndex((tab) => tab.name === chapter)}`}
-                className="grid grid-cols-1 items-start gap-4 md:grid-cols-2"
+                className="grid grid-cols-1 gap-4 md:grid-cols-2"
             >
                 {shown.map((row) => (
                     <Topic key={row.key} row={row} />

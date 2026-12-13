@@ -41,6 +41,13 @@ describe("About the data page", () => {
         // The breadcrumb row's "Check an area" and the hand-off card's button.
         expect(toArea).toHaveLength(2);
         expect(container.querySelectorAll("h1")).toHaveLength(1);
+        // The hand-off card stacks, with a full-width button, until md (390 px visual review); the breadcrumb links are small and underlined.
+        const handoff = container.querySelector(".about-handoff") as HTMLElement;
+        expect(handoff.className).toContain("md:flex-row");
+        expect(handoff.className).not.toContain("sm:flex-row");
+        expect(screen.getByRole("link", { name: "← Back to Vestagraph" }).className).toContain(
+            "underline",
+        );
         // Checking a new postcode is closed until the live switch, so the card offers the sample only (rule 1).
         expect(screen.getByText("Try the synthetic sample on Check an area.")).toBeInTheDocument();
         expect(screen.queryByText(/check an England postcode/i)).toBeNull();
