@@ -51,7 +51,25 @@
   --color-bg-primary: #FBFAF7;     /* clean near-white: the page, under --page-radiance */
   --color-bg-secondary: #FFFFFF;   /* surface: cards, sheets, working areas */
   --color-bg-tertiary: #EFECE3;    /* wells: inputs, table header rows, insets */
-  --color-bg-band: #F4F1EA;        /* cream band: long pages alternate this with the page colour (FE-29) */
+  /* The landing's surfaces (v2 design review, 12 Dec 2026; styles/landing.css) */
+  --color-land-forest: #103229;
+  --color-land-forest-deep: #0B241D;
+  --color-land-paper: #FAF8F2;
+  --color-land-linen: #F1EDE3;
+  --color-land-sheet: #FAF8F2;
+  --color-land-sheet-border: transparent;
+  --color-land-sheet-divider: #D9D5C8;
+  --color-land-ink: #182923;
+  --color-land-hero-title: #F9F6EC;
+  --color-land-hero-text: #C8D8CE;
+  --color-land-hairline: rgb(249 246 236 / 0.22);
+  --color-land-stripe: rgb(249 246 236 / 0.035);
+  --color-land-clay: #E49A74;
+  --color-land-mint: #A6E3C7;
+  --color-land-mint-hover: #B6EAD2;
+  --color-land-on-mint: #0C211C;
+  --color-land-outline-hover: rgb(21 63 53 / 0.06);
+  --color-land-placeholder: #4A5A53;
   --color-bg-tint-sage: #E3ECE2;   /* "richer": daily-life sections, supporting surfaces */
   --color-bg-tint-clay: #F5E8DC;   /* legacy; panels now use sage or the illustration tint (clay is the hearth only) */
   --color-bg-inverse: #182923;     /* ink: inverse panels, tooltips */
@@ -63,7 +81,7 @@
   --color-text-inverse: #FBFAF7;
   --color-text-link: #153F35;
   --color-text-clay: #3A6079;      /* alias of --color-accent-complement for now; rename later */
-  --color-accent-complement: #3A6079;     /* slate, both themes: eyebrow labels, step numbers, rings in drawings, the changed-line highlight, "coming next" outlines (5.43 at worst, on the mint wash) */
+  --color-accent-complement: #3A6079;     /* slate, both themes: step numbers, rings in drawings, the changed-line highlight, "coming next" outlines (5.43 at worst, on the mint wash) */
   --color-border-complement: #668599;     /* slate outlines: demo strip, "coming next" panels (3.32 on its tint, 3.13 on the mint wash) */
   --color-bg-tint-illustration: #E6EEF2;  /* pale slate, behind drawings and the demo strip */
   --color-hearth: #9A4A28;                /* clay: the hearth dot in the mark and drawings only */
@@ -270,7 +288,25 @@
   --color-bg-primary: #0D1117;  /* page */
   --color-bg-secondary: #161B22;  /* card */
   --color-bg-tertiary: #21262D;  /* raised: wells, inputs, table header rows */
-  --color-bg-band: #11161D;  /* panel: bands on long pages */
+  /* The landing's surfaces (v2 design review, 12 Dec 2026; styles/landing.css) */
+  --color-land-forest: #0C211C;
+  --color-land-forest-deep: #08171A;
+  --color-land-paper: #0D1117;
+  --color-land-linen: #121922;
+  --color-land-sheet: #141C24;
+  --color-land-sheet-border: #2A3A47;
+  --color-land-sheet-divider: #2A3A47;
+  --color-land-ink: #E6E8EA;
+  --color-land-hero-title: #F5F6F7;
+  --color-land-hero-text: #C5D0CB;
+  --color-land-hairline: rgb(245 246 247 / 0.2);
+  --color-land-stripe: rgb(245 246 247 / 0.03);
+  --color-land-clay: #E8A07A;
+  --color-land-mint: #9FD3BA;
+  --color-land-mint-hover: #B5E0CB;
+  --color-land-on-mint: #0A1A15;
+  --color-land-outline-hover: rgb(159 211 186 / 0.1);
+  --color-land-placeholder: #B1B7BD;
   --color-bg-tint-sage: #11161D;  /* neutral in dark: tinted panels compete, so they use the panel colour */
   --color-bg-tint-clay: #11161D;  /* neutral in dark, as above */
   --color-bg-tint-illustration: #1A2329;  /* slate tint, behind drawings and the demo strip only */
@@ -354,7 +390,25 @@
     --color-bg-primary: #0D1117;  /* page */
     --color-bg-secondary: #161B22;  /* card */
     --color-bg-tertiary: #21262D;  /* raised: wells, inputs, table header rows */
-    --color-bg-band: #11161D;  /* panel: bands on long pages */
+    /* The landing's surfaces (v2 design review, 12 Dec 2026; styles/landing.css) */
+    --color-land-forest: #0C211C;
+    --color-land-forest-deep: #08171A;
+    --color-land-paper: #0D1117;
+    --color-land-linen: #121922;
+    --color-land-sheet: #141C24;
+    --color-land-sheet-border: #2A3A47;
+    --color-land-sheet-divider: #2A3A47;
+    --color-land-ink: #E6E8EA;
+    --color-land-hero-title: #F5F6F7;
+    --color-land-hero-text: #C5D0CB;
+    --color-land-hairline: rgb(245 246 247 / 0.2);
+    --color-land-stripe: rgb(245 246 247 / 0.03);
+    --color-land-clay: #E8A07A;
+    --color-land-mint: #9FD3BA;
+    --color-land-mint-hover: #B5E0CB;
+    --color-land-on-mint: #0A1A15;
+    --color-land-outline-hover: rgb(159 211 186 / 0.1);
+    --color-land-placeholder: #B1B7BD;
     --color-bg-tint-sage: #11161D;  /* neutral in dark: tinted panels compete, so they use the panel colour */
     --color-bg-tint-clay: #11161D;  /* neutral in dark, as above */
     --color-bg-tint-illustration: #1A2329;  /* slate tint, behind drawings and the demo strip only */

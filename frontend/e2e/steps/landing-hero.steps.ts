@@ -16,7 +16,7 @@ const nearby: NearbyPlaces = (
 ).postcodes.find((p) => p.postcode === "NB1 4XY")!.nearbyPlaces;
 
 const noSpaces = (text: string) => text.replace(/\s+/g, "");
-const card = (page: Page) => page.locator(".hero-card");
+const card = (page: Page) => page.locator(".hero-list");
 
 Given(/^the screen is (\d+) pixels wide$/, async ({ page }, pixels: string) => {
     await page.setViewportSize({ width: Number(pixels), height: 900 });
@@ -46,7 +46,18 @@ Then(
         const more = panel.getByRole("link", { name: /more nearby/ });
         await expect(more).toHaveText(`+${nearby.moreNearby} more nearby →`);
         await expect(more).toHaveAttribute("href", "/area#sample");
-        await expect(panel.getByText("AROUND NB1 4XY · SAMPLE")).toBeVisible();
+        // The sheet's header names the sample and its postcode (v2 review, 12 Dec 2026), and the list sits outside the map.
+        const sheet = page.locator(".land-sheet");
+        await expect(sheet.getByText("Sample area", { exact: true })).toBeVisible();
+        await expect(sheet.getByText("NB1 4XY", { exact: true })).toBeVisible();
+        const [listBox, mapBox] = [
+            await panel.boundingBox(),
+            await page.locator("[data-map]").boundingBox(),
+        ];
+        const outside =
+            listBox!.y >= mapBox!.y + mapBox!.height - 1 ||
+            listBox!.x >= mapBox!.x + mapBox!.width - 1;
+        expect(outside, "the list is outside the map").toBe(true);
         await expect(page.getByText(pin, { exact: true })).toBeVisible();
         await expect(page.getByText(label, { exact: true })).toBeVisible();
         await expect(page.getByText(/\+0\b/)).toHaveCount(0);

@@ -3,9 +3,7 @@ import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import postcodeArea from "@/lib/generated/postcode-area.json";
-import { AssistantArt } from "./AssistantArt";
 import { BrandMark } from "./BrandMark";
-import { ComingNextArt } from "./ComingNextArt";
 import {
     HERO_PIN_SLOTS,
     HERO_RING_CENTRE,
@@ -26,8 +24,6 @@ const ART: Record<string, React.ReactElement> = {
     "step 1": <StepArt step={1} />,
     "step 2": <StepArt step={2} />,
     "step 3": <StepArt step={3} />,
-    "coming next": <ComingNextArt />,
-    assistant: <AssistantArt />,
     "school pin": <SchoolPinArt />,
     "brand mark": <BrandMark size={34} />,
 };
@@ -51,12 +47,7 @@ describe("accessible names", () => {
         expect(screen.getByRole("img", { name: "Step two" })).toBeInTheDocument();
     });
     it("test_labelledArt_defaultLabel_isTheBoardText", () => {
-        for (const ui of [
-            <HeroMapArt key="h" variant="phone" />,
-            <ComingNextArt key="c" />,
-            <AssistantArt key="a" />,
-            <StepArt key="s" step={1} />,
-        ]) {
+        for (const ui of [<HeroMapArt key="h" variant="phone" />, <StepArt key="s" step={1} />]) {
             const { unmount } = render(ui);
             expect(screen.getByRole("img")).toHaveAccessibleName();
             unmount();

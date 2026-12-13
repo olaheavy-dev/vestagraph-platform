@@ -1,10 +1,9 @@
-import Link from "next/link";
 import type { IconName } from "@/components/art/Icon";
 import { Container } from "@/components/layout/Container";
 import { IconTile } from "@/components/layout/IconTile";
 import { SectionHeader } from "@/components/layout/SectionHeader";
 
-// "Data from" (LAND-08; board L-7 to L-10, founder's answer W4-1, 30 Nov 2026): one card per source in the information
+// The sources ledger (LAND-08; board L-7 to L-10, founder's answer W4-1, 30 Nov 2026; v2 design review, 12 Dec 2026): one row per source in the information
 // architecture's landing section 3, with the source's name, what it covers and a line icon, no logo (a logo could read as
 // endorsement) and no "can't tell you" line (FE-34). Words, not figures. The final list follows DA-05.
 export const SOURCES: readonly { name: string; covers: string; icon: IconName }[] = [
@@ -41,41 +40,36 @@ export const SOURCES: readonly { name: string; covers: string; icon: IconName }[
 
 export function SourceWall() {
     return (
-        <section aria-labelledby="data-from" className="pb-14">
-            <Container width="landing" className="flex flex-col gap-4">
+        <section aria-labelledby="data-from" className="py-6 md:py-12">
+            <Container width="landing" className="flex flex-col gap-4 md:gap-6">
                 <SectionHeader
                     id="data-from"
-                    eyebrow="DATA FROM"
                     title="Official and open sources, named on every fact"
-                    size="subsection"
                     link={{
                         href: "/about-the-data",
                         label: "About the data: dates, coverage and limits",
                     }}
                 />
+                {/* A compact editorial ledger, not 13 cards: the rows are plain text with an icon, divided by hairlines, and the one
+                    link above says where the dates, coverage and limits are (v2 design review: "Show all source names, coverage lines
+                    and the caveat in a compact list with one clearly labelled link"). 3 columns on desktop, 2 on a tablet, 1 on a phone. */}
                 <ul
                     role="list"
-                    className="grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 xl:grid-cols-3"
+                    className="land-ledger m-0 grid list-none grid-cols-1 gap-x-10 border-t border-(--color-hairline) p-0 md:grid-cols-2 xl:grid-cols-3"
                 >
                     {SOURCES.map(({ name, covers, icon }) => (
-                        <li key={name} className="@container flex">
-                            <Link
-                                href="/about-the-data"
-                                className="surface-card flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-3 @max-[14rem]:flex-col @max-[14rem]:items-start"
-                            >
-                                <IconTile icon={icon} iconSize={22} />
-                                <span className="flex min-w-0 flex-col">
-                                    {/* A card narrower than 14rem (320 px at Larger text) stacks its icon above its words, so a long name (OpenStreetMap) keeps its letters together. */}
-                                    <span className="font-medium break-words">{name}</span>
-                                    <span className="text-sm text-(--color-text-secondary)">
-                                        {covers}
-                                    </span>
+                        <li key={name} className="flex items-start gap-3 py-3">
+                            <IconTile icon={icon} iconSize={18} />
+                            <span className="flex min-w-0 flex-col">
+                                <span className="font-medium break-words">{name}</span>
+                                <span className="text-sm text-(--color-text-secondary)">
+                                    {covers}
                                 </span>
-                            </Link>
+                            </span>
                         </li>
                     ))}
                 </ul>
-                <p className="text-xs text-(--color-text-tertiary)">
+                <p className="m-0 max-w-[44rem] text-xs text-(--color-text-secondary)">
                     Names only, with no logos, so nothing here suggests an endorsement. These are
                     the planned sources; each one’s licence is checked before use.
                 </p>

@@ -18,9 +18,14 @@ const CALLOUTS = [
 ] as const;
 
 describe("HowToReadAResult", () => {
-    it("has the eyebrow and the heading (LW-6)", () => {
+    it("has the heading and a plain sentence in place of the uppercase eyebrow (LW-6, #581)", () => {
         render(<HowToReadAResult />);
-        expect(screen.getByText("HOW TO READ A RESULT")).toBeInTheDocument();
+        expect(screen.queryByText("HOW TO READ A RESULT")).toBeNull();
+        expect(
+            screen.getByText(
+                "Every figure names the public record behind it, and a distance where it has one; dates are on About the data.",
+            ),
+        ).toBeInTheDocument();
         expect(
             screen.getByRole("heading", { level: 2, name: "Every fact comes with its context" }),
         ).toBeInTheDocument();

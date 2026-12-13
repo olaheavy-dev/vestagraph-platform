@@ -1,11 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { ASSISTANT_ART_LABEL } from "@/components/art/AssistantArt";
-import { UseInChatGptOrClaude } from "./UseInChatGptOrClaude";
+import { ASSISTANT_ART_ALT, UseInChatGptOrClaude } from "./UseInChatGptOrClaude";
 
 describe("UseInChatGptOrClaude", () => {
-    it("has its label, heading, line and a How to connect link", () => {
+    it("has no uppercase label, and its heading, line and a How to connect link", () => {
         render(<UseInChatGptOrClaude />);
-        expect(screen.getByText("IN YOUR OWN ASSISTANT")).toBeInTheDocument();
+        expect(screen.queryByText("IN YOUR OWN ASSISTANT")).toBeNull();
+        expect(
+            screen.getByText(
+                "Bring Vestagraph’s sourced area and council facts directly into your own ChatGPT or Claude conversations.",
+            ),
+        ).toBeInTheDocument();
         expect(
             screen.getByRole("heading", { name: "Use Vestagraph in ChatGPT or Claude" }),
         ).toBeInTheDocument();
@@ -15,16 +19,21 @@ describe("UseInChatGptOrClaude", () => {
         );
     });
 
-    it("is a panel with the glowing main button, as drawn (L-19, W5-4)", () => {
+    it("is a borderless row with a quiet outline button and an In development note (#581)", () => {
         const { container } = render(<UseInChatGptOrClaude />);
-        expect(container.querySelector("section .surface-panel")).not.toBeNull();
-        expect(screen.getByRole("link", { name: "How to connect" })).toHaveClass("btn-primary");
+        expect(container.querySelector(".surface-card")).toBeNull();
+        const button = screen.getByRole("link", { name: "How to connect" });
+        expect(button).toHaveClass("land-outline-button");
+        expect(button).not.toHaveClass("btn-primary");
+        expect(screen.getByText("In development")).toBeInTheDocument();
     });
 
-    it("shows the scene with its name and keeps its band from the page (L-20, L-26)", () => {
+    it("floats the speaking street on the band itself, with a name and no box (#581)", () => {
         const { container } = render(<UseInChatGptOrClaude />);
-        expect(screen.getByRole("img", { name: ASSISTANT_ART_LABEL })).toBeInTheDocument();
-        expect(container.querySelector(".bg-band")).toBeNull();
+        const img = screen.getByRole("img", { name: ASSISTANT_ART_ALT });
+        expect(img).toHaveAttribute("src", "/images/speaking-street.webp");
+        expect(img.closest("div")!.className).not.toMatch(/bg-|rounded|border/);
+        expect(container.querySelector("[data-band]")).toBeNull();
     });
 
     it("keeps the small print", () => {

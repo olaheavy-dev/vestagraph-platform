@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { radioBox } from "../support/radio";
 
-// Board parity for the landing's sections (Task 5, review IDs L-7 to L-14, L-23 to L-26, Review Focus 5): computed values
-// measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md). Run once per
+// Parity for the landing's sections (Task 5, review IDs L-7 to L-14, L-23 to L-26, Review Focus 5), rewritten on 12 Dec 2026 for the
+// approved v2 design (docs/reviews/2026-12-11-landing-page-review.md; founder decision FE-111; issue #581): computed values measured in
+// the browser. Run once per
 // project: light and dark at 390 and 1440 px, plus the landing's drawn width, 1280 px. The boards are not read here.
 
 const width = (page: Page) => page.viewportSize()!.width;
@@ -29,7 +30,7 @@ const dataFrom = (page: Page) =>
         has: page.getByRole("heading", { name: "Official and open sources, named on every fact" }),
     });
 
-test("L-9: the source cards sit in 3 columns from 1280, 1 at 390, with 16 px corners", async ({
+test("L-9: the source ledger sits in 3 columns from 1280, 1 at 390, with no card corners and 13 rows", async ({
     page,
 }) => {
     await page.goto("/");
@@ -37,11 +38,19 @@ test("L-9: the source cards sit in 3 columns from 1280, 1 at 390, with 16 px cor
     const columns = await list.evaluate(
         (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
     );
-    expect(columns).toBe(width(page) >= 1280 ? 3 : 1);
-    const card = dataFrom(page).getByRole("listitem").first().getByRole("link");
-    expect(await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
-    // 13 cards, none hidden or cut off.
+    expect(columns).toBe(width(page) >= 1280 ? 3 : width(page) >= 768 ? 2 : 1);
+    // No card shell: a row has no corner radius, no shadow and no background of its own.
+    const row = dataFrom(page).getByRole("listitem").first();
+    const look = await row.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { radius: cs.borderTopLeftRadius, shadow: cs.boxShadow, back: cs.backgroundColor };
+    });
+    expect(look.radius).toBe("0px");
+    expect(look.shadow).toBe("none");
+    expect(look.back).toBe("rgba(0, 0, 0, 0)");
+    // 13 rows, none hidden or cut off, and one link in the section.
     await expect(dataFrom(page).getByRole("listitem")).toHaveCount(13);
+    await expect(dataFrom(page).getByRole("link")).toHaveCount(1);
 });
 
 test("L-12: a step's number is 28 px in slate and the step has no card border", async ({
@@ -65,35 +74,102 @@ test("L-12: a step's number is 28 px in slate and the step has no card border", 
     expect(await number.evaluate((el) => getComputedStyle(el).color)).toBe(slate);
     expect(await step.first().evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
     // Each step has its drawing, with a name for a screen reader.
-    for (const li of await step.all()) await expect(li.getByRole("img")).toHaveCount(1);
+    for (const li of await step.all()) await expect(li.locator("svg[role=img]")).toHaveCount(1);
 });
 
-test("L-13: the How it works band is cream with a hairline above and below", async ({ page }) => {
+test("L-13: three surfaces, not stripes: forest hero, warm paper, linen or slate showcase (review colours)", async ({
+    page,
+}) => {
     await page.goto("/");
-    const band = page.locator("[data-band=cream]").first();
-    const cs = await band.evaluate((el) => {
-        const s = getComputedStyle(el);
-        return {
-            background: s.backgroundColor,
-            top: s.borderTopWidth,
-            bottom: s.borderBottomWidth,
-        };
+    const dark = await isDark(page);
+    const back = (selector: string) =>
+        page
+            .locator(selector)
+            .first()
+            .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await back(".land-hero")).toBe(dark ? "rgb(12, 33, 28)" : "rgb(16, 50, 41)");
+    expect(await back("[data-surface=paper]")).toBe(
+        dark ? "rgb(13, 17, 23)" : "rgb(250, 248, 242)",
+    );
+    expect(await back("[data-surface=showcase]")).toBe(
+        dark ? "rgb(18, 25, 34)" : "rgb(241, 237, 227)",
+    );
+    // The old cream bands and their stripes are gone.
+    await expect(page.locator("[data-band]")).toHaveCount(0);
+    await expect(
+        page.locator("[data-surface=paper]").first().getByRole("heading", {
+            name: "How it works",
+            exact: true,
+        }),
+    ).toBeVisible();
+});
+
+test("L-26: the surfaces run hero, paper, showcase, paper, and the sections keep the review's order", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const order = await page.evaluate(() => {
+        const root = document.querySelector("[data-landing]")!;
+        return [...root.children].map(
+            (el) => (el.matches(".land-hero") ? "hero" : el.getAttribute("data-surface")) ?? "?",
+        );
     });
-    expect(cs.background).toBe((await isDark(page)) ? "rgb(17, 22, 29)" : "rgb(244, 241, 234)");
-    expect(cs.top).toBe("1px");
-    expect(cs.bottom).toBe("1px");
-    await expect(band.getByRole("heading", { name: "How it works", exact: true })).toBeVisible();
+    expect(order).toEqual(["hero", "paper", "showcase", "paper"]);
+    const headings = await page.locator("main h2").allTextContents();
+    expect(headings.filter((h) => h !== "Remember postcodes on this device")).toEqual([
+        "Every fact comes with its context",
+        "Official and open sources, named on every fact",
+        "How it works",
+        "Use Vestagraph in ChatGPT or Claude",
+        "Found a home you like?",
+        "Questions",
+    ]);
+    // The uppercase eyebrows of the old design are gone.
+    for (const eyebrow of [
+        "HOW TO READ A RESULT",
+        "DATA FROM",
+        "IN YOUR OWN ASSISTANT",
+        "COMING NEXT · NOT AVAILABLE YET",
+    ])
+        await expect(page.getByText(eyebrow, { exact: true })).toHaveCount(0);
+});
+
+test("L-park: the park bench is in 5 of 12 columns beside the steps from 1280, and inside step 2 below that", async ({
+    page,
+}) => {
+    await page.goto("/");
+    const steps = page.locator("ol", { has: page.getByText("Type a postcode or town") });
+    const parks = page.locator("figure img[src*=park-bench]");
+    await expect(parks).toHaveCount(2);
+    const inStep = steps.locator("> li").nth(1).locator("figure");
+    const beside = page.locator("section[aria-labelledby=how-it-works] > div > div > figure");
+    if (width(page) >= 1280) {
+        await expect(beside).toBeVisible();
+        await expect(inStep).toBeHidden();
+        const [list, photo] = [(await steps.boundingBox())!, (await beside.boundingBox())!];
+        expect(photo.x).toBeGreaterThanOrEqual(list.x + list.width);
+        // 7 and 5 of 12 columns, with a 48 px gap: 1152 wide gives 7/12 and 5/12 of (1152 - 11 gaps) plus their own gaps.
+        expect(Math.round(photo.width)).toBeGreaterThan(440);
+        expect(Math.round(photo.width)).toBeLessThan(500);
+    } else {
+        await expect(beside).toBeHidden();
+        await inStep.scrollIntoViewIfNeeded();
+        await expect(inStep).toBeVisible();
+        const text = (await inStep.locator("xpath=..").boundingBox())!;
+        const photo = (await inStep.boundingBox())!;
+        expect(photo.y).toBeGreaterThan(text.y);
+        expect(Math.abs(photo.width - text.width)).toBeLessThan(2);
+    }
+    for (const img of await parks.all())
+        expect(await img.getAttribute("alt")).toMatch(/^Illustrative photo: /);
 });
 
 test("L-14: the street photo is 440 px high with 24 px corners (260 and 16 on a phone) and says it is illustrative", async ({
     page,
 }) => {
     await page.goto("/");
-    const figure = page
-        .locator("[data-band=cream]")
-        .first()
-        .locator("figure")
-        .filter({ has: page.getByRole("img") });
+    // The street is the last photo of How it works, a full-width band directly below the steps.
+    const figure = page.locator("section[aria-labelledby=how-it-works] figure").last();
     await figure.scrollIntoViewIfNeeded();
     const phone = width(page) < 768;
     const box = await figure.evaluate((el) => ({
@@ -137,47 +213,32 @@ test("L-23, L-25: Questions has five items with a plus or minus sign and no brow
     await expect(second.locator("summary [aria-hidden=true] span:visible")).toHaveText("−");
 });
 
-test("L-24: the kitchen photo is beside the questions from 768 px and hidden on a phone", async ({
+test("L-24: the kitchen photo is beside the questions from 768 px and above them on a phone", async ({
     page,
 }) => {
     await page.goto("/");
-    const figure = page
-        .locator("section", { has: page.getByRole("heading", { name: "Questions", exact: true }) })
-        .locator("figure");
-    if (width(page) < 768) {
-        await expect(figure).toBeHidden();
-        return;
-    }
+    const section = page.locator("section", {
+        has: page.getByRole("heading", { name: "Questions", exact: true }),
+    });
+    const figure = section.locator("figure");
     await figure.scrollIntoViewIfNeeded();
     await expect(figure).toBeVisible();
-    expect(await figure.evaluate((el) => el.getBoundingClientRect().height)).toBe(300);
+    const phone = width(page) < 768;
+    expect(await figure.evaluate((el) => el.getBoundingClientRect().height)).toBe(
+        phone ? 220 : 300,
+    );
     expect(await figure.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
     expect(await figure.getByRole("img").getAttribute("alt")).toMatch(/^Illustrative photo: /);
     await expect
         .poll(() => figure.getByRole("img").evaluate((el: HTMLImageElement) => el.naturalWidth))
         .toBeGreaterThan(0);
-});
-
-test("L-26: the bands run page, cream, page, page, cream, and the first sits on the page colour", async ({
-    page,
-}) => {
-    await page.goto("/");
-    const bands = page.locator("main > [data-band]");
-    await expect(bands).toHaveCount(5);
-    expect(await bands.evaluateAll((els) => els.map((el) => el.getAttribute("data-band")))).toEqual(
-        ["page", "cream", "page", "page", "cream"],
-    );
-    const cream = (await isDark(page)) ? "rgb(17, 22, 29)" : "rgb(244, 241, 234)";
-    const backgrounds = await bands.evaluateAll((els) =>
-        els.map((el) => getComputedStyle(el).backgroundColor),
-    );
-    expect(backgrounds[1]).toBe(cream);
-    expect(backgrounds[4]).toBe(cream);
-    // The page bands paint nothing of their own: the shell's page colour shows through.
-    for (const i of [0, 2, 3]) expect(backgrounds[i]).toBe("rgba(0, 0, 0, 0)");
-    // Data from sits in the first band, under the hero.
-    await expect(bands.first().getByText("DATA FROM")).toBeVisible();
-    await expect(bands.first().getByRole("heading", { level: 1 })).toBeVisible();
+    // Above the first question on a phone, beside the list otherwise.
+    const [photo, first] = [
+        (await figure.boundingBox())!,
+        (await section.locator("details").first().boundingBox())!,
+    ];
+    if (phone) expect(photo.y + photo.height).toBeLessThanOrEqual(first.y + 1);
+    else expect(photo.x + photo.width).toBeLessThanOrEqual(first.x + 1);
 });
 
 for (const size of [768, 1024]) {

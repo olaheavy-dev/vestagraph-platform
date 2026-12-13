@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 @import "../styles/art-palette.css";
+@import "../styles/landing.css";
 
 /*
  * Tailwind reads the tokens through the theme block below: a utility such as `bg-page` becomes
@@ -16,7 +17,6 @@
 @theme inline {
     --color-page: var(--color-bg-primary);
     --color-well: var(--color-bg-tertiary);
-    --color-band: var(--color-bg-band);
     --color-ink: var(--color-text-primary);
     --color-ink-muted: var(--color-text-secondary);
     --color-link: var(--color-text-link);
@@ -88,8 +88,7 @@
     }
 
     /* Cards, sheets and panels: the sheen, the lit top edge and shadow, and a border drawn as an image so dark can use the lit glass edge. */
-    .surface-card,
-    .surface-panel {
+    .surface-card {
         border: 1px solid transparent;
         background:
             var(--surface-sheen) padding-box,
@@ -99,17 +98,12 @@
     }
 
     /* A component's own shadow must not drop the dark halo when it has focus. */
-    .surface-card:focus-visible,
-    .surface-panel:focus-visible {
+    .surface-card:focus-visible {
         box-shadow: var(--surface-shadow), var(--focus-halo);
     }
 
     .surface-card {
         border-radius: var(--border-radius-lg);
-    }
-
-    .surface-panel {
-        border-radius: var(--border-radius-xl);
     }
 
     /* The one main button: the gradient, the lit top and the glow. */
@@ -197,14 +191,6 @@
     }
 
     /* Type (board S-3). Phone sizes first; the board's sizes from `md`. */
-    .eyebrow {
-        color: var(--color-accent-complement);
-        font-size: var(--font-size-xs);
-        font-weight: var(--font-weight-medium);
-        letter-spacing: var(--letter-spacing-wide);
-        line-height: 1.5;
-    }
-
     .type-display,
     .type-section,
     .type-subsection,

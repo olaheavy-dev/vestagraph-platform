@@ -4,7 +4,7 @@ import { Given, Then, When } from "../support/fixtures";
 // The landing page's search box (LAND-01 to LAND-04). Page-wide checks run once per page in pages.spec.ts.
 
 const BOX = "Postcode, town or city";
-// Wide enough for the desktop board (the `md` breakpoint, 768 px).
+// Wide enough for the desktop layout (the `md` breakpoint, 768 px).
 const DESKTOP_MIN = 768;
 
 // Requests made after the postcode was typed, per page, for the "never in a request" check (Review Focus 1 and 2).
@@ -66,17 +66,17 @@ Then(
     },
 );
 
-// LAND-02
+// LAND-02 (12 Dec 2026, #581): one sentence above the headline, the same on every width.
 Then(
-    /^"([^"]+)" is shown under the search box, and on desktop it continues "([^"]+)"$/,
-    async ({ page, width }, first: string, second: string) => {
+    /^"([^"]+)" is shown above the headline, before the search box, and on desktop it continues "([^"]+)"$/,
+    async ({ page, width }, sentence: string, second: string) => {
         const field = page.getByLabel(BOX, { exact: true });
-        const line = page.locator("main p", { hasText: first });
+        const line = page.locator("main p", { hasText: sentence });
         await expect(line).toBeVisible();
+        const headline = await page.getByRole("heading", { level: 1 }).boundingBox();
         const [fieldBox, lineBox] = [await field.boundingBox(), await line.boundingBox()];
-        expect(lineBox?.y ?? 0, "under the box").toBeGreaterThan(
-            (fieldBox?.y ?? 0) + (fieldBox?.height ?? 0),
-        );
+        expect(lineBox?.y ?? 0, "above the headline").toBeLessThan(headline?.y ?? 0);
+        expect(lineBox?.y ?? 0, "before the box").toBeLessThan(fieldBox?.y ?? 0);
         const continuation = line.getByText(second);
         if (width >= DESKTOP_MIN) await expect(continuation).toBeVisible();
         else await expect(continuation).toBeHidden();
@@ -132,3 +132,56 @@ Then(
         await expect(page.locator("main header").getByText(label)).toBeVisible();
     },
 );
+
+// LAND-30 (12 Dec 2026, #581)
+When('the user chooses "Search" with nothing typed', async ({ page }) => {
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+});
+
+Then(
+    /^"([^"]+)" is shown next to the field, described to the field, and focus returns to the field$/,
+    async ({ page }, message: string) => {
+        const field = page.getByLabel(BOX, { exact: true });
+        const alert = page.getByRole("alert").filter({ hasText: message });
+        await expect(alert).toBeVisible();
+        await expect(field).toHaveAccessibleDescription(message);
+        await expect(field).toBeFocused();
+        // Next to the field: the message is directly under the search bar, within a line or two of it.
+        const [fieldBox, alertBox] = [await field.boundingBox(), await alert.boundingBox()];
+        expect(alertBox!.y).toBeGreaterThan(fieldBox!.y);
+        expect(alertBox!.y - (fieldBox!.y + fieldBox!.height)).toBeLessThan(40);
+    },
+);
+
+Then(
+    "the page does not move to Check an area, and typing in the field clears the message",
+    async ({ page }) => {
+        expect(new URL(page.url()).pathname).toBe("/");
+        await page.getByLabel(BOX, { exact: true }).fill("S");
+        await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveCount(0);
+    },
+);
+
+// LAND-31
+When(
+    /^the user types "([^"]+)" in the search box and chooses "Search"$/,
+    async ({ page }, text: string) => {
+        await page.getByLabel(BOX, { exact: true }).fill(text);
+        await page.getByRole("button", { name: "Search", exact: true }).click();
+    },
+);
+
+Then(
+    /^the box still holds "([^"]+)", and the page says "([^"]+)"$/,
+    async ({ page }, text: string, message: string) => {
+        await expect(page.getByLabel(BOX, { exact: true })).toHaveValue(text);
+        await expect(page.getByText(message)).toBeVisible();
+        await expect(page.getByLabel(BOX, { exact: true })).toHaveAccessibleDescription(
+            new RegExp(message.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+        );
+    },
+);
+
+Then("the page does not move to Check an area", async ({ page }) => {
+    expect(new URL(page.url()).pathname).toBe("/");
+});
