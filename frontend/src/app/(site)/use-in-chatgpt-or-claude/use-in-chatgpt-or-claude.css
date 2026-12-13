@@ -8,6 +8,23 @@
 @layer components {
     .howto-page {
         background-color: var(--color-land-paper);
+        /* The chosen tab's pill (and Copied): forest in light. In dark, forest on the slate bar is about 1:1, so the pill is mint with
+           its dark ink, well over the 3:1 a selected-state indicator needs against the bar and the unchosen tab (WCAG 1.4.11; visual
+           review of #603). The CSS test checks these pairs. */
+        --howto-chosen-bg: var(--color-land-forest);
+        --howto-chosen-text: var(--color-land-hero-title);
+    }
+
+    :root[data-theme="dark"] .howto-page {
+        --howto-chosen-bg: var(--color-land-mint);
+        --howto-chosen-text: var(--color-land-on-mint);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .howto-page {
+            --howto-chosen-bg: var(--color-land-mint);
+            --howto-chosen-text: var(--color-land-on-mint);
+        }
     }
 
     /* The shared 1200 px rail with the review's gutters: 20 px at 390, 32 px at 768, 40 px from 1024 (the h1 at 160 px at 1440). */
@@ -87,7 +104,7 @@
         left: 0.25rem;
         width: calc(50% - 0.25rem);
         border-radius: 0.625rem;
-        background-color: var(--color-land-forest);
+        background-color: var(--howto-chosen-bg);
         transition: transform 200ms ease-out;
     }
 
@@ -126,7 +143,7 @@
     }
 
     .howto-tab[aria-selected="true"] {
-        color: var(--color-land-hero-title);
+        color: var(--howto-chosen-text);
     }
 
     .howto-tab:focus-visible {
@@ -185,8 +202,8 @@
     }
 
     .howto-copy[data-copied="true"] {
-        background-color: var(--color-land-forest);
-        color: var(--color-land-hero-title);
+        background-color: var(--howto-chosen-bg);
+        color: var(--howto-chosen-text);
         transform: scale(0.97);
     }
 
