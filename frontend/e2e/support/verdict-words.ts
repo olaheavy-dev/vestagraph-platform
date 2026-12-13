@@ -4,7 +4,8 @@ import { type Page } from "@playwright/test";
 // "safe", "verified" or "approved", and never gives a score, rating or ranking. The allowed places are elements marked
 // `data-never-statement` (HOW-05's sentences on How it works, and the landing's callout 2 sentence "No made-up overall score.", that say
 // Vestagraph never does this).
-const VERDICT = /\b(?:safe|verified|approved|score|rating|ranking)\b/gi;
+const VERDICT =
+    /\b(?:safe|verified|approved|scor(?:e|es|ed|ing)|rat(?:ing|ings|ed)|rank(?:s|ed|ing|ings)?)\b/gi;
 
 /** The verdict words in a text (whole words, any case), as written. */
 export function verdictWordsIn(text: string): string[] {

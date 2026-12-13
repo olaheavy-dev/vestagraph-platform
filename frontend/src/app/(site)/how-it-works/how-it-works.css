@@ -1,0 +1,563 @@
+/*
+ * How it works: the Editorial Field Guide (review of 12 Dec 2026, #593). Page-scoped on purpose: every rule starts with `.how-` or
+ * `.how-page`, so the landing's and the other pages' styles are not touched.
+ * Three surfaces: Forest Atlas (the header), Warm Paper (reading) and Quiet Linen or Slate (insets). The colours are the review's
+ * (docs/reviews/2026-12-12-pilot-design-direction.md); text and status colours come from tokens.css.
+ */
+.how-page {
+    --how-hero-bg: #103229;
+    --how-hero-text: #fbfaf7;
+    --how-hero-lead: #c9dbd1;
+    --how-hero-link: #d6e6dd;
+    --how-hearth: #e49a74;
+    --how-paper: #faf8f2;
+    --how-linen: #f1ede3;
+    --how-linen-edge: #ddd6c5;
+    --how-active-bg: #ffffff;
+    --how-active-edge: #153f35;
+    --how-cta-bg: #153f35;
+    --how-cta-text: #ffffff;
+    --how-photo-ring: rgb(255 255 255 / 0.18);
+    --how-boundary-edge: #8f560e;
+    --how-pill-bg: #ffffff;
+    --how-pill-border: #d6cfbe;
+    counter-reset: how-section;
+}
+
+:root[data-theme="dark"] .how-page {
+    --how-hero-bg: #0c211c;
+    --how-hero-text: #e6e8ea;
+    --how-hero-lead: #b9c9c1;
+    --how-hero-link: #a9cdb9;
+    --how-hearth: #e8a07a;
+    --how-paper: #0d1117;
+    --how-linen: #121922;
+    --how-linen-edge: #26303c;
+    --how-active-bg: #1b2430;
+    --how-active-edge: #9fd3ba;
+    --how-cta-bg: #9fd3ba;
+    --how-cta-text: #10201a;
+    --how-photo-ring: rgb(255 255 255 / 0.1);
+    --how-boundary-edge: #e6b66c;
+    --how-pill-bg: #1b2430;
+    --how-pill-border: #3a4656;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .how-page {
+        --how-hero-bg: #0c211c;
+        --how-hero-text: #e6e8ea;
+        --how-hero-lead: #b9c9c1;
+        --how-hero-link: #a9cdb9;
+        --how-hearth: #e8a07a;
+        --how-paper: #0d1117;
+        --how-linen: #121922;
+        --how-linen-edge: #26303c;
+        --how-active-bg: #1b2430;
+        --how-active-edge: #9fd3ba;
+        --how-cta-bg: #9fd3ba;
+        --how-cta-text: #10201a;
+        --how-photo-ring: rgb(255 255 255 / 0.1);
+        --how-boundary-edge: #e6b66c;
+        --how-pill-bg: #1b2430;
+        --how-pill-border: #3a4656;
+    }
+}
+
+/* Smooth jumps from the contents, except for people who asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.how-page) {
+        scroll-behavior: smooth;
+    }
+}
+
+/* The shared rail: 20 px sides on a phone, 32 px from 768 px, 40 px from 1024 px inside 1200 px. The padding on the inner hero
+   containers is vertical only (padding-block), so these sides are never zeroed. */
+.how-wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .how-wrap {
+        padding-inline: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .how-wrap {
+        padding-inline: 2.5rem;
+    }
+}
+
+/* ---- The Forest Atlas header ---- */
+.how-hero {
+    background-color: var(--how-hero-bg);
+    color: var(--how-hero-text);
+}
+
+.how-hero-inner {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 0.5rem 1.75rem;
+}
+
+@media (min-width: 1024px) {
+    .how-hero-inner {
+        grid-template-columns: minmax(0, 1fr) 26.875rem;
+        align-items: center;
+        gap: 3rem;
+        padding-block: 2.25rem;
+    }
+}
+
+.how-hero-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.how-back {
+    display: inline-flex;
+    min-height: var(--touch-target-min);
+    align-items: center;
+    color: var(--how-hero-link);
+    font-size: 1rem;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+}
+
+.how-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.how-h1 {
+    font-family: var(--font-family-display);
+    font-size: 2.5rem;
+    font-weight: var(--font-weight-heading);
+    line-height: 1.1;
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--how-hero-text);
+    /* The one clay-hearth underline of the page, under the title only. */
+    text-decoration: underline;
+    text-decoration-color: var(--how-hearth);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+    text-decoration-skip-ink: none;
+}
+
+@media (min-width: 768px) {
+    .how-h1 {
+        font-size: 3.25rem;
+    }
+}
+
+.how-lead {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    color: var(--how-hero-lead);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+    .how-lead {
+        font-size: 1.125rem;
+    }
+}
+
+.how-photo {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 0 0 1px var(--how-photo-ring);
+    aspect-ratio: 3 / 2;
+    background-color: var(--how-linen);
+}
+
+.how-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .how-photo {
+        max-width: 30rem;
+    }
+}
+
+/* ---- Warm Paper reading surface ---- */
+.how-body {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 1.5rem 3rem;
+}
+
+.how-page {
+    background-color: var(--how-paper);
+}
+
+@media (min-width: 1024px) {
+    .how-body {
+        grid-template-columns: 18.75rem minmax(0, 1fr);
+        column-gap: 3rem;
+        padding-block: 3rem 5rem;
+    }
+}
+
+.how-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+    .how-rail {
+        position: sticky;
+        top: 1.5rem;
+        align-self: start;
+        /* At the Larger text size or in a short window the rail would be taller than the window: it scrolls inside itself instead. */
+        max-height: calc(100dvh - 3rem);
+        overflow-y: auto;
+    }
+}
+
+.how-toc {
+    padding: 1rem;
+    border: 1px solid var(--how-linen-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--how-linen);
+}
+
+.how-toc-label {
+    margin-bottom: 0.5rem;
+    padding-inline: 0.25rem;
+    color: var(--color-text-heading);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.how-toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.how-toc-link {
+    display: flex;
+    min-height: var(--touch-target-min);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border-left: 3px solid transparent;
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.how-toc-link:hover {
+    color: var(--color-text-heading);
+    background-color: var(--how-active-bg);
+}
+
+.how-toc-link[aria-current="location"] {
+    border-left-color: var(--how-active-edge);
+    background-color: var(--how-active-bg);
+    color: var(--color-text-heading);
+    font-weight: 600;
+}
+
+.how-toc-num {
+    flex: none;
+    font-family: var(--font-family-mono);
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .how-toc-link {
+        transition: none;
+    }
+}
+
+/* The "Check an area" card sits under the contents on desktop only; below that the contents is a compact box at the top. */
+.how-rail-card {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .how-rail-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        padding: 1rem;
+        border: 1px solid var(--how-linen-edge);
+        border-radius: var(--border-radius-lg);
+        background-color: var(--color-bg-secondary);
+    }
+
+    .how-rail-card p {
+        color: var(--color-text-secondary);
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+}
+
+.how-cta {
+    display: inline-flex;
+    min-height: var(--touch-target-min);
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding-inline: 1rem;
+    border-radius: var(--border-radius-md);
+    background-color: var(--how-cta-bg);
+    color: var(--how-cta-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 150ms ease;
+}
+
+.how-cta:hover {
+    opacity: 0.9;
+}
+
+/* ---- The reading column ---- */
+.how-content {
+    display: flex;
+    min-width: 0;
+    max-width: 45rem;
+    flex-direction: column;
+}
+
+.how-content > section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--color-divider);
+    scroll-margin-top: 1.5rem;
+    counter-increment: how-section;
+}
+
+.how-content > section:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+/* The section number is generated content on the section (not in the heading), so it is not part of the heading's name or text. */
+.how-content > section::before {
+    content: counter(how-section, decimal-leading-zero) / "";
+    position: absolute;
+    top: 2.25rem;
+    left: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-family-mono);
+    font-size: 0.8125rem;
+    line-height: 1;
+}
+
+.how-content > section:first-child::before {
+    top: 0.5rem;
+}
+
+.how-content h2 {
+    padding-left: 2.25rem;
+    color: var(--color-text-heading);
+    font-family: var(--font-family-display);
+    font-size: 1.5rem;
+    font-weight: var(--font-weight-heading);
+    line-height: 1.2;
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+@media (min-width: 768px) {
+    .how-content h2 {
+        font-size: 1.75rem;
+    }
+}
+
+.how-content p {
+    max-width: 62ch;
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+@media (min-width: 768px) {
+    .how-content p {
+        font-size: 1.0625rem;
+    }
+}
+
+/* ---- Decorative specimens ---- */
+.how-coverage {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+@media (min-width: 640px) {
+    .how-coverage {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.how-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--how-linen-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--how-linen);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.how-card-title {
+    color: var(--color-text-heading);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.how-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--border-radius-sm);
+    background-color: var(--how-pill-bg);
+    color: var(--color-text-primary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.how-chip-gap {
+    border: 1.5px dashed var(--color-border-gap);
+}
+
+.how-chip-stamp {
+    gap: 0.375rem;
+    border: 1px solid var(--how-pill-border);
+}
+
+/* The trust boundary: an amber-tinted callout with a 4 px left rule. */
+.how-boundary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    border: 1px solid var(--color-status-warning);
+    border-left: 4px solid var(--how-boundary-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--color-status-warning-bg);
+}
+
+.how-content .how-boundary p {
+    color: var(--color-text-primary);
+}
+
+.how-boundary .how-pills {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-status-warning);
+}
+
+.how-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.how-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--how-pill-border);
+    border-radius: var(--border-radius-full);
+    background-color: var(--how-pill-bg);
+    color: var(--color-text-primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.how-boundary .how-pill {
+    border-color: var(--color-status-warning);
+    color: var(--color-status-warning);
+}
+
+.how-key {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--how-linen-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--how-linen);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.how-key-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-block: 0.75rem;
+}
+
+.how-key-row + .how-key-row {
+    border-top: 1px solid var(--how-linen-edge);
+}
+
+.how-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.875rem;
+    border: 1px solid var(--how-linen-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--how-linen);
+}
+
+.how-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--how-pill-border);
+    border-radius: var(--border-radius-md);
+    background-color: var(--how-pill-bg);
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+}
+
+.how-radio {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 50%;
+}

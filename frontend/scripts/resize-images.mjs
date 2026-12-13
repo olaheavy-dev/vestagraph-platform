@@ -16,6 +16,8 @@ const outDir = join(here, "..", "public", "images");
 const photos = [
     { name: "01-terraced-street", widths: [800, 1600] },
     { name: "02-kitchen-table", widths: [400, 800] },
+    // How it works hero (#593): 430 px wide on desktop, full width (350 px) on a phone.
+    { name: "06-home-viewing", widths: [480, 960] },
     // The park bench in How it works: 470 px wide beside the steps on desktop, full width inside step 2 below that (up to 600 px).
     { name: "08-park-bench", widths: [600, 1200] },
     // The About the data banner (2800 x 1200), framed beside the headline: about 520 px wide on desktop, full width below that (up to 720 px).

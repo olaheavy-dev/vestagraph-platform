@@ -27,6 +27,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
 
   # ---- How it works (design section 5) ----
 
+  # 13 Dec 2026 (#593, founder decision FE-111, docs/reviews/2026-12-12-how-it-works-review.md): the page is the Editorial Field Guide. The title, the back link and the line under it sit in a dark forest header with the photo `06-home-viewing.jpg` beside them (below them on a phone), and the line is still the h1's next paragraph. Wording unchanged.
   @ui
   Scenario: HOW-01 the page opens with its title and what it is for
     Given the user is on the landing page
@@ -34,6 +35,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then the page "/how-it-works" opens with the heading "How it works"
     And a line under it says what the page is for, in plain words (proposed wording: "What Vestagraph is, where its facts come from and what it will never do.")
 
+  # 13 Dec 2026 (#593): an "On this page" contents (a `nav`, its label a paragraph, not a heading) numbers the seven sections 01 to 07 and links to each; below 1024 px it is a box above the sections. The sections stay seven `region`s with seven level-2 headings. The numbers are CSS-generated, so they are not in a heading's text.
   @ui
   Scenario: HOW-02 the page has seven sections, in the design's order
     Given the user has opened "How it works"
@@ -41,6 +43,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then the section headings are, in this order: "What Vestagraph is", "Where the facts come from", "What it never does", "What “Not known” and the source stamp mean", "Explain this", "Use in ChatGPT or Claude" and "Report a problem"
     And there are no other sections (the headings are proposed wording; the order and the topics are the design's)
 
+  # 13 Dec 2026 (#593): under the two sentences a decorative pair (aria-hidden) shows England ("Area facts with source and date, no account needed.") beside "Wales, Scotland & Northern Ireland" with a "Not yet covered" chip. Proposed wording from the approved review, for the copy review.
   @ui
   Scenario: HOW-03 "What Vestagraph is" says it shows facts about an area in England, each with its source and date
     Given the user has opened "How it works"
@@ -55,6 +58,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then it says the facts come from named official and open sources, and links "About the data"
     And "About the data" opens the list of sources and their dates (AREA-44), and the page names no source or date of its own (rule 1)
 
+  # 13 Dec 2026 (#593): both sentences sit, unchanged and still marked as never-statements, in an amber callout with two decorative pills ("No verdicts", "No guessed zeros"). The review's third pill, "No scores or rankings", is dropped (founder, 12 Dec 2026): the area check quotes published scores and ranks, so it would be untrue.
   @ui
   Scenario: HOW-05 "What it never does" says no verdicts, no scores, and missing data is never shown as zero
     Given the user has opened "How it works"
@@ -62,6 +66,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then it says Vestagraph never says a place or a home is "safe", never scores or ranks places, and never gives a verdict, so the choice stays the visitor's (rules 4 and 7; 0054)
     And it says missing data is never shown as zero, a favourable value or a clean result
 
+  # 13 Dec 2026 (#593; two sentences changed for accuracy, for the copy review: "Each fact shows its source and date." is now "Each fact names its source; dates are on About the data." (HOW-04), and "…shows where the fact came from, with a link to the source." is now "…shows where the fact came from." while no stamp has a link (FE-107)): after the four paragraphs a decorative key (aria-hidden) shows the "Not known right now" and "Not yet covered" chips and a generic "Named source" stamp, each with a short line ("No figure held for this fact; nothing guessed.", "Place or topic not covered yet.", "Links to the official source." (copy-review item: the review had "Links directly to the published record behind the fact." and a "↗"; founder, 12 Dec 2026. The line is accurate once the stamp links exist, FE-107)). It names no real source or date. The four paragraphs stay four `p` elements.
   # FE-33: the stamp is the source's icon, name and link only. "Not known right now" and "Not yet covered" are the records' own gap lines.
   @ui
   Scenario: HOW-06 "What “Not known” and the source stamp mean" explains the gap line and the stamp
@@ -70,6 +75,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then it says "Not known right now" means we hold no figure for that fact and have not guessed one, and "Not yet covered" means we do not cover that place or that topic yet, so Wales, Scotland and Northern Ireland are not covered yet (rule 6; AREA-01, NEAR-04) and a topic can also be not covered for a place in England, as the Green space of "NB7 1RR" is (COMPARE-26, COMPARE-27, fixture record `NB7-1RR-AREA-GREEN-SPACE-1`)
     And it says the source stamp on a fact shows where the fact came from, with a link to the source
 
+  # 13 Dec 2026 (#593): three decorative pills follow the two paragraphs ("Written in advance", "Reviewed by a person", "Not live AI").
   # AI-12: Explain this is pre-written, reviewed text; no live AI.
   @ui
   Scenario: HOW-07 "Explain this" is described as pre-written, reviewed text, not AI
@@ -85,6 +91,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then it says, in one or two lines, that you can connect your own ChatGPT or Claude to Vestagraph's public area and council facts, and "Use in ChatGPT or Claude" opens (HOWTO-01)
     And the page names no host setting or plan (those are HOWTO-18 to HOWTO-28's, and are not known until tested)
 
+  # 13 Dec 2026 (#593): between the two paragraphs a decorative specimen (aria-hidden) draws the three choices, "Wrong", "Out of date" and "Missing something", as unselected options. It is not a control.
   # The Report a problem control sits on a fact in a topic's detail (FE-74), so it has no page of its own to link to.
   @ui
   Scenario: HOW-09 the "Report a problem" section says what the control does and what is counted
@@ -99,6 +106,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     When the user reads the whole page
     Then it never calls an area, council or home "verified", "safe" or "approved" and shows no score, rating or ranking (rule 4), except where a sentence says Vestagraph never does (HOW-05)
 
+  # 13 Dec 2026 (#593): the one picture is a photograph, not an isometric drawing: `06-home-viewing.jpg` (registered in docs/assets/README.md, web copies `06-home-viewing-480` and `-960`), alt text "Illustrative photo: a hand photographing an empty sunlit living room on a phone", no visible caption (FE-94). The scenario's "isometric style (FE-10)" does not apply to a photograph; the checks (at most one picture, an alternative text, recorded in the assets file) hold.
   # Optional: one illustration at most, in the isometric style (FE-10). If one is added it is recorded in docs/assets/README.md first (rule 5).
   @ui
   Scenario: HOW-11 the page has at most one illustration, with a text alternative
@@ -114,6 +122,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then the landing page opens
     And "How it works" is in the footer of every page (HOWTO-31) and is reached from the landing's "How it works" section (LAND-25)
 
+  # 13 Dec 2026 (#593): the contents adds seven same-page links and, from 1024 px, a "Check an area" link to /area under it; each is at least 44 px tall and comes in reading order before the sections' own links. The "Check an area" link is hidden below 1024 px, so it is not a keyboard stop there; the check counts only the links that show.
   @ui
   Scenario: HOW-13 the page works by keyboard, with 44 px targets, on a phone and on desktop
     Given the user has opened "How it works" on a phone (390 px wide) and on desktop
