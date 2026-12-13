@@ -26,7 +26,9 @@ const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/area#postcode=NB1%204XY&topic=crime", status: 200, shell: false },
     { path: "/about-the-data", status: 200, shell: true },
     { path: "/use-in-chatgpt-or-claude", status: 200, shell: true },
-    { path: "/chat", status: 200, shell: true },
+    // The chat moves focus to its consent card's heading on arrival (WCHAT-162), so the first Tab after it does not reach the skip
+    // link: `shell: false` skips that one step. The skip link is still the page's first element (ChatWorkspace.test.tsx).
+    { path: "/chat", status: 200, shell: false },
     { path: "/energy-certificate", status: 200, shell: true },
     { path: "/a-page-that-does-not-exist", status: 404, shell: true },
 ];
@@ -130,7 +132,9 @@ const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
 };
 
 // How it works has the shared 1200 px rail (20 px gutter on a phone, 160 px at 1440), checked in parity/how-it-works.spec.ts (#593).
-for (const { path } of PAGES.filter((p) => p.path !== "/" && p.path !== "/how-it-works")) {
+// The chat is a full-width workspace with a visually hidden h1, checked in parity/chat.spec.ts (#600).
+const COLUMN_PAGES = PAGES.filter((p) => p.path !== "/how-it-works" && p.path !== "/chat");
+for (const { path } of COLUMN_PAGES.filter((p) => p.path !== "/")) {
     test(`${path} sits in the centred ${OWN_RAIL[path] ? "1200" : "720"} px column`, async ({
         page,
         width,
@@ -148,7 +152,7 @@ for (const { path } of PAGES.filter((p) => p.path !== "/" && p.path !== "/how-it
 test.describe("at 390 px", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    for (const { path } of PAGES.filter((p) => p.path !== "/how-it-works")) {
+    for (const { path } of COLUMN_PAGES) {
         test(`${path} keeps the ${OWN_RAIL[path]?.phone ?? 16} px phone gutter`, async ({
             page,
         }) => {

@@ -3,6 +3,7 @@
 @import "../styles/art-palette.css";
 @import "../styles/landing.css";
 @import "../styles/about-data.css";
+@import "../styles/chat.css";
 
 /*
  * Tailwind reads the tokens through the theme block below: a utility such as `bg-page` becomes

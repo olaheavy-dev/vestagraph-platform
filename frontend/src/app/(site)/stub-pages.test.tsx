@@ -1,12 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { PLACEHOLDERS } from "@/lib/placeholders";
 import UseInChatgptOrClaude from "./use-in-chatgpt-or-claude/page";
-import Chat from "./chat/page";
 import EnergyCertificate from "./energy-certificate/page";
 
 describe.each([
     ["Use in ChatGPT or Claude", UseInChatgptOrClaude],
-    ["Ask about an area in the chat", Chat],
     ["Check an energy certificate", EnergyCertificate],
 ])("stub page %s", (title, Page) => {
     it("has one main heading, a back link and the draft marker from PLACEHOLDERS in the labelled box", () => {

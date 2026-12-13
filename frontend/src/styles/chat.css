@@ -1,0 +1,486 @@
+/*
+ * The chat page's workspace (#600; design review docs/reviews/2026-12-12-chat-review.md, FE-111). Scoped to `.chat-app`, so no other
+ * page changes. Three surfaces from the locked pilot direction, all existing `--color-land-*` tokens with a light, a dark and a
+ * system-dark value: the forest topbar and strip (#103229 / #0C211C), the warm paper chat (#FAF8F2 / #0D1117) and the quiet linen
+ * side panel (#F1EDE3 / #121922). Text on the forest uses the landing's checked hero values (12.86 and 9.38 light, 15.53 and 10.61
+ * dark, styles/landing.css). Motion is only the sheet and the skeleton's shimmer, both off under reduced motion.
+ */
+@layer components {
+    .chat-app {
+        display: flex;
+        min-height: 100dvh;
+        flex-direction: column;
+        background-color: var(--color-land-paper);
+    }
+
+    /* The topbar and the strip: tokens re-pointed at the light-on-forest values, as the landing's hero does. */
+    .chat-topbar,
+    .chat-strip {
+        --color-text-primary: var(--color-land-hero-title);
+        --color-text-secondary: var(--color-land-hero-text);
+        --color-text-link: var(--color-land-hero-title);
+        --color-accent-primary: var(--color-land-hero-title);
+        --color-border-focus: var(--color-land-mint);
+        --focus-halo: 0 0 0 2px var(--color-land-forest);
+        background-color: var(--color-land-forest);
+        color: var(--color-land-hero-text);
+    }
+
+    .chat-topbar .btn-quiet {
+        border-color: var(--color-land-hairline);
+        background-color: rgb(255 255 255 / 0.06);
+        color: var(--color-land-hero-title);
+    }
+
+    .chat-topbar .btn-quiet:hover,
+    .chat-topbar .btn-quiet[data-hovered] {
+        background-color: rgb(255 255 255 / 0.12);
+    }
+
+    .chat-topbar .wordmark {
+        color: var(--color-land-hero-title);
+    }
+
+    .chat-topbar-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding: 0.5rem 1rem;
+    }
+
+    .chat-topbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .chat-ai-badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: var(--border-radius-sm);
+        padding: 0.125rem 0.5rem;
+        background-color: var(--color-land-mint);
+        color: var(--color-land-on-mint);
+        font-family: var(--font-family-mono);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .chat-ai-line {
+        font-size: var(--font-size-sm);
+    }
+
+    .chat-strip {
+        border-top: 1px solid var(--color-land-hairline);
+        padding: 0.625rem 1rem;
+        font-size: var(--font-size-sm);
+    }
+
+    .chat-strip-link {
+        display: inline-flex;
+        min-height: 1.5rem;
+        align-items: center;
+        color: var(--color-land-hero-title);
+        font-weight: var(--font-weight-semibold);
+        text-decoration: underline;
+    }
+
+    /* Below `md` the way back is the browser's own (the review: "← Back to area result (desktop/tablet)"). */
+    .chat-back {
+        display: none;
+    }
+
+    @media (min-width: 768px) {
+        .chat-back {
+            display: inline-flex;
+        }
+
+        .chat-topbar-row,
+        .chat-strip {
+            padding-inline: 1.75rem;
+        }
+    }
+
+    .chat-body {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chat-main {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem 1rem 0;
+    }
+
+    .chat-scroll {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 1.5rem;
+        width: 100%;
+        max-width: 43.5rem;
+        margin-inline: auto;
+    }
+
+    /* The side panel: a region from 1024 px; below it the context bar's "Open full result" opens the same content in a sheet. */
+    .chat-side {
+        display: none;
+        border-left: 1px solid var(--color-land-sheet-divider);
+        padding: 1.5rem 1.75rem;
+        background-color: var(--color-land-linen);
+    }
+
+    .chat-context {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: var(--border-radius-md);
+        padding: 0.75rem 1rem;
+        background-color: var(--color-land-linen);
+    }
+
+    @media (min-width: 1024px) {
+        .chat-body {
+            grid-template-columns: minmax(0, 1fr) minmax(22rem, 37.5%);
+        }
+
+        .chat-side {
+            display: block;
+        }
+
+        .chat-context {
+            display: none;
+        }
+
+        .chat-main {
+            padding: 1.75rem 2.875rem 0;
+        }
+    }
+
+    .chat-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-top: 4px solid var(--color-land-forest);
+        border-radius: var(--border-radius-lg);
+        padding: 1.5rem;
+        background-color: var(--color-bg-secondary);
+        box-shadow: var(--surface-shadow);
+    }
+
+    .chat-card p {
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* A heading that script focuses (the card's title on arrival, a pause line) is not a control, so it shows no ring in either
+       theme; light already had none, dark drew its halo (visual review P3-1). */
+    .chat-app h2[tabindex="-1"]:focus,
+    .chat-app h2[tabindex="-1"]:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .chat-card-title {
+        font-family: var(--font-family-display);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--color-text-heading);
+    }
+
+    .chat-limits {
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: var(--border-radius-md);
+        padding: 0.75rem 1rem;
+        background-color: var(--color-land-linen);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .chat-user {
+        align-self: flex-end;
+        max-width: 85%;
+        border-radius: var(--border-radius-lg);
+        padding: 0.75rem 1rem;
+        background-color: var(--color-land-forest);
+        color: var(--color-land-hero-title);
+    }
+
+    .chat-answer {
+        line-height: 1.6;
+    }
+
+    .chat-writing-dot {
+        display: inline-block;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background-color: var(--color-text-secondary);
+        animation: chat-pulse 1.2s ease-in-out infinite;
+    }
+
+    .chat-steps li {
+        padding-block: 0.125rem;
+    }
+
+    .chat-steps li[data-step="waiting"] {
+        color: var(--color-text-secondary);
+    }
+
+    .chat-widget {
+        overflow: hidden;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: var(--border-radius-lg);
+        background-color: var(--color-land-linen);
+    }
+
+    .chat-widget-head,
+    .chat-widget-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.875rem 1.125rem;
+    }
+
+    .chat-widget-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+        border-top: 1px solid var(--color-land-sheet-divider);
+        padding: 0.75rem 1.125rem;
+        background-color: var(--color-bg-secondary);
+    }
+
+    .chat-badge-sample {
+        display: inline-flex;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--border-radius-sm);
+        padding: 0.125rem 0.5rem;
+        background-color: var(--color-bg-secondary);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+    }
+
+    .chat-skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.125rem;
+    }
+
+    .chat-skeleton span {
+        display: block;
+        height: 1rem;
+        border-radius: var(--border-radius-sm);
+        background-color: var(--color-bg-tertiary);
+        animation: chat-pulse 1.4s ease-in-out infinite;
+    }
+
+    .chat-notice {
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--border-radius-md);
+        padding: 0.75rem 1rem;
+        background-color: var(--color-bg-secondary);
+    }
+
+    /* Pinned to the bottom once the chat is open, and always from 1024 px. Below 1024 px the consent card is long, so the disabled
+       dock stays in the flow under it rather than covering its words. */
+    .chat-dock {
+        position: static;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        width: 100%;
+        max-width: 47.5rem;
+        margin-inline: auto;
+        border-top: 1px solid var(--color-land-sheet-divider);
+        padding-block: 0.875rem 1rem;
+        background-color: var(--color-land-paper);
+    }
+
+    .chat-dock[data-pinned] {
+        position: sticky;
+    }
+
+    @media (min-width: 1024px) {
+        .chat-dock {
+            position: sticky;
+        }
+    }
+
+    .chat-starts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .chat-chip {
+        min-height: var(--touch-target-min);
+        cursor: pointer;
+        border: 1px solid var(--color-divider);
+        border-radius: 9999px;
+        padding: 0 0.875rem;
+        background-color: var(--color-bg-secondary);
+        color: var(--color-text-primary);
+        font-size: var(--font-size-sm);
+    }
+
+    /* Visibly off (review P3-11): no fill, a dashed edge and the secondary text, not only a colour change. */
+    .chat-chip:disabled {
+        cursor: not-allowed;
+        border-style: dashed;
+        background-color: transparent;
+        color: var(--color-text-secondary);
+    }
+
+    .chat-topbar .btn-quiet[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .chat-composer {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--border-radius-lg);
+        padding: 0.375rem 0.375rem 0.375rem 1rem;
+        background-color: var(--color-bg-secondary);
+    }
+
+    .chat-composer textarea {
+        min-height: var(--touch-target-min);
+        min-width: 0;
+        flex: 1;
+        resize: none;
+        border: 0;
+        padding-block: 0.625rem;
+        background: transparent;
+        color: var(--color-text-primary);
+        font: inherit;
+    }
+
+    .chat-composer textarea::placeholder {
+        overflow: hidden;
+        color: var(--color-text-tertiary);
+        opacity: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chat-composer textarea:disabled {
+        cursor: not-allowed;
+    }
+
+    .chat-composer .btn-primary:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .chat-status {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-xs);
+    }
+
+    .chat-postcode {
+        margin: 0;
+        border-bottom: 3px solid var(--color-hearth);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--color-text-heading);
+    }
+
+    .chat-plaque {
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: var(--border-radius-md);
+        padding: 0.25rem 0.625rem;
+        background-color: var(--color-bg-secondary);
+        font-family: var(--font-family-mono);
+        font-size: var(--font-size-xs);
+    }
+
+    .chat-topic-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: var(--border-radius-md);
+        padding: 0.875rem 1rem;
+        background-color: var(--color-bg-secondary);
+    }
+
+    .chat-panel-link {
+        display: inline-flex;
+        min-height: var(--touch-target-min);
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-bg-secondary);
+        color: var(--color-text-link);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .chat-sheet {
+        max-height: 85dvh;
+        width: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 1.25rem 1.25rem 0 0;
+        padding: 1rem;
+        background-color: var(--color-land-linen);
+        box-shadow: var(--sheet-shadow);
+        animation: chat-sheet-in 200ms ease-out;
+    }
+
+    .chat-foot {
+        margin-top: var(--space-6);
+    }
+
+    @keyframes chat-pulse {
+        50% {
+            opacity: 0.45;
+        }
+    }
+
+    @keyframes chat-sheet-in {
+        from {
+            transform: translateY(1.5rem);
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .chat-writing-dot,
+        .chat-skeleton span,
+        .chat-sheet {
+            animation: none;
+        }
+    }
+
+    /* Print: only the widget being printed (WCHAT-89), not the header controls, the composer or other messages. */
+    @media print {
+        .chat-app [data-print-hide],
+        .chat-app [data-chat-turn]:not([data-printing]) {
+            display: none !important;
+        }
+    }
+}

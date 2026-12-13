@@ -132,6 +132,11 @@ export const IN_SCOPE: readonly string[] = [
     "REPORT-29",
     "REPORT-30",
     "REPORT-31",
+    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064), so the page opens on
+    // "Chat unavailable right now". The other @ui scenarios need the server and its fake AI provider; the page's side of them is
+    // covered by Vitest with a stand-in service. WCHAT-162 and WCHAT-164 run again, with a connected service, when the server task
+    // lands (they were dropped on 13 Dec 2026, review round 1 of #600, because there is no consent card to test without a server).
+    "WCHAT-118",
 ];
 
 /**
@@ -255,6 +260,11 @@ export const IMPLEMENTED: readonly string[] = [
     "REPORT-29",
     "REPORT-30",
     "REPORT-31",
+    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064), so the page opens on
+    // "Chat unavailable right now". The other @ui scenarios need the server and its fake AI provider; the page's side of them is
+    // covered by Vitest with a stand-in service. WCHAT-162 and WCHAT-164 run again, with a connected service, when the server task
+    // lands (they were dropped on 13 Dec 2026, review round 1 of #600, because there is no consent card to test without a server).
+    "WCHAT-118",
 ];
 
 /**
@@ -272,6 +282,7 @@ export const FEATURE_TITLES: readonly string[] = [
     "Display settings (theme and text size on the area check)",
     "About the data (batch 1: the sample data's sources)",
     "Report a problem with this fact (a reason, counted per fact per day, never a person)",
+    "The chat (the pilot's anonymous chat: its own page, one tap of consent, then the area and council tools)",
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
