@@ -133,7 +133,7 @@ export function EnergyLookup({
                                 Find an energy certificate (gov.uk) ↗
                             </OutboundLink>
                         </p>
-                        <ul className="epc-chips" aria-label="Privacy">
+                        <ul role="list" className="epc-chips" aria-label="Privacy">
                             <li className="epc-chip">
                                 <svg
                                     aria-hidden="true"

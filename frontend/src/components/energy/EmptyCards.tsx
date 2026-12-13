@@ -23,7 +23,7 @@ const CARDS = [
 
 export function EmptyCards({ connected = REGISTER_CONNECTED }: { connected?: boolean }) {
     return (
-        <ul className="epc-orient" data-epc-result="empty">
+        <ul role="list" className="epc-orient" data-epc-result="empty">
             {CARDS.map((card) => (
                 <li key={card.title} className="epc-orient-card">
                     <h2 className="epc-h3">{card.title}</h2>

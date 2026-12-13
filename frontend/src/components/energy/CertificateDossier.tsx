@@ -65,7 +65,7 @@ function MetaStrip({
                         This certificate is a made-up example while the register is not connected.
                     </span>
                 </p>
-                <ul className="epc-pills" aria-label="About the certificate">
+                <ul role="list" className="epc-pills" aria-label="About the certificate">
                     {bothWords ? (
                         <Pill>
                             <strong>{propertyType}</strong>
@@ -305,7 +305,7 @@ function Parts({ certificate }: { certificate: ShownCertificate }) {
             {isMissing(parts) ? (
                 <Gap />
             ) : (
-                <ul className="epc-parts">
+                <ul role="list" className="epc-parts">
                     {parts.map((part, index) => (
                         <li key={`${part.part}-${index}`} className="epc-part">
                             <h3 className="epc-h3">{partName(part.part)}</h3>
@@ -333,7 +333,7 @@ function Improvements({ certificate }: { certificate: ShownCertificate }) {
                     <p className="epc-section-note">
                         Estimates from the certificate, not quotes and not your bills.
                     </p>
-                    <ol className="epc-improvements">
+                    <ol role="list" className="epc-improvements">
                         {[...improvements]
                             .sort((a, b) => a.sequence - b.sequence)
                             .map((item) => (
