@@ -964,3 +964,13 @@
         break-inside: avoid;
     }
 }
+
+/* The answer's first line takes the focus when it appears (ENERGY-50): a ring for keyboard users, none after a mouse press. */
+[data-epc-focus]:focus {
+    outline: none;
+}
+
+[data-epc-focus]:focus-visible {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 4px;
+}

@@ -34,13 +34,23 @@ function Pill({ children }: { children: ReactNode }) {
     return <li className="epc-pill">{children}</li>;
 }
 
-function MetaStrip({ certificate }: { certificate: ShownCertificate }) {
+function MetaStrip({
+    certificate,
+    focusFirst,
+}: {
+    certificate: ShownCertificate;
+    focusFirst: boolean;
+}) {
     const { propertyType, builtForm, totalFloorAreaSquareMetres: area } = certificate;
     const bothWords = !isMissing(propertyType) && !isMissing(builtForm);
     return (
         <div className="epc-meta">
             <div className="epc-meta-facts">
-                <p className="epc-sample">
+                <p
+                    className="epc-sample"
+                    tabIndex={focusFirst ? -1 : undefined}
+                    data-epc-focus={focusFirst ? "" : undefined}
+                >
                     <span className="epc-sample-chip">Sample data</span>
                     <span>
                         This certificate is a made-up example while the register is not connected.
@@ -100,12 +110,20 @@ function MetaStrip({ certificate }: { certificate: ShownCertificate }) {
     );
 }
 
+/** Whether the certificate has a notice above its rating (older than 10 years, replaced or cancelled). */
+function hasNotice(certificate: ShownCertificate): boolean {
+    return (
+        certificate.statusLine !== undefined ||
+        (certificate.moreThanTenYearsOld === true && certificate.validUntil !== undefined)
+    );
+}
+
 /** The notice above the rating for an older, replaced or cancelled certificate (ENERGY-22, ENERGY-25, ENERGY-27): the date or the register's own words, nothing more. */
 function Notice({ certificate }: { certificate: ShownCertificate }) {
     const { statusLine, moreThanTenYearsOld, validUntil } = certificate;
     if (statusLine !== undefined) {
         return (
-            <div className="epc-notice" role="status">
+            <div className="epc-notice" role="status" tabIndex={-1} data-epc-focus="">
                 <p>{statusLine.text}</p>
                 {statusLine.status === "superseded" ? (
                     <p>
@@ -120,7 +138,7 @@ function Notice({ certificate }: { certificate: ShownCertificate }) {
     }
     if (moreThanTenYearsOld === true && validUntil !== undefined) {
         return (
-            <div className="epc-notice" role="status">
+            <div className="epc-notice" role="status" tabIndex={-1} data-epc-focus="">
                 <p>
                     This certificate is more than 10 years old. Valid until {longDate(validUntil)}.
                 </p>
@@ -143,7 +161,7 @@ function Band({ rating }: { rating: Rating }) {
 function EnergyRating({ certificate }: { certificate: ShownCertificate }) {
     return (
         <section className="epc-card" aria-labelledby="epc-rating">
-            <h2 id="epc-rating" tabIndex={-1} className="epc-h2">
+            <h2 id="epc-rating" className="epc-h2">
                 Energy rating
             </h2>
             <div className="epc-headline">
@@ -324,7 +342,8 @@ function Improvements({ certificate }: { certificate: ShownCertificate }) {
 export function CertificateDossier({ certificate }: { certificate: ShownCertificate }) {
     return (
         <div className="epc-dossier" data-epc-result="shown">
-            <MetaStrip certificate={certificate} />
+            {/* The notice, when there is one, takes the focus; otherwise the sample note does (ENERGY-50). */}
+            <MetaStrip certificate={certificate} focusFirst={!hasNotice(certificate)} />
             <Notice certificate={certificate} />
             <div className="epc-top">
                 <EnergyRating certificate={certificate} />

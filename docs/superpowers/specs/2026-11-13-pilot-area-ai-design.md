@@ -143,7 +143,7 @@ Founder, 13 Nov 2026: typed "yes add the Google Maps link"; then, in prompt wind
 
 Rules for every link:
 - The link names where it goes and, when it carries the postcode, says so ("Opens Google Maps · Google will see this postcode").
-- Nothing is sent until the visitor clicks; links use `rel="noreferrer"`, and the site sends a `Referrer-Policy` header too. (Browsers never send the `#` part of a link in the referrer anyway, so the page's own postcode doesn't leak that way; this is extra protection.)
+- Nothing is sent until the visitor clicks; links use `rel="noreferrer"`, and the site sends a `Referrer-Policy` header too. (Browsers never send the `#` part of a link in the referrer anyway, so the page's own postcode doesn't leak that way; this is extra protection.) *13 Dec 2026 (FE-116): the web app's header is now `Referrer-Policy: same-origin` (it was `no-referrer`): other sites still get no referrer, and the site's own requests carry the page's path, so a form post is not refused by Next.js. The API's header is unchanged.*
 - The postcode never reaches our own logs (0014); the privacy notice says which linked sites receive it when clicked (0014, "Still to decide"). Scenario AREA-18 covers the label and the referrer; AREA-15 covers requests the page makes by itself.
 - A link is never a fact: the page never says what the linked site will show.
 

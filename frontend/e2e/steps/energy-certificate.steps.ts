@@ -640,6 +640,29 @@ Given(/^the register answers HTTP 429, over its limit \(fake adapter\)$/, async 
     await field(page).fill(TEST_REGISTER.overLimit);
 });
 
+// ENERGY-61 (FE-114): a well-formed number that is not a sample, while the register is not connected.
+Given(
+    "the register is not connected and the visitor has typed a number that is not a sample",
+    async ({ page }) => {
+        await open(page);
+        await field(page).fill("1234-5678-9012-3456-7890");
+    },
+);
+
+Then(
+    "it doesn't say the register isn't answering or that no certificate has that number",
+    async ({ page }) => {
+        const text = tidy(await page.locator(".epc-panel").innerText());
+        expect(text).not.toMatch(
+            /isn't answering|try again|couldn't find|not found|no certificate/i,
+        );
+        await expect(page.locator("[data-epc-result]").first()).toHaveAttribute(
+            "data-epc-result",
+            "samples-only",
+        );
+    },
+);
+
 When(/^the visitor presses "Search"$/, async ({ page }) => {
     await search(page, await field(page).inputValue());
 });
@@ -757,7 +780,8 @@ Then(
 When(
     /^the visitor searches, opens the notices' links, prints and comes back$/,
     async ({ page }) => {
-        // The notices' and panels' links go to GOV.UK's search page, with no Referer (rel=noreferrer and the site's no-referrer policy);
+        // The notices' and panels' links go to GOV.UK's search page with no Referer: rel=noreferrer on every outbound link, and the site's
+        // same-origin policy (FE-116) never sends one to another site;
         // they are read, not followed, so the test never leaves the machine.
         await search(page, "0000-0000-0000-0000-0003");
         await page.emulateMedia({ media: "print" });
@@ -1043,9 +1067,15 @@ Then(
     "the field has a label, the notices are announced when they appear, every link and button can be reached in a sensible order and the focus is always visible",
     async ({ page }) => {
         await expect(page.getByLabel("Certificate number")).toBeVisible();
-        await expect(page.locator(".epc-notice")).toHaveAttribute("role", "status");
-        await expect(page.getByRole("heading", { name: "Energy rating" })).toBeFocused();
-        // From the rating, Tab goes on through the result, then the strip's links.
+        // The notice (sample 0002 is more than 10 years old) takes the focus when the answer appears, so a screen reader reads it first,
+        // before the facts below it; it is also a status region.
+        const notice = page.locator(".epc-notice");
+        await expect(notice).toBeFocused();
+        await expect(notice).toHaveAttribute("role", "status");
+        expect(await page.evaluate(() => (document.activeElement?.textContent ?? "").trim())).toBe(
+            "This certificate is more than 10 years old. Valid until 10 June 2024.",
+        );
+        // From the notice, Tab goes on through the result, then the strip's links.
         const reached: string[] = [];
         for (let i = 0; i < 12; i += 1) {
             await page.keyboard.press("Tab");
@@ -1069,8 +1099,8 @@ Then(
             reached.findIndex((n) => n.startsWith("Privacy notice")),
         );
         expect(reached.findIndex((n) => n.startsWith("About the data"))).toBeGreaterThanOrEqual(0);
-        // Back up: the print button and the register link come before the rating, in the strip above it.
-        await page.getByRole("heading", { name: "Energy rating" }).focus();
+        // Back up: the print button and the register link come before the notice, in the strip above it.
+        await notice.focus();
         await page.keyboard.press("Shift+Tab");
         const before = await page.evaluate(() =>
             (document.activeElement?.textContent ?? "").trim(),
@@ -1184,6 +1214,8 @@ Then(
 Then(
     /^a request that carries a certificate number in its query string is refused with a 400 status that says nothing about the number, and the number is not logged$/,
     async ({ page, baseURL }) => {
+        // Only the 400 is checked here. "The number is not logged" is ENERGY-40's log audit, which is not built yet (e2e/in-scope.ts),
+        // so this test does not prove it; no code on the lookup's path logs the number.
         const response = await page.request.get(
             `${baseURL}${PAGE}?certificate_number=0000-0000-0000-0000-0001`,
         );

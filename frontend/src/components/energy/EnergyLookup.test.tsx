@@ -155,7 +155,8 @@ describe("EnergyLookup", () => {
         const text = document.body.textContent ?? "";
         expect(text).not.toMatch(/\b(good|bad|safe|verified|approved|recommended)\b/i);
         expect(text).not.toContain("0000-0000-0000-0000-0001");
-        expect(screen.getByRole("heading", { name: "Energy rating" })).toHaveFocus();
+        // ENERGY-50: with no notice, the sample note takes the focus, so it is heard first.
+        expect(screen.getByText(/made-up example/).closest("p")).toHaveFocus();
     });
 
     it("ENERGY-22, ENERGY-23: an older certificate has a notice with its date and nothing more, and the facts below", async () => {
@@ -227,8 +228,12 @@ describe("EnergyLookup", () => {
             "We couldn’t find a certificate with that number. Check the number, or find it on GOV.UK.",
         ],
         ["unavailable", "Not known right now"],
+        [
+            "samples-only",
+            "Only the sample certificates can be shown while the register is not connected. Look for this number on GOV.UK.",
+        ],
     ] as const)(
-        "ENERGY-29, ENERGY-31 to ENERGY-34: %s shows one panel with the GOV.UK link and no rating, cost or print button",
+        "ENERGY-29, ENERGY-31 to ENERGY-34, ENERGY-61: %s shows one panel with the GOV.UK link and no rating, cost or print button",
         async (kind, text) => {
             const { search } = setup((typed) => ({ kind, typed }));
             await search("0000-0000-0000-0000-0404");
@@ -281,5 +286,57 @@ describe("EnergyLookup", () => {
             });
         });
         expect(await screen.findByRole("heading", { name: "Energy rating" })).toBeVisible();
+    });
+
+    it("ENERGY-50: the notice of a replaced certificate takes the focus, so it is heard before the facts", async () => {
+        const { search } = setup(shown("0003"));
+        await search("0000-0000-0000-0000-0003");
+        const notice = screen.getByRole("status");
+        expect(notice).toHaveFocus();
+        expect(notice).toHaveTextContent("A newer certificate has replaced this one.");
+    });
+
+    it("ENERGY-50: a panel's first line takes the focus", async () => {
+        const { search } = setup((typed) => ({ kind: "samples-only", typed }));
+        await search("1234-5678-9012-3456-7890");
+        expect(screen.getByText(/Only the sample certificates can be shown/)).toHaveFocus();
+    });
+
+    it("FE-115: while the register is not connected, no line says the number goes to the register", async () => {
+        const { search } = setup(shown("0001"));
+        expect(document.body.textContent).not.toMatch(
+            /We send the number|Sent only to the GOV\.UK register/,
+        );
+        expect(screen.getByText("No address or postcode is shown or kept.")).toBeVisible();
+        expect(screen.getByText("No address shown or stored")).toBeVisible();
+        await search("0000-0000-0000-0000-0001");
+        expect(document.body.textContent).not.toMatch(
+            /We send the number|Sent only to the GOV\.UK register/,
+        );
+        expect(screen.getByRole("link", { name: "About the data" })).toBeVisible();
+    });
+
+    it("FE-115: once the register is connected, the approved lines come back unchanged", async () => {
+        const action = vi.fn(async (_previous: LookupState, form: FormData) =>
+            shown("0001")(String(form.get("number"))),
+        );
+        render(<EnergyLookup action={action} connected />);
+        expect(screen.getByText("Sent only to the GOV.UK register")).toBeVisible();
+        expect(
+            screen.getByText(
+                "We send the number to the government’s energy certificate register to look it up; it doesn’t go anywhere else. No address or postcode is shown or kept.",
+            ),
+        ).toBeVisible();
+        fireEvent.change(screen.getByLabelText("Certificate number"), {
+            target: { value: "0000-0000-0000-0000-0001" },
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByRole("button", { name: "Search" }));
+        });
+        expect(
+            screen.getByText(
+                "We send the number to the government’s energy certificate register to look it up; it doesn’t go anywhere else.",
+            ),
+        ).toBeVisible();
     });
 });

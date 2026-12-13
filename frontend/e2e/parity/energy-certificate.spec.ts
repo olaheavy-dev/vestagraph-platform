@@ -106,3 +106,35 @@ test("no uppercase eyebrows and no middots on the page", async ({ page }) => {
         );
     expect(upper).toBe(0);
 });
+
+test("FE-115: while the register is not connected, no line or chip says the number goes to the register", async ({
+    page,
+}) => {
+    const text = async () => page.locator(".epc-page").innerText();
+    expect(await text()).not.toMatch(/We send the number|Sent only to the GOV\.UK register/);
+    await expect(page.locator(".epc-chip")).toHaveText(["No address shown or stored"]);
+    await searchSample(page);
+    expect(await text()).not.toMatch(/We send the number|Sent only to the GOV\.UK register/);
+    await expect(
+        page.locator(".epc-strip").getByRole("link", { name: "About the data" }),
+    ).toBeVisible();
+});
+
+// The landing reaches the page by client navigation (`next/link`), so the lookup must work without a full page load too (FE-116: the
+// site-wide same-origin referrer policy is what lets Next.js accept the Server Function's origin).
+test("from the landing's link, by client navigation, a search shows the sample certificate", async ({
+    page,
+}) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page
+        .getByRole("link", { name: "Check an energy certificate", exact: true })
+        .first()
+        .click();
+    await page.waitForURL("**/energy-certificate");
+    await expect(
+        page.getByRole("heading", { level: 1, name: "Check an energy certificate" }),
+    ).toBeVisible();
+    await searchSample(page);
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe("/energy-certificate");
+});

@@ -1,7 +1,8 @@
 import { lookupCertificate, TEST_REGISTER_NUMBERS } from "./lookup";
 
 // What the lookup answers while the register is not connected (ENERGY-13): the sample certificates from energy-certificate-result.json,
-// and "unavailable" for any other number, because nobody asked the register (never "not found", which would claim it did).
+// and "samples-only" for any other number (FE-114), because nobody asked the register: never "not found" or "unavailable", which would
+// claim it was asked.
 describe("lookupCertificate", () => {
     const env = { ...process.env };
     afterEach(() => {
@@ -24,9 +25,9 @@ describe("lookupCertificate", () => {
         expect((await lookupCertificate(number)).kind).toBe(kind);
     });
 
-    it("test_lookupCertificate_otherNumberWhileNotConnected_isUnavailable_notNotFound", async () => {
-        expect((await lookupCertificate("1234-5678-9012-3456-7890")).kind).toBe("unavailable");
-        expect((await lookupCertificate(TEST_REGISTER_NUMBERS.notFound)).kind).toBe("unavailable");
+    it("test_lookupCertificate_otherNumberWhileNotConnected_isSamplesOnly_notNotFoundOrUnavailable", async () => {
+        expect((await lookupCertificate("1234-5678-9012-3456-7890")).kind).toBe("samples-only");
+        expect((await lookupCertificate(TEST_REGISTER_NUMBERS.notFound)).kind).toBe("samples-only");
     });
 
     it("test_lookupCertificate_testRegisterOn_answersItsReservedNumbers", async () => {

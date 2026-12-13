@@ -22,12 +22,12 @@ const ENERGY: readonly string[] = [
     "ENERGY-39",
     "ENERGY-41",
     "ENERGY-42",
-    "ENERGY-43",
     "ENERGY-45",
     ...ids("ENERGY", 49, 52),
     "ENERGY-56",
     "ENERGY-57",
     "ENERGY-58",
+    "ENERGY-61",
 ];
 
 /** Every scenario this slice must build. `in-scope.test.ts` checks each exists, is `@ui` and is not `@withdrawn`. */
@@ -159,7 +159,8 @@ export const IN_SCOPE: readonly string[] = [
     // Check an energy certificate (#595). Left out until their parts exist: ENERGY-38 (from the area result's row), ENERGY-40 (server log
     // audit), ENERGY-44 (About the data's register entry, ABOUT-07 keeps it out for now), ENERGY-46 and ENERGY-47 (the printout's sources
     // page), ENERGY-48 (display settings), ENERGY-53 to ENERGY-55 and ENERGY-59 (the real register adapter and its limit) and ENERGY-60
-    // (the privacy notice's entry, PRIV-12, waits for the register to be live).
+    // (the privacy notice's entry, PRIV-12, waits for the register to be live). ENERGY-43 waits too: its strip line is held back until the
+    // register is connected (FE-115); the strip's links and the hidden lines are covered by EnergyLookup.test.tsx and the parity spec.
     ...ENERGY,
 ];
 
@@ -287,7 +288,8 @@ export const IMPLEMENTED: readonly string[] = [
     // Check an energy certificate (#595). Left out until their parts exist: ENERGY-38 (from the area result's row), ENERGY-40 (server log
     // audit), ENERGY-44 (About the data's register entry, ABOUT-07 keeps it out for now), ENERGY-46 and ENERGY-47 (the printout's sources
     // page), ENERGY-48 (display settings), ENERGY-53 to ENERGY-55 and ENERGY-59 (the real register adapter and its limit) and ENERGY-60
-    // (the privacy notice's entry, PRIV-12, waits for the register to be live).
+    // (the privacy notice's entry, PRIV-12, waits for the register to be live). ENERGY-43 waits too: its strip line is held back until the
+    // register is connected (FE-115); the strip's links and the hidden lines are covered by EnergyLookup.test.tsx and the parity spec.
     ...ENERGY,
 ];
 

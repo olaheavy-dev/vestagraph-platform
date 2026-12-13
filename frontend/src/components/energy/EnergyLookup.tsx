@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { OutboundLink } from "@/components/area/OutboundLink";
 import { FORMAT_ERROR, normaliseNumber } from "@/lib/energy/number";
+import { REGISTER_CONNECTED } from "@/lib/energy/register";
 import { INITIAL_STATE, type LookupState } from "@/lib/energy/state";
 import { GOV_UK_SEARCH } from "@/lib/energy/view";
 import { CertificateDossier } from "./CertificateDossier";
@@ -20,7 +21,14 @@ type Action = (previous: LookupState, form: FormData) => Promise<LookupState>;
  * without JavaScript (ENERGY-39, ENERGY-58). With JavaScript the format is checked first, so a wrong number never reaches the server
  * (ENERGY-05 to ENERGY-07). Nothing is kept in the browser (ENERGY-41).
  */
-export function EnergyLookup({ action }: { action: Action }) {
+export function EnergyLookup({
+    action,
+    connected = REGISTER_CONNECTED,
+}: {
+    action: Action;
+    /** Whether the register is connected (FE-115): the lines that say the number goes to the register show only then. */
+    connected?: boolean;
+}) {
     const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
     const [value, setValue] = useState(state.typed);
     const [clientError, setClientError] = useState(false);
@@ -28,14 +36,15 @@ export function EnergyLookup({ action }: { action: Action }) {
     const result = useRef<HTMLDivElement>(null);
     const showError = !pending && (clientError || state.kind === "format-error");
 
-    // A new answer takes the focus to its first heading or sentence, so a keyboard or screen reader user lands on it (ENERGY-50).
+    // A new answer takes the focus to the first thing a visitor must hear: the notice when there is one, else the sample note, or the
+    // panel's first line (`data-epc-focus`), so a keyboard or screen reader user starts there (ENERGY-50).
     useEffect(() => {
         if (state === INITIAL_STATE) return;
         if (state.kind === "format-error") {
             input.current?.focus();
             return;
         }
-        result.current?.querySelector<HTMLElement>("[tabindex='-1']")?.focus();
+        result.current?.querySelector<HTMLElement>("[data-epc-focus]")?.focus();
     }, [state]);
 
     function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -141,13 +150,15 @@ export function EnergyLookup({ action }: { action: Action }) {
                                 </svg>
                                 No address shown or stored
                             </li>
-                            <li className="epc-chip">Sent only to the GOV.UK register</li>
+                            {connected ? (
+                                <li className="epc-chip">Sent only to the GOV.UK register</li>
+                            ) : null}
                         </ul>
                     </form>
                 </div>
             </div>
             <div className="epc-wrap epc-body" ref={result} aria-busy={pending ? true : undefined}>
-                <Result state={state} pending={pending} hidden={showError} />
+                <Result state={state} pending={pending} hidden={showError} connected={connected} />
             </div>
         </div>
     );
@@ -157,13 +168,16 @@ function Result({
     state,
     pending,
     hidden,
+    connected,
 }: {
     state: LookupState;
     pending: boolean;
     hidden: boolean;
+    connected: boolean;
 }) {
     if (pending) return <CheckingSkeleton />;
-    if (hidden || state.kind === "empty" || state.kind === "format-error") return <EmptyCards />;
+    if (hidden || state.kind === "empty" || state.kind === "format-error")
+        return <EmptyCards connected={connected} />;
     return (
         <>
             {state.kind === "shown" ? (
@@ -171,7 +185,7 @@ function Result({
             ) : (
                 <StatePanel kind={state.kind} />
             )}
-            <ReferenceStrip />
+            <ReferenceStrip connected={connected} />
         </>
     );
 }
