@@ -124,11 +124,20 @@ test("the landing's content box is 1152 px wide and centred", async ({ page, wid
     }
 });
 
+// About the data has its own 1200 px rail since the Option 1 design (#590): 20 px gutters on a phone, content centred at 1440 px.
+const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
+    "/about-the-data": { phone: 20, desktop: 120 },
+};
+
 for (const { path } of PAGES.filter((p) => p.path !== "/")) {
-    test(`${path} sits in the centred 720 px column`, async ({ page, width }) => {
+    test(`${path} sits in the centred ${OWN_RAIL[path] ? "1200" : "720"} px column`, async ({
+        page,
+        width,
+    }) => {
         await page.goto(path);
         const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
-        expect(heading?.x).toBe(width === 1440 ? 408 : 16);
+        const own = OWN_RAIL[path];
+        expect(heading?.x).toBe(width === 1440 ? (own?.desktop ?? 408) : (own?.phone ?? 16));
     });
 }
 
@@ -139,10 +148,12 @@ test.describe("at 390 px", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
     for (const { path } of PAGES) {
-        test(`${path} keeps the 16 px phone gutter`, async ({ page }) => {
+        test(`${path} keeps the ${OWN_RAIL[path]?.phone ?? 16} px phone gutter`, async ({
+            page,
+        }) => {
             await page.goto(path);
             const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
-            expect(heading?.x).toBe(16);
+            expect(heading?.x).toBe(OWN_RAIL[path]?.phone ?? 16);
         });
     }
 
