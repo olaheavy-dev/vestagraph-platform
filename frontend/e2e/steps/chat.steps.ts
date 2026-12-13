@@ -17,8 +17,13 @@ When("the visitor opens the chat page", async ({ noScriptPage }) => {
 Then(
     /^the page says "([^"]+)" and links back with "([^"]+)", which works as before \(approved by the founder, 21 Nov 2026: "Approve as drafted \(Recommended\)"\)$/,
     async ({ noScriptPage }, says: string, back: string) => {
-        await expect(noScriptPage.getByText(says)).toBeVisible();
-        const link = noScriptPage.getByRole("link", { name: back });
+        // Playwright's text and role search skips <noscript>, so the notice is found by its class (with scripts off its words are
+        // ordinary page content).
+        const notice = noScriptPage.locator(".chat-notice");
+        await expect(notice).toBeVisible();
+        await expect(notice).toContainText(says);
+        const link = notice.locator("a");
+        await expect(link).toHaveText(back);
         await expect(link).toHaveAttribute("href", "/area");
         await link.click();
         await expect(noScriptPage).toHaveURL(/\/area$/);
