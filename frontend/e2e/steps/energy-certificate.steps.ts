@@ -300,7 +300,8 @@ Then(
     async ({ page }) => {
         const button = page.getByRole("button", { name: "Checking" });
         await expect(button).toHaveAttribute("aria-disabled", "true");
-        await button.click();
+        // Playwright will not click an aria-disabled button; force the press, as a second click by a visitor would.
+        await button.click({ force: true });
         expect(lookups(page)).toHaveLength(1);
     },
 );
@@ -996,7 +997,9 @@ async function expectNoAxeViolations(page: Page, label: string) {
     ).toBeLessThanOrEqual(0);
 }
 
-When("the visitor sees each state of the page", async ({ page }) => {
+When("the visitor sees each state of the page", async ({ page, $testInfo }) => {
+    // Six states, each read and checked with axe in dark, then again in light: longer than the default 30 s.
+    $testInfo.setTimeout(180_000);
     await open(page);
     state(page).texts.set("dark empty", await mainText(page));
     await expectNoAxeViolations(page, "dark empty");

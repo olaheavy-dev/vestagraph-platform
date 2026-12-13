@@ -189,8 +189,11 @@ function RunningCosts({ certificate }: { certificate: ShownCertificate }) {
                             <tr>
                                 <th scope="col">Item</th>
                                 <th scope="col">
-                                    Current <span aria-hidden="true">→</span>
-                                    <span className="sr-only"> then</span> Potential
+                                    Current{" "}
+                                    <span role="img" aria-label="then">
+                                        →
+                                    </span>{" "}
+                                    Potential
                                 </th>
                             </tr>
                         </thead>
@@ -201,11 +204,14 @@ function RunningCosts({ certificate }: { certificate: ShownCertificate }) {
                                     <td>
                                         <span className="epc-money">
                                             {pounds(costs[key].currentPence)}
-                                            <span className="epc-arrow-small" aria-hidden="true">
+                                            <span
+                                                className="epc-arrow-small"
+                                                role="img"
+                                                aria-label="then"
+                                            >
                                                 {" "}
                                                 →{" "}
                                             </span>
-                                            <span className="sr-only"> then </span>
                                             {pounds(costs[key].potentialPence)}
                                         </span>
                                         <span className="epc-per-year">a year</span>
