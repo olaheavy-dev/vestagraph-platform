@@ -58,11 +58,10 @@ describe("Questions", () => {
         expect(open).toEqual([true, false, true, false, false]);
     });
 
-    it("has the kitchen photo beside the list, labelled illustrative, hidden on phones (L-24)", () => {
+    it("has the kitchen photo beside the list, labelled illustrative, and shown on phones too (L-24, #581)", () => {
         const { container } = render(<Questions />);
         const figure = container.querySelector("figure")!;
-        expect(figure.className).toContain("hidden");
-        expect(figure.className).toContain("md:block");
+        expect(figure.className).not.toMatch(/(^|\s)hidden(\s|$)/);
         expect(within(figure).getByRole("img")).toHaveAccessibleName(
             "Illustrative photo: a kitchen table by a window with tea, a notebook, house keys and a folded map",
         );

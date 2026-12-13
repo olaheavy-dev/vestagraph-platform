@@ -11,17 +11,35 @@ describe("Hero", () => {
             "Know what’s around a home, then decide.",
         );
         expect(screen.getByLabelText("Postcode, town or city")).toBeInTheDocument();
-        expect(screen.getByText(/Schools, transport, shops, parks/)).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                "Explore schools, transport and daily life around a postcode, with a named public source for every fact.",
+            ),
+        ).toBeInTheDocument();
+        // The scope line is one clean sentence above the headline, with no middot metadata and no hairline rule (#581).
+        const scope = screen.getByText("England only for now. Free, with no account.");
+        expect(
+            scope.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(scope.textContent).not.toContain("·");
     });
 
-    it("Hero_default_putsTheSearchBoxBeforeTheLinksTheEnergyBlockAndTheMap", () => {
+    it("Hero_default_underlinesOnlyThenDecide", () => {
+        const { container } = render(<Hero />);
+        const marks = container.querySelectorAll("h1 .land-underline");
+        expect(marks).toHaveLength(1);
+        expect(marks[0]).toHaveTextContent("then decide.");
+    });
+
+    it("Hero_default_putsTheSearchBoxBeforeTheLinksTheMapAndTheEnergyBar", () => {
         const { container } = render(<Hero />);
         const order = [
             "h1",
             "form[role=search], form",
             "a[href='/area#sample']",
-            "a[href='/energy-certificate']",
             "svg[role=img]",
+            "a[href='/energy-certificate']",
         ].map((selector) => container.querySelector(selector)!);
         for (let i = 1; i < order.length; i++) {
             expect(
@@ -42,19 +60,28 @@ describe("Hero", () => {
         );
     });
 
-    it("Hero_default_endsTheLeftColumnWithTheEnglandLine", () => {
-        render(<Hero />);
-        const line = screen.getByText(/^England only for now/);
+    it("Hero_default_anchorsTheEnergyLinkInTheHeroBarWithItsStatus", () => {
+        const { container } = render(<Hero />);
         const energy = screen.getByRole("link", { name: "Check an energy certificate" });
-        expect(
-            energy.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy();
+        const bar = energy.closest(".land-energy")!;
+        expect(bar).not.toBeNull();
+        expect(container.querySelector(".land-hero")!.contains(bar)).toBe(true);
+        expect(bar).toHaveTextContent("In development");
     });
 
-    it("Hero_default_putsRecentPostcodesUnderTheEnglandLineAndKeepsTheSearchBoxFirst (LAND-22)", async () => {
+    it("Hero_default_saysWhatIsStillInDevelopmentUnderTheLinks", () => {
+        render(<Hero />);
+        expect(
+            screen.getByText("Full results, town and city search, and chat are in development."),
+        ).toBeInTheDocument();
+    });
+
+    it("Hero_default_putsRecentPostcodesUnderTheLinksAndKeepsTheSearchBoxFirst (LAND-22)", async () => {
         const { container } = render(<Hero />);
         await act(async () => {});
-        const line = screen.getByText(/^England only for now/);
+        const line = screen.getByText(
+            "Full results, town and city search, and chat are in development.",
+        );
         const panel = screen.getByRole("heading", { name: "Remember postcodes on this device" });
         expect(line.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         const first = container.querySelector("input, button, a[href]");

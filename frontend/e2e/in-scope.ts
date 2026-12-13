@@ -18,6 +18,8 @@ export const IN_SCOPE: readonly string[] = [
     "LAND-25",
     "LAND-26",
     ...ids("LAND", 22, 24),
+    // The v2 landing's new states (batch 4, #581): the empty search, the town search in development and the print step's mark.
+    ...ids("LAND", 30, 32),
     ...ids("HOW", 1, 14),
     // Privacy notice: only what is live (SE-13). PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
     // for when their features open (the chat, the map). PRIV-07 and PRIV-08 (Report a problem) came back on 8 Dec 2026.
@@ -155,6 +157,7 @@ export const IMPLEMENTED: readonly string[] = [
     "LAND-25",
     "LAND-26",
     ...ids("LAND", 22, 24),
+    ...ids("LAND", 30, 32),
     ...ids("HOW", 1, 14),
     // Privacy notice: only what is live (SE-13). PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 are kept
     // for when their features open (the chat, the map). PRIV-07 and PRIV-08 (Report a problem) came back on 8 Dec 2026.

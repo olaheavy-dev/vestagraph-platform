@@ -53,16 +53,16 @@ describe("layout primitives", () => {
         expect(outside).toHaveAttribute("target", "_blank");
     });
 
-    it("SectionHeader shows the eyebrow, the heading and the link", () => {
+    it("SectionHeader shows the heading, its description and the link", () => {
         render(
             <SectionHeader
                 id="x"
-                eyebrow="DATA FROM"
+                description="One sentence."
                 title="Heading"
                 link={{ href: "/a", label: "More" }}
             />,
         );
-        expect(screen.getByText("DATA FROM")).toBeInTheDocument();
+        expect(screen.getByText("One sentence.")).toBeInTheDocument();
         expect(screen.getByRole("heading", { level: 2, name: "Heading" })).toHaveAttribute(
             "id",
             "x",

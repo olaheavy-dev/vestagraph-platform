@@ -6,9 +6,9 @@ import { expectNoVerdictWords } from "../support/verdict-words";
 
 // LAND-05
 Then(
-    /^the cost estimate, compare and tracking questions appear only in the "([^"]+)" panel headed "([^"]+)", described in one sentence \("([^"]+)"\), with no active control$/,
+    /^the cost estimate, compare and tracking questions appear only in the "([^"]+)" row headed "([^"]+)", described in one sentence \("([^"]+)"\), with no active control$/,
     async ({ page }, eyebrow: string, heading: string, sentence: string) => {
-        // The panel is named by its eyebrow, "COMING NEXT · NOT AVAILABLE YET", over its heading (W5-2).
+        // The row carries its status mark, "Coming next — not available yet", under its heading (W5-2; v2 review, 12 Dec 2026).
         const panel = page.locator("section", {
             has: page.getByRole("heading", { name: heading }),
         });
@@ -31,15 +31,15 @@ Then(
 
 // LAND-08
 Then(
-    /^each "Data from" card shows a source's name and what it covers, with no logo and no "can't tell you" line, and links to About the data, where the source's limits are$/,
+    /^each row of the sources ledger shows a source's name and what it covers, with no logo and no "can't tell you" line, and the section has one link to About the data, where the sources' limits are$/,
     async ({ page }) => {
-        // The section's heading is the board's "Official and open sources, named on every fact" under the eyebrow "DATA FROM".
+        // The section's heading is the board's "Official and open sources, named on every fact"; the uppercase eyebrow is gone (v2 review).
         const section = page.locator("section", {
             has: page.getByRole("heading", {
                 name: "Official and open sources, named on every fact",
             }),
         });
-        await expect(section.getByText("DATA FROM", { exact: true })).toBeVisible();
+        await expect(section.getByText("DATA FROM", { exact: true })).toHaveCount(0);
         const cards = section.getByRole("listitem");
         // Exactly the 13 sources of the information architecture, in order, with the founder's words on what each covers
         // (W4-1; written out here, not read from the page's own list).
@@ -67,12 +67,25 @@ Then(
         for (const card of await cards.all()) {
             // A line icon in a tile is not a logo: no picture of any kind.
             await expect(card.locator("img, picture")).toHaveCount(0);
-            await expect(card.getByRole("link")).toHaveAttribute("href", "/about-the-data");
+            // One link for the whole ledger: a row repeats nothing in the tab order.
+            await expect(card.getByRole("link")).toHaveCount(0);
             await expect(card).not.toContainText(/can.t tell you/i);
         }
+        await expect(section.getByRole("link")).toHaveCount(1);
         await expect(
             section.getByRole("link", { name: "About the data: dates, coverage and limits" }),
         ).toHaveAttribute("href", "/about-the-data");
+    },
+);
+
+// LAND-32 (12 Dec 2026, #581)
+Then(
+    /^step 3, "([^"]+)", carries the mark "([^"]+)" and reads "([^"]+)"$/,
+    async ({ page }, title: string, mark: string, text: string) => {
+        const step = howItWorks(page).getByRole("listitem").nth(2);
+        await expect(step).toContainText(title);
+        await expect(step.getByText(mark, { exact: true })).toBeVisible();
+        await expect(step).toContainText(text);
     },
 );
 

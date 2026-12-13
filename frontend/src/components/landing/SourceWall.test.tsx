@@ -2,27 +2,26 @@ import { render, screen, within } from "@testing-library/react";
 import { SourceWall, SOURCES } from "./SourceWall";
 
 describe("SourceWall", () => {
-    it("draws each source's icon at 22 px (board L-8) and stacks it above the words in a narrow card", () => {
-        render(<SourceWall />);
-        for (const link of screen.getAllByRole("link", { name: /.+/ }).slice(1)) {
-            expect(link.querySelector("[aria-hidden='true'] svg")).toHaveAttribute("width", "22");
-            expect(link.className).toContain("@max-[14rem]:flex-col");
-        }
-    });
-
-    it("has one card per source, each a link to About the data with an icon tile and no logo (LAND-08, L-7, L-8)", () => {
+    it("is a compact ledger: 13 rows, no card shell, and no link in any row (LAND-08, #581)", () => {
         const { container } = render(<SourceWall />);
         const items = screen.getAllByRole("listitem");
         expect(items).toHaveLength(13);
         expect(SOURCES).toHaveLength(13);
         for (const item of items) {
-            const link = within(item).getByRole("link");
-            expect(link).toHaveAttribute("href", "/about-the-data");
+            // The one link to About the data is the section's, so no row repeats it in the tab order.
+            expect(within(item).queryByRole("link")).toBeNull();
+            expect(item.className).not.toMatch(/surface-card|rounded/);
             // The tile is a decorative line icon in an aria-hidden tile, never a picture or a logo.
-            expect(link.querySelector("[aria-hidden='true'] svg")).not.toBeNull();
-            expect(link.querySelector("img, picture")).toBeNull();
+            expect(item.querySelector("[aria-hidden='true'] svg")).not.toBeNull();
+            expect(item.querySelector("img, picture")).toBeNull();
         }
+        expect(screen.getAllByRole("link")).toHaveLength(1);
         expect(container.querySelector("img, picture")).toBeNull();
+        // 3 columns on desktop, 2 on a tablet, 1 on a phone.
+        const list = screen.getByRole("list");
+        expect(list.className).toContain("grid-cols-1");
+        expect(list.className).toContain("md:grid-cols-2");
+        expect(list.className).toContain("xl:grid-cols-3");
     });
 
     it("lists the 13 sources of the information architecture in the board's order", () => {
@@ -61,9 +60,9 @@ describe("SourceWall", () => {
         ]);
     });
 
-    it("has the eyebrow, the heading, the link and the footnote (LW-3, LW-4)", () => {
+    it("has no eyebrow, the heading, the one link and the footnote (LW-3, LW-4, #581)", () => {
         render(<SourceWall />);
-        expect(screen.getByText("DATA FROM")).toBeInTheDocument();
+        expect(screen.queryByText("DATA FROM")).toBeNull();
         expect(
             screen.getByRole("heading", {
                 level: 2,

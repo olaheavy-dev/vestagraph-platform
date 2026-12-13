@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { radioBox } from "../support/radio";
 
-// The landing on the narrowest phones with larger text (final fix wave A, review items V-P1, V-P2a, V-P2c): at 320 and 390 px, in each
-// text size, the hero's summary card stays inside its panel with its eyebrow showing and some pins uncovered, the search box shows
-// its whole placeholder, and no source card splits a word. Measured in the browser; run in the 390 px projects only (each test sets
+// The landing on the narrowest phones with larger text (final fix wave A, review items V-P1, V-P2a, V-P2c; v2 design, 12 Dec 2026): at 320
+// and 390 px, in each text size, the hero's distance list stays inside its sheet below the map with every pin uncovered, the search
+// box shows its whole placeholder, and no source row splits a word. Measured in the browser; run in the 390 px projects only (each test sets
 // its own width).
 
 const SIZES = ["Standard", "Large", "Larger"] as const;
@@ -27,28 +27,28 @@ test.beforeEach(({ page }) => {
 
 for (const width of WIDTHS) {
     for (const size of SIZES) {
-        test(`V-P1: at ${width} px and ${size} text the summary card is inside its panel, its eyebrow shows and some pins are uncovered`, async ({
+        test(`V-P1: at ${width} px and ${size} text the distance list is inside its sheet, below the map, and most pins are clear`, async ({
             page,
         }) => {
             await open(page, width, size);
-            const panel = page.locator("svg[role=img]:visible").first().locator("xpath=../../..");
-            await panel.scrollIntoViewIfNeeded();
-            // Measured once the web fonts have loaded and the layout has settled: straight after the page opens (the Standard path has
-            // no other step) the card was once measured 57 px taller, before the layout had settled (#498's make check, 7 Dec 2026). The
-            // assertions are unchanged, so a real overflow still fails after the retries.
+            const sheet = page.locator(".land-sheet");
+            await sheet.scrollIntoViewIfNeeded();
+            // Measured once the web fonts have loaded and the layout has settled (a measurement straight after the page opens was once
+            // taken before the layout had settled, #498's make check, 7 Dec 2026). A real overflow still fails after the retries.
             await page.evaluate(() => document.fonts.ready);
             await expect(async () => {
-                const box = (await panel.boundingBox())!;
-                const card = (await page.locator(".hero-card").boundingBox())!;
-                const eyebrow = (await page.locator(".hero-card p").first().boundingBox())!;
-                expect(card.y, "card top is inside the panel").toBeGreaterThanOrEqual(box.y - 0.5);
-                expect(card.y + card.height, "card bottom is inside the panel").toBeLessThanOrEqual(
+                const box = (await sheet.boundingBox())!;
+                const list = (await page.locator(".hero-list").boundingBox())!;
+                const map = (await page.locator("[data-map]").boundingBox())!;
+                expect(list.y, "the list starts below the map").toBeGreaterThanOrEqual(
+                    map.y + map.height - 1,
+                );
+                expect(list.y + list.height, "list bottom is inside the sheet").toBeLessThanOrEqual(
                     box.y + box.height + 0.5,
                 );
-                expect(eyebrow.y).toBeGreaterThanOrEqual(box.y);
-                expect(eyebrow.y + eyebrow.height).toBeLessThanOrEqual(box.y + box.height);
+                expect(list.x).toBeGreaterThanOrEqual(box.x - 0.5);
+                expect(list.x + list.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
             }).toPass({ timeout: 5_000 });
-            await expect(page.locator(".hero-card p").first()).toBeVisible();
             const uncovered = await page.evaluate(() => {
                 const links = [...document.querySelectorAll("[data-pins=phone] a")];
                 return links.filter((link) => {
@@ -60,7 +60,8 @@ for (const width of WIDTHS) {
                     return top !== null && link.contains(top);
                 }).length;
             });
-            expect(uncovered, "pins whose glyph is not under the card").toBeGreaterThanOrEqual(3);
+            // The list no longer lies over the map, so what can cover a glyph is a neighbouring pin on a small map. Most pins are clear.
+            expect(uncovered, "pins whose glyph is not under another").toBeGreaterThanOrEqual(5);
         });
 
         test(`V-P2a: at ${width} px and ${size} text the placeholder follows the field's text size and the label stays`, async ({
@@ -84,7 +85,7 @@ for (const width of WIDTHS) {
             expect(sideways).toBeLessThanOrEqual(0);
         });
 
-        test(`V-P2c: at ${width} px and ${size} text no source card needs to split a word`, async ({
+        test(`V-P2c: at ${width} px and ${size} text no source row needs to split a word`, async ({
             page,
         }) => {
             await open(page, width, size);
@@ -96,7 +97,7 @@ for (const width of WIDTHS) {
                 )!;
                 const bad: string[] = [];
                 for (const li of section.querySelectorAll("li")) {
-                    for (const el of li.querySelectorAll<HTMLElement>("a span")) {
+                    for (const el of li.querySelectorAll<HTMLElement>("span")) {
                         const before = el.style.overflowWrap;
                         el.style.overflowWrap = "normal";
                         if (el.scrollWidth > el.clientWidth + 1) bad.push(el.textContent ?? "");

@@ -146,7 +146,7 @@ test.describe("at 390 px", () => {
         });
     }
 
-    test("the data-source cards are one column", async ({ page }) => {
+    test("the sources ledger is one column", async ({ page }) => {
         await page.goto("/");
         const cards = await page
             .locator("#data-from")

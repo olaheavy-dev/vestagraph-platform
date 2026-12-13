@@ -12,10 +12,12 @@ const sourceDir = join(here, "..", "..", "docs", "assets", "imagery");
 const outDir = join(here, "..", "public", "images");
 
 // Widths are the design board's display sizes, 1x and 2x: the street band is up to 1312 px wide
-// (358 px on a phone), the kitchen photo 360 px wide (full width on a phone, 358 px).
+// (358 px on a phone), the kitchen photo 360 px wide (full width on a phone, 358 px), the park bench 470 px wide on desktop.
 const photos = [
     { name: "01-terraced-street", widths: [800, 1600] },
     { name: "02-kitchen-table", widths: [400, 800] },
+    // The park bench in How it works: 470 px wide beside the steps on desktop, full width inside step 2 below that (up to 600 px).
+    { name: "08-park-bench", widths: [600, 1200] },
 ];
 
 await mkdir(outDir, { recursive: true });
