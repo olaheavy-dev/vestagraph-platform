@@ -1,0 +1,282 @@
+/*
+ * The landing's own surfaces (v2 design review, 12 Dec 2026; issue #581; founder decision FE-111). Everything here is scoped to
+ * `.landing`, so inner pages, the shared header, footer and Display panel are unaffected. Three deliberate surfaces: the forest atlas
+ * cover (the hero), the warm paper reading canvas, and the quiet linen (light) or slate (dark) showcase band. The colours are the
+ * `--color-land-*` tokens in tokens.css (a light, a dark and a system-dark value each), so they work in every browser that the rest of
+ * the page works in. Contrast (WCAG 2.2), calculated from those values: hero title 12.86 light and 15.53 dark, hero muted text 9.38 and
+ * 10.61, the Search button 11.55 and 10.67, body text on paper 14.33 and 16.4, secondary text on linen 6.24 and slate 8.74, the
+ * energy-bar focus ring at least 9. The review's own figures are lower or equal (12.75, 15.28, 9.06, 10.12, 10.80, 10.12).
+ */
+@layer components {
+    .landing {
+        background-color: var(--color-land-paper);
+    }
+
+    /* Surface 1: the forest cover. The tokens inside it are re-pointed at the light-on-forest values, so the components that read
+       tokens (Recent postcodes, the links) stay readable without a second set of classes. The sample sheet and the Placeholder box
+       set their own ink again below. */
+    .land-paper {
+        background-color: var(--color-land-paper);
+    }
+
+    /* Section headings: the render's heavier weight, and 28 px on a phone so they wrap as the render's do. */
+    .landing .type-section {
+        font-weight: 700;
+    }
+
+    @media (max-width: 767px) {
+        .landing .type-section {
+            font-size: 1.75rem;
+        }
+    }
+
+    .land-hero {
+        background-color: var(--color-land-forest);
+        background-image: repeating-linear-gradient(
+            -24deg,
+            transparent 0 46px,
+            var(--color-land-stripe) 46px 47px
+        );
+        color: var(--color-land-hero-text);
+    }
+
+    .land-copy {
+        --color-text-primary: var(--color-land-hero-title);
+        --color-text-secondary: var(--color-land-hero-text);
+        --color-text-tertiary: var(--color-land-hero-text);
+        --color-text-heading: var(--color-land-hero-title);
+        --color-text-link: var(--color-land-hero-title);
+        --color-divider: var(--color-land-hairline);
+        --color-border-focus: var(--color-land-mint);
+        --focus-halo: 0 0 0 2px var(--color-land-forest);
+    }
+
+    .land-copy :is(.placeholder-box, .btn-quiet) {
+        --color-text-primary: var(--color-land-ink);
+        --color-text-secondary: var(--color-land-ink);
+    }
+
+    .land-copy a:not(.land-sample-link) {
+        color: var(--color-land-hero-title);
+    }
+
+    .land-scope {
+        margin: 0;
+        font-size: var(--font-size-sm);
+        color: var(--color-land-hero-text);
+    }
+
+    .land-title {
+        color: var(--color-land-hero-title);
+        font-size: 2.5rem;
+        letter-spacing: -0.03em;
+        line-height: 1.04;
+        text-wrap: balance;
+    }
+
+    @media (min-width: 768px) {
+        .land-title {
+            font-size: 3.75rem;
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .land-title {
+            font-size: 4.5rem;
+            letter-spacing: -0.035em;
+        }
+    }
+
+    /* One restrained clay underline under "then decide." (not a highlight block). */
+    .land-underline {
+        text-decoration: underline;
+        text-decoration-color: var(--color-land-clay);
+        text-decoration-thickness: 0.07em;
+        text-underline-offset: 0.12em;
+    }
+
+    .land-subline {
+        margin: 0;
+        max-width: 34rem;
+        color: var(--color-land-hero-text);
+        font-size: 1.125rem;
+        line-height: 1.55;
+    }
+
+    @media (min-width: 768px) {
+        .land-subline {
+            font-size: 1.25rem;
+        }
+    }
+
+    /* The search bar: the field and the mint Search button in one rounded bar. The label sits above it. */
+    .land-search-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0.375rem;
+        border-radius: 1rem;
+        padding: 0.375rem;
+        background-color: var(--color-land-sheet);
+        box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
+    }
+
+    .land-search-bar:focus-within {
+        outline: 2px solid var(--color-land-mint);
+        outline-offset: 3px;
+    }
+
+    .land-search-bar[data-invalid="true"] {
+        outline: 2px solid var(--color-land-clay);
+        outline-offset: 3px;
+    }
+
+    .land-search-input {
+        min-height: 3rem;
+        min-width: 0;
+        flex: 100 1 14rem;
+        border: 0;
+        border-radius: 0.75rem;
+        padding: 0 0.75rem;
+        background-color: var(--color-land-sheet);
+        color: var(--color-land-ink);
+        font-family: inherit;
+        font-size: var(--font-size-base);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .land-search-input::placeholder {
+        color: var(--color-land-placeholder);
+        opacity: 1;
+    }
+
+    /* The field's own focus ring is the bar's (above), so there is one ring and not two. */
+    .land-search-input:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .land-search-button {
+        display: inline-flex;
+        min-height: 3rem;
+        min-width: 5.5rem;
+        flex: 1 1 5.5rem;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 0.75rem;
+        padding: 0 1.25rem;
+        background-color: var(--color-land-mint);
+        color: var(--color-land-on-mint);
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-semibold);
+        white-space: nowrap;
+    }
+
+    .land-search-button:hover {
+        background-color: var(--color-land-mint-hover);
+    }
+
+    .land-search-button:active {
+        transform: scale(0.98);
+    }
+
+    .land-search-button:focus-visible {
+        outline: 2px solid var(--color-land-ink);
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+
+    .land-error {
+        margin: 0;
+        border-left: 3px solid var(--color-land-clay);
+        padding-left: 0.75rem;
+        color: var(--color-land-hero-title);
+        font-size: var(--font-size-base);
+    }
+
+    /* "In development" and "Coming next" status pills. Text and border follow the surface they sit on. */
+    .land-pill {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        padding: 0.0625rem 0.625rem;
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.5;
+        max-width: 100%;
+    }
+
+    /* The energy certificate strip: the bottom bar of the forest hero. */
+    .land-energy {
+        border-top: 1px solid var(--color-land-hairline);
+        background-color: var(--color-land-forest-deep);
+        color: var(--color-land-hero-text);
+    }
+
+    .land-energy a {
+        color: var(--color-land-hero-title);
+    }
+
+    /* The bar is outside the copy column, so it sets its own focus colours: mint on the deep forest, at least 9:1. */
+    .land-energy {
+        --color-border-focus: var(--color-land-mint);
+        --focus-halo: 0 0 0 2px var(--color-land-forest-deep);
+    }
+
+    /* The sample sheet: a warm-paper (dark: slate) panel with a header row, the map, then the distance list. */
+    .land-sheet {
+        overflow: hidden;
+        border: 1px solid var(--color-land-sheet-border);
+        border-radius: 1.5rem;
+        background-color: var(--color-land-sheet);
+        box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+        color: var(--color-land-ink);
+        --color-text-primary: var(--color-land-ink);
+        --color-divider: var(--color-land-sheet-divider);
+    }
+
+    .land-sheet a {
+        color: var(--color-text-link);
+    }
+
+    /* Surface 3: the showcase band (linen in light, slate in dark): two borderless rows, illustrations on the surface itself. */
+    .land-showcase {
+        background-color: var(--color-land-linen);
+        border-block: 1px solid var(--color-hairline);
+        --color-text-tertiary: var(--color-text-secondary);
+    }
+
+    .land-outline-button {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1.5px solid var(--color-text-link);
+        border-radius: var(--border-radius-md);
+        padding: 0 1rem;
+        color: var(--color-text-link);
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .land-outline-button:hover {
+        background-color: var(--color-land-outline-hover);
+    }
+
+    .land-art {
+        display: block;
+        height: auto;
+        width: 100%;
+        filter: drop-shadow(0 14px 22px rgb(24 41 35 / 0.14));
+    }
+
+    /* The sources ledger: rows divided by hairlines, no cards. */
+    .land-ledger > li {
+        border-bottom: 1px solid var(--color-hairline);
+    }
+}

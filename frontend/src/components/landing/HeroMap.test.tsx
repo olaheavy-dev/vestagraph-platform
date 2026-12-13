@@ -26,10 +26,25 @@ describe("HeroMap", () => {
         expect(container.querySelector("img, iframe, [src*=maplibre]")).toBeNull();
     });
 
-    it("HeroMap_default_labelsThePostcodeCentreAndTheSampleArea", () => {
+    it("HeroMap_default_labelsThePostcodeCentreAndTheSampleAreaWithItsPostcode", () => {
         render(<HeroMap places={places} postcode="NB1 4XY" art={art} />);
         expect(screen.getByText("Postcode centre")).toBeInTheDocument();
         expect(screen.getByText("Sample area")).toBeInTheDocument();
+        expect(screen.getByText("NB1 4XY")).toBeInTheDocument();
+    });
+
+    it("HeroMap_default_putsTheDistanceListOutsideTheMapAndShowsEveryRow", () => {
+        const { container } = render(<HeroMap places={places} postcode="NB1 4XY" art={art} />);
+        const list = container.querySelector(".hero-list")!;
+        expect(list).not.toBeNull();
+        // Outside the drawing: the list is not inside the box that holds the art and the pin layers.
+        const artBox = container.querySelector("[data-pins=desktop]")!.parentElement!;
+        expect(artBox.contains(list)).toBe(false);
+        expect(within(list as HTMLElement).getAllByRole("listitem")).toHaveLength(
+            places.rows.length,
+        );
+        // Every pin has a link, so no row needs a pin to be read and no pin needs the list to be reached.
+        expect(within(layer(container, "desktop")).getAllByRole("link").length).toBeGreaterThan(8);
     });
 
     it("HeroMap_default_everyPinWithARecordIsALinkToTheSampleResultNamedByItsNameAndRisesWhenFocused", () => {

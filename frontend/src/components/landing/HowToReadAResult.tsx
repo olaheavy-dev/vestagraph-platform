@@ -71,7 +71,7 @@ export function HowToReadAResult() {
                 <div className="rise">
                     <SectionHeader
                         id="how-to-read"
-                        eyebrow="HOW TO READ A RESULT"
+                        description="Every figure names the public record behind it, and a distance where it has one; dates are on About the data."
                         title="Every fact comes with its context"
                     />
                 </div>

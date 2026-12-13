@@ -10,10 +10,10 @@ const none: HeroPlaces = {
 };
 
 describe("HeroCard", () => {
-    it("HeroCard_sampleData_showsTheEyebrowAndEachRowFromTheData", () => {
+    it("HeroCard_sampleData_showsEachRowFromTheDataAndNoUppercaseEyebrow", () => {
         const places = heroPlaces();
-        render(<HeroCard places={places} postcode="NB1 4XY" />);
-        expect(screen.getByText("AROUND NB1 4XY · SAMPLE")).toBeInTheDocument();
+        render(<HeroCard places={places} />);
+        expect(screen.queryByText(/AROUND NB1/)).toBeNull();
         const rows = within(screen.getAllByRole("list")[0]!).getAllByRole("listitem");
         expect(rows).toHaveLength(places.rows.length);
         places.rows.forEach((row, i) => {
@@ -24,7 +24,7 @@ describe("HeroCard", () => {
 
     it("HeroCard_sampleData_linksTheMoreNearbyCountToTheSampleResult", () => {
         const places = heroPlaces();
-        render(<HeroCard places={places} postcode="NB1 4XY" />);
+        render(<HeroCard places={places} />);
         const link = screen.getByRole("link", { name: `+${places.moreNearby} more nearby` });
         // The link is inline-flex, which drops the space before the arrow, so a gap keeps the two apart.
         expect(link.className).toContain("gap-1");
@@ -32,7 +32,7 @@ describe("HeroCard", () => {
     });
 
     it("HeroCard_noPlaces_saysNotKnownAndDrawsNoCount", () => {
-        render(<HeroCard places={none} postcode="NB1 4XY" />);
+        render(<HeroCard places={none} />);
         expect(screen.getByText("Not known")).toBeInTheDocument();
         expect(screen.queryByText(/more nearby/)).toBeNull();
         expect(document.body.textContent).not.toMatch(/\+0/);
@@ -41,14 +41,14 @@ describe("HeroCard", () => {
     it("HeroCard_fewerThanFourPlaces_inventsNoRowAndNeverShowsPlusZero", () => {
         const two = { ...heroPlaces(), moreNearby: undefined };
         two.rows = two.rows.slice(0, 2);
-        render(<HeroCard places={two} postcode="NB1 4XY" />);
+        render(<HeroCard places={two} />);
         expect(within(screen.getAllByRole("list")[0]!).getAllByRole("listitem")).toHaveLength(2);
         expect(screen.queryByText(/more nearby/)).toBeNull();
         expect(document.body.textContent).not.toMatch(/\+0/);
     });
 
     it("HeroCard_aNearbyTopicNotFound_saysNotKnownRightNowInPlaceOfTheCount", () => {
-        render(<HeroCard places={{ ...heroPlaces(), incomplete: true }} postcode="NB1 4XY" />);
+        render(<HeroCard places={{ ...heroPlaces(), incomplete: true }} />);
         expect(screen.getByText("Not known right now")).toBeInTheDocument();
         expect(screen.queryByText(/more nearby/)).toBeNull();
         expect(document.body.textContent).not.toMatch(/\+\d/);
@@ -56,20 +56,20 @@ describe("HeroCard", () => {
     });
 
     it("HeroCard_completeData_hasNoNotKnownLine", () => {
-        render(<HeroCard places={heroPlaces()} postcode="NB1 4XY" />);
+        render(<HeroCard places={heroPlaces()} />);
         expect(screen.queryByText("Not known right now")).toBeNull();
         expect(screen.queryByText(/not known for this area/)).toBeNull();
     });
 
     it("HeroCard_sampleData_hasNoSourceStamps", () => {
-        render(<HeroCard places={heroPlaces()} postcode="NB1 4XY" />);
+        render(<HeroCard places={heroPlaces()} />);
         for (const name of ["NaPTAN", "OpenStreetMap", "Department for Education"])
             expect(screen.queryByText(name)).toBeNull();
         expect(screen.getAllByRole("link")).toHaveLength(1);
     });
 
     it("HeroCard_unknownPostcode_isTheNoPlacesCard", () => {
-        render(<HeroCard places={heroPlaces("ZZ9 9ZZ")} postcode="ZZ9 9ZZ" />);
+        render(<HeroCard places={heroPlaces("ZZ9 9ZZ")} />);
         expect(screen.getByText("Not known")).toBeInTheDocument();
         expect(screen.queryByText(/more nearby/)).toBeNull();
     });

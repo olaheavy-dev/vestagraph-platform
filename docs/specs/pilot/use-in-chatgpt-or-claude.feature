@@ -237,24 +237,26 @@ Feature: Use in ChatGPT or Claude (the pilot's how-to page and its landing secti
     And on the how-to page the footer reads "How it works", "About the data", "Privacy notice", "Accessibility" and "Use in ChatGPT or Claude"
 
   # The landing section (boards LandingAssistantSection and LandingAssistantSectionPhone; 0056, founder: "Short section on landing").
+  # Changed 12 Dec 2026 (batch 4, #581; the approved landing v2 review): the section is a borderless row on the showcase band, after How it works and before "Coming next"; it is no longer a panel, and "How to connect" is a quiet outline button. The scenario is not in the e2e run.
   @ui
-  Scenario: HOWTO-32 the landing section is a short panel after "How to read a result" and before "Coming next"
+  Scenario: HOWTO-32 the landing section is a short row on the showcase band, after How it works and before "Coming next"
     Given the user is on the landing page
-    When the user scrolls from "How to read a result" ("Every fact comes with its context") to "Coming next" ("Found a home you like?"; W5-1, W5-2)
-    Then the section between them is a panel headed "Use Vestagraph in ChatGPT or Claude" with the "How to connect" button, and the search box is still the first control on the page (LAND-11)
+    When the user scrolls from "How it works" to "Coming next" ("Found a home you like?"; W5-2)
+    Then the section between them is a borderless row headed "Use Vestagraph in ChatGPT or Claude" with the "How to connect" button, and the search box is still the first control on the page (LAND-11)
 
+  # Changed 12 Dec 2026 (batch 4, #581; the approved landing v2 review): the label "IN YOUR OWN ASSISTANT" is gone, the line is the review's wording (proposed, for the founder's copy review) and "In development" marks the unfinished setup page. The small print is unchanged.
   @ui
   Scenario: HOWTO-33 the landing section says what it is in one line, with what Vestagraph keeps in small print
     Given the user is on the landing page
     When the user reads the "Use Vestagraph in ChatGPT or Claude" section
-    Then the label reads "IN YOUR OWN ASSISTANT", the heading "Use Vestagraph in ChatGPT or Claude", and the line "Use Vestagraph’s area and council facts in your own ChatGPT or Claude."
+    Then the heading reads "Use Vestagraph in ChatGPT or Claude" with no uppercase label, the line "Bring Vestagraph’s sourced area and council facts directly into your own ChatGPT or Claude conversations.", and the note "In development" beside the button
     And the small print reads "Your assistant app sees what it sends us. We keep only anonymous daily totals, shown as “fewer than 10” below 10."
 
   @ui
   Scenario: HOWTO-34 "How to connect" on the landing opens the page
     Given the user is on the landing page
     When the user chooses "How to connect"
-    Then "Use in ChatGPT or Claude" opens, and the illustration beside the button has the text alternative "Your assistant app on the left, connected to Vestagraph’s public facts on the right"
+    Then "Use in ChatGPT or Claude" opens, and the illustration beside the button has the text alternative "A miniature terraced street on a speech-bubble-shaped base, with a small paper slip in front of it" (12 Dec 2026, batch 4, #581: the speaking-street illustration replaced the earlier scene; the alt text is proposed, for the founder's copy review)
 
   # Display, layout and access.
   @ui

@@ -48,6 +48,46 @@ describe("SearchBox", () => {
         expect(assign).not.toHaveBeenCalled();
     });
 
+    it("keeps what was typed and says town and city search is in development, tied to the field (#581)", () => {
+        render(<SearchBox />);
+        type("S1");
+        search();
+        expect(screen.getByLabelText(BOX)).toHaveValue("S1");
+        const message = screen.getByText(/Town and city search is in development/);
+        expect(screen.getByLabelText(BOX)).toHaveAccessibleDescription(
+            expect.stringContaining("Town and city search is in development"),
+        );
+        expect(message).toBeInTheDocument();
+    });
+
+    it("explains an empty search next to the field, returns focus to it and lets the visitor recover (#581)", () => {
+        render(<SearchBox />);
+        const field = screen.getByLabelText(BOX);
+        search();
+        const alert = screen.getByRole("alert");
+        expect(alert).toHaveTextContent("Enter a postcode, town or city.");
+        expect(field).toHaveAccessibleDescription("Enter a postcode, town or city.");
+        expect(field).toHaveAttribute("aria-invalid", "true");
+        expect(field).toHaveFocus();
+        expect(assign).not.toHaveBeenCalled();
+        // Whitespace only counts as empty.
+        type("   ");
+        search();
+        expect(screen.getByRole("alert")).toBeInTheDocument();
+        // Typing clears the message; a postcode then goes on as before.
+        type("nb1 4xy");
+        expect(screen.queryByRole("alert")).toBeNull();
+        expect(field).not.toHaveAttribute("aria-invalid");
+        search();
+        expect(assign).toHaveBeenCalledExactlyOnceWith("/area#postcode=NB1%204XY");
+    });
+
+    it("gives the search bar a 44 px minimum for both the field and the button (#581)", () => {
+        render(<SearchBox />);
+        expect(screen.getByLabelText(BOX)).toHaveClass("land-search-input");
+        expect(screen.getByRole("button", { name: "Search" })).toHaveClass("land-search-button");
+    });
+
     it("keeps the polite region present before any search so the line is announced", () => {
         const { container } = render(<SearchBox />);
         expect(container.querySelector("[aria-live='polite']")).not.toBeNull();

@@ -29,7 +29,7 @@ describe("HowItWorks", () => {
         expect(steps).toHaveLength(3);
         for (const [index, step] of steps.entries()) {
             const n = (index + 1) as 1 | 2 | 3;
-            expect(within(step).getByRole("img")).toHaveAccessibleName(STEP_ART_LABELS[n]);
+            expect(within(step).getAllByRole("img")[0]).toHaveAccessibleName(STEP_ART_LABELS[n]);
             expect(within(step).getByText(String(n), { exact: true })).toBeInTheDocument();
         }
     });
@@ -38,8 +38,29 @@ describe("HowItWorks", () => {
         render(<HowItWorks />);
         const step = screen.getAllByRole("listitem")[2]!;
         expect(within(step).getByText("Print or save it")).toBeInTheDocument();
+        // Printing is not built yet, so the step says so (review P1; founder, W4-2).
+        expect(within(step).getByText("Coming next")).toBeInTheDocument();
         expect(
             within(step).getByText("A tidy summary with a map and every source."),
         ).toBeInTheDocument();
+    });
+
+    it("puts the park bench in two places by width and the terraced street below, all illustrative (#581)", () => {
+        const { container } = render(<HowItWorks />);
+        const photos = [...container.querySelectorAll("figure img")];
+        expect(photos.map((img) => img.getAttribute("src"))).toEqual([
+            "/images/08-park-bench-600.jpg",
+            "/images/08-park-bench-600.jpg",
+            "/images/01-terraced-street-800.jpg",
+        ]);
+        for (const img of photos) expect(img.getAttribute("alt")).toMatch(/^Illustrative photo: /);
+        expect(container.querySelector("figcaption")).toBeNull();
+        // The first copy sits inside step 2 and is for tablet and phone; the second is the desktop's, outside the list.
+        const steps = screen.getAllByRole("listitem");
+        expect(steps[1]!.contains(photos[0]!)).toBe(true);
+        expect(photos[0]!.closest("figure")!.className).toContain("xl:hidden");
+        expect(steps.some((step) => step.contains(photos[1]!))).toBe(false);
+        expect(photos[1]!.closest("figure")!.className).toContain("hidden");
+        expect(photos[1]!.closest("figure")!.className).toContain("xl:block");
     });
 });
