@@ -57,14 +57,14 @@ Feature: Check an area
     a search that crosses the border, places across it may be missing (B9) -> AREA-32, AREA-35
     a sparse area, the map opens on its places, the outer ring labelled with the search distance (FE-42) -> AREA-33, AREA-36
     the "Ask about this area" entry with its AI badge, opening the chat with no sign-in (0063): shown on a covered result, not on a not-covered or not-found one, still shown when the chat is paused -> AREA-51 to AREA-53 (the chat page: `pilot/chat.feature`, WCHAT-150, WCHAT-151)
-    the desktop result: place header with the map, At a glance as a row of facts, the counts line, the jump row, the right column, and an opened topic in place of the right column (FE-26, 16 Nov 2026) -> AREA-37 to AREA-43
+    the desktop result: place header with the map, At a glance as a row of facts, the counts line, the Chapters bar (the jump row until #585), the right column, and an opened topic in place of the right column (FE-26, 16 Nov 2026) -> AREA-37 to AREA-43
     the place header's "About <council>" link to City Explorer -> AREA-48; About the data and City Explorer's own sources -> AREA-49
     About the data's entry for the energy certificate register -> AREA-50
     About the data with the design pass's new sources, dates only -> AREA-44, AREA-45
     the sparse area's gaps and not-known rows for radon, broadband coverage and council rent -> AREA-46, AREA-47 (radon: TOPIC-29; questions: GLANCE-04)
     (each of these states gives its cause, a line of reassurance and one action, B22)
   Free and paid: the area check is free and needs no account. Saving a home needs an account that
-    doesn't exist yet, so it appears only as "Coming next · not available yet" (AREA-11; decision 0046).
+    doesn't exist yet, so it appears only as "Coming next — not available yet" (the v3 review, #585, drops the middot) (AREA-11; decision 0046).
     16 Nov 2026 (0058) made saving an area and "Ask about this area" lead signed-out visitors to sign-in; 21 Nov 2026
     (0063) supersedes that: the pilot has no sign-in or Save, and "Ask about this area" opens the chat directly
     (AREA-51 to AREA-53); saving a home still waits.
@@ -136,11 +136,13 @@ Feature: Check an area
     When the user checks a complete postcode
     Then the topic summary has no commute row
 
+  # Changed 13 Dec 2026 (#585): the panel's heading loses its middot, "Coming next — not available yet" (the approved v3 review,
+  # docs/reviews/2026-12-12-area-page-review.md, P2 "Middots and raw (synthetic) developer wording").
   @ui
   Scenario: AREA-11 saving a home is only described, never offered
     Given the user has checked a complete postcode
     When the results are shown
-    Then saving a home, and tracking questions and answers per home, appear only in a "Coming next · not available yet" panel, with no active button
+    Then saving a home, and tracking questions and answers per home, appear only in a "Coming next — not available yet" panel, with no active button
 
   @ui
   # Changed 14 Nov 2026 (FE-33): the closing page gives each source's date and no status word.
@@ -372,11 +374,15 @@ Feature: Check an area
     And the coverage line "<found> of <total> topics returned facts. Topics we don't cover yet are listed at the end, with official links." is quoted from `area-result.json`
     And "Things to check in person" shows no count (FE-41)
 
+  # Changed 13 Dec 2026 (#585): the approved v3 review (docs/reviews/2026-12-12-area-page-review.md, "4 Atlas Chapters") groups the
+  # topics into four chapters and replaces the per-topic "Jump to" row with a "Chapters" bar; "Questions to ask" and "Things to check
+  # in person" stay one press away in the At a glance counts line. The per-topic links stay as a short list under each chapter heading
+  # (founder rule while away: what the review does not remove stays); the founder is asked to confirm.
   @ui
-  Scenario: AREA-41 the jump row links to every topic and to Questions to ask and Check in person
+  Scenario: AREA-41 the Chapters bar links to the four chapters, Not yet covered and How we got this
     Given the user has checked a sample postcode on desktop
-    When the visitor looks at the "Jump to" row
-    Then it lists "Questions to ask" and "Check in person" first, then every topic shown on the result in registry order of `pilot-topics.json` (the counted topics and the Family view), then "Not yet covered here"
+    When the visitor looks at the "Chapters" bar
+    Then it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, which lists a link to each of its topics
     And choosing an item moves to that part of the page and moves focus to its heading
     And it can be reached and operated by keyboard
 

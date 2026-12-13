@@ -7,9 +7,10 @@ import { OutboundLink } from "./OutboundLink";
  */
 export function CheckThisRow({ item }: { item: CheckThisItem }) {
     return (
-        <div className="border-divider flex flex-col gap-1 rounded-(--border-radius-md) border border-dashed p-3">
+        // The slate "Check this" callout of the v3 review: the slate complement's tint and outline, never a status colour.
+        <div className="flex flex-col gap-1 rounded-(--border-radius-md) border border-dashed border-(--color-border-complement) bg-(--color-bg-tint-illustration) p-3">
             <p className="m-0 flex flex-wrap items-center gap-2 text-sm font-medium">
-                <span className="rounded-full border border-(--color-divider) px-2 py-0.5 text-xs">
+                <span className="rounded-full border border-(--color-border-complement) px-2 py-0.5 text-xs text-(--color-accent-complement)">
                     Check this
                 </span>
                 <span>{item.title}</span>

@@ -13,11 +13,32 @@ function foundAnswer(postcode: string): Found {
     if (answer?.state !== "found") throw new Error(`${postcode} is not found`);
     return answer;
 }
-// The topic rows only (each row also holds lists of its own, so a plain "listitem" query would count them too).
+// The topic rows only (each row also holds lists of its own, so a plain "listitem" query would count them too), across the four chapters.
 const topicRows = () =>
     Array.from(
-        screen.getByRole("region", { name: "Topics" }).querySelector("ul")?.children ?? [],
+        screen.getByRole("region", { name: "Topics" }).querySelectorAll("li[id^='topic-']"),
     ) as HTMLElement[];
+// The review's chapter order (docs/reviews/2026-12-12-area-page-review.md, "4 Atlas Chapters"; chapters.test.ts).
+const CHAPTER_ORDER = [
+    "getting-around",
+    "everyday-places",
+    "schools",
+    "family-view",
+    "places-of-worship",
+    "green-space",
+    "transport-connectivity",
+    "flood",
+    "crime",
+    "planning-nearby",
+    "air-quality",
+    "radon",
+    "sold-nearby",
+    "council-tax-by-band",
+    "housing-affordability",
+    "broadband",
+    "deprivation",
+];
+const nameOf = (key: string) => registry.topics.find((topic) => topic.key === key)?.name;
 
 function draw(answer: Found, options: { phone?: boolean; sample?: boolean } = {}) {
     // useIsPhone reads (min-width: 48rem): a stub that never matches is a phone, none at all is a desktop.
@@ -43,6 +64,31 @@ describe("AreaResult: At a glance", () => {
     afterEach(() => {
         // @ts-expect-error back to jsdom's default
         delete window.matchMedia;
+    });
+
+    it("keeps the name and stamp of a Not known slot whose record exists, and gives no reason (review P3-2)", () => {
+        const view = resultView(foundAnswer("NB1 4XY"), registry, {
+            sample: true,
+            placeName: "Northbridge (synthetic)",
+        });
+        const source = view.glance.figures.find((figure) => figure.stamp !== null)!;
+        const figure = {
+            ...source,
+            slot: "bus-stop" as const,
+            recordId: "record-1",
+            name: "Test Road stop",
+            display: null,
+            walking: null,
+        };
+        view.glance.figures = [figure];
+        // @ts-expect-error jsdom has no matchMedia: the desktop layout
+        delete window.matchMedia;
+        render(<AreaResult view={view} nation="england" />);
+        const card = document.querySelector("[data-glance-slot='bus-stop']") as HTMLElement;
+        expect(within(card).getByText("Not known")).toBeInTheDocument();
+        expect(within(card).getByText("Test Road stop")).toBeInTheDocument();
+        expect(card.textContent).toContain(source.stamp!.name);
+        expect(card.textContent).not.toContain("No record of one in this answer");
     });
 
     it("quotes NB7 1RR's counts and coverage line from the answer, on desktop (AREA-40)", () => {
@@ -88,12 +134,13 @@ describe("AreaResult: At a glance", () => {
         const glance = screen.getByRole("region", { name: "At a glance" });
         const items = within(glance).getAllByRole("listitem");
         expect(items).toHaveLength(4);
+        // The walking time is the engine's, quoted where the answer holds one (area-result.json: 2, 12, 9 and 7 minutes).
         expect(items[0]).toHaveTextContent(
-            "Nearest bus stop120 mMill Court bus stopFrom the postcode centreSynthetic sample, shaped like the NaPTAN stop data",
+            "Nearest bus stop120 m2 min walkMill Court bus stopFrom the postcode centreSynthetic sample, shaped like the NaPTAN stop data",
         );
-        expect(items[1]).toHaveTextContent("900 m");
-        expect(items[2]).toHaveTextContent("650 mMill Lane medical centre");
-        expect(items[3]).toHaveTextContent("450 mMillbrook Primary School");
+        expect(items[1]).toHaveTextContent("900 m12 min walk");
+        expect(items[2]).toHaveTextContent("650 m9 min walkMill Lane medical centre");
+        expect(items[3]).toHaveTextContent("450 m7 min walkMillbrook Primary School");
         // A source stamp is the sample's own label with its icon, and no link (FE-107).
         expect(within(items[0] as HTMLElement).queryByRole("link")).toBeNull();
     });
@@ -105,6 +152,10 @@ describe("AreaResult: At a glance", () => {
         );
         expect(items[1]).toHaveTextContent("Railway stationNot known");
         expect(items[1]?.textContent).not.toMatch(/\b0\b/);
+        // A dashed gap card with its reason, never a blank (v3 review, P2).
+        const gap = items[1]?.querySelector("[data-gap-slot]");
+        expect(gap?.className).toMatch(/atlas-gap/);
+        expect(gap).toHaveTextContent("Not the same as none nearby.");
     });
 });
 
@@ -138,74 +189,142 @@ describe("AreaResult: the lists a count opens", () => {
     });
 });
 
-describe("AreaResult: the jump row (AREA-41)", () => {
+describe("AreaResult: the Chapters bar (v3 review; replaces the Jump to row of AREA-41)", () => {
     afterEach(() => {
         // @ts-expect-error back to jsdom's default
         delete window.matchMedia;
     });
 
-    it("lists Questions to ask and Check in person first, every topic in registry order, then Not yet covered here", () => {
+    it("lists the four chapters, then Not yet covered and How we got this", () => {
         draw(foundAnswer("NB1 4XY"));
-        const nav = screen.getByRole("navigation", { name: "Jump to" });
+        const nav = screen.getByRole("navigation", { name: "Chapters" });
         const labels = within(nav)
             .getAllByRole("link")
             .map((link) => link.textContent);
-        const topicNames = registry.topics
-            .filter((topic) => topic.kind !== "route-only")
-            .map((topic) => topic.name);
         expect(labels).toEqual([
-            "Questions to ask",
-            "Check in person",
-            ...topicNames,
-            "Not yet covered here",
+            "Daily life & getting around",
+            "Safety, flood & environment",
+            "Homes, costs & broadband",
+            "Wider context",
+            "Not yet covered",
+            "How we got this",
         ]);
-        expect(topicNames).toContain("Family view");
     });
 
-    it("moves focus to the topic's heading when one is chosen", () => {
+    it("moves focus to the chapter's heading when one is chosen", () => {
         draw(foundAnswer("NB1 4XY"));
         Element.prototype.scrollIntoView = vi.fn();
         fireEvent.click(
-            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
-                name: "Schools",
-            }),
-        );
-        expect(document.activeElement?.textContent).toBe("Schools");
-        expect(document.activeElement?.closest("li")?.id).toBe("topic-schools");
-    });
-
-    it("moves focus to the Not yet covered here heading", () => {
-        draw(foundAnswer("NB1 4XY"));
-        Element.prototype.scrollIntoView = vi.fn();
-        fireEvent.click(
-            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
-                name: "Not yet covered here",
+            within(screen.getByRole("navigation", { name: "Chapters" })).getByRole("link", {
+                name: "Homes, costs & broadband",
             }),
         );
         expect(document.activeElement).toBe(
+            screen.getByRole("heading", { level: 2, name: "Homes, costs & broadband" }),
+        );
+        expect(document.activeElement).toHaveAttribute("tabindex", "-1");
+    });
+
+    it("moves focus to the Not yet covered here and How we got this headings", () => {
+        draw(foundAnswer("NB1 4XY"));
+        Element.prototype.scrollIntoView = vi.fn();
+        const nav = screen.getByRole("navigation", { name: "Chapters" });
+        fireEvent.click(within(nav).getByRole("link", { name: "Not yet covered" }));
+        expect(document.activeElement).toBe(
             screen.getByRole("heading", { name: "Not yet covered here" }),
+        );
+        fireEvent.click(within(nav).getByRole("link", { name: "How we got this" }));
+        expect(document.activeElement).toBe(
+            screen.getByRole("heading", { name: "How we got this" }),
         );
     });
 
     it("is not drawn on a phone", () => {
         draw(foundAnswer("NB1 4XY"), { phone: true });
-        expect(screen.queryByRole("navigation", { name: "Jump to" })).toBeNull();
+        expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
+    });
+
+    it("keeps a link to every shown topic, in a short list under its chapter heading (AREA-41's per-topic links, kept)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const shown = registry.topics.filter((topic) => topic.kind !== "route-only");
+        const lists = [...document.querySelectorAll<HTMLElement>("[data-topic-links]")];
+        expect(lists).toHaveLength(4);
+        const links = lists.flatMap((list) => within(list).getAllByRole("link"));
+        expect(links.map((link) => link.textContent)).toEqual(CHAPTER_ORDER.map(nameOf));
+        expect(links).toHaveLength(shown.length);
+        for (const link of links) expect(link.getAttribute("href")).toMatch(/^#topic-/);
+        // Each list sits straight under its chapter's heading and is named for it.
+        const homes = screen.getByRole("heading", { level: 2, name: "Homes, costs & broadband" });
+        expect(homes.nextElementSibling).toHaveAttribute("data-topic-links");
+        expect(homes.nextElementSibling).toHaveAccessibleName("Topics in Homes, costs & broadband");
+    });
+
+    it("draws the topic links where the Jump to row was drawn: not on a phone", () => {
+        draw(foundAnswer("NB1 4XY"), { phone: true });
+        expect(document.querySelectorAll("[data-topic-links]")).toHaveLength(0);
+    });
+
+    it("moves focus to the topic's heading when its link is chosen", () => {
+        draw(foundAnswer("NB1 4XY"));
+        Element.prototype.scrollIntoView = vi.fn();
+        const list = screen.getByRole("list", { name: "Topics in Daily life & getting around" });
+        fireEvent.click(within(list).getByRole("link", { name: "Schools" }));
+        expect(document.activeElement?.textContent).toBe("Schools");
+        expect(document.activeElement?.closest("li")?.id).toBe("topic-schools");
     });
 });
 
 describe("AreaResult: rows, stamps and links", () => {
-    it("draws every shown topic as a row in registry order, with no commute row", () => {
+    it("draws every shown topic as a row, once, in the review's chapter order, with no commute row", () => {
         draw(foundAnswer("NB1 4XY"));
         const rows = topicRows();
         const headings = rows.map(
             (row) => within(row).getByRole("heading", { level: 3 }).textContent,
         );
-        expect(headings).toEqual(
-            registry.topics
-                .filter((topic) => topic.kind !== "route-only")
-                .map((topic) => topic.name),
+        expect(headings).toEqual(CHAPTER_ORDER.map(nameOf));
+        expect(new Set(headings)).toEqual(
+            new Set(
+                registry.topics
+                    .filter((topic) => topic.kind !== "route-only")
+                    .map((topic) => topic.name),
+            ),
         );
         expect(screen.queryByText(/commute/i)).toBeNull();
+    });
+
+    it("heads each chapter with an h2 and shows a right-aligned headline only where the record holds one", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const topics = screen.getByRole("region", { name: "Topics" });
+        expect(
+            within(topics)
+                .getAllByRole("heading", { level: 2 })
+                .map((heading) => heading.textContent),
+        ).toEqual([
+            "Daily life & getting around",
+            "Safety, flood & environment",
+            "Homes, costs & broadband",
+            "Wider neighbourhood context",
+        ]);
+        const headline = (key: string) =>
+            document.querySelector(`#topic-${key} [data-headline]`) as HTMLElement | null;
+        expect(headline("sold-nearby")).toHaveTextContent("£184,000latest sale");
+        expect(headline("sold-nearby")).toHaveAttribute("aria-hidden", "true");
+        // A decile ruler only where the record holds a decile (deprivation 3): three of ten segments filled.
+        const ruler = headline("deprivation")?.querySelector("[data-decile-ruler]");
+        expect(ruler?.children).toHaveLength(10);
+        const filled = [...(ruler?.children ?? [])].filter((segment) =>
+            segment.className.includes("bg-(--color-accent-complement)"),
+        );
+        expect(filled).toHaveLength(3);
+        expect(headline("transport-connectivity")).toHaveTextContent("61.07");
+        expect(headline("transport-connectivity")?.querySelector("[data-decile-ruler]")).toBeNull();
+        // The broadband bar's width is the record's own percentage.
+        const bar = headline("broadband")?.querySelector(
+            "[data-coverage-line] span",
+        ) as HTMLElement;
+        expect(bar.style.width).toBe("86%");
+        expect(headline("flood")).toBeNull();
+        expect(headline("green-space")).toBeNull();
     });
 
     it("shows every stamp as the sample's own label with an icon: no link, no arrow, no real dataset name alone (FE-107)", () => {
@@ -420,7 +539,7 @@ describe("AreaResult: How we got this, Coming next and the right column", () => 
 
     it("describes saving a home only in Coming next, with no button, link or field (AREA-11)", () => {
         draw(foundAnswer("NB1 4XY"));
-        const panel = screen.getByRole("region", { name: "Coming next · not available yet" });
+        const panel = screen.getByRole("region", { name: "Coming next — not available yet" });
         expect(within(panel).queryAllByRole("button")).toHaveLength(0);
         expect(within(panel).queryAllByRole("link")).toHaveLength(0);
         expect(within(panel).queryAllByRole("textbox")).toHaveLength(0);
@@ -429,23 +548,26 @@ describe("AreaResult: How we got this, Coming next and the right column", () => 
 
     it("lists places nearest first with distances from the engine and a walking time only where held", () => {
         draw(foundAnswer("NB1 4XY"));
-        const column = screen.getByRole("complementary", { name: "Places near this postcode" });
+        const column = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
         const items = within(column).getAllByRole("listitem");
-        expect(items[0]).toHaveTextContent("Mill Court bus stopBus stop · 120 m · 2 min walk");
+        // The kind and walking time on the left, no middots; the engine's distance on the right.
+        expect(items[0]).toHaveTextContent("Mill Court bus stopBus stop — 2 min walk");
+        expect(items[0]).toHaveTextContent(/120 m$/);
         expect(within(column).getByText("Northbridge Gurdwara").closest("li")).toHaveTextContent(
-            "1,300 m · Walking time not recorded",
+            "Place of worship — Walking time not recorded",
         );
+        expect(column.textContent).not.toContain("·");
     });
 
     it("lists places in rising distance, whatever order the records come in", () => {
         const answer = structuredClone(foundAnswer("NB1 4XY"));
         answer.records.reverse();
         draw(answer);
-        const column = screen.getByRole("complementary", { name: "Places near this postcode" });
+        const column = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
         const metres = within(column)
             .getAllByRole("listitem")
             .map((item) =>
-                Number((/· ([\d,]+) m ·/.exec(item.textContent ?? "") ?? [])[1]?.replace(",", "")),
+                Number((/([\d,]+) m$/.exec(item.textContent ?? "") ?? [])[1]?.replace(",", "")),
             );
         expect(metres.length).toBeGreaterThan(8);
         expect(metres.every((value) => Number.isFinite(value))).toBe(true);
@@ -509,10 +631,15 @@ describe("AreaResult: wording and layout details", () => {
         );
     });
 
-    it("keeps the places list in the wide layout's right column only (the phone board draws none)", () => {
+    it("draws the Places ledger once, under How we got this when the window has no room for the right column (v3 mobile)", () => {
+        // jsdom's window is 1024 px, narrower than the 74 rem the right column needs (usePanelLayout).
         draw(foundAnswer("NB1 4XY"));
-        const column = screen.getByRole("complementary", { name: "Places near this postcode" });
-        expect(column.parentElement?.className).toMatch(/hidden/);
+        const places = screen.getAllByRole("complementary", { name: "Places near NB1 4XY" });
+        expect(places).toHaveLength(1);
+        const how = screen.getByRole("region", { name: "How we got this" });
+        expect(
+            how.compareDocumentPosition(places[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
     });
 
     it("says the Noise row has no map layer and makes no claim about rail noise (rule 1)", () => {
@@ -546,8 +673,8 @@ describe("AreaResult: wording and layout details", () => {
             removeEventListener: () => {},
         })) as unknown as typeof window.matchMedia;
         fireEvent.click(
-            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
-                name: "Schools",
+            within(screen.getByRole("navigation", { name: "Chapters" })).getByRole("link", {
+                name: "Homes, costs & broadband",
             }),
         );
         expect(scroll).toHaveBeenCalledWith({ block: "start", behavior: "auto" });
@@ -559,8 +686,8 @@ describe("AreaResult: wording and layout details", () => {
             removeEventListener: () => {},
         })) as unknown as typeof window.matchMedia;
         fireEvent.click(
-            within(screen.getByRole("navigation", { name: "Jump to" })).getByRole("link", {
-                name: "Schools",
+            within(screen.getByRole("navigation", { name: "Chapters" })).getByRole("link", {
+                name: "Homes, costs & broadband",
             }),
         );
         expect(scroll).toHaveBeenCalledWith({ block: "start", behavior: "smooth" });
@@ -568,14 +695,18 @@ describe("AreaResult: wording and layout details", () => {
 
     it("draws an icon tile for each topic row and for each place, and the gap as a pill", () => {
         draw(foundAnswer("NB1 4XY"));
-        expect(document.querySelectorAll("#topics > ul > li > [data-tile] svg").length).toBe(17);
-        const places = screen.getByRole("complementary", { name: "Places near this postcode" });
-        expect(places.querySelectorAll("li [data-tile] svg").length).toBeGreaterThan(8);
+        expect(document.querySelectorAll("#topics li[id^='topic-'] > [data-tile] svg").length).toBe(
+            17,
+        );
+        const places = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
+        // Each place carries its category pin (v3 review, "Category-pinned").
+        expect(places.querySelectorAll("li [data-pin] svg").length).toBeGreaterThan(8);
         const gaps = screen.getAllByText("Childcare: no record in this source", {
             selector: "[data-gap-pill]",
         });
         expect(gaps.length).toBe(2);
-        for (const gap of gaps) expect(gap.className).toMatch(/rounded-full/);
+        // The amber gap cue of the v3 review (the warning colour, always with its words).
+        for (const gap of gaps) expect(gap.className).toMatch(/status-warning/);
     });
 
     it("follows a topic link in a count's list without changing the address, and focuses the topic heading", () => {

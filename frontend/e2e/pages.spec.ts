@@ -132,18 +132,32 @@ const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
     // The Privacy notice too since the Layered Privacy Notice design (#605); parity/privacy.spec.ts checks its rail and bands.
     "/privacy": { phone: 20, desktop: 160 },
 };
+// A found area result (#585) draws its postcode h1 on the full-width Forest Atlas header, on the shared 1200 px rail (20 px on a phone,
+// 160 px at 1440), not in the 720 px column; the form and the state cards of /area keep the column. The page first draws the form's
+// "Check an area" h1 for a moment and swaps it for the postcode h1 when the answer is in, so a measurement waits for the postcode heading.
+const isResultPath = (path: string) => path.startsWith("/area#");
+const ownRail = (path: string) =>
+    isResultPath(path) ? { phone: 20, desktop: 160 } : OWN_RAIL[path];
+const pageHeading = async (page: Page, path: string) => {
+    const heading = page.getByRole("heading", {
+        level: 1,
+        ...(isResultPath(path) ? { name: /^NB\d \d[A-Z]{2}$/ } : {}),
+    });
+    await expect(heading).toBeVisible();
+    return heading.boundingBox();
+};
 
 // How it works has the shared 1200 px rail (20 px gutter on a phone, 160 px at 1440), checked in parity/how-it-works.spec.ts (#593).
 // The chat is a full-width workspace with a visually hidden h1, checked in parity/chat.spec.ts (#600).
 const COLUMN_PAGES = PAGES.filter((p) => p.path !== "/how-it-works" && p.path !== "/chat");
 for (const { path } of COLUMN_PAGES.filter((p) => p.path !== "/")) {
-    test(`${path} sits in the centred ${OWN_RAIL[path] ? "1200" : "720"} px column`, async ({
+    test(`${path} sits in the centred ${ownRail(path) ? "1200" : "720"} px column`, async ({
         page,
         width,
     }) => {
         await page.goto(path);
-        const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
-        const own = OWN_RAIL[path];
+        const heading = await pageHeading(page, path);
+        const own = ownRail(path);
         expect(heading?.x).toBe(width === 1440 ? (own?.desktop ?? 408) : (own?.phone ?? 16));
     });
 }
@@ -155,12 +169,12 @@ test.describe("at 390 px", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
     for (const { path } of COLUMN_PAGES) {
-        test(`${path} keeps the ${OWN_RAIL[path]?.phone ?? 16} px phone gutter`, async ({
+        test(`${path} keeps the ${ownRail(path)?.phone ?? 16} px phone gutter`, async ({
             page,
         }) => {
             await page.goto(path);
-            const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
-            expect(heading?.x).toBe(OWN_RAIL[path]?.phone ?? 16);
+            const heading = await pageHeading(page, path);
+            expect(heading?.x).toBe(ownRail(path)?.phone ?? 16);
         });
     }
 

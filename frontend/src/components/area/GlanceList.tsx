@@ -36,7 +36,7 @@ export const GlanceList = forwardRef<
         <section
             id="glance-list"
             aria-labelledby="glance-list-heading"
-            className="surface-card flex flex-col gap-2 p-4"
+            className="surface-card atlas-enter-fast flex flex-col gap-2 p-4"
         >
             <h3
                 id="glance-list-heading"

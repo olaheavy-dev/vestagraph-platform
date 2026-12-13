@@ -7,6 +7,7 @@ import type { NotCovered, SampleSet, TopicRegistry } from "@/lib/area/types";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { monthYear } from "@/lib/area/format";
 import { resultView } from "@/lib/area/view";
+import { InnerPage } from "@/components/layout/InnerPage";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
 import { StateNotice } from "./StateNotice";
@@ -205,27 +206,38 @@ export function AreaCheck({
         </>
     );
 
+    const content = ready
+        ? renderState(state, {
+              registry,
+              online,
+              retry,
+              form: formWithPanel,
+              formOnly: form,
+              panel,
+              fragment,
+              renderFactAction: factAction,
+          })
+        : null;
+    // The one live region stays in the same place whatever is drawn, so each state's line is announced. A found result is the full-width
+    // Forest Atlas layout with its own h1 (the postcode) and navigation row; everything else sits in the inner page with its title (#585).
     return (
         <ReportedFactsProvider>
-            <div className="flex flex-col gap-5">
-                <p role="status" className="sr-only">
-                    {ready ? statusLine(state, online) : ""}
-                </p>
-                {ready ? (
-                    <div ref={body} className="flex flex-col gap-5">
-                        {renderState(state, {
-                            registry,
-                            online,
-                            retry,
-                            form: formWithPanel,
-                            formOnly: form,
-                            panel,
-                            fragment,
-                            renderFactAction: factAction,
-                        })}
+            <p role="status" className="sr-only">
+                {ready ? statusLine(state, online) : ""}
+            </p>
+            {ready && state.kind === "found" ? (
+                <div ref={body}>{content}</div>
+            ) : (
+                <InnerPage title="Check an area">
+                    <div className="flex flex-col gap-5">
+                        {ready ? (
+                            <div ref={body} className="flex flex-col gap-5">
+                                {content}
+                            </div>
+                        ) : null}
                     </div>
-                ) : null}
-            </div>
+                </InnerPage>
+            )}
         </ReportedFactsProvider>
     );
 }
@@ -276,6 +288,7 @@ function renderState(
                 <>
                     <StateNotice
                         title="We don't know this postcode yet"
+                        tone="gap"
                         cause="New postcodes can take a few months to reach the list we use."
                         reassurance={
                             <>
@@ -295,6 +308,7 @@ function renderState(
                 <>
                     <StateNotice
                         title="This postcode is no longer in use"
+                        tone="gap"
                         cause={
                             <>
                                 <Postcode>{state.postcode}</Postcode> was retired in{" "}
@@ -313,6 +327,7 @@ function renderState(
                 <>
                     <StateNotice
                         title="We can't place this postcode on a map"
+                        tone="gap"
                         cause={
                             <>
                                 <Postcode>{state.postcode}</Postcode> is in the postcode list we
@@ -333,6 +348,7 @@ function renderState(
                     {form}
                     <StateNotice
                         title="We can't look up postcodes right now"
+                        tone="failed"
                         cause="The postcode lookup we use isn't answering."
                         reassurance="Your postcode isn't wrong; this is on our side."
                         action={<TryAgain onClick={retry} />}
@@ -345,6 +361,7 @@ function renderState(
                     {formOnly}
                     <StateNotice
                         title="Not yet covered"
+                        tone="unsupported"
                         cause={
                             <>
                                 <Postcode>{state.postcode}</Postcode> is in {placeName(state)}.
@@ -383,6 +400,7 @@ function renderState(
                     {online ? (
                         <StateNotice
                             title="Couldn't load this"
+                            tone="failed"
                             cause="The request to our service failed, so we can't say anything about this postcode yet."
                             reassurance="Nothing here is a result, and nothing was saved."
                             action={<TryAgain onClick={retry} />}
@@ -394,16 +412,14 @@ function renderState(
             );
         case "found":
             return (
-                <>
-                    {online ? null : <OfflineNotice retry={retry} focusTarget={false} />}
-                    <FoundResult
-                        state={state}
-                        registry={registry}
-                        panel={panel}
-                        fragment={fragment}
-                        {...(renderFactAction ? { renderFactAction } : {})}
-                    />
-                </>
+                <FoundResult
+                    state={state}
+                    registry={registry}
+                    panel={panel}
+                    fragment={fragment}
+                    notice={online ? null : <OfflineNotice retry={retry} focusTarget={false} />}
+                    {...(renderFactAction ? { renderFactAction } : {})}
+                />
             );
     }
 }
@@ -413,12 +429,14 @@ function FoundResult({
     registry,
     panel,
     fragment,
+    notice,
     renderFactAction,
 }: {
     state: Extract<CheckState, { kind: "found" }>;
     registry: TopicRegistry;
     panel: React.ReactNode;
     fragment: Fragment;
+    notice: React.ReactNode;
     renderFactAction?: FactActionRenderer;
 }) {
     // The view is built once per answer: drawing again (offline, a hash change for a topic) does not rebuild it.
@@ -444,12 +462,14 @@ function FoundResult({
     const parts = detail
         ? { detail, onClose: close, ...(renderFactAction ? { renderFactAction } : {}) }
         : null;
-    // Recent postcodes sits right under the header and its "Check another postcode" link (agent's call, C1).
+    // Recent postcodes sits straight under the Places ledger, so At a glance starts right under the header (v3 review, P1: "Move the
+    // opt-in device-history control into a compact, honest utility card below the right-hand Places ledger").
     return (
         <AreaResult
             view={view}
             nation={state.answer.nation}
-            afterHeader={panel}
+            afterPlaces={panel}
+            notice={notice}
             onOpenTopic={open}
             {...(parts && panelLayout ? { detail: <TopicPanel {...parts} /> } : {})}
             {...(parts && !panelLayout ? { sheet: <TopicSheet {...parts} /> } : {})}
@@ -461,6 +481,7 @@ function OfflineNotice({ retry, focusTarget }: { retry: () => void; focusTarget:
     return (
         <StateNotice
             title="You're offline"
+            tone="failed"
             cause="This device has no internet connection."
             reassurance="Results already on screen stay; new checks wait until you're back online."
             action={<TryAgain onClick={retry} />}

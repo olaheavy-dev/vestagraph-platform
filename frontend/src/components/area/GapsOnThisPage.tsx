@@ -10,11 +10,12 @@ export function GapsOnThisPage({ gaps }: { gaps: GapLine[] }) {
             <h2 id="gaps-heading" tabIndex={-1} className="type-section outline-none">
                 Gaps on this page
             </h2>
-            <ul role="list" className="surface-card m-0 list-none overflow-hidden p-0">
+            <ul role="list" className="m-0 flex list-none flex-col gap-2 p-0">
                 {gaps.map((gap) => (
                     <li
                         key={gap.recordId}
-                        className="flex flex-col gap-0.5 px-4 py-3 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
+                        data-gap-card=""
+                        className="atlas-gap flex flex-col gap-0.5 px-4 py-3"
                     >
                         <span className="text-base font-medium">{gap.heading}</span>
                         <span className="text-sm font-medium">{gap.label}</span>

@@ -1,11 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Board parity for the area result (B2, #153): computed values measured in the browser against the boards' AreaResult (390 px) and
-// AreaResultDesktop (1440 px) (docs/superpowers/specs/2026-12-01-board-parity-design.md). Run once per project: light and dark at 390 and
-// 1440 px. The geometry and type are the same in both themes; colours come from the tokens and are checked by the page checks. The
-// boards are not read here: their values are written in the comments.
+// Parity for the area result in its approved v3 design (#585). FE-111: the approved review (docs/reviews/2026-12-12-area-page-review.md),
+// the pilot design direction's locked decisions and the renders in docs/assets/reviews/2026-12-12-area/ replace the canvas boards for this
+// page, so the values below are the review's: the three surfaces (forest #103229 / #0C211C, paper #FAF8F2 / #0D1117, linen #F1EDE3 /
+// #121922), the clay-hearth underline (#E49A74 / #E8A07A), the mint Share, the 20 / 32 / 40 px rail, the 4-column ledger and the 1.5 px
+// dashed gap cards. Run once per project: light and dark at 390 and 1440 px, with reduced motion.
 
 const width = (page: Page) => page.viewportSize()!.width;
+const dark = (page: Page) =>
+    page.evaluate(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
 const style = (page: Page, selector: string, property: string) =>
     page
         .locator(selector)
@@ -14,22 +17,150 @@ const style = (page: Page, selector: string, property: string) =>
 const px = async (page: Page, selector: string, property: string) =>
     parseFloat(await style(page, selector, property));
 
-test.describe("the area result", () => {
+test.describe("the area result (v3)", () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("/area#sample");
         await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
     });
 
-    test("a topic row: 12 px by 16 px padding, a 16 px name at 500, 14 px summary, 12 px level", async ({
+    test("one h1, the postcode, with the clay-hearth underline, on the Forest Atlas header", async ({
         page,
     }) => {
-        const row = "#topic-getting-around";
-        expect(await px(page, row, "padding-top")).toBe(12);
-        expect(await px(page, row, "padding-left")).toBe(16);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+        await expect(page.getByRole("heading", { name: "Check an area" })).toHaveCount(0);
+        const isDark = await dark(page);
+        expect(await style(page, "[data-hearth]", "box-shadow")).toContain(
+            isDark ? "rgb(232, 160, 122)" : "rgb(228, 154, 116)",
+        );
+        expect(await style(page, "[data-area-found] .atlas-forest", "background-color")).toBe(
+            isDark ? "rgb(12, 33, 28)" : "rgb(16, 50, 41)",
+        );
+        expect(await style(page, "[data-area-found]", "background-color")).toBe(
+            isDark ? "rgb(13, 17, 23)" : "rgb(250, 248, 242)",
+        );
+        // One navigation row: "← Check another postcode" and "Back to Vestagraph", side by side.
+        const back = (await page.getByRole("link", { name: "Back to Vestagraph" }).boundingBox())!;
+        const another = (await page
+            .getByRole("link", { name: "← Check another postcode" })
+            .boundingBox())!;
+        expect(Math.abs(back.y - another.y)).toBeLessThan(4);
+        await expect(page.getByRole("link", { name: "← Back to Vestagraph" })).toHaveCount(0);
+    });
+
+    test("the header keeps the page rail: 20 px at 390 and 40 px at 1440", async ({ page }) => {
+        expect(await px(page, "[data-area-found] header", "padding-left")).toBe(
+            width(page) >= 1024 ? 40 : 20,
+        );
+    });
+
+    test("Share: 44 px tall, 16 px at 600, the mint action inside the coverage plaque", async ({
+        page,
+    }) => {
+        const share = page.getByRole("button", { name: "Share", exact: true });
+        expect((await share.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        const css = await share.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return { size: s.fontSize, weight: s.fontWeight, bg: s.backgroundColor };
+        });
+        // The landing's own mint (`--color-land-mint`: #A6E3C7 light, #9FD3BA dark), so Share and the landing's button match.
+        const isDark = await dark(page);
+        expect(css).toEqual({
+            size: "16px",
+            weight: "600",
+            bg: isDark ? "rgb(159, 211, 186)" : "rgb(166, 227, 199)",
+        });
+        await expect(
+            page.locator("[data-coverage-plaque]").getByRole("button", { name: "Share" }),
+        ).toHaveCount(1);
+        // The bar has one segment per counted topic the answer reports (16 found for NB1 4XY), and it is a picture only.
+        await expect(page.locator('[data-coverage-bar] [data-segment="found"]')).toHaveCount(16);
+        await expect(page.locator("[data-coverage-bar]")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    test("At a glance starts straight under the header: the strip, then the ledger, with Remember postcodes far below", async ({
+        page,
+    }) => {
+        const header = (await page.locator("[data-area-found] header").boundingBox())!;
+        const glance = (await page.locator("#at-a-glance").boundingBox())!;
+        expect(glance.y - (header.y + header.height)).toBeLessThan(2);
+        const remember = (await page
+            .getByRole("region", { name: "Remember postcodes on this device" })
+            .boundingBox())!;
+        expect(remember.y).toBeGreaterThan(glance.y + glance.height);
+    });
+
+    test("At a glance on a phone: four tiles with 28 px counts at 600, and the ledger below", async ({
+        page,
+    }) => {
+        test.skip(width(page) >= 768, "phone layout");
+        expect(await px(page, "#at-a-glance .grid .font-display", "font-size")).toBe(28);
+        expect(await style(page, "#at-a-glance .grid .font-display", "font-weight")).toBe("600");
+        await expect(page.locator("#at-a-glance li")).toHaveCount(4);
+    });
+
+    test("At a glance on desktop: a 4-column hairline ledger of 40 px figures at 600, each with its pin and walking time", async ({
+        page,
+    }) => {
+        test.skip(width(page) < 1024, "desktop layout");
+        const columns = await style(page, "#at-a-glance ul", "grid-template-columns");
+        expect(columns.split(" ")).toHaveLength(4);
+        expect(await px(page, "#at-a-glance li .font-display", "font-size")).toBe(40);
+        expect(await style(page, "#at-a-glance li .font-display", "font-weight")).toBe("600");
+        await expect(page.locator("#at-a-glance li [data-pin]")).toHaveCount(4);
+        await expect(page.locator("#at-a-glance li").first()).toContainText("2 min walk");
+        // No nested cards: the ledger's items carry no card shadow.
+        expect(await style(page, "#at-a-glance li", "box-shadow")).toBe("none");
+    });
+
+    test("a topic row: 16 px top padding, a 16 px name at 500, 14 px summary, 12 px level, and the headline right-aligned", async ({
+        page,
+    }) => {
+        const row = "#topic-sold-nearby";
+        expect(await px(page, row, "padding-top")).toBe(16);
         expect(await px(page, `${row} h3`, "font-size")).toBe(16);
         expect(await style(page, `${row} h3`, "font-weight")).toBe("500");
         expect(await px(page, `${row} p`, "font-size")).toBe(14);
         expect(await px(page, `${row} p.text-xs`, "font-size")).toBe(12);
+        const headline = (await page.locator(`${row} [data-headline]`).boundingBox())!;
+        const name = (await page.locator(`${row} h3`).boundingBox())!;
+        expect(headline.x).toBeGreaterThan(name.x + name.width / 2);
+        await expect(page.locator(`${row} [data-headline]`)).toContainText("£184,000");
+    });
+
+    test("Larger text at 320 and 390 px: a topic row's summary and headline never overlap and nothing scrolls sideways", async ({
+        page,
+    }) => {
+        await page.evaluate(() =>
+            document.documentElement.setAttribute("data-text-size", "larger"),
+        );
+        expect(await px(page, "html", "font-size")).toBe(22);
+        for (const size of [320, 390]) {
+            await page.setViewportSize({ width: size, height: 900 });
+            await page.waitForTimeout(150);
+            const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            expect(overflow, `${size} px sideways scroll`).toBeLessThanOrEqual(0);
+            for (const key of ["sold-nearby", "deprivation", "broadband"]) {
+                const row = `#topic-${key}`;
+                const body = (await page.locator(`${row} h3`).boundingBox())!;
+                const summary = (await page.locator(`${row} p`).first().boundingBox())!;
+                const metric = (await page.locator(`${row} [data-headline]`).boundingBox())!;
+                const li = (await page.locator(row).boundingBox())!;
+                // The summary keeps a readable width, and the metric either sits clear of it or below it.
+                expect(summary.width, `${size} px ${key} summary width`).toBeGreaterThanOrEqual(
+                    120,
+                );
+                const clearBeside = metric.x >= summary.x + summary.width - 1;
+                const below = metric.y >= summary.y + summary.height - 1;
+                expect(clearBeside || below, `${size} px ${key} overlap`).toBe(true);
+                expect(
+                    metric.x + metric.width,
+                    `${size} px ${key} metric inside row`,
+                ).toBeLessThanOrEqual(li.x + li.width + 1);
+                expect(body.x).toBeGreaterThanOrEqual(li.x);
+            }
+        }
     });
 
     test("a source stamp: 12 px at 500, a target at least 44 px tall", async ({ page }) => {
@@ -41,48 +172,77 @@ test.describe("the area result", () => {
         );
     });
 
-    test("Share: 44 px tall, 16 px padding, a 1.5 px border (1 px computed: Chromium rounds a border down to a whole device pixel), 16 px at 600, beside the postcode", async ({
+    test("Coming next is a full-width linen band with the illustration on it and no middot", async ({
         page,
     }) => {
-        const share = page.getByRole("button", { name: "Share", exact: true });
-        const box = (await share.boundingBox())!;
-        expect(box.height).toBeGreaterThanOrEqual(44);
-        const css = await share.evaluate((el) => {
-            const s = getComputedStyle(el);
-            return {
-                pad: s.paddingLeft,
-                border: s.borderTopWidth,
-                size: s.fontSize,
-                weight: s.fontWeight,
-            };
-        });
-        expect(css).toEqual({ pad: "16px", border: "1px", size: "16px", weight: "600" });
-        const heading = (await page
-            .getByRole("heading", { level: 1, name: "NB1 4XY" })
+        const band = page.getByRole("region", { name: "Coming next — not available yet" });
+        const isDark = await dark(page);
+        expect(await band.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+            isDark ? "rgb(18, 25, 34)" : "rgb(241, 237, 227)",
+        );
+        const box = (await band.boundingBox())!;
+        expect(Math.round(box.width)).toBe(
+            await page.evaluate(() => document.documentElement.clientWidth),
+        );
+        const art = band.locator("img");
+        await expect(art).toHaveAttribute("src", "/images/viewing-notebook.webp");
+        await art.scrollIntoViewIfNeeded();
+        // It loads lazily, so wait for it rather than read it once.
+        await expect
+            .poll(() => art.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+            .toBeGreaterThan(0);
+    });
+
+    test("the Places ledger is on linen with right-aligned tabular distances, and Remember postcodes is straight under it", async ({
+        page,
+    }) => {
+        const places = page.getByRole("complementary", { name: "Places near NB1 4XY" });
+        const isDark = await dark(page);
+        expect(await places.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+            isDark ? "rgb(18, 25, 34)" : "rgb(241, 237, 227)",
+        );
+        const first = places.getByRole("listitem").first();
+        await expect(first).toContainText("Bus stop — 2 min walk");
+        expect(
+            await first
+                .locator(".tabular-nums")
+                .evaluate((el) => getComputedStyle(el).fontVariantNumeric),
+        ).toContain("tabular-nums");
+        const placesBox = (await places.boundingBox())!;
+        const remember = (await page
+            .getByRole("region", { name: "Remember postcodes on this device" })
             .boundingBox())!;
-        expect(box.x).toBeGreaterThan(heading.x + heading.width);
-        // The same row: their tops are close.
-        expect(Math.abs(box.y - heading.y)).toBeLessThan(40);
+        expect(remember.y).toBeGreaterThan(placesBox.y + placesBox.height - 1);
     });
 
-    test("At a glance on a phone: 16 px padding and 28 px counts at 600", async ({ page }) => {
-        test.skip(width(page) >= 768, "phone layout");
-        expect(await px(page, "#at-a-glance", "padding-left")).toBe(16);
-        expect(await px(page, "#at-a-glance .font-display", "font-size")).toBe(28);
-        expect(await style(page, "#at-a-glance .font-display", "font-weight")).toBe("600");
+    test("no sideways scroll at 320, 390, 768, 1024 and 1440 px", async ({ page }) => {
+        for (const size of [320, 390, 768, 1024, 1440]) {
+            await page.setViewportSize({ width: size, height: 900 });
+            await page.waitForTimeout(150);
+            const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            expect(overflow, `${size} px`).toBeLessThanOrEqual(0);
+        }
     });
+});
 
-    test("At a glance on desktop: 24 px by 20 px padding, a 14 px counts line, four 40 px figures at 600 with 12 px gaps", async ({
+test.describe("the sparse result (NB7 1RR, v3)", () => {
+    test("a slot with no record is a 1.5 px dashed linen gap card that says Not known and why", async ({
         page,
     }) => {
-        test.skip(width(page) < 768, "desktop layout");
-        expect(await px(page, "#at-a-glance", "padding-left")).toBe(24);
-        expect(await px(page, "#at-a-glance", "padding-top")).toBe(20);
-        expect(await px(page, "#at-a-glance > p", "font-size")).toBe(14);
-        expect(await px(page, "#at-a-glance li .font-display", "font-size")).toBe(40);
-        expect(await style(page, "#at-a-glance li .font-display", "font-weight")).toBe("600");
-        const columns = await style(page, "#at-a-glance ul", "grid-template-columns");
-        expect(columns.split(" ")).toHaveLength(4);
-        expect(await px(page, "#at-a-glance ul", "column-gap")).toBe(12);
+        await page.goto(`/area#postcode=${encodeURIComponent("NB7 1RR")}`);
+        await expect(page.getByRole("heading", { level: 1, name: "NB7 1RR" })).toBeVisible();
+        const gap = page.locator('[data-glance-slot="rail-station"] [data-gap-slot]');
+        await expect(gap).toContainText("Not known");
+        await expect(gap).toContainText("Not the same as none nearby.");
+        expect(await gap.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
+        // 1.5 px in the CSS; Chromium draws a border in whole device pixels, so 1 px is computed at a device pixel ratio of 1.
+        expect(
+            parseFloat(await gap.evaluate((el) => getComputedStyle(el).borderTopWidth)),
+        ).toBeGreaterThanOrEqual(1);
+        // The plaque: 12 of 15, with three amber segments for the three not known.
+        await expect(page.locator("[data-coverage-plaque]")).toContainText("12 of 15 topics");
+        await expect(page.locator('[data-coverage-bar] [data-segment="not-known"]')).toHaveCount(3);
     });
 });
