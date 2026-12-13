@@ -149,7 +149,7 @@ const pageHeading = async (page: Page, path: string) => {
 // The chat is a full-width workspace with a visually hidden h1, checked in parity/chat.spec.ts (#600).
 const COLUMN_PAGES = PAGES.filter((p) => p.path !== "/how-it-works" && p.path !== "/chat");
 for (const { path } of COLUMN_PAGES.filter((p) => p.path !== "/")) {
-    test(`${path} sits in the centred ${OWN_RAIL[path] ? "1200" : "720"} px column`, async ({
+    test(`${path} sits in the centred ${ownRail(path) ? "1200" : "720"} px column`, async ({
         page,
         width,
     }) => {
