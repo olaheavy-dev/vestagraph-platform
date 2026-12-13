@@ -286,8 +286,10 @@
         background-color: var(--color-bg-secondary);
     }
 
+    /* Pinned to the bottom once the chat is open, and always from 1024 px. Below 1024 px the consent card is long, so the disabled
+       dock stays in the flow under it rather than covering its words. */
     .chat-dock {
-        position: sticky;
+        position: static;
         bottom: 0;
         display: flex;
         flex-direction: column;
@@ -298,6 +300,16 @@
         border-top: 1px solid var(--color-land-sheet-divider);
         padding-block: 0.875rem 1rem;
         background-color: var(--color-land-paper);
+    }
+
+    .chat-dock[data-pinned] {
+        position: sticky;
+    }
+
+    @media (min-width: 1024px) {
+        .chat-dock {
+            position: sticky;
+        }
     }
 
     .chat-starts {
@@ -345,8 +357,11 @@
     }
 
     .chat-composer textarea::placeholder {
+        overflow: hidden;
         color: var(--color-text-tertiary);
         opacity: 1;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .chat-composer textarea:disabled {

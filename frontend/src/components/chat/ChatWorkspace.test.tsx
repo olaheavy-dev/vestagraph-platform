@@ -168,6 +168,16 @@ describe("ChatWorkspace: the consent card (WCHAT-06, WCHAT-112, WCHAT-162)", () 
         expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
     });
 
+    it("test_skipLink_isThePagesFirstLink_andPointsAtMain", () => {
+        const { container } = render(
+            <ChatWorkspace service={fakeService({})} initialHandover={null} />,
+        );
+        const first = container.querySelector("a");
+        expect(first).toHaveTextContent("Skip to main content");
+        expect(first).toHaveAttribute("href", "#main");
+        expect(container.querySelector("main#main")).not.toBeNull();
+    });
+
     it("test_backToTheAreaResult_showsOnlyWithAHandover (WCHAT-161)", () => {
         const { unmount } = render(
             <ChatWorkspace service={fakeService({})} initialHandover={nb1()} />,
@@ -209,6 +219,15 @@ describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-16
         expect(screen.getByRole("textbox", { name: COPY.message })).toHaveFocus();
         for (const start of COPY.starts)
             expect(screen.getByRole("button", { name: start })).toBeEnabled();
+    });
+
+    it("test_dock_isPinnedOnlyOnceTheChatIsOpen", async () => {
+        const user = userEvent.setup();
+        render(<ChatWorkspace service={fakeService({})} initialHandover={null} />);
+        const dock = document.querySelector(".chat-dock");
+        expect(dock).not.toHaveAttribute("data-pinned");
+        await agree(user);
+        expect(dock).toHaveAttribute("data-pinned");
     });
 
     it("test_doubleTap_whileChecking_makesOneCheck", async () => {

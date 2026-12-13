@@ -480,7 +480,11 @@ export function ChatWorkspace({
                             {checkStatus}
                         </span>
                     </div>
-                    <div className="chat-dock" data-print-hide>
+                    <div
+                        className="chat-dock"
+                        data-print-hide
+                        data-pinned={phase.name === "open" ? "" : undefined}
+                    >
                         {notice !== null && phase.name === "open" ? (
                             <Notice kind={notice} onNewChat={startNewChat} />
                         ) : null}
