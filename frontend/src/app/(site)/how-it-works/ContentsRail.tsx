@@ -45,7 +45,7 @@ export function ContentsRail({ items }: { items: readonly ContentsItem[] }) {
     return (
         <nav aria-label="On this page" className="how-toc">
             <p className="how-toc-label">On this page</p>
-            <ol className="how-toc-list">
+            <ol role="list" className="how-toc-list">
                 {items.map((item, index) => (
                     <li key={item.id}>
                         <a
