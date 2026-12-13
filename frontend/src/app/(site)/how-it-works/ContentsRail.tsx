@@ -22,22 +22,41 @@ export function ContentsRail({ items }: { items: readonly ContentsItem[] }) {
         const atBottom = () =>
             window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
         // A section counts as being read while it crosses the band 20% to 35% down the window; the last one seen in that band wins.
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visible = entries.filter((entry) => entry.isIntersecting);
-                const last = visible[visible.length - 1];
-                if (atBottom()) setCurrent(items[items.length - 1]?.id);
-                else if (last) setCurrent((last.target as HTMLElement).id);
-            },
-            { rootMargin: "-20% 0px -65% 0px" },
-        );
-        for (const target of targets) observer.observe(target);
+        // The margins are in pixels worked out from the window's height: the specification resolves a percentage margin against the
+        // root's width on every side, so percentages would leave no band on a wide, short window in a browser that follows it.
+        let observer: IntersectionObserver | undefined;
+        const observe = () => {
+            observer?.disconnect();
+            const height = window.innerHeight;
+            const top = Math.round(height * 0.2);
+            const bottom = Math.round(height * 0.65);
+            observer = new IntersectionObserver(
+                (entries) => {
+                    const visible = entries.filter((entry) => entry.isIntersecting);
+                    const last = visible[visible.length - 1];
+                    if (atBottom()) setCurrent(items[items.length - 1]?.id);
+                    else if (last) setCurrent((last.target as HTMLElement).id);
+                },
+                { rootMargin: `-${top}px 0px -${bottom}px 0px` },
+            );
+            for (const target of targets) observer.observe(target);
+        };
+        observe();
+        // A new window height needs new margins; wait until the resizing stops.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const onResize = () => {
+            clearTimeout(timer);
+            timer = setTimeout(observe, 150);
+        };
+        window.addEventListener("resize", onResize);
         const onScroll = () => {
             if (atBottom()) setCurrent(items[items.length - 1]?.id);
         };
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => {
-            observer.disconnect();
+            clearTimeout(timer);
+            observer?.disconnect();
+            window.removeEventListener("resize", onResize);
             window.removeEventListener("scroll", onScroll);
         };
     }, [items]);

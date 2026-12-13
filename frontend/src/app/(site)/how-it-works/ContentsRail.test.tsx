@@ -8,16 +8,20 @@ const ITEMS = [
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
+const margins: string[] = [];
+
 describe("ContentsRail", () => {
     let callback: Callback | undefined;
     beforeEach(() => {
         callback = undefined;
+        margins.length = 0;
         document.body.innerHTML = "";
         vi.stubGlobal(
             "IntersectionObserver",
             class {
-                constructor(cb: Callback) {
+                constructor(cb: Callback, options?: IntersectionObserverInit) {
                     callback = cb;
+                    margins.push(options?.rootMargin ?? "");
                 }
                 observe() {}
                 disconnect() {}
@@ -56,6 +60,23 @@ describe("ContentsRail", () => {
         render(<ContentsRail items={ITEMS} />);
         fireEvent.click(screen.getAllByRole("link")[1]!);
         expect(screen.getAllByRole("link")[1]).toHaveAttribute("aria-current", "location");
+    });
+
+    it("rail_rendered_takesPixelMarginsFromTheWindowHeightAndUpdatesThemOnResize", () => {
+        vi.useFakeTimers();
+        vi.spyOn(window, "innerHeight", "get").mockReturnValue(1000);
+        render(<ContentsRail items={ITEMS} />);
+        // The 20% and 65% of the height, in pixels (a percentage would be resolved against the width by the specification).
+        expect(margins).toEqual(["-200px 0px -650px 0px"]);
+        vi.spyOn(window, "innerHeight", "get").mockReturnValue(500);
+        act(() => {
+            window.dispatchEvent(new Event("resize"));
+            window.dispatchEvent(new Event("resize"));
+            vi.advanceTimersByTime(200);
+        });
+        // Debounced: two resizes make one new observer.
+        expect(margins).toEqual(["-200px 0px -650px 0px", "-100px 0px -325px 0px"]);
+        vi.useRealTimers();
     });
 
     it("rail_withoutIntersectionObserver_stillRenders", () => {
