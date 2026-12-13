@@ -66,6 +66,8 @@ Every subsequent page review inherits these decisions by default unless a page h
   - **Sourced split-pane AI workspace:** Compact Forest Atlas workspace topbar with mint `AI` badge + 14-day disclaimer strip, zero left sidebar or phone menu drawer, explicit first-visit consent card (`WCHAT-112`) blocking the composer until tapped, Warm Paper chat thread with live tool-driven widgets (`Compare with…`, `Open full result`, `Print`), and Quiet Linen labelled Area Result side panel on desktop (modal sheet on mobile).
 - **From Use in ChatGPT or Claude `/use-in-chatgpt-or-claude` (approved 13 December 2026):**
   - **Papercraft hero + all-steps-visible card grid:** Reuse Vestagraph's transparent papercraft artwork floating directly on the hero surface without inner boxes, keep every setup step visible at once in a scannable card grid with monospace UI action cues behind an app switcher (`ChatGPT` | `Claude`), and tuck lengthy legal/privacy/host caveats into compact disclosure chips below.
+- **From Privacy notice `/privacy` (approved 13 December 2026):**
+  - **ICO-style layered legal notices:** Keep core identity, data-minimisation summary, user rights, and contact/placeholders always open, and group detailed UK GDPR Article 13 processing sections into scannable `<details>` rows surfaced with lawful-basis and retention pills on the closed summary bar.
 
 ## Applying the design kit to the landing
 

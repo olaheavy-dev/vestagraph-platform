@@ -267,3 +267,15 @@ Local Chromium captures for the [Use in ChatGPT or Claude design review](../revi
 | `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current draft stub and proposed full `/use-in-chatgpt-or-claude` at 390 px in light and dark mode |
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current draft stub and proposed full `/use-in-chatgpt-or-claude` at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current draft stub and proposed full `/use-in-chatgpt-or-claude` at 1440 px in light and dark mode |
+
+## Privacy notice design review (`docs/assets/reviews/2026-12-13-privacy/`)
+
+Local Chromium captures for the [Privacy notice design review](../reviews/2026-12-13-privacy-review.md). Before images show the live Next.js `/privacy` page on `main` (post-#602). After images show the proposed Scannable Legal Dossier preserving all 11 live sections and the `SE-07` mail-service placeholder verbatim across 390, 768, and 1440 px in light and dark mode. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current and proposed above-the-fold `/privacy` at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current and proposed above-the-fold `/privacy` at 1440 × 900 in dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/privacy` at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/privacy` at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/privacy` at 1440 px in light and dark mode |
