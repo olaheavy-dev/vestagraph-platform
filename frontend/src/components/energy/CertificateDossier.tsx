@@ -6,7 +6,9 @@ import type { Rating } from "@/lib/fixtures/types/generated-energy-certificate-r
 import {
     costRange,
     GOV_UK_SEARCH,
+    bracketed,
     isMissing,
+    labelled,
     longDate,
     NOT_ON_CERTIFICATE,
     partName,
@@ -20,18 +22,25 @@ import { RatingScale } from "./RatingScale";
 // design (docs/reviews/2026-12-12-energy-certificate-review.md). Every fact is quoted from energy-certificate-result.json: nothing is
 // added up, compared or ranked (ENERGY-15, ENERGY-18), and no word of ours judges the home, its rating or an improvement (ENERGY-42).
 
-/** A fact the certificate does not hold, in the dashed gap style (rule 7). */
+/** A fact the certificate does not hold, in the dashed gap style (rule 7). The words sit in one inner span: the box is a flex box, which
+ * would drop the space after "Property type:" between two flex items. */
 function Gap({ label }: { label?: string }) {
     return (
         <span className="epc-gap">
-            {label === undefined ? null : <span className="epc-gap-label">{label}: </span>}
-            {NOT_ON_CERTIFICATE}
+            <span>
+                {label === undefined ? NOT_ON_CERTIFICATE : labelled(label, NOT_ON_CERTIFICATE)}
+            </span>
         </span>
     );
 }
 
+/** A metadata pill; its words sit in one inner span, so the flex box keeps their spaces ("Flat (Mid-Terrace)"). */
 function Pill({ children }: { children: ReactNode }) {
-    return <li className="epc-pill">{children}</li>;
+    return (
+        <li className="epc-pill">
+            <span>{children}</span>
+        </li>
+    );
 }
 
 function MetaStrip({
@@ -59,7 +68,8 @@ function MetaStrip({
                 <ul className="epc-pills" aria-label="About the certificate">
                     {bothWords ? (
                         <Pill>
-                            <strong>{propertyType}</strong> ({builtForm})
+                            <strong>{propertyType}</strong>
+                            {bracketed(builtForm)}
                         </Pill>
                     ) : (
                         <>

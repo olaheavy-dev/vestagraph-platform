@@ -28,14 +28,20 @@ export function StatePanel({ kind }: { kind: PanelKind }) {
     return (
         <div className="epc-panel" role="status" data-epc-result={kind}>
             {heading === undefined ? null : (
-                <h2 className="epc-h2" tabIndex={-1} data-epc-focus="">
+                <h2 className="epc-h2" id="epc-panel-heading">
                     {heading}
                 </h2>
             )}
+            {/* Every panel focuses its first paragraph (ENERGY-50); under a heading, the paragraph is named by the heading and itself,
+                so the heading is still heard. */}
             <p
+                id="epc-panel-body"
                 className={heading === undefined ? "epc-panel-lead" : undefined}
-                tabIndex={heading === undefined ? -1 : undefined}
-                data-epc-focus={heading === undefined ? "" : undefined}
+                tabIndex={-1}
+                data-epc-focus=""
+                aria-labelledby={
+                    heading === undefined ? undefined : "epc-panel-heading epc-panel-body"
+                }
             >
                 {body}
             </p>

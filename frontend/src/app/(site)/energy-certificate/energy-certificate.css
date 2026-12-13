@@ -312,17 +312,6 @@
     color: var(--color-text-heading);
 }
 
-.epc-h2:focus,
-.epc-panel-lead:focus {
-    outline: none;
-}
-
-.epc-h2:focus-visible,
-.epc-panel-lead:focus-visible {
-    outline: 3px solid var(--color-border-focus);
-    outline-offset: 4px;
-}
-
 .epc-link {
     display: inline-flex;
     min-height: var(--touch-target-min);
@@ -476,10 +465,6 @@
     padding: 0;
     border: 0;
     background: none;
-}
-
-.epc-gap-label {
-    font-weight: var(--font-weight-semibold);
 }
 
 /* Notices: amber, above the top grid, with the facts still below. */
@@ -965,12 +950,11 @@
     }
 }
 
-/* The answer's first line takes the focus when it appears (ENERGY-50): a ring for keyboard users, none after a mouse press. */
+/* The answer's first line takes the focus when it appears (ENERGY-50). Script focus after a mouse press is not :focus-visible, so the
+   site's own focus ring (globals.css: 2 px, 3 px offset, the focus token, the dark halo) is drawn on :focus here: a keyboard user who
+   pressed Search with the mouse still sees where they are. */
 [data-epc-focus]:focus {
-    outline: none;
-}
-
-[data-epc-focus]:focus-visible {
-    outline: 3px solid var(--color-border-focus);
-    outline-offset: 4px;
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: var(--focus-offset);
+    box-shadow: var(--focus-halo);
 }

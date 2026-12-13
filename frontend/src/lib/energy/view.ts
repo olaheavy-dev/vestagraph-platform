@@ -24,6 +24,16 @@ export function words(value: string | Missing): string {
     return isMissing(value) ? NOT_ON_CERTIFICATE : value;
 }
 
+/** A labelled fact for a pill: "Property type: Not on this certificate". The space is part of the text, never left to the layout. */
+export function labelled(label: string, text: string): string {
+    return `${label}: ${text}`;
+}
+
+/** The built form after the property type, in brackets with its leading space: " (Mid-Terrace)", quoted unchanged. */
+export function bracketed(words: string): string {
+    return ` (${words})`;
+}
+
 /** "2025-04-04" as "4 April 2025". */
 export function longDate(iso: string): string {
     const match = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(iso);

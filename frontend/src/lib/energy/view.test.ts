@@ -1,5 +1,7 @@
 import {
+    bracketed,
     costRange,
+    labelled,
     isMissing,
     longDate,
     partName,
@@ -47,5 +49,15 @@ describe("energy certificate view helpers", () => {
         expect(words(missing)).toBe(NOT_ON_CERTIFICATE);
         expect(words("Flat")).toBe("Flat");
         expect(isMissing("Flat")).toBe(false);
+    });
+
+    it("test_labelled_labelAndText_haveASpaceAfterTheColon", () => {
+        expect(labelled("Property type", NOT_ON_CERTIFICATE)).toBe(
+            "Property type: Not on this certificate",
+        );
+    });
+
+    it("test_bracketed_builtForm_isQuotedUnchangedWithItsLeadingSpace", () => {
+        expect(`Flat${bracketed("Mid-Terrace")}`).toBe("Flat (Mid-Terrace)");
     });
 });

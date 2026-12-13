@@ -98,6 +98,9 @@ describe("EnergyLookup", () => {
         expect(screen.getByText("Inspected 4 April 2025")).toBeVisible();
         expect(screen.getByText("Valid until 4 April 2035")).toBeVisible();
         expect(screen.getByText("55 m²")).toBeVisible();
+        const typePill = screen.getByText("Flat").closest("li")!;
+        expect(typePill).toHaveTextContent(/^Flat \(Mid-Terrace\)$/);
+        expect(typePill.children).toHaveLength(1);
         expect(c.totalFloorAreaSquareMetres).toBe(55);
         // Running costs: 36598 pence is £365.98, 25034 is £250.34 (worked by hand).
         const costs = screen.getByRole("region", {
@@ -204,12 +207,12 @@ describe("EnergyLookup", () => {
     it("ENERGY-36: facts missing from the older schema read Not on this certificate, never blank or zero", async () => {
         const { search } = setup(shown("0007"));
         await search("0000-0000-0000-0000-0007");
-        expect(screen.getByText("Property type:").parentElement).toHaveTextContent(
-            "Property type: Not on this certificate",
-        );
-        expect(screen.getByText("Built form:").parentElement).toHaveTextContent(
-            "Built form: Not on this certificate",
-        );
+        expect(screen.getByText("Property type: Not on this certificate")).toBeVisible();
+        expect(screen.getByText("Built form: Not on this certificate")).toBeVisible();
+        // Each pill's words are one text run inside a single inner span, so the flex pill cannot drop a space (visual review P3-1).
+        for (const pill of document.querySelectorAll(".epc-pill, .epc-gap")) {
+            expect(pill.children).toHaveLength(1);
+        }
         expect(screen.getByRole("region", { name: "The home, part by part" })).toHaveTextContent(
             /The home, part by part\s*Not on this certificate$/,
         );
@@ -342,5 +345,15 @@ describe("EnergyLookup", () => {
                 "We send the number to the government’s energy certificate register to look it up; it doesn’t go anywhere else.",
             ),
         ).toBeVisible();
+    });
+
+    it("ENERGY-50: the unavailable panel focuses its first paragraph, named with its heading, like the other panels", async () => {
+        const { search } = setup((typed) => ({ kind: "unavailable", typed }));
+        await search("0000-0000-0000-0000-0503");
+        const body = screen.getByText(/The energy certificate register isn’t answering/);
+        expect(body).toHaveFocus();
+        expect(body).toHaveAccessibleName(
+            "Not known right now The energy certificate register isn’t answering. Try again in a few minutes, or look on GOV.UK.",
+        );
     });
 });
