@@ -298,3 +298,16 @@ Local Chromium captures and bespoke transparent papercraft illustrations for the
 | `after-loading-desktop.webp`, `after-loading-desktop-dark.webp` | Proposed `loading.tsx` route skeleton + `<VestagraphLoader />` variants at 1440 px in light and dark mode |
 | `after-loading-tablet.webp`, `after-loading-tablet-dark.webp` | Proposed `loading.tsx` route skeleton + `<VestagraphLoader />` variants at 768 px in light and dark mode |
 | `after-loading-mobile.webp`, `after-loading-mobile-dark.webp` | Proposed `loading.tsx` route skeleton + `<VestagraphLoader />` variants at 390 px in light and dark mode |
+
+## Chat Widgets & Edge States addendum (`docs/assets/reviews/2026-12-13-chat-widgets/`)
+
+Local Chromium captures for the [Chat Widgets & Edge States design review](../reviews/2026-12-13-chat-widgets-review.md) (addendum to Page 6 `/chat`, issue `#600`). Shows the Compare table widget (`NB1 4XY` vs `NB7 1RR`), multi-agent comparison progress checklist (`WCHAT-148`), `"Compare another area"` replacement flow (`WCHAT-54`), Council widget (`E06999001`), embedded ChatGPT/Claude MCP widget, partial tool-failure state (`WCHAT-31`), and fail-closed pause/budget banners (`WCHAT-24`, `WCHAT-27`, `WCHAT-28`, `WCHAT-147`) at 390 and 1440 px in light and dark mode. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `after-compare-desktop.webp`, `after-compare-desktop-dark.webp` | Compare table, progress checklist, and low-balance warnings at 1440 px in light and dark mode |
+| `after-compare-mobile.webp`, `after-compare-mobile-dark.webp` | Compare table, progress checklist, and low-balance warnings at 390 px in light and dark mode |
+| `after-states-desktop.webp`, `after-states-desktop-dark.webp` | Council widget, embedded MCP widget, partial failure, and pause/budget banners at 1440 px in light and dark mode |
+| `after-states-mobile.webp`, `after-states-mobile-dark.webp` | Council widget, embedded MCP widget, partial failure, and pause/budget banners at 390 px in light and dark mode |
+| `after-places-desktop.webp`, `after-places-desktop-dark.webp` | Places around (800 m radial mini-map + category filters + distance bars), Schools, and Transport & buses widgets at 1440 px in light and dark mode |
+| `after-places-mobile.webp`, `after-places-mobile-dark.webp` | Places around, Schools, and Transport & buses widgets at 390 px in light and dark mode |
