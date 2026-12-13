@@ -12,3 +12,10 @@ export async function openSection(page: Page, name: string) {
         await details.locator("summary").click();
     await expect(details).toHaveAttribute("open", "");
 }
+
+/** Opens every closed row on the Privacy notice, so a check that reads or tabs through the whole page covers sections 03 to 09 too. */
+export async function openAllRows(page: Page) {
+    const closed = page.locator("main details:not([open]) > summary");
+    while ((await closed.count()) > 0) await closed.first().click();
+    await expect(page.locator("main details:not([open])")).toHaveCount(0);
+}

@@ -45,10 +45,11 @@ test("V-P3: the Postcode centre pill follows the boards in each theme", async ({
 test("the 404 page's heading sits where the inner pages' headings do, not tucked under the header", async ({
     page,
 }) => {
-    // An InnerPage page: the Privacy notice has its own layout since #605.
-    await page.goto("/accessibility");
-    const inner = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    // No other InnerPage page with a back link outlasts batch 4 (#605 review, P2-3), so the place is measured, not compared: an inner
+    // page's h1 sits 60 px into its column (8 px padding, the 44 px back link, an 8 px gap), and without the link the 404 page's top
+    // padding is those 60 px (InnerPage.tsx).
     await page.goto("/no-such-page");
-    const missing = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-    expect(Math.abs(missing.y - inner.y)).toBeLessThanOrEqual(1);
+    const column = (await page.locator("main .inner-page").boundingBox())!;
+    const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    expect(Math.abs(heading.y - column.y - 60)).toBeLessThanOrEqual(1);
 });

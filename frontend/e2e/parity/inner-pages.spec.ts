@@ -27,8 +27,10 @@ async function chooseLarger(page: Page) {
 }
 
 // How it works (Editorial Field Guide, #593) and the Privacy notice (Layered Privacy Notice, #605) have their own layouts and their
-// own checks in how-it-works.spec.ts and privacy.spec.ts.
-const PAGES = ["/accessibility"] as const;
+// own checks in how-it-works.spec.ts and privacy.spec.ts. The frame's checks run on the 404 page, the one InnerPage page this batch
+// keeps (the Accessibility statement goes in #606; the stubs get their own designs). It has no back link and no sections, so HW-2,
+// HW-3 and the h2 and body sizes of HW-4 skip there; after #606 no page has InnerPage sections (#605 review, P2-3).
+const PAGES = ["/no-such-page"] as const;
 
 for (const path of PAGES) {
     test.describe(path, () => {
@@ -53,6 +55,10 @@ for (const path of PAGES) {
         });
 
         test("HW-2: every h2 section has a 1 px top border", async ({ page }) => {
+            test.skip(
+                (await page.locator("main .inner-page > section").count()) === 0,
+                "this page has no sections",
+            );
             const borders = await page.locator("main .inner-page > section").evaluateAll((els) =>
                 els.map((el) => {
                     const cs = getComputedStyle(el);
@@ -67,6 +73,7 @@ for (const path of PAGES) {
             page,
         }) => {
             const link = page.getByRole("link", { name: "← Back to Vestagraph" });
+            test.skip((await link.count()) === 0, "this page has no back link");
             expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe(
                 "none",
             );
@@ -79,8 +86,12 @@ for (const path of PAGES) {
             const wide = width(page) >= 768;
             expect(await px(page, "main h1", "font-size")).toBe(wide ? 44 : 28);
             expect(await px(page, "main h1 + p", "font-size")).toBe(wide ? 18 : 17);
-            expect(await px(page, "main .inner-page h2", "font-size")).toBe(wide ? 26 : 22);
-            expect(await px(page, "main .inner-page section p", "font-size")).toBe(wide ? 17 : 16);
+            if ((await page.locator("main .inner-page h2").count()) > 0) {
+                expect(await px(page, "main .inner-page h2", "font-size")).toBe(wide ? 26 : 22);
+                expect(await px(page, "main .inner-page section p", "font-size")).toBe(
+                    wide ? 17 : 16,
+                );
+            }
         });
 
         test("HW-5, PR-6 and AC-3: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3", async ({

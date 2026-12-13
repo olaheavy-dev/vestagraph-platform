@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { openAllRows } from "../support/privacy-rows";
 
 // Privacy notice, Layered Privacy Notice (#605): computed values and behaviour measured in the browser against the approved review
 // (docs/reviews/2026-12-13-privacy-review.md). Run once per project: light and dark at 390 and 1440 px. The wording is checked in
@@ -155,4 +156,58 @@ test("the placeholder in Contact stays a hatched dashed box, never body text", a
     expect(await box.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
         "repeating-linear-gradient",
     );
+});
+
+// P1-1 (#605 review): printed or saved as a PDF, the whole notice prints, as before the layered design. The rows stay closed (no
+// beforeprint here: emulated print media fires no event), so this proves the print rule in privacy.css on its own.
+test("in print every row's text shows although the rows are closed, and the chevrons do not", async ({
+    page,
+}) => {
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator("main details[open]")).toHaveCount(0);
+    for (const name of LAYERED) {
+        const region = page.getByRole("region", { name, exact: true });
+        await expect(region.locator(".priv-row-body"), name).toBeVisible();
+        for (const paragraph of await region.locator(".priv-row-body p, .priv-row-body li").all())
+            await expect(paragraph, name).toBeVisible();
+        await expect(region.locator(".priv-chevron"), name).toBeHidden();
+    }
+    for (const name of [
+        "Who we are",
+        "What we collect and what we never collect",
+        "Your rights",
+        "Contact",
+    ])
+        for (const paragraph of await page
+            .getByRole("region", { name, exact: true })
+            .locator("p")
+            .all())
+            await expect(paragraph, name).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
+    await expect(
+        page
+            .getByRole("region", { name: "Checking an area", exact: true })
+            .locator(".priv-row-body"),
+    ).toBeHidden();
+});
+
+// P3-2 (#605 review): the Larger text-size check the page had as an InnerPage, with every row open.
+test("at the Larger text size, with every row open, no heading, label, arrow link or placeholder label scrolls the page sideways or splits a word", async ({
+    page,
+}) => {
+    await page.evaluate(() => document.documentElement.setAttribute("data-text-size", "larger"));
+    await openAllRows(page);
+    expect(
+        await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+    ).toBeLessThanOrEqual(0);
+    for (const item of await page
+        .locator(
+            "main h1, main h2, main .arrow-link, main [data-basis-pill], main [data-placeholder-label]",
+        )
+        .all()) {
+        const fits = await item.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+        expect(fits, await item.innerText()).toBe(true);
+    }
 });

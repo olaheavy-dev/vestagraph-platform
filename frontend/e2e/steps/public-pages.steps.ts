@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { Given, Then, When } from "../support/fixtures";
-import { openSection } from "../support/privacy-rows";
+import { openAllRows, openSection } from "../support/privacy-rows";
 import { expectNoVerdictWords } from "../support/verdict-words";
 
 // The public pages' scenarios (docs/specs/pilot/public-pages.feature): How it works (HOW-01 to HOW-14). Page-wide checks
@@ -342,7 +342,12 @@ When("the user works through the page by keyboard", async ({ page }) => {
             if (!el || el === document.body) return "";
             const style = getComputedStyle(el);
             const visible = style.outlineStyle !== "none" || style.boxShadow !== "none";
-            return `${el.tagName}|${el.closest("main") ? (el.getAttribute("href") ?? "") : "outside-main"}|${visible ? "focus-visible" : "no-focus-style"}`;
+            // A disclosure row's summary (the Privacy notice, #605) is recorded by its heading, so its place in the order can be checked.
+            const target =
+                el.tagName === "SUMMARY"
+                    ? (el.querySelector("h2")?.textContent ?? "")
+                    : (el.getAttribute("href") ?? "");
+            return `${el.tagName}|${el.closest("main") ? target : "outside-main"}|${visible ? "focus-visible" : "no-focus-style"}`;
         });
         if (stop === "") break;
         stops.push(stop);
@@ -1181,6 +1186,8 @@ Given(
     async ({ page }) => {
         await page.goto(PRIVACY);
         expect([390, 1440]).toContain(page.viewportSize()?.width ?? 0);
+        // Every row open, so the keyboard pass reaches the links inside sections 03 to 09 too (#605).
+        await openAllRows(page);
     },
 );
 
@@ -1202,6 +1209,21 @@ Then(
             );
         expect(reached.filter((href) => href !== "outside-main")).toEqual(inMain);
         for (const stop of stops) expect(stop, "focus indicator").toContain("focus-visible");
+        // On the Privacy notice the seven rows' summaries are stops too, in reading order (#605). The Accessibility statement (A11Y-08)
+        // shares this step and has no rows.
+        if (new URL(page.url()).pathname === PRIVACY) {
+            expect(
+                stops
+                    .filter((stop) => stop.startsWith("SUMMARY|"))
+                    .map((stop) => stop.split("|")[1]),
+            ).toEqual(
+                await page
+                    .getByRole("main")
+                    .locator("summary h2")
+                    .evaluateAll((headings) => headings.map((h) => h.textContent)),
+            );
+            await expect(page.getByRole("main").locator("summary")).toHaveCount(7);
+        }
         // A link inside a sentence is exempt (WCAG 2.2 SC 2.5.8, inline targets); standalone links are 44 px tall.
         for (const control of await page
             .getByRole("main")
@@ -1247,7 +1269,11 @@ When('the user opens "Privacy notice"', async ({ page }) => {
 Then(
     /^the same sections and wording show in WCAG 2.2 AA contrast, and each placeholder is still visibly different from finished text$/,
     async ({ page }) => {
-        const read = async () => (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+        // Every row open first, so sections 03 to 09 are compared too (#605); the reload closes them, so they are opened again.
+        const read = async () => {
+            await openAllRows(page);
+            return (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+        };
         const dark = await read();
         for (const box of await page.locator("[data-placeholder]").all()) {
             expect(
