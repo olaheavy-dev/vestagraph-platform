@@ -27,6 +27,8 @@ const FEATURES = [
     "../docs/specs/pilot/about-the-data.feature",
     // Report a problem (C2).
     "../docs/specs/pilot/report-a-problem.feature",
+    // Use in ChatGPT or Claude (#603).
+    "../docs/specs/pilot/use-in-chatgpt-or-claude.feature",
 ];
 
 // Light and dark, at a phone's and a desktop's width.
