@@ -120,8 +120,9 @@ export function ChatWorkspace({
     useEffect(() => {
         let live = true;
         cardHeading.current?.focus();
-        service
-            .arrival()
+        // Promise.resolve().then also catches a service that throws at once instead of rejecting.
+        Promise.resolve()
+            .then(() => service.arrival())
             .catch((): PauseKind[] => ["unavailable"])
             .then((kinds) => {
                 if (!live) return;
@@ -164,8 +165,8 @@ export function ChatWorkspace({
         setPhase({ name: "checking" });
         setCheckStatus(COPY.checking);
         // A check that throws fails closed as unavailable (decision 0063), and the button never stays on "Checking…".
-        const outcome = await service
-            .check()
+        const outcome = await Promise.resolve()
+            .then(() => service.check())
             .catch((): CheckOutcome => ({ ok: false, cause: "unavailable" }));
         checking.current = false;
         if (outcome.ok) {
@@ -197,8 +198,8 @@ export function ChatWorkspace({
         setRecheckFailed(null);
         if (notice === "rate") setNotice(null);
         if (sends.current > 0 && sends.current % RECHECK_EVERY === 0) {
-            const outcome = await service
-                .check()
+            const outcome = await Promise.resolve()
+                .then(() => service.check())
                 .catch((): CheckOutcome => ({ ok: false, cause: "unavailable" }));
             if (!outcome.ok) {
                 // The message stays in the box and nothing is sent (WCHAT-121).
@@ -280,9 +281,12 @@ export function ChatWorkspace({
                 }
             }
         } catch {
-            // A send that fails (the connection, the server) fails closed: the unavailable line, and the message stays in the box
-            // when nothing was shown (WCHAT-28).
-            setNotice("unavailable");
+            // Stopped by the visitor (or New chat): the abort ends the answer quietly, with no notice.
+            if (controller.signal.aborted) return;
+            // Failed after the answer started: the part shown stays, marked as dropped with Retry (WCHAT-16). Failed before anything
+            // was shown: the unavailable line, and the message stays in the box (WCHAT-28).
+            if (accepted) updateLast((turn) => ({ ...turn, dropped: true }));
+            else setNotice("unavailable");
         } finally {
             if (accepted) {
                 updateLast((turn) => ({ ...turn, streaming: false, loadingWidget: null }));

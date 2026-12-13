@@ -51,10 +51,12 @@ export type OutgoingMessage = { text: string; receipt: ConsentReceipt; postcode:
 
 /**
  * The chat's server, as the page sees it. An implementation may reject or throw from any call (a dropped connection, a server
- * error): the page then fails closed with "Chat unavailable right now" (decision 0063). It never fails open.
+ * error): the page then fails closed with "Chat unavailable right now" (decision 0063). It never fails open. A send that fails after
+ * its answer has started marks that answer as dropped, with Retry (WCHAT-16). A send ended by the page's abort signal (Stop, New chat)
+ * may reject (an AbortError): the page ends it quietly, with no notice.
  */
 export interface ChatService {
-    /** False while the chat's server does not exist: the consent card then carries the "In development" mark. */
+    /** False while the chat's server does not exist: the page opens on the unavailable line, which carries the "In development" mark. */
     readonly connected: boolean;
     /** The pauses that apply on arrival (WCHAT-123); empty when the chat can open. */
     arrival(): Promise<PauseKind[]>;

@@ -291,6 +291,56 @@ describe("ChatWorkspace: a service that fails is unavailable, never open (decisi
     });
 });
 
+describe("ChatWorkspace: a send that ends early (review round 2, N1)", () => {
+    it("test_stop_whenTheServiceRejectsWithAbortError_showsNoUnavailableNotice", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        let release = () => {};
+        const gate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        service.send = async function* (_message, signal) {
+            yield { type: "sentence", text: "Part shown." } as ChatEvent;
+            await gate;
+            if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        await user.type(screen.getByRole("textbox", { name: COPY.message }), "Hi{Enter}");
+        await screen.findByText("Part shown.", ANSWER);
+        await user.click(screen.getByRole("button", { name: COPY.stop }));
+        await act(async () => release());
+        expect(screen.queryByText(PAUSE_LINES.unavailable)).toBeNull();
+        expect(screen.queryByText(COPY.dropped)).toBeNull();
+        expect(screen.getByText("Part shown.", ANSWER)).toBeInTheDocument();
+    });
+
+    it("test_throwAfterTheAnswerStarted_marksItDropped_withRetry (WCHAT-16)", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        service.send = async function* () {
+            yield { type: "sentence", text: "Part shown." } as ChatEvent;
+            throw new Error("network");
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        await user.type(screen.getByRole("textbox", { name: COPY.message }), "Hi{Enter}");
+        expect(await screen.findByText(COPY.dropped)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: COPY.retry })).toBeInTheDocument();
+        expect(screen.getByText("Part shown.", ANSWER)).toBeInTheDocument();
+        expect(screen.queryByText(PAUSE_LINES.unavailable)).toBeNull();
+    });
+
+    it("test_serviceThatThrowsAtOnce_isUnavailable_notOpen (review round 2, N4)", async () => {
+        const service = fakeService({});
+        service.arrival = () => {
+            throw new Error("not async");
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        expect(await screen.findByText(PAUSE_LINES.unavailable)).toBeInTheDocument();
+    });
+});
+
 describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-163)", () => {
     it("test_tap_runsOneCheck_opensTheChat_andFocusesTheBox", async () => {
         const user = userEvent.setup();
@@ -298,7 +348,10 @@ describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-16
         render(<ChatWorkspace service={service} initialHandover={null} />);
         await agree(user);
         expect(service.checks).toBe(1);
-        expect(screen.getByRole("textbox", { name: COPY.message })).toHaveFocus();
+        // Focus moves on the next frame, once the box is enabled.
+        await waitFor(() =>
+            expect(screen.getByRole("textbox", { name: COPY.message })).toHaveFocus(),
+        );
         for (const start of COPY.starts)
             expect(screen.getByRole("button", { name: start })).toBeEnabled();
     });
