@@ -1,0 +1,186 @@
+/*
+ * The v3 "atlas" surfaces of Check an area's found result (#585; the approved review docs/reviews/2026-12-12-area-page-review.md and the
+ * locked visual decisions in docs/reviews/2026-12-12-pilot-design-direction.md). Three surfaces only: the Forest Atlas header, the Warm
+ * Paper reading canvas and Quiet Linen/Slate for the Places ledger, gap cards and the Coming next band; the clay-hearth underline on the
+ * one H1; mint for the one Share action and the found segments; amber only for not known. Imported by the area page only.
+ *
+ * The colours the landing (#581, #610) already defines are not repeated: each `--atlas-*` below that has a landing twin reads the
+ * `--color-land-*` token in tokens.css, so the area page's forest, paper, linen, clay and mint are the landing's own, in both themes (the
+ * pilot direction's "one mint"). Only the area's own values (the plaque, the linen edge, amber, the gap ink and the row hover) are set
+ * here, in the light block and both dark blocks, the same pattern as tokens.css.
+ *
+ * Contrast (WCAG 2.2 relative luminance, worked from the hex values): light, the title #F9F6EC on forest #103229 12.86:1 and on the strip
+ * #0B241D 15.12:1, the muted #C8D8CE on forest 9.38:1, the on-mint ink #0C211C on mint #A6E3C7 11.55:1, mint on forest 9.56:1, amber
+ * #E6B66C on the strip 8.78:1; dark, #F5F6F7 on #0C211C 15.53:1, #C5D0CB on #0C211C 10.61:1, #0A1A15 on #9FD3BA 10.67:1, amber on the
+ * strip #08171A 9.82:1; the light gap ink #8F560E on linen #F1EDE3 5.12:1; the gap border token #737D78 on linen 3.64:1.
+ */
+:root {
+    --atlas-forest: var(--color-land-forest);
+    --atlas-forest-strip: var(--color-land-forest-deep);
+    --atlas-on-forest: var(--color-land-hero-title);
+    --atlas-on-forest-muted: var(--color-land-hero-text);
+    --atlas-hearth: var(--color-land-clay);
+    --atlas-paper: var(--color-land-paper);
+    --atlas-linen: var(--color-land-linen);
+    --atlas-mint: var(--color-land-mint);
+    --atlas-on-mint: var(--color-land-on-mint);
+    --atlas-plaque: rgba(245, 241, 230, 0.06);
+    --atlas-plaque-edge: rgba(245, 241, 230, 0.2);
+    --atlas-linen-edge: #e2dccd;
+    --atlas-amber: #e6b66c;
+    --atlas-gap-ink: #8f560e;
+    --atlas-row-hover: rgba(21, 63, 53, 0.04);
+}
+
+[data-theme="dark"] {
+    --atlas-plaque: rgba(245, 241, 230, 0.05);
+    --atlas-plaque-edge: rgba(245, 241, 230, 0.16);
+    --atlas-linen-edge: rgba(200, 220, 240, 0.12);
+    --atlas-amber: #e6b66c;
+    --atlas-gap-ink: #e6b66c;
+    --atlas-row-hover: rgba(200, 220, 240, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --atlas-plaque: rgba(245, 241, 230, 0.05);
+        --atlas-plaque-edge: rgba(245, 241, 230, 0.16);
+        --atlas-linen-edge: rgba(200, 220, 240, 0.12);
+        --atlas-amber: #e6b66c;
+        --atlas-gap-ink: #e6b66c;
+        --atlas-row-hover: rgba(200, 220, 240, 0.04);
+    }
+}
+
+/* On the forest: cream headings and links, and a mint focus ring (the token ring is too dark there). Outside any layer on purpose: the
+   shared `.text-link` and heading colours are set in globals.css's layers, and these must win over them inside the forest only. */
+.atlas-forest h1,
+.atlas-forest h2,
+.atlas-forest .text-link,
+.atlas-forest a {
+    color: var(--atlas-on-forest);
+}
+
+.atlas-forest :focus-visible {
+    outline-color: var(--atlas-mint);
+}
+
+@layer components {
+    /* The page rail: 20 px on a phone, 32 px from 768 px, 40 px from 1024 px (founder's padding note on #585), content 70 rem wide. */
+    .atlas-rail {
+        width: 100%;
+        max-width: calc(70rem + 2 * 2.5rem);
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+        .atlas-rail {
+            padding-inline: 2rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .atlas-rail {
+            padding-inline: 2.5rem;
+        }
+    }
+
+    .atlas-paper {
+        background-color: var(--atlas-paper);
+    }
+
+    .atlas-linen {
+        background-color: var(--atlas-linen);
+    }
+
+    /* The Forest Atlas header: cream text, cream links, and a mint focus ring (the token ring is too dark on forest). */
+    .atlas-forest {
+        background-color: var(--atlas-forest);
+        color: var(--atlas-on-forest);
+    }
+
+    .atlas-strip {
+        background-color: var(--atlas-forest-strip);
+    }
+
+    /* The one brand highlight: the clay-hearth underline under the postcode. */
+    .atlas-hearth {
+        text-decoration: none;
+        box-shadow: inset 0 -0.14em 0 var(--atlas-hearth);
+        padding-bottom: 0.08em;
+    }
+
+    .atlas-plaque {
+        border: 1px solid var(--atlas-plaque-edge);
+        background-color: var(--atlas-plaque);
+        border-radius: var(--border-radius-xl);
+    }
+
+    /* Share on forest: the high-contrast mint action. */
+    .atlas-share {
+        border-color: var(--atlas-mint) !important;
+        background-color: var(--atlas-mint) !important;
+        color: var(--atlas-on-mint) !important;
+        transition: background-color var(--duration-fast) var(--easing-default);
+    }
+
+    /* A "Not known" slot: a 1.5 px dashed gap card on linen/slate with muted type (never a blank or a zero, rule 7). */
+    .atlas-gap {
+        border: 1.5px dashed var(--color-border-gap);
+        border-radius: var(--border-radius-md);
+        background-color: var(--atlas-linen);
+    }
+
+    /* A topic row's hover tint (150 ms). */
+    .atlas-row {
+        transition: background-color var(--duration-fast) var(--easing-default);
+    }
+
+    .atlas-row:hover {
+        background-color: var(--atlas-row-hover);
+    }
+
+    /* The open motion of the topic panel and sheet (200 to 250 ms, 12 px, no bounce) and of a count's list (150 ms). Off under reduced motion. */
+    .atlas-enter {
+        animation: atlas-enter var(--duration-normal) var(--easing-emphasised) both;
+    }
+
+    .atlas-enter-fast {
+        animation: atlas-enter-fast var(--duration-fast) var(--easing-default) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .atlas-enter,
+        .atlas-enter-fast {
+            animation: none;
+        }
+
+        .atlas-row,
+        .atlas-share {
+            transition: none;
+        }
+    }
+
+    @keyframes atlas-enter {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes atlas-enter-fast {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+}

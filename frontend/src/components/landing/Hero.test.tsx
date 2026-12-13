@@ -49,7 +49,7 @@ describe("Hero", () => {
         }
     });
 
-    it("Hero_default_linksTheChatAndTheEnergyCertificateStubsWithoutAnyText", () => {
+    it("Hero_default_linksTheChatAndTheEnergyCertificatePagesWithoutAnyText", () => {
         render(<Hero />);
         const chat = screen.getByRole("link", { name: /^Ask about an area in the chat\s?,\s?AI$/ });
         expect(chat).toHaveAttribute("href", "/chat");

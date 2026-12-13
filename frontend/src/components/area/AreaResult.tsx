@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useIsPhone } from "@/components/shell/useIsPhone";
+import { chaptersOf } from "@/lib/area/chapters";
 import type { Found } from "@/lib/area/types";
 import type { ResultView } from "@/lib/area/view";
 import { AtAGlance } from "./AtAGlance";
@@ -17,13 +18,16 @@ import { OutboundLinks } from "./OutboundLinks";
 import { ResultHeader } from "./ResultHeader";
 import { RightColumn } from "./RightColumn";
 import { TopicList } from "./TopicRow";
+import { usePanelLayout } from "./usePanelLayout";
 
 /**
- * The found result (B2): the header with Share, At a glance, the jump row (desktop), one row per topic, the gaps, the topics we only
- * link to, the links that carry the postcode, How we got this and Coming next, with the places in a right column on a wide screen.
- * It draws a `ResultView`; every figure in it was quoted or selected by tested code. B3: `onOpenTopic` makes each topic row (and each
- * item of a count's list) open its topic; `detail` is the desktop panel that takes the right column's place, and `sheet` is the phone's
- * bottom sheet. Without `onOpenTopic` the rows are not buttons.
+ * The found result in the v3 atlas layout (#585): the Forest Atlas header (the one h1, the navigation row and the coverage plaque with
+ * Share), At a glance along its bottom edge and its hairline ledger, the Chapters bar (desktop), the topics in four chapters, the gaps,
+ * the topics we only link to, the links that carry the postcode and How we got this on the Warm Paper canvas, with the Places ledger and
+ * Remember postcodes in a right column on a wide window (under How we got this otherwise), and the Coming next band. It draws a
+ * `ResultView`; every figure in it was quoted or selected by tested code. B3: `onOpenTopic` makes each topic row (and each item of a
+ * count's list) open its topic; `detail` is the desktop panel that takes the right column's place, and `sheet` is the phone's bottom
+ * sheet. Without `onOpenTopic` the rows are not buttons.
  */
 export function AreaResult({
     view,
@@ -31,7 +35,8 @@ export function AreaResult({
     onOpenTopic,
     detail,
     sheet,
-    afterHeader,
+    afterPlaces,
+    notice,
 }: {
     view: ResultView;
     nation: Found["nation"];
@@ -39,10 +44,15 @@ export function AreaResult({
     detail?: ReactNode;
     /** The open topic as a bottom sheet (a phone, or a window too narrow for the right column). */
     sheet?: ReactNode;
-    /** Drawn right after the header (Recent postcodes, C1). */
-    afterHeader?: ReactNode;
+    /** Drawn straight under the Places ledger (Remember postcodes, C1; moved there by the v3 review). */
+    afterPlaces?: ReactNode;
+    /** A notice above the header (the offline notice). */
+    notice?: ReactNode;
 }) {
     const phone = useIsPhone();
+    // The same rule as the topic panel (usePanelLayout): the right column is on the page only when the window has room for it.
+    const columns = usePanelLayout();
+    const chapters = useMemo(() => chaptersOf(view.topics), [view.topics]);
     const [open, setOpen] = useState<GlanceListKind | null>(null);
     const listHeading = useRef<HTMLHeadingElement>(null);
     // A list the jump row or a count opened takes focus once it is on the page.
@@ -79,26 +89,49 @@ export function AreaResult({
             return;
         }
         const part = document.getElementById(target);
-        const heading = part?.querySelector<HTMLElement>("[data-jump-heading]") ?? part;
+        const heading =
+            part?.querySelector<HTMLElement>("[data-jump-heading]") ??
+            part?.querySelector<HTMLElement>("h2[tabindex]") ??
+            part;
         const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
         heading?.scrollIntoView?.({ block: "start", behavior: reduced ? "auto" : "smooth" });
-        heading?.focus();
+        // The scroll is already under way: focusing must not jump the page to the heading at once.
+        heading?.focus({ preventScroll: true });
     }
 
+    // While a topic's panel takes the right column, Remember postcodes moves under How we got this, so the panel can stay in view
+    // (sticky) down the whole column and the control is never taken away.
+    const panelOpen = columns && Boolean(detail);
+    const places = (
+        <RightColumn
+            postcode={view.postcode}
+            places={view.places}
+            detail={panelOpen ? detail : undefined}
+            after={panelOpen ? undefined : afterPlaces}
+        />
+    );
+
     return (
-        <div className="flex flex-col gap-5 md:relative md:left-1/2 md:w-[min(72rem,calc(100vw-4rem))] md:-translate-x-1/2">
-            <div data-area-found="" className="@container flex flex-col gap-5">
+        <div data-area-found="" className="atlas-paper">
+            {notice ? <div className="atlas-rail py-4">{notice}</div> : null}
+            <div className="atlas-forest">
                 <ResultHeader
                     postcode={view.postcode}
                     nation={nation}
                     placeName={view.placeName}
                     sample={view.sample}
+                    glance={view.glance}
                 />
-                {afterHeader}
-                {view.crossesBorder ? <BorderNotice /> : null}
-                {view.everySourceUnavailable ? <EveryUnavailableNotice /> : null}
-                <AtAGlance view={view} open={open} onOpen={(kind) => openList(kind)} />
-                {open === null ? null : (
+            </div>
+            {view.crossesBorder || view.everySourceUnavailable ? (
+                <div className="atlas-rail flex flex-col gap-3 pt-5">
+                    {view.crossesBorder ? <BorderNotice /> : null}
+                    {view.everySourceUnavailable ? <EveryUnavailableNotice /> : null}
+                </div>
+            ) : null}
+            <AtAGlance view={view} open={open} onOpen={(kind) => openList(kind)} />
+            {open === null ? null : (
+                <div className="atlas-rail pb-5">
                     <GlanceList
                         ref={listHeading}
                         kind={open}
@@ -107,22 +140,33 @@ export function AreaResult({
                         onJump={jump}
                         {...(onOpenTopic ? { onOpenTopic } : {})}
                     />
-                )}
-                {phone ? null : <JumpRow view={view} onJump={jump} />}
-                <div className="grid gap-5 @[70rem]:grid-cols-[minmax(0,1fr)_22rem] @[70rem]:items-start">
-                    <div className="flex min-w-0 flex-col gap-5">
-                        <TopicList rows={view.topics} onOpen={onOpenTopic} />
+                </div>
+            )}
+            {phone ? null : <JumpRow chapters={chapters} onJump={jump} />}
+            <div className="atlas-rail py-8 md:py-10">
+                <div
+                    // The two columns also need the window to be 74 rem wide in CSS, so a window made narrower never overflows in the
+                    // moment before the layout hook re-renders (usePanelLayout reads the same 74 rem, at the page's own text size).
+                    className={`grid gap-8 ${columns ? "items-start min-[74rem]:grid-cols-[minmax(0,1fr)_22rem] min-[74rem]:gap-10" : ""}`}
+                >
+                    <div className="flex min-w-0 flex-col gap-10">
+                        {/* The per-topic links show where the old "Jump to" row did: not on a phone (AREA-41 is a desktop scenario). */}
+                        <TopicList
+                            chapters={chapters}
+                            onOpen={onOpenTopic}
+                            {...(phone ? {} : { onJump: jump })}
+                        />
                         {view.showGapsSection ? <GapsOnThisPage gaps={view.gaps} /> : null}
                         <NotYetCovered rows={view.notYetCovered} />
                         <OutboundLinks postcode={view.postcode} />
                         <HowWeGotThis view={view} />
-                        <ComingNextPanel />
+                        {columns ? null : places}
+                        {panelOpen ? afterPlaces : null}
                     </div>
-                    <div className="hidden @[70rem]:block @[70rem]:self-stretch">
-                        <RightColumn places={view.places} detail={detail} />
-                    </div>
+                    {columns ? <div className="self-stretch">{places}</div> : null}
                 </div>
             </div>
+            <ComingNextPanel />
             {sheet}
         </div>
     );

@@ -2,7 +2,7 @@ import { metadata as layout } from "./layout";
 import { metadata as aboutTheData } from "./(site)/about-the-data/page";
 import { metadata as accessibility } from "./(site)/accessibility/page";
 import { metadata as area } from "./(site)/area/page";
-import { metadata as chat } from "./(site)/chat/page";
+import { metadata as chat } from "./chat/page";
 import { metadata as energyCertificate } from "./(site)/energy-certificate/page";
 import { metadata as howItWorks } from "./(site)/how-it-works/page";
 import { metadata as privacy } from "./(site)/privacy/page";

@@ -4,8 +4,9 @@ import { Container } from "@/components/layout/Container";
 
 // The links under the search box (board L-4; founder, 30 Nov 2026, W3-2: "Show, link to draft stubs"): Try a sample and the chat, with
 // one line that says what is still in development (v2 design review, 12 Dec 2026). The energy certificate link is the forest hero's
-// bottom bar (HeroEnergy). The chat page is a draft stub until it is built. No link carries a postcode, search text or certificate
-// number (LAND-21, LAND-27), and none sits inside the search form, so the form holds the field and Search only.
+// bottom bar (HeroEnergy). The chat page is built (#600) but its server is not, so it opens on "Chat unavailable right now". No
+// link carries a postcode, search text or certificate number (LAND-21, LAND-27), and none sits inside the search form, so the form
+// holds the field and Search only.
 const LINK =
     "inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-3";
 

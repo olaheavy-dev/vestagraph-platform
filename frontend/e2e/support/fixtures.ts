@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { createBdd, test as base } from "playwright-bdd";
 import { installAreaApi, type AreaApi } from "./area-api";
 import { installReportApi, type ReportApi } from "./report-api";
@@ -13,6 +14,7 @@ export const test = base.extend<{
     width: Width;
     areaApi: AreaApi;
     reportApi: ReportApi;
+    noScriptPage: Page;
 }>({
     theme: ["light", { option: true }],
     width: [1440, { option: true }],
@@ -33,6 +35,19 @@ export const test = base.extend<{
         },
         { auto: true },
     ],
+    // A page in its own context with JavaScript turned off (WCHAT-118), the same size, scheme and address as the test's own page.
+    // Made only when a step asks for it, and closed after the test.
+    noScriptPage: async ({ browser, baseURL, viewport, colorScheme }, provide) => {
+        const context = await browser.newContext({
+            javaScriptEnabled: false,
+            baseURL,
+            viewport,
+            colorScheme,
+        });
+        const page = await context.newPage();
+        await provide(page);
+        await context.close();
+    },
 });
 
 export const { Given, When, Then } = createBdd(test);

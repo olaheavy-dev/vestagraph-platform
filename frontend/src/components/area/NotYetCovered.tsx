@@ -25,11 +25,11 @@ export function NotYetCovered({ rows }: { rows: RouteOnlyRow[] }) {
                 We haven&apos;t checked these for this postcode. Each one says what it is and links
                 to the official place to check.
             </p>
-            <ul role="list" className="surface-card m-0 list-none overflow-hidden p-0">
+            <ul role="list" className="m-0 grid list-none gap-x-8 p-0 md:grid-cols-2">
                 {rows.map((row) => (
                     <li
                         key={row.key}
-                        className="flex flex-col gap-1 px-4 py-3 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--color-divider)"
+                        className="flex flex-col gap-1 border-t border-(--color-divider) py-4"
                     >
                         <h3 className="m-0 text-base font-medium">{row.name}</h3>
                         <p className="m-0 text-sm font-medium">{row.marker}</p>

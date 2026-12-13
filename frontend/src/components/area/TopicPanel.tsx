@@ -34,7 +34,7 @@ export function TopicPanel({
     return (
         <aside
             aria-label={detail.name}
-            className="surface-card flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
+            className="surface-card atlas-enter flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
         >
             <TopicDetail
                 detail={detail}
