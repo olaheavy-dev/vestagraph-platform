@@ -206,34 +206,32 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                                         <span className="font-display text-xl font-semibold text-(--atlas-gap-ink)">
                                             {NOT_KNOWN}
                                         </span>
-                                        <span className="text-secondary text-sm">
-                                            {NO_RECORD_REASON}
-                                        </span>
+                                        {figure.recordId === null ? (
+                                            <span className="text-secondary text-sm">
+                                                {NO_RECORD_REASON}
+                                            </span>
+                                        ) : null}
                                     </div>
                                 ) : (
-                                    <>
-                                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                                            <BigFigure display={figure.display} />
-                                            {figure.walking === null ? null : (
-                                                <span className="text-secondary text-sm tabular-nums">
-                                                    {figure.walking}
-                                                </span>
-                                            )}
-                                        </span>
-                                        {figure.name === null ? null : (
-                                            <span className="text-sm font-medium">
-                                                {figure.name}
+                                    <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                                        <BigFigure display={figure.display} />
+                                        {figure.walking === null ? null : (
+                                            <span className="text-secondary text-sm tabular-nums">
+                                                {figure.walking}
                                             </span>
                                         )}
-                                        {figure.name === null ? null : (
-                                            <span className="text-secondary text-xs">
-                                                From the postcode centre
-                                            </span>
-                                        )}
-                                        {figure.stamp === null ? null : (
-                                            <SourceStampLink stamp={figure.stamp} />
-                                        )}
-                                    </>
+                                    </span>
+                                )}
+                                {figure.name === null ? null : (
+                                    <span className="text-sm font-medium">{figure.name}</span>
+                                )}
+                                {figure.name === null ? null : (
+                                    <span className="text-secondary text-xs">
+                                        From the postcode centre
+                                    </span>
+                                )}
+                                {figure.stamp === null ? null : (
+                                    <SourceStampLink stamp={figure.stamp} />
                                 )}
                             </li>
                         );

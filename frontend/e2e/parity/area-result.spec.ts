@@ -62,7 +62,13 @@ test.describe("the area result (v3)", () => {
             const s = getComputedStyle(el);
             return { size: s.fontSize, weight: s.fontWeight, bg: s.backgroundColor };
         });
-        expect(css).toEqual({ size: "16px", weight: "600", bg: "rgb(159, 211, 186)" });
+        // The landing's own mint (`--color-land-mint`: #A6E3C7 light, #9FD3BA dark), so Share and the landing's button match.
+        const isDark = await dark(page);
+        expect(css).toEqual({
+            size: "16px",
+            weight: "600",
+            bg: isDark ? "rgb(159, 211, 186)" : "rgb(166, 227, 199)",
+        });
         await expect(
             page.locator("[data-coverage-plaque]").getByRole("button", { name: "Share" }),
         ).toHaveCount(1);

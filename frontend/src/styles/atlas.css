@@ -2,45 +2,40 @@
  * The v3 "atlas" surfaces of Check an area's found result (#585; the approved review docs/reviews/2026-12-12-area-page-review.md and the
  * locked visual decisions in docs/reviews/2026-12-12-pilot-design-direction.md). Three surfaces only: the Forest Atlas header, the Warm
  * Paper reading canvas and Quiet Linen/Slate for the Places ledger, gap cards and the Coming next band; the clay-hearth underline on the
- * one H1; mint for the one Share action and the found segments; amber only for not known. Every variable is set in the light block and
- * in both dark blocks (the selected theme and the system preference), the same pattern as tokens.css. Imported by the area page only.
+ * one H1; mint for the one Share action and the found segments; amber only for not known. Imported by the area page only.
  *
- * Contrast (WCAG 2.2 relative luminance, worked from the hex values): cream #F5F1E6 on forest #103229 12.32:1 (dark forest #0C211C
- * 14.89:1, the strip #0B2820 13.9:1); muted cream #C9CCC1 on forest 8.54:1; ink #0D1F19 on mint #9FD3BA 10.19:1; amber #E6B66C on forest
- * 7.46:1 and mint on forest 8.28:1 (both above 3:1 as bar segments); the mint focus ring on forest 8.28:1; the light gap ink #8F560E on
- * linen #F1EDE3 5.12:1; the gap border token #737D78 on linen 3.64:1.
+ * The colours the landing (#581, #610) already defines are not repeated: each `--atlas-*` below that has a landing twin reads the
+ * `--color-land-*` token in tokens.css, so the area page's forest, paper, linen, clay and mint are the landing's own, in both themes (the
+ * pilot direction's "one mint"). Only the area's own values (the plaque, the linen edge, amber, the gap ink and the row hover) are set
+ * here, in the light block and both dark blocks, the same pattern as tokens.css.
+ *
+ * Contrast (WCAG 2.2 relative luminance, worked from the hex values): light, the title #F9F6EC on forest #103229 12.86:1 and on the strip
+ * #0B241D 15.12:1, the muted #C8D8CE on forest 9.38:1, the on-mint ink #0C211C on mint #A6E3C7 11.55:1, mint on forest 9.56:1, amber
+ * #E6B66C on the strip 8.78:1; dark, #F5F6F7 on #0C211C 15.53:1, #C5D0CB on #0C211C 10.61:1, #0A1A15 on #9FD3BA 10.67:1, amber on the
+ * strip #08171A 9.82:1; the light gap ink #8F560E on linen #F1EDE3 5.12:1; the gap border token #737D78 on linen 3.64:1.
  */
 :root {
-    --atlas-forest: #103229;
-    --atlas-forest-strip: #0b2820;
-    --atlas-on-forest: #f5f1e6;
-    --atlas-on-forest-muted: #c9ccc1;
+    --atlas-forest: var(--color-land-forest);
+    --atlas-forest-strip: var(--color-land-forest-deep);
+    --atlas-on-forest: var(--color-land-hero-title);
+    --atlas-on-forest-muted: var(--color-land-hero-text);
+    --atlas-hearth: var(--color-land-clay);
+    --atlas-paper: var(--color-land-paper);
+    --atlas-linen: var(--color-land-linen);
+    --atlas-mint: var(--color-land-mint);
+    --atlas-on-mint: var(--color-land-on-mint);
     --atlas-plaque: rgba(245, 241, 230, 0.06);
     --atlas-plaque-edge: rgba(245, 241, 230, 0.2);
-    --atlas-hearth: #e49a74;
-    --atlas-paper: #faf8f2;
-    --atlas-linen: #f1ede3;
     --atlas-linen-edge: #e2dccd;
-    --atlas-mint: #9fd3ba;
-    --atlas-on-mint: #0d1f19;
     --atlas-amber: #e6b66c;
     --atlas-gap-ink: #8f560e;
     --atlas-row-hover: rgba(21, 63, 53, 0.04);
 }
 
 [data-theme="dark"] {
-    --atlas-forest: #0c211c;
-    --atlas-forest-strip: #091a16;
-    --atlas-on-forest: #f5f1e6;
-    --atlas-on-forest-muted: #c9ccc1;
     --atlas-plaque: rgba(245, 241, 230, 0.05);
     --atlas-plaque-edge: rgba(245, 241, 230, 0.16);
-    --atlas-hearth: #e8a07a;
-    --atlas-paper: #0d1117;
-    --atlas-linen: #121922;
     --atlas-linen-edge: rgba(200, 220, 240, 0.12);
-    --atlas-mint: #9fd3ba;
-    --atlas-on-mint: #0d1f19;
     --atlas-amber: #e6b66c;
     --atlas-gap-ink: #e6b66c;
     --atlas-row-hover: rgba(200, 220, 240, 0.04);
@@ -48,18 +43,9 @@
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-        --atlas-forest: #0c211c;
-        --atlas-forest-strip: #091a16;
-        --atlas-on-forest: #f5f1e6;
-        --atlas-on-forest-muted: #c9ccc1;
         --atlas-plaque: rgba(245, 241, 230, 0.05);
         --atlas-plaque-edge: rgba(245, 241, 230, 0.16);
-        --atlas-hearth: #e8a07a;
-        --atlas-paper: #0d1117;
-        --atlas-linen: #121922;
         --atlas-linen-edge: rgba(200, 220, 240, 0.12);
-        --atlas-mint: #9fd3ba;
-        --atlas-on-mint: #0d1f19;
         --atlas-amber: #e6b66c;
         --atlas-gap-ink: #e6b66c;
         --atlas-row-hover: rgba(200, 220, 240, 0.04);

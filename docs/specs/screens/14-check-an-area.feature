@@ -136,6 +136,8 @@ Feature: Check an area
     When the user checks a complete postcode
     Then the topic summary has no commute row
 
+  # Changed 13 Dec 2026 (#585): the panel's heading loses its middot, "Coming next — not available yet" (the approved v3 review,
+  # docs/reviews/2026-12-12-area-page-review.md, P2 "Middots and raw (synthetic) developer wording").
   @ui
   Scenario: AREA-11 saving a home is only described, never offered
     Given the user has checked a complete postcode

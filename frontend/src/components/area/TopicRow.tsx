@@ -184,7 +184,7 @@ export function TopicList({
                                 <li key={row.key}>
                                     <a
                                         href={`#topic-${row.key}`}
-                                        className="text-link inline-flex min-h-11 items-center text-sm font-medium"
+                                        className="text-link inline-flex min-h-11 min-w-11 items-center text-sm font-medium"
                                         onClick={(event) => {
                                             event.preventDefault();
                                             onJump(`topic-${row.key}`);

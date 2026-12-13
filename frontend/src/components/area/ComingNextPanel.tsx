@@ -23,6 +23,7 @@ export function ComingNextPanel() {
                     alt=""
                     width={1320}
                     height={795}
+                    loading="lazy"
                     decoding="async"
                     className="h-auto w-full max-w-[20rem] justify-self-center md:justify-self-end"
                 />

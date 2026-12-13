@@ -287,6 +287,10 @@ describe("AreaResult: rows, stamps and links", () => {
         // A decile ruler only where the record holds a decile (deprivation 3): three of ten segments filled.
         const ruler = headline("deprivation")?.querySelector("[data-decile-ruler]");
         expect(ruler?.children).toHaveLength(10);
+        const filled = [...(ruler?.children ?? [])].filter((segment) =>
+            segment.className.includes("bg-(--color-accent-complement)"),
+        );
+        expect(filled).toHaveLength(3);
         expect(headline("transport-connectivity")).toHaveTextContent("61.07");
         expect(headline("transport-connectivity")?.querySelector("[data-decile-ruler]")).toBeNull();
         // The broadband bar's width is the record's own percentage.

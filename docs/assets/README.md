@@ -86,7 +86,7 @@ Added on 12 December 2026 for the approved v2 landing design (batch 4, #581; fou
 | File | What it is | Source | Terms | Status |
 |---|---|---|---|---|
 | `speaking-street.webp` (780 by 429, transparent, 62 KB) | A miniature terraced street on a speech-bubble-shaped base with a paper slip: the "Use Vestagraph in ChatGPT or Claude" row | `docs/assets/reviews/2026-12-11-landing/assistant-example/speaking-street.webp` | As above | In use; floats on the showcase band with no box |
-| `viewing-notebook.webp` (1320 by 795, transparent, 126 KB) | A fold-out viewing notebook with a lit terraced home, a cost slip, two floor plans and a question tab: the "Found a home you like?" row | `docs/assets/reviews/2026-12-11-landing/coming-next/viewing-notebook.webp` | As above | In use; floats on the showcase band with no box |
+| `viewing-notebook.webp` (1320 by 795, transparent, 126 KB) | A fold-out viewing notebook with a lit terraced home, a cost slip, two floor plans and a question tab: the "Found a home you like?" row | `docs/assets/reviews/2026-12-11-landing/coming-next/viewing-notebook.webp` | As above | In use on two pages: the landing (floats on the showcase band with no box) and Check an area's Coming next band (#585; floats on the linen band with no box, empty `alt`, as the heading and sentence beside it say what is coming) |
 
 ### Design canvas artwork (`frontend/public/brand/`, `frontend/src/components/art/`, `frontend/src/styles/art-palette.css`)
 
@@ -217,8 +217,6 @@ Local Chromium captures for the [Check an area design review](../reviews/2026-12
 | `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 390 px in light and dark mode |
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 1440 px in light and dark mode |
-
-The built page (#585) uses `frontend/public/images/viewing-notebook.webp` in its Coming next band: the same file, byte for byte, as `docs/assets/reviews/2026-12-11-landing/coming-next/viewing-notebook.webp` (recorded under "Coming next illustration review" above, with its terms), the copy the landing (#581) uses. It floats on the linen band with no box and has an empty `alt`: the heading and sentence beside it say what is coming.
 
 ## About the data design review (`docs/assets/reviews/2026-12-12-about-the-data/`)
 
