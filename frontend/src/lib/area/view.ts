@@ -2,6 +2,7 @@ import { councilRentLine } from "./council-rent";
 import type { IconName } from "@/components/art/Icon";
 import { CHECK_THIS_IN_TOPIC, ROUTE_ONLY_WORDS, SOURCE_FAILED } from "./route-only-words";
 import { FIXED_LINKS } from "./fixed-links";
+import { headlineFor, type Headline } from "./headline";
 import { compareMetres, levelLine, NOT_KNOWN, plainName } from "./format";
 import { sourceStamp, type SourceStamp } from "./sources";
 import {
@@ -45,6 +46,8 @@ export type TopicRowView = {
     links: Link[];
     stamps: SourceStamp[];
     note: string | null;
+    /** The right-aligned headline figure, quoted from the records (headline.ts), or null when there is none to quote. */
+    headline: Headline | null;
 };
 export type RouteOnlyRow = {
     key: string;
@@ -59,6 +62,8 @@ export type GlanceFigure = {
     recordId: string | null;
     name: string | null;
     display: string | null;
+    /** The engine's walking time ("2 min walk"), only where the answer holds one. */
+    walking: string | null;
     stamp: SourceStamp | null;
 };
 export type GlanceView = {
@@ -298,6 +303,7 @@ function rowFor(
         links: summary.links,
         stamps: stampsOf(own),
         note,
+        headline: outcome === "found" ? headlineFor(topic, own, distances, registry) : null,
     };
 }
 
@@ -331,12 +337,15 @@ function figuresFor(records: AreaRecord[], distances: Distances): GlanceFigure[]
             records.filter((record) => isFact(record) && pick(record)),
             distances,
         );
-        if (!best) return { slot, recordId: null, name: null, display: null, stamp: null };
+        if (!best)
+            return { slot, recordId: null, name: null, display: null, walking: null, stamp: null };
+        const minutes = distances.get(best.id)?.walkingMinutes;
         return {
             slot,
             recordId: best.id,
             name: nameOfRecord(best),
             display: distances.get(best.id)?.display ?? null,
+            walking: minutes === undefined ? null : `${minutes} min walk`,
             stamp: sourceStamp(best),
         };
     });

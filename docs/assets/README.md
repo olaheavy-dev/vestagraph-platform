@@ -205,6 +205,8 @@ Local Chromium captures for the [Check an area design review](../reviews/2026-12
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current and proposed full `/area` (`NB1 4XY`) at 1440 px in light and dark mode |
 
+The built page (#585) uses `frontend/public/images/viewing-notebook.webp` in its Coming next band: the same file, byte for byte, as `docs/assets/reviews/2026-12-11-landing/coming-next/viewing-notebook.webp` (recorded under "Coming next illustration review" above, with its terms), the copy the landing (#581) uses. It floats on the linen band with no box and has an empty `alt`: the heading and sentence beside it say what is coming.
+
 ## About the data design review (`docs/assets/reviews/2026-12-12-about-the-data/`)
 
 Local Chromium captures for the [About the data design review](../reviews/2026-12-12-about-the-data-review.md). Before images show the live Next.js `/about-the-data` page on `main` (post-#587) with `Getting around` expanded. After images show the proposed design incorporating the founder's registered `07-about-the-data-banner.jpg` photo (generated with ChatGPT, OpenAI, credited under [Atmosphere photos](#atmosphere-photos-docsassetsimagery)). Review material only.

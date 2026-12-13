@@ -20,10 +20,13 @@ type ShareState = "idle" | "copied" | "failed";
 export function ShareButton({
     postcode,
     failureSlot,
+    tone = "page",
 }: {
     postcode: string;
     /** Where a refused copy is drawn (the header's full-width line); inline under the button when there is none. */
     failureSlot?: HTMLElement | null;
+    /** "forest": the mint action on the Forest Atlas header (v3, #585); "page": the quiet outlined control. */
+    tone?: "page" | "forest";
 }) {
     const [state, setState] = useState<ShareState>("idle");
     const [link, setLink] = useState("");
@@ -92,7 +95,8 @@ export function ShareButton({
             <button
                 type="button"
                 onClick={() => void share()}
-                className={`btn-quiet min-w-32 flex-none border-[1.5px] border-(--color-accent-primary) px-4 text-base font-semibold ${state === "copied" ? "bg-(--color-status-success-bg)" : ""}`}
+                data-share-tone={tone}
+                className={`btn-quiet min-w-32 flex-none border-[1.5px] border-(--color-accent-primary) px-4 text-base font-semibold ${tone === "forest" ? "atlas-share" : state === "copied" ? "bg-(--color-status-success-bg)" : ""}`}
             >
                 <Icon name={state === "copied" ? "check" : "upload"} size={18} />
                 {state === "copied" ? "Link copied" : "Share"}

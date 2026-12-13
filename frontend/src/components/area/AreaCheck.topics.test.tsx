@@ -56,14 +56,12 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
 
     it("on desktop a panel opens in place of the right column, with its own link (TOPIC-03, TOPIC-16)", async () => {
         await open("#postcode=NB1%204XY");
-        expect(
-            screen.getByRole("heading", { name: "Places near this postcode" }),
-        ).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Places near NB1 4XY" })).toBeInTheDocument();
         fireEvent.click(topicButton("Flood"));
         expect(window.location.hash).toBe("#postcode=NB1%204XY&topic=flood");
         const panel = await screen.findByRole("complementary", { name: "Flood" });
         expect(within(panel).getByRole("heading", { level: 2, name: "Flood" })).toHaveFocus();
-        expect(screen.queryByRole("heading", { name: "Places near this postcode" })).toBeNull();
+        expect(screen.queryByRole("heading", { name: "Places near NB1 4XY" })).toBeNull();
         expect(screen.queryByRole("dialog")).toBeNull();
         // The result is still there: the check was not run again.
         expect(screen.getByRole("heading", { name: "NB1 4XY" })).toBeInTheDocument();
@@ -77,7 +75,15 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
         expect(sticky).not.toBeNull();
         expect(sticky.className).toContain("top-4");
         // Its column fills the grid row, so the sticky wrapper has room to stay put (Codex P2 on #499; the e2e TOPIC-16 step scrolls).
-        expect((sticky.parentElement as HTMLElement).className).toContain("@[70rem]:self-stretch");
+        expect((sticky.parentElement as HTMLElement).className).toContain("self-stretch");
+        // Remember postcodes is not taken away while the panel is open: it moves under How we got this (v3, #585).
+        const remember = screen.getByRole("region", { name: "Remember postcodes on this device" });
+        expect(sticky.parentElement).not.toContainElement(remember);
+        expect(
+            screen
+                .getByRole("region", { name: "How we got this" })
+                .compareDocumentPosition(remember) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
         expect(panel.className).toContain("max-h-[calc(100dvh-2rem)]");
     });
 
@@ -101,9 +107,7 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
         );
         expect(window.location.hash).toBe("#postcode=NB1%204XY");
         await waitFor(() => expect(topicButton("Flood")).toHaveFocus());
-        expect(
-            screen.getByRole("heading", { name: "Places near this postcode" }),
-        ).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Places near NB1 4XY" })).toBeInTheDocument();
     });
 
     it("the browser's Back closes the topic (TOPIC-15)", async () => {
@@ -127,9 +131,7 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
             expect(screen.queryByRole("complementary", { name: "Recorded crime" })).toBeNull(),
         );
         // Nothing opened: the places stay in the right column.
-        expect(
-            screen.getByRole("heading", { name: "Places near this postcode" }),
-        ).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Places near NB1 4XY" })).toBeInTheDocument();
     });
 
     it("on a phone a topic opens as a bottom sheet with Close, and Close returns focus to the row (TOPIC-02, TOPIC-15)", async () => {
