@@ -7,7 +7,7 @@ Feature: Landing
   Route: / (the landing is the area check: the one search box, for a postcode or a town, is the main action; decision 0046, FE-37 amended 15 Nov 2026).
   Updated 17 Nov 2026 (PR C of the City Explorer plan, Task 14c; decisions 0055 and 0056; register lines FE-37 amended and FE-49): the postcode box became one box for a postcode, town or city (LAND-01, LAND-02, LAND-11, LAND-14 to LAND-16); the four wording edits and the FAQ answer "Do you keep my search?" are LAND-17 to LAND-19; the City Explorer council link and the how-to section are in the section list below (LAND-20; the section's own scenarios are HOWTO-32 to HOWTO-34). Boards: Landing, LandingDark, LandingPhone and LandingPhoneDark, and LandingAssistantSection and LandingAssistantSectionPhone with their Dark twins, on the canvas page "Pilot · public area check" (design canvas version 407). Quoted strings are the canvas's, word for word.
   The link "No postcode yet? Explore a council area" under the box (the site plan's item 1, which left "kept or dropped" to this task) is dropped: the one box now takes a town, the boards draw no such link, and a second way in under it would compete with the box (agent's call, approved by the founder on 18 Nov 2026 (prompt window, "Keep all (Recommended)")). The council link stays in the footer (LAND-20).
-  Updated 12 Dec 2026 (batch 4, #581; founder decision FE-111: the approved v2 design review, `docs/reviews/2026-12-11-landing-page-review.md`, replaces the canvas board as the floor for this page): the page has three surfaces (a forest hero, a warm paper reading canvas and a linen or slate showcase band), the sample sheet puts its distance list outside the map, the sources are a ledger with one link, the uppercase eyebrows are gone, and unfinished destinations say "In development" or "Coming next". The wording changes are dated on the scenarios below (LAND-02, LAND-05, LAND-06, LAND-08, LAND-17) and the new states are LAND-30 to LAND-32. LAND-29 waits for the live switch (see its note). Quoted strings are the review's, word for word.
+  Updated 12 Dec 2026 (batch 4, #581; founder decision FE-111: the approved v2 design review, `docs/reviews/2026-12-11-landing-page-review.md`, replaces the canvas board as the floor for this page): the page has three surfaces (a forest hero, a warm paper reading canvas and a linen or slate showcase band), the sample sheet puts its distance list outside the map, the sources are a ledger with one link, the uppercase eyebrows are gone, and unfinished destinations say "In development" or "Coming next". The wording changes are dated on the scenarios below (LAND-02, LAND-05, LAND-06, LAND-08, LAND-17) and the new states are LAND-30 to LAND-32. LAND-29 waits for the live switch (see its note). Quoted strings are the review's, word for word, except where a scenario says its wording is proposed (LAND-17, LAND-30 to LAND-32) or the founder chose it (LAND-13's line under the heading).
   Sections, in order (v2, 12 Dec 2026): the forest hero (the scope line, the promise, the search box, the sample sheet with its map and distance list, and the energy certificate bar); How to read a result (a showcase card, FE-36; heading "Every fact comes with its context", W5-1); the sources ledger (heading "Official and open sources, named on every fact"); How it works with the park-bench photo and the full-width terraced street; Use in ChatGPT or Claude (a short row with a "How to connect" link, decision 0056; its scenarios are HOWTO-32 to HOWTO-34 in `use-in-chatgpt-or-claude.feature`); Coming next (status mark "Coming next — not available yet", heading "Found a home you like?", W5-2); Questions with the kitchen photo; the footer, with the City Explorer council link "Explore council areas" (decision 0055) and "Use in ChatGPT or Claude" (LAND-20)
     ("Honest by design" removed 14 Nov 2026, FE-35).
   Required states (doc 03 §5):
@@ -24,7 +24,7 @@ Feature: Landing
     A complete postcode hands over to Check an area (14-check-an-area.feature), which holds the
     loading, not found, source failed and outside England states.
   Free and paid: the area check is free and needs no account. Account features (cost estimate,
-    compare, questions) are described only in the "Coming next · not available yet" panel (LAND-05; decision 0046).
+    compare, questions) are described only in the "Coming next — not available yet" row (LAND-05; decision 0046).
 
   @ui
   # Changed 14 Nov 2026 (FE-37): placeholder "Enter a postcode", no example hint; the label stays.
@@ -118,11 +118,13 @@ Feature: Landing
   # Added 14 Nov 2026 (FE-34, FE-36): the showcase's fourth callout points to the page-level section.
   # Changed 14 Nov 2026 (FE-34, FE-24 amended; founder: "General page + short note (Recommended)"): the callout points to the short note at the bottom of every result, with the full method and limits on About the data.
   # Approved 14 Nov 2026: the founder kept the callout 4 wording (prompt window: "Keep it (Recommended)").
+  # Changed 12 Dec 2026 (batch 4, #581): the uppercase eyebrow "HOW TO READ A RESULT" is replaced by a line under the heading. The review's draft said every figure carries its distance, which is not true of area figures; the founder chose this wording (12 Dec 2026, "…its source, and a distance where it has one"). For the copy review.
   @ui
   Scenario: LAND-13 the "How to read a result" showcase explains where "How we got this" is
     Given the user is not signed in
     When the user views "How to read a result"
     Then the sample card carries no "How we got this" row, and callout 4 reads "How we got this" with "At the bottom of every result: a short note on how this search was worked out. The full method and what each source can't tell you are on About the data."
+    And the line under the heading reads "Every figure names the public record behind it, and a distance where it has one; dates are on About the data."
 
   # Added 17 Nov 2026 (Task 14c). FE-37 amended 15 Nov 2026: a postcode opens the area check; a place name opens its council page or "choose a council"; a place in Wales, Scotland or Northern Ireland says "not yet covered". The behaviour after the box is City Explorer's (CITY-22, CITY-08 to CITY-21); these scenarios check what the landing box sends where.
   # Replaces LAND-12. The design does not say how a postcode-shaped but incomplete entry is told from a place name: this scenario takes the plain reading (it is searched as a place, and nothing matching it gives CITY-21's "couldn’t find" page). Proposed behaviour (agent's), approved by the founder on 18 Nov 2026 (prompt window, "Keep all (Recommended)"); no postcode format message is shown.
@@ -147,7 +149,7 @@ Feature: Landing
   # Changed 12 Dec 2026 (batch 4, #581; the approved v2 review: "Use a shorter introduction and surface England coverage earlier ... Keep topic detail in 'How it works'"): the long topic list, "each council’s published figures" and "Free, no account" moved out of the subline (the scope line above the headline now says "Free, with no account."; How it works step 2 lists the topics and the council figures). Wording proposed by the review, for the founder's copy review.
   # FE-49 (founder, 15 Nov 2026: "Approve all four (Recommended)"). The boards: Landing (desktop) and LandingPhone; the phone's subline ends after "Free, no account." because the phone board has less room.
   @ui
-  Scenario: LAND-17 the hero's subline adds each council's published figures
+  Scenario: LAND-17 the hero's subline is one short sentence with a named public source for every fact
     Given the user is not signed in
     When the user opens the landing page
     Then the line under the headline reads "Explore schools, transport and daily life around a postcode, with a named public source for every fact." on every width
@@ -251,6 +253,7 @@ Feature: Landing
     And the page does not move to Check an area, and typing in the field clears the message
 
   # Added 12 Dec 2026 (batch 4, #581; the review: "Keep the text and explain that town and city search is still in development. An input such as `S1` follows the same path as other non-postcode text"). This describes the landing as built today (town search is not built yet, #86); LAND-14 to LAND-16 describe the behaviour once it is.
+  # The line "Town and city search is in development." is the builder's proposed wording, not the review's: for the copy review.
   @ui
   Scenario: LAND-31 text that is not a complete postcode keeps what was typed and says town and city search is in development
     Given the user is on the landing page

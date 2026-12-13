@@ -23,7 +23,7 @@ describe("HowToReadAResult", () => {
         expect(screen.queryByText("HOW TO READ A RESULT")).toBeNull();
         expect(
             screen.getByText(
-                "How to read a result: every figure carries its date, its distance and the public record behind it.",
+                "Every figure names the public record behind it, and a distance where it has one; dates are on About the data.",
             ),
         ).toBeInTheDocument();
         expect(

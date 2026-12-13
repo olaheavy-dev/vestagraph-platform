@@ -102,16 +102,17 @@ test("v2-1: the hero is the forest surface (#103229 light, #0C211C dark) and hol
     expect(Math.round(barBox.y + barBox.height)).toBe(Math.round(heroBox.y + heroBox.height));
 });
 
-test("v2-2: the hero's text meets the review's contrast: title 12.75 (light) or 15 (dark), muted 9", async ({
+test("v2-2: the hero's text meets the review's contrast: title 12.75 light, 15.28 dark; muted 9.06 light, 10.12 dark", async ({
     page,
 }) => {
     const back = await hero(page).evaluate((el) => getComputedStyle(el).backgroundColor);
     const title = await style(page, "h1", "color");
     const muted = await style(page, "h1 + p", "color");
     const scope = await style(page, ".land-scope", "color");
-    expect(contrast(title, back)).toBeGreaterThanOrEqual((await isDark(page)) ? 15 : 12.75);
-    expect(contrast(muted, back)).toBeGreaterThanOrEqual(9);
-    expect(contrast(scope, back)).toBeGreaterThanOrEqual(9);
+    const dark = await isDark(page);
+    expect(contrast(title, back)).toBeGreaterThanOrEqual(dark ? 15.28 : 12.75);
+    expect(contrast(muted, back)).toBeGreaterThanOrEqual(dark ? 10.12 : 9.06);
+    expect(contrast(scope, back)).toBeGreaterThanOrEqual(dark ? 10.12 : 9.06);
 });
 
 test("L-1: two columns at 1280 and up with a 520 px sheet and a 64 px gap; one column below, in order", async ({
@@ -191,12 +192,14 @@ test("L-3: the search is one bar; the field and the mint Search button are at le
     expect(f.x).toBeGreaterThanOrEqual(barBox.x);
     expect(s.x + s.width).toBeLessThanOrEqual(barBox.x + barBox.width);
     expect(Math.abs(f.y - s.y)).toBeLessThan(2);
-    // The button's colours: the review gives 10.80 (light) and 10.12 (dark); the build keeps at least 10.
+    // The button's colours: the review gives 10.80 (light) and 10.12 (dark).
     const colours = await search(page).evaluate((el) => {
         const cs = getComputedStyle(el);
         return { back: cs.backgroundColor, text: cs.color };
     });
-    expect(contrast(colours.text, colours.back)).toBeGreaterThanOrEqual(10);
+    expect(contrast(colours.text, colours.back)).toBeGreaterThanOrEqual(
+        (await isDark(page)) ? 10.12 : 10.8,
+    );
 });
 
 test("L-5: the scope line is one clean sentence above the headline, at 14 px", async ({ page }) => {
@@ -245,7 +248,7 @@ test("L-6: the subline is 18 px (20 px from 768) and at most 34 rem wide", async
     expect((await subline(page).boundingBox())!.width).toBeLessThanOrEqual(544);
 });
 
-test("L-27: the sheet is warm paper in light and slate in dark, with readable text", async ({
+test("L-27: the sheet is warm paper in light and #141C24 with a #2A3A47 border in dark (review), with readable text", async ({
     page,
 }) => {
     const back = await sheet(page).evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -253,7 +256,11 @@ test("L-27: the sheet is warm paper in light and slate in dark, with readable te
         .locator(".hero-list li")
         .first()
         .evaluate((el) => getComputedStyle(el.firstElementChild!).color);
-    expect(rgb(back)).toEqual((await isDark(page)) ? [22, 27, 34] : [250, 248, 242]);
+    const dark = await isDark(page);
+    expect(rgb(back)).toEqual(dark ? [20, 28, 36] : [250, 248, 242]);
+    const border = await sheet(page).evaluate((el) => getComputedStyle(el).borderTopColor);
+    if (dark) expect(rgb(border)).toEqual([42, 58, 71]);
+    else expect(border).toBe("rgba(0, 0, 0, 0)");
     expect(contrast(text, back)).toBeGreaterThanOrEqual(7);
 });
 

@@ -239,10 +239,10 @@ Feature: Use in ChatGPT or Claude (the pilot's how-to page and its landing secti
   # The landing section (boards LandingAssistantSection and LandingAssistantSectionPhone; 0056, founder: "Short section on landing").
   # Changed 12 Dec 2026 (batch 4, #581; the approved landing v2 review): the section is a borderless row on the showcase band, after How it works and before "Coming next"; it is no longer a panel, and "How to connect" is a quiet outline button. The scenario is not in the e2e run.
   @ui
-  Scenario: HOWTO-32 the landing section is a short panel after "How to read a result" and before "Coming next"
+  Scenario: HOWTO-32 the landing section is a short row on the showcase band, after How it works and before "Coming next"
     Given the user is on the landing page
-    When the user scrolls from "How to read a result" ("Every fact comes with its context") to "Coming next" ("Found a home you like?"; W5-1, W5-2)
-    Then the section between them is a panel headed "Use Vestagraph in ChatGPT or Claude" with the "How to connect" button, and the search box is still the first control on the page (LAND-11)
+    When the user scrolls from "How it works" to "Coming next" ("Found a home you like?"; W5-2)
+    Then the section between them is a borderless row headed "Use Vestagraph in ChatGPT or Claude" with the "How to connect" button, and the search box is still the first control on the page (LAND-11)
 
   # Changed 12 Dec 2026 (batch 4, #581; the approved landing v2 review): the label "IN YOUR OWN ASSISTANT" is gone, the line is the review's wording (proposed, for the founder's copy review) and "In development" marks the unfinished setup page. The small print is unchanged.
   @ui

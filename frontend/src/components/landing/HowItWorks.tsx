@@ -28,7 +28,6 @@ const STEPS: readonly { step: StepNumber; title: string; text: string; soon?: bo
     },
 ];
 
-const DELAYS = ["rise-d1", "rise-d2", "rise-d3"] as const;
 const PARK_ALT =
     "Illustrative photo: a park bench under a tree beside a curving path, with a playground and terraced rooftops behind";
 
@@ -49,10 +48,10 @@ export function HowItWorks() {
                         role="list"
                         className="m-0 grid list-none grid-cols-1 gap-0 p-0 xl:col-span-7"
                     >
-                        {STEPS.map(({ step, title, text, soon }, index) => (
+                        {STEPS.map(({ step, title, text, soon }) => (
                             <li
                                 key={step}
-                                className={`rise ${DELAYS[index]} grid grid-cols-1 gap-4 border-b border-(--color-hairline) py-6 first:pt-0 last:border-b-0 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-6`}
+                                className={`grid grid-cols-1 gap-4 border-b border-(--color-hairline) py-6 first:pt-0 last:border-b-0 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-6`}
                             >
                                 <div className="md:self-start">
                                     <StepArt step={step} />

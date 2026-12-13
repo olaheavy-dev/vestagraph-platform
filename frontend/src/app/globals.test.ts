@@ -67,12 +67,9 @@ describe("the soft gloss utilities (S-1)", () => {
         expect(media?.[1]).toContain("backdrop-filter: none");
     });
 
-    it("rise is switched off under reduced motion (S-6)", () => {
-        expect(rule(".rise")).toContain("animation: vg-rise");
-        const media = /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.rise\s*\{([^}]*)\}/.exec(
-            css,
-        );
-        expect(media?.[1]).toContain("animation: none");
+    it("has no page-entrance animation: the landing is still on arrival (v2 review, #581)", () => {
+        expect(css).not.toContain("vg-rise");
+        expect(css).not.toMatch(/\.rise\b/);
     });
 
     it("the focus ring has a 3 px offset token and the dark block adds the halo (S-7)", () => {
