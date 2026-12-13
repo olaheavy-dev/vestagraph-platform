@@ -234,7 +234,7 @@ export function ChatWorkspace({
         lock.current = token;
         setPending(true);
         try {
-            await sendNow(message, replaces, token);
+            await sendNow(text, message, replaces, token);
         } finally {
             // Only this request's own lock: Stop or New chat may already have released it for a newer one.
             if (lock.current === token) release();
@@ -245,7 +245,12 @@ export function ChatWorkspace({
      * The body of a send. Stop and New chat can take the lock away while it waits, so after every await it checks that its token
      * still owns the lock before applying anything or starting a stream (Codex round 2): a stale request then ends silently.
      */
-    async function sendNow(message: string, replaces: readonly number[], token: symbol) {
+    async function sendNow(
+        submitted: string,
+        message: string,
+        replaces: readonly number[],
+        token: symbol,
+    ) {
         const owns = () => lock.current === token;
         if (receipt.current === null) return;
         setRecheckFailed(null);
@@ -283,7 +288,11 @@ export function ChatWorkspace({
             if (accepted) return;
             accepted = true;
             sends.current += 1;
-            if (replaces.length === 0) setDraft("");
+            // The box is the visitor's: it is cleared only if it still holds the text that was sent. Text typed or changed while
+            // the reply was pending, or a draft left in the box when a suggested start was chosen, stays (Codex round 3).
+            if (replaces.length === 0) {
+                setDraft((current) => (current === submitted ? "" : current));
+            }
             setTurns((current) => [
                 ...current.filter((turn) => !replaces.includes(turn.id)),
                 userTurn,

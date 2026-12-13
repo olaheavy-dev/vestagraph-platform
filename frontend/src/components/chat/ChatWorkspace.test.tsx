@@ -474,6 +474,55 @@ describe("ChatWorkspace: New chat while a re-check is pending (Codex round 2)", 
     );
 });
 
+describe("ChatWorkspace: the visitor's own text is never erased by a reply (Codex round 3)", () => {
+    it("test_textTypedWhileTheReplyIsPending_isKeptWhenTheAnswerArrives", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        let release = () => {};
+        const gate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        service.send = async function* () {
+            await gate;
+            yield { type: "sentence", text: "The answer." } as ChatEvent;
+            yield { type: "done", left: 14 } as ChatEvent;
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await user.type(box, "First question{Enter}");
+        await act(async () => {
+            fireEvent.change(box, { target: { value: "Next question" } });
+        });
+        await act(async () => release());
+        await screen.findByText("The answer.", ANSWER);
+        expect(box).toHaveValue("Next question");
+    });
+
+    it("test_sentTextLeftUnchanged_isClearedWhenTheAnswerArrives", async () => {
+        const user = userEvent.setup();
+        render(<ChatWorkspace service={fakeService({})} initialHandover={null} />);
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await user.type(box, "Hi{Enter}");
+        await screen.findByText("Stand-in answer.", ANSWER);
+        expect(box).toHaveValue("");
+    });
+
+    it("test_suggestedStart_keepsTheTextAlreadyInTheBox", async () => {
+        const user = userEvent.setup();
+        render(<ChatWorkspace service={fakeService({})} initialHandover={null} />);
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await act(async () => {
+            fireEvent.change(box, { target: { value: "My own draft" } });
+        });
+        await user.click(screen.getByRole("button", { name: COPY.starts[1] }));
+        await screen.findByText("Stand-in answer.", ANSWER);
+        expect(box).toHaveValue("My own draft");
+    });
+});
+
 describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-163)", () => {
     it("test_tap_runsOneCheck_opensTheChat_andFocusesTheBox", async () => {
         const user = userEvent.setup();
