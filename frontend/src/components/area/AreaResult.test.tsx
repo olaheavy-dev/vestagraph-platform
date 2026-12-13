@@ -218,6 +218,35 @@ describe("AreaResult: the Chapters bar (v3 review; replaces the Jump to row of A
         draw(foundAnswer("NB1 4XY"), { phone: true });
         expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
     });
+
+    it("keeps a link to every shown topic, in a short list under its chapter heading (AREA-41's per-topic links, kept)", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const shown = registry.topics.filter((topic) => topic.kind !== "route-only");
+        const lists = [...document.querySelectorAll<HTMLElement>("[data-topic-links]")];
+        expect(lists).toHaveLength(4);
+        const links = lists.flatMap((list) => within(list).getAllByRole("link"));
+        expect(links.map((link) => link.textContent)).toEqual(CHAPTER_ORDER.map(nameOf));
+        expect(links).toHaveLength(shown.length);
+        for (const link of links) expect(link.getAttribute("href")).toMatch(/^#topic-/);
+        // Each list sits straight under its chapter's heading and is named for it.
+        const homes = screen.getByRole("heading", { level: 2, name: "Homes, costs & broadband" });
+        expect(homes.nextElementSibling).toHaveAttribute("data-topic-links");
+        expect(homes.nextElementSibling).toHaveAccessibleName("Topics in Homes, costs & broadband");
+    });
+
+    it("draws the topic links where the Jump to row was drawn: not on a phone", () => {
+        draw(foundAnswer("NB1 4XY"), { phone: true });
+        expect(document.querySelectorAll("[data-topic-links]")).toHaveLength(0);
+    });
+
+    it("moves focus to the topic's heading when its link is chosen", () => {
+        draw(foundAnswer("NB1 4XY"));
+        Element.prototype.scrollIntoView = vi.fn();
+        const list = screen.getByRole("list", { name: "Topics in Daily life & getting around" });
+        fireEvent.click(within(list).getByRole("link", { name: "Schools" }));
+        expect(document.activeElement?.textContent).toBe("Schools");
+        expect(document.activeElement?.closest("li")?.id).toBe("topic-schools");
+    });
 });
 
 describe("AreaResult: rows, stamps and links", () => {

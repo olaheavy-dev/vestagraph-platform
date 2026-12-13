@@ -150,7 +150,12 @@ export function AreaResult({
                     className={`grid gap-8 ${columns ? "items-start min-[74rem]:grid-cols-[minmax(0,1fr)_22rem] min-[74rem]:gap-10" : ""}`}
                 >
                     <div className="flex min-w-0 flex-col gap-10">
-                        <TopicList chapters={chapters} onOpen={onOpenTopic} />
+                        {/* The per-topic links show where the old "Jump to" row did: not on a phone (AREA-41 is a desktop scenario). */}
+                        <TopicList
+                            chapters={chapters}
+                            onOpen={onOpenTopic}
+                            {...(phone ? {} : { onJump: jump })}
+                        />
                         {view.showGapsSection ? <GapsOnThisPage gaps={view.gaps} /> : null}
                         <NotYetCovered rows={view.notYetCovered} />
                         <OutboundLinks postcode={view.postcode} />

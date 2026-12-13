@@ -374,12 +374,13 @@ Feature: Check an area
 
   # Changed 13 Dec 2026 (#585): the approved v3 review (docs/reviews/2026-12-12-area-page-review.md, "4 Atlas Chapters") groups the
   # topics into four chapters and replaces the per-topic "Jump to" row with a "Chapters" bar; "Questions to ask" and "Things to check
-  # in person" stay one press away in the At a glance counts line. The founder is asked to confirm the per-topic links may go.
+  # in person" stay one press away in the At a glance counts line. The per-topic links stay as a short list under each chapter heading
+  # (founder rule while away: what the review does not remove stays); the founder is asked to confirm.
   @ui
   Scenario: AREA-41 the Chapters bar links to the four chapters, Not yet covered and How we got this
     Given the user has checked a sample postcode on desktop
     When the visitor looks at the "Chapters" bar
-    Then it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings
+    Then it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, which lists a link to each of its topics
     And choosing an item moves to that part of the page and moves focus to its heading
     And it can be reached and operated by keyboard
 

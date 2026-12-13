@@ -147,9 +147,12 @@ export function TopicRow({
 export function TopicList({
     chapters,
     onOpen,
+    onJump,
 }: {
     chapters: Chapter[];
     onOpen?: (key: string, opener: HTMLElement) => void;
+    /** Moves to a part of the page and focuses its heading (AreaResult's jump). With it, each chapter lists links to its topics. */
+    onJump?: (target: string) => void;
 }) {
     return (
         <section id="topics" aria-label="Topics" className="flex flex-col gap-8">
@@ -168,6 +171,31 @@ export function TopicList({
                     >
                         {chapter.title}
                     </h2>
+                    {onJump ? (
+                        // The per-topic links of the old "Jump to" row (AREA-41), kept under their chapter (founder rule while away:
+                        // what the review does not remove stays). Each moves to its topic row and focuses the row's name.
+                        <ul
+                            role="list"
+                            data-topic-links=""
+                            aria-label={`Topics in ${chapter.title}`}
+                            className="m-0 flex list-none flex-wrap gap-x-4 p-0"
+                        >
+                            {chapter.rows.map((row) => (
+                                <li key={row.key}>
+                                    <a
+                                        href={`#topic-${row.key}`}
+                                        className="text-link inline-flex min-h-11 items-center text-sm font-medium"
+                                        onClick={(event) => {
+                                            event.preventDefault();
+                                            onJump(`topic-${row.key}`);
+                                        }}
+                                    >
+                                        {row.name}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : null}
                     <ul role="list" className="m-0 list-none border-b border-(--color-divider) p-0">
                         {chapter.rows.map((row) => (
                             <TopicRow key={row.key} row={row} onOpen={onOpen} />

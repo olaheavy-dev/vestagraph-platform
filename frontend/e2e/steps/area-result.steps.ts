@@ -611,7 +611,7 @@ When(/^the visitor looks at the "Chapters" bar$/, async ({ page }) => {
     await expect(page.getByRole("navigation", { name: "Chapters" })).toBeVisible();
 });
 Then(
-    /^it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings$/,
+    /^it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, which lists a link to each of its topics$/,
     async ({ page }) => {
         const labels = await page
             .getByRole("navigation", { name: "Chapters" })
@@ -626,6 +626,12 @@ Then(
             const chapter = region(page, title);
             await expect(chapter.getByRole("heading", { level: 2, name: title })).toBeVisible();
             for (const key of keys) await expect(chapter.locator(`#topic-${key}`)).toHaveCount(1);
+            // The per-topic links of the old "Jump to" row, kept under the chapter's heading.
+            const links = await page
+                .getByRole("list", { name: `Topics in ${title}` })
+                .getByRole("link")
+                .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+            expect(links).toEqual(keys.map((key) => `#topic-${key}`));
         }
         // No shown topic is left out of the chapters.
         const grouped = CHAPTERS.flatMap(([, , keys]) => keys);
@@ -644,6 +650,13 @@ Then(
         await expect(page.getByRole("heading", { name: "Not yet covered here" })).toBeFocused();
         await nav.getByRole("link", { name: "How we got this" }).click();
         await expect(page.getByRole("heading", { name: "How we got this" })).toBeFocused();
+        // A topic link under its chapter moves to the topic's row and focuses its name.
+        await page
+            .getByRole("list", { name: "Topics in Daily life & getting around" })
+            .getByRole("link", { name: "Schools", exact: true })
+            .click();
+        await expect(page.locator("#topic-schools [data-jump-heading]")).toBeFocused();
+        await expect(page.locator("#topic-schools")).toBeInViewport();
     },
 );
 Then("it can be reached and operated by keyboard", async ({ page }) => {
@@ -656,6 +669,15 @@ Then("it can be reached and operated by keyboard", async ({ page }) => {
     await expect(
         page.getByRole("heading", { level: 2, name: "Safety, flood & environment" }),
     ).toBeFocused();
+    // The chapter's topic links come next in the Tab order; Enter on one focuses that topic's name.
+    await page.keyboard.press("Tab");
+    const first = page
+        .getByRole("list", { name: "Topics in Safety, flood & environment" })
+        .getByRole("link")
+        .first();
+    await expect(first).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#topic-flood [data-jump-heading]")).toBeFocused();
 });
 
 // ---- GLANCE-08, GLANCE-09, GLANCE-10 ----
