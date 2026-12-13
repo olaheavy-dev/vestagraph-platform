@@ -130,7 +130,7 @@ Then(
         // The section names no date (a year) and no source of its own: only the words and the link.
         const text = (await body.innerText()).replace(/\s+/g, " ");
         expect(text).toBe(
-            `Where the facts come from The facts come from named official and open sources. Each fact shows its source and date. ${name} →`,
+            `Where the facts come from The facts come from named official and open sources. Each fact names its source; dates are on About the data. ${name} →`,
         );
     },
 );
@@ -176,7 +176,7 @@ Then(
     "it says the source stamp on a fact shows where the fact came from, with a link to the source",
     async ({ page }) => {
         await expect(section(page, "What “Not known” and the source stamp mean")).toContainText(
-            "The source stamp on a fact shows where the fact came from, with a link to the source.",
+            "The source stamp on a fact shows where the fact came from.",
         );
     },
 );

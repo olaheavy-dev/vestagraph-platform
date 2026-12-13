@@ -138,7 +138,7 @@
 .how-h1 {
     font-family: var(--font-family-display);
     font-size: 2.5rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-heading);
     line-height: 1.1;
     letter-spacing: var(--letter-spacing-tight);
     color: var(--how-hero-text);
@@ -154,10 +154,6 @@
     .how-h1 {
         font-size: 3.25rem;
     }
-}
-
-:root[data-theme="dark"] .how-h1 {
-    font-weight: 570;
 }
 
 .how-lead {
@@ -226,6 +222,9 @@
         position: sticky;
         top: 1.5rem;
         align-self: start;
+        /* At the Larger text size or in a short window the rail would be taller than the window: it scrolls inside itself instead. */
+        max-height: calc(100dvh - 3rem);
+        overflow-y: auto;
     }
 }
 
@@ -366,7 +365,7 @@
 
 /* The section number is generated content on the section (not in the heading), so it is not part of the heading's name or text. */
 .how-content > section::before {
-    content: counter(how-section, decimal-leading-zero);
+    content: counter(how-section, decimal-leading-zero) / "";
     position: absolute;
     top: 2.25rem;
     left: 0;
@@ -385,7 +384,7 @@
     color: var(--color-text-heading);
     font-family: var(--font-family-display);
     font-size: 1.5rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-heading);
     line-height: 1.2;
     letter-spacing: var(--letter-spacing-tight);
 }
@@ -394,10 +393,6 @@
     .how-content h2 {
         font-size: 1.75rem;
     }
-}
-
-:root[data-theme="dark"] .how-content h2 {
-    font-weight: 570;
 }
 
 .how-content p {

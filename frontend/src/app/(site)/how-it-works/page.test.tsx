@@ -80,7 +80,7 @@ describe("How it works page", () => {
         // W6-1 (a): HWW-2, 4 and 5 are the board's; HWW-1 and 3 stay as approved in copy review 4.
         const facts = screen.getByRole("region", { name: "Where the facts come from" });
         expect(facts).toHaveTextContent(
-            "The facts come from named official and open sources. Each fact shows its source and date.",
+            "The facts come from named official and open sources. Each fact names its source; dates are on About the data.",
         );
         expect(facts).not.toHaveTextContent("See About the data");
         const assistant = screen.getByRole("region", { name: "Use in ChatGPT or Claude" });
@@ -111,7 +111,7 @@ describe("How it works page", () => {
             "“Not known right now” means we hold no figure for that fact and have not guessed one.",
             "“Not yet covered” means we do not cover that place or that topic yet.",
             "Wales, Scotland and Northern Ireland are not covered yet. A topic can also be not covered for a place in England.",
-            "The source stamp on a fact shows where the fact came from, with a link to the source.",
+            "The source stamp on a fact shows where the fact came from.",
         ]);
     });
 
@@ -152,7 +152,7 @@ describe("How it works page", () => {
     it("page_rendered_showsTheTrustBoundaryPillsInsideTheNeverSection", () => {
         const { container } = render(<HowItWorks />);
         const never = container.querySelector("#what-it-never-does-section")!;
-        for (const pill of ["No verdicts", "No scores or rankings", "No guessed zeros"])
+        for (const pill of ["No verdicts", "No guessed zeros"])
             expect(never).toHaveTextContent(pill);
     });
 
@@ -183,7 +183,9 @@ describe("How it works page", () => {
         clone.querySelectorAll("[data-never-statement]").forEach((el) => el.remove());
         const text = clone.textContent ?? "";
         expect(text).not.toMatch(/[·•]/);
-        expect(text).not.toMatch(/\b(?:safe|verified|approved|score|rating|ranking)\b/i);
+        expect(text).not.toMatch(
+            /\b(?:safe|verified|approved|scor(?:e|es|ed|ing)|rat(?:ing|ings|ed)|rank(?:s|ed|ing|ings)?)\b/i,
+        );
     });
 
     it("page_rendered_namesTheThreeReasonsAndTheGapLines", () => {

@@ -58,7 +58,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then it says the facts come from named official and open sources, and links "About the data"
     And "About the data" opens the list of sources and their dates (AREA-44), and the page names no source or date of its own (rule 1)
 
-  # 13 Dec 2026 (#593): both sentences sit, unchanged and still marked as never-statements, in an amber callout with three decorative pills ("No verdicts", "No scores or rankings", "No guessed zeros"). The pills carry no verdict word.
+  # 13 Dec 2026 (#593): both sentences sit, unchanged and still marked as never-statements, in an amber callout with two decorative pills ("No verdicts", "No guessed zeros"). The review's third pill, "No scores or rankings", is dropped (founder, 12 Dec 2026): the area check quotes published scores and ranks, so it would be untrue.
   @ui
   Scenario: HOW-05 "What it never does" says no verdicts, no scores, and missing data is never shown as zero
     Given the user has opened "How it works"
@@ -66,7 +66,7 @@ Feature: How it works, Privacy and Accessibility (the pilot's three public pages
     Then it says Vestagraph never says a place or a home is "safe", never scores or ranks places, and never gives a verdict, so the choice stays the visitor's (rules 4 and 7; 0054)
     And it says missing data is never shown as zero, a favourable value or a clean result
 
-  # 13 Dec 2026 (#593): after the four paragraphs a decorative key (aria-hidden) shows the "Not known right now" and "Not yet covered" chips and a generic "Named source ↗" stamp, each with a short line ("No figure held for this fact; nothing guessed.", "Place or topic not covered yet.", "Links directly to the published record behind the fact."). It names no real source or date. The four paragraphs stay four `p` elements.
+  # 13 Dec 2026 (#593; two sentences changed for accuracy, for the copy review: "Each fact shows its source and date." is now "Each fact names its source; dates are on About the data." (HOW-04), and "…shows where the fact came from, with a link to the source." is now "…shows where the fact came from." while no stamp has a link (FE-107)): after the four paragraphs a decorative key (aria-hidden) shows the "Not known right now" and "Not yet covered" chips and a generic "Named source" stamp, each with a short line ("No figure held for this fact; nothing guessed.", "Place or topic not covered yet.", "Links to the official source." (copy-review item: the review had "Links directly to the published record behind the fact." and a "↗"; founder, 12 Dec 2026. The line is accurate once the stamp links exist, FE-107)). It names no real source or date. The four paragraphs stay four `p` elements.
   # FE-33: the stamp is the source's icon, name and link only. "Not known right now" and "Not yet covered" are the records' own gap lines.
   @ui
   Scenario: HOW-06 "What “Not known” and the source stamp mean" explains the gap line and the stamp

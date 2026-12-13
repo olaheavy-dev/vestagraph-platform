@@ -143,8 +143,8 @@ export default function HowItWorks() {
 
                     <Section title="Where the facts come from">
                         <p>
-                            The facts come from named official and open sources. Each fact shows its
-                            source and date.
+                            The facts come from named official and open sources. Each fact names its
+                            source; dates are on About the data.
                         </p>
                         <ArrowLink href="/about-the-data">About the data</ArrowLink>
                     </Section>
@@ -162,7 +162,6 @@ export default function HowItWorks() {
                             </p>
                             <div className="how-pills" data-specimen="" aria-hidden="true">
                                 <Pill icon="shield">No verdicts</Pill>
-                                <Pill icon="shield">No scores or rankings</Pill>
                                 <Pill icon="shield">No guessed zeros</Pill>
                             </div>
                         </div>
@@ -178,10 +177,7 @@ export default function HowItWorks() {
                             Wales, Scotland and Northern Ireland are not covered yet. A topic can
                             also be not covered for a place in England.
                         </p>
-                        <p>
-                            The source stamp on a fact shows where the fact came from, with a link
-                            to the source.
-                        </p>
+                        <p>The source stamp on a fact shows where the fact came from.</p>
                         <div className="how-key" data-specimen="" aria-hidden="true">
                             <div className="how-key-row">
                                 <span className="how-chip how-chip-gap">Not known right now</span>
@@ -192,8 +188,8 @@ export default function HowItWorks() {
                                 <span>Place or topic not covered yet.</span>
                             </div>
                             <div className="how-key-row">
-                                <span className="how-chip how-chip-stamp">Named source ↗</span>
-                                <span>Links directly to the published record behind the fact.</span>
+                                <span className="how-chip how-chip-stamp">Named source</span>
+                                <span>Links to the official source.</span>
                             </div>
                         </div>
                     </Section>

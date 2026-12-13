@@ -117,3 +117,30 @@ test("the trust boundary is an amber callout with a 4 px left rule holding both 
     );
     await expect(box.locator("[data-never-statement]")).toHaveCount(2);
 });
+
+test("at 768 px the h1 keeps the 32 px rail and the contents is a box above the sections", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto("/how-it-works");
+    expect((await page.locator("h1").boundingBox())!.x).toBe(32);
+    const toc = (await page.locator(".how-toc").boundingBox())!;
+    const first = (await page.locator(".how-content > section").first().boundingBox())!;
+    expect(toc.y + toc.height).toBeLessThanOrEqual(first.y);
+    await expect(page.locator(".how-rail-card")).toBeHidden();
+    expect(
+        await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+    ).toBeLessThanOrEqual(0);
+});
+
+test("at 1024 px, 700 px high and the Larger text size the sticky rail fits the window (it scrolls inside itself if not)", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await page.goto("/how-it-works");
+    await page.evaluate(() => document.documentElement.setAttribute("data-text-size", "larger"));
+    const rail = (await page.locator(".how-rail").boundingBox())!;
+    expect(rail.height).toBeLessThanOrEqual(700);
+});
