@@ -33,6 +33,10 @@ describe("Use in ChatGPT or Claude page", () => {
                 .getAllByRole("listitem")
                 .map((li) => li.textContent),
         ).toEqual(["Public area data only", "Read only", "No account or keys"]);
+        // FE-117: the landing's "In development" pill, in the same style (land-pill), while the connection is not live.
+        const pill = screen.getByText("In development", { selector: "span" });
+        expect(pill).toHaveClass("land-pill");
+        expect(pill.closest("[data-page-head]")).not.toBeNull();
         // The draft stub is gone.
         expect(container.querySelector("[data-placeholder-box]")).toBeNull();
     });

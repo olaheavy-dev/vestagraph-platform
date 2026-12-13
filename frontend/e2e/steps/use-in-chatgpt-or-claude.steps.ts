@@ -202,7 +202,12 @@ Then(
 // HOWTO-09 (its Then is landing-sections' "it reads …", an exact visible text)
 When(/^the user reads the end of "([^"]+)"$/, async ({ page }, name: string) => {
     const found = await remember(page, name);
-    await found.locator("p").last().scrollIntoViewIfNeeded();
+    const last = found.locator("p").last();
+    await last.scrollIntoViewIfNeeded();
+    // "The end of" the part: the closing sentence the Then quotes ("it reads …") is the part's last paragraph (HOWTO-09).
+    await expect(last).toHaveText(
+        /Your assistant’s own wording is outside Vestagraph’s control\.$/,
+    );
 });
 
 // HOWTO-10
@@ -644,6 +649,32 @@ Then(
         expect(await contrastProblems(page), "contrast, Claude and disclosures").toEqual([]);
         await chooseApp(page, "ChatGPT");
         expect(await contrastProblems(page), "contrast, ChatGPT").toEqual([]);
+        // "… or on the landing page": the landing's section in dark, with its HOWTO-33 wording, in AA contrast. The Display choice is
+        // kept for one page view only (preferences.ts), so the landing is opened in the device's dark theme.
+        await page.emulateMedia({ colorScheme: "dark" });
+        await page.goto("/");
+        expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+            "rgb(13, 17, 23)",
+        );
+        const section = page.locator("section", {
+            has: page.getByRole("heading", {
+                name: "Use Vestagraph in ChatGPT or Claude",
+                exact: true,
+            }),
+        });
+        await section.scrollIntoViewIfNeeded();
+        await expect(section).toContainText(
+            "Bring Vestagraph’s sourced area and council facts directly into your own ChatGPT or Claude conversations.",
+        );
+        await expect(section).toContainText("In development");
+        const { violations } = await new AxeBuilder({ page })
+            .include("section:has(#in-assistant)")
+            .withRules(["color-contrast"])
+            .analyze();
+        expect(
+            violations.flatMap(({ nodes }) => nodes.map((node) => node.target.join(" "))),
+            "contrast, landing section",
+        ).toEqual([]);
     },
 );
 
@@ -716,7 +747,7 @@ Then(
         await page.locator("#main").focus();
         const controls = page
             .getByRole("main")
-            .locator("a[href], button, summary")
+            .locator('a[href], button, summary, [role="tabpanel"]')
             .filter({ visible: true });
         // The reading order: the tab bar is one stop (only the chosen tab is in the tab order).
         const expected = await controls.evaluateAll((elements) =>

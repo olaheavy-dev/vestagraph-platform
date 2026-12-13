@@ -37,6 +37,11 @@ export default function UseInChatgptOrClaude() {
                             Connect your own ChatGPT or Claude to Vestagraph’s public area and
                             council facts.
                         </p>
+                        {/* FE-117 (founder, 13 Dec 2026): the landing's "In development" pill, while the connection is not live. It is not a
+                            launch-guard line (PD-22's 13 Dec amendment). */}
+                        <p className="m-0" data-in-development="">
+                            <span className="land-pill">In development</span>
+                        </p>
                         <ul
                             aria-label="In short"
                             className="m-0 flex list-none flex-wrap gap-2 p-0"

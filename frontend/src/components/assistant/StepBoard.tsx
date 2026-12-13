@@ -58,13 +58,19 @@ function ServerAddress({ address }: { address: string | null }) {
                     type="button"
                     className="howto-copy"
                     data-copied={copied ? "true" : "false"}
-                    aria-label="Copy the server address"
                     onClick={() => void copy()}
                 >
                     <span aria-hidden="true" className="howto-copy-icon">
                         {copied ? "✓" : "⧉"}
                     </span>
-                    {copied ? "Copied" : "Copy"}
+                    {/* The name starts with the visible word, so it matches what is shown (WCAG 2.5.3, Label in Name). */}
+                    {copied ? (
+                        "Copied"
+                    ) : (
+                        <>
+                            Copy <span className="sr-only">the server address</span>
+                        </>
+                    )}
                 </button>
             )}
             {address === null ? null : (
@@ -128,8 +134,6 @@ export function StepBoard({ serverAddress }: { serverAddress: string | null }) {
         choose(APPS[next]!.key, true);
     }
 
-    const app = APPS.find((entry) => entry.key === chosen)!;
-
     return (
         <div className="flex flex-col gap-6" data-stepboard="">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -163,46 +167,52 @@ export function StepBoard({ serverAddress }: { serverAddress: string | null }) {
                 </div>
                 <ServerAddress address={serverAddress} />
             </div>
-            <div
-                role="tabpanel"
-                id={`howto-panel-${app.key}`}
-                aria-labelledby={`howto-tab-${app.key}`}
-                className="flex flex-col gap-6"
-            >
-                <h2 className="sr-only">Connect in {app.name}</h2>
-                <ol
-                    key={app.key}
-                    className="howto-grid m-0 list-none p-0"
-                    data-app={app.key}
-                    data-reveal={switched ? "true" : "false"}
+            {APPS.map((entry) => (
+                <div
+                    key={entry.key}
+                    role="tabpanel"
+                    id={`howto-panel-${entry.key}`}
+                    aria-labelledby={`howto-tab-${entry.key}`}
+                    // Every panel is rendered, so each tab's aria-controls names a real element; the other app's is hidden. The panel
+                    // is a tab stop (WAI-ARIA tabs pattern), because the ChatGPT panel holds no link or button of its own.
+                    hidden={entry.key !== chosen}
+                    tabIndex={0}
+                    className="howto-panel flex flex-col gap-6"
                 >
-                    {app.steps.map((step, index) => (
-                        <StepCard key={step.title} step={step} index={index} />
-                    ))}
-                </ol>
-                {app.key === "claude" ? (
-                    <div className="howto-note flex flex-col gap-1" data-claude-note="">
-                        <p className="m-0">
-                            On the free plan, Claude allows one custom connector. Claude connects
-                            from Anthropic’s cloud, so the server address must be public HTTPS on
-                            port 443. Anthropic warns that Claude can access and perform actions
-                            within the services you connect.
-                        </p>
-                        <div className="flex flex-wrap gap-x-6">
-                            <ArrowLink href={LINKS.claudeDocs.href} external small>
-                                {LINKS.claudeDocs.label}
-                            </ArrowLink>
-                            <ArrowLink href={LINKS.claudeHelp.href} external small>
-                                {LINKS.claudeHelp.label}
-                            </ArrowLink>
+                    <h2 className="sr-only">Connect in {entry.name}</h2>
+                    <ol
+                        className="howto-grid m-0 list-none p-0"
+                        data-app={entry.key}
+                        data-reveal={switched ? "true" : "false"}
+                    >
+                        {entry.steps.map((step, index) => (
+                            <StepCard key={step.title} step={step} index={index} />
+                        ))}
+                    </ol>
+                    {entry.key === "claude" ? (
+                        <div className="howto-note flex flex-col gap-1" data-claude-note="">
+                            <p className="m-0">
+                                On the free plan, Claude allows one custom connector. Claude
+                                connects from Anthropic’s cloud, so the server address must be
+                                public HTTPS on port 443. Anthropic warns that Claude can access and
+                                perform actions within the services you connect.
+                            </p>
+                            <div className="flex flex-wrap gap-x-6">
+                                <ArrowLink href={LINKS.claudeDocs.href} external small>
+                                    {LINKS.claudeDocs.label}
+                                </ArrowLink>
+                                <ArrowLink href={LINKS.claudeHelp.href} external small>
+                                    {LINKS.claudeHelp.label}
+                                </ArrowLink>
+                            </div>
                         </div>
-                    </div>
-                ) : null}
-                <p className="howto-try m-0" data-try-question="">
-                    <strong>Try a question:</strong> An example question will appear here once
-                    tested against the live tools.
-                </p>
-            </div>
+                    ) : null}
+                    <p className="howto-try m-0" data-try-question="">
+                        <strong>Try a question:</strong> An example question will appear here once
+                        tested against the live tools.
+                    </p>
+                </div>
+            ))}
         </div>
     );
 }

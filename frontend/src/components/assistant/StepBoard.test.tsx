@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { StepBoard } from "./StepBoard";
 
 // The stepboard of "Use in ChatGPT or Claude" (HOWTO-21 to HOWTO-28; approved review 2026-12-12, #603). The step sentences are typed
@@ -127,11 +127,13 @@ describe("StepBoard", () => {
             });
             expect(writeText).toHaveBeenCalledWith("https://example.test/mcp");
             expect(copy).toHaveTextContent("Copied");
+            // The accessible name follows the visible word (WCAG 2.5.3).
+            expect(copy).toHaveAccessibleName("Copied");
             expect(screen.getByRole("status")).toHaveTextContent("Server address copied");
             act(() => {
                 vi.advanceTimersByTime(2000);
             });
-            expect(copy).toHaveTextContent("Copy");
+            expect(copy).toHaveAccessibleName("Copy the server address");
             expect(copy).not.toHaveTextContent("Copied");
         } finally {
             vi.useRealTimers();
@@ -156,5 +158,34 @@ describe("StepBoard", () => {
             expect(item.querySelector("[data-step-badge]")).toHaveAttribute("aria-hidden", "true");
             expect(item.querySelector("[data-step-cue]")).toHaveAttribute("aria-hidden", "true");
         }
+    });
+
+    it("panels_rendered_bothExistTheOtherIsHiddenAndTheChosenIsATabStop", () => {
+        const { container } = render(<StepBoard serverAddress={null} />);
+        const panels = container.querySelectorAll('[role="tabpanel"]');
+        expect(panels).toHaveLength(2);
+        for (const tab of screen.getAllByRole("tab")) {
+            expect(container.querySelector(`#${tab.getAttribute("aria-controls")}`)).not.toBeNull();
+        }
+        expect(container.querySelector("#howto-panel-chatgpt")).not.toHaveAttribute("hidden");
+        expect(container.querySelector("#howto-panel-claude")).toHaveAttribute("hidden");
+        expect(screen.getByRole("tabpanel")).toHaveAttribute("tabindex", "0");
+    });
+
+    it("cards_onArrival_doNotAnimateAndRevealOnlyAfterTheAppChanges", () => {
+        const { container } = render(<StepBoard serverAddress={null} />);
+        const grids = () => [...container.querySelectorAll("ol[data-reveal]")];
+        // Still on arrival (founder, 13 Dec 2026, on #603).
+        expect(grids().map((grid) => grid.getAttribute("data-reveal"))).toEqual(["false", "false"]);
+        fireEvent.click(screen.getByRole("tab", { name: /^Claude/ }));
+        expect(grids().map((grid) => grid.getAttribute("data-reveal"))).toEqual(["true", "true"]);
+        // Choosing the tab already chosen changes nothing.
+        cleanup();
+        const again = render(<StepBoard serverAddress={null} />);
+        fireEvent.click(screen.getByRole("tab", { name: /^ChatGPT/ }));
+        expect(again.container.querySelector("ol[data-reveal]")).toHaveAttribute(
+            "data-reveal",
+            "false",
+        );
     });
 });

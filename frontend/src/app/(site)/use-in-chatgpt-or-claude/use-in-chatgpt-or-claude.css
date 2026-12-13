@@ -190,6 +190,10 @@
         transform: scale(0.97);
     }
 
+    .howto-panel[hidden] {
+        display: none;
+    }
+
     /* The step cards: 3 by 2 for ChatGPT and 2 by 2 for Claude from 1024 px, two columns from 768 px, one on a phone. */
     .howto-grid {
         display: grid;
@@ -231,7 +235,8 @@
     }
 
     .howto-grid[data-reveal="true"] .howto-card {
-        animation: howto-rise 180ms ease-out both;
+        /* backwards, not both: the card is hidden during its stagger delay, and after the animation the card's own hover lift works again. */
+        animation: howto-rise 180ms ease-out backwards;
         animation-delay: var(--howto-stagger, 0ms);
     }
 
