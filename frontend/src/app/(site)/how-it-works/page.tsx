@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Icon } from "@/components/art/Icon";
 import { ArrowLink } from "@/components/layout/ArrowLink";
 import { ContentsRail } from "./ContentsRail";
 import "./how-it-works.css";
@@ -188,7 +189,10 @@ export default function HowItWorks() {
                                 <span>Place or topic not covered yet.</span>
                             </div>
                             <div className="how-key-row">
-                                <span className="how-chip how-chip-stamp">Named source</span>
+                                <span className="how-chip how-chip-stamp">
+                                    <Icon name="document" size={14} />
+                                    Named source
+                                </span>
                                 <span>Links to the official source.</span>
                             </div>
                         </div>

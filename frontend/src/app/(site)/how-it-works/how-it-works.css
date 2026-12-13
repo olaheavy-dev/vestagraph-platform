@@ -157,7 +157,7 @@
 }
 
 .how-lead {
-    max-width: 36rem;
+    max-width: 40rem;
     margin-top: 0.5rem;
     color: var(--how-hero-lead);
     font-size: 1.0625rem;
@@ -457,6 +457,7 @@
 }
 
 .how-chip-stamp {
+    gap: 0.375rem;
     border: 1px solid var(--how-pill-border);
 }
 
