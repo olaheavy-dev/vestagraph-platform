@@ -3,7 +3,7 @@ import { PhotoBand } from "./PhotoBand";
 
 // "Questions" (LAND-19; board L-23 to L-25). The first answer is the board's; "Do you keep my search?" is LAND-19's approved
 // wording; the other three were drafted from the records and approved by the founder on 30 Nov 2026 (W4-3). The board draws
-// the first and third items open, to show both signs. The kitchen photo sits beside the list from `md` and is left out on phones.
+// the first and third items open, to show both signs. The kitchen photo sits beside the list from `md` and above it on phones (v2 design review, 12 Dec 2026: it is no longer left out on phones).
 const QUESTIONS: readonly { question: string; answer: string; open?: boolean }[] = [
     {
         question: "Is it free?",
@@ -31,7 +31,7 @@ const QUESTIONS: readonly { question: string; answer: string; open?: boolean }[]
 
 export function Questions() {
     return (
-        <section aria-labelledby="questions" className="pt-6 pb-2 md:pt-16 md:pb-6">
+        <section aria-labelledby="questions" className="py-8 md:py-16">
             <Container
                 width="landing"
                 className="grid grid-cols-1 items-start gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8 lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-16"
@@ -46,8 +46,8 @@ export function Questions() {
                         alt="Illustrative photo: a kitchen table by a window with tea, a notebook, house keys and a folded map"
                         height={300}
                         radius="lg"
-                        sizes="(min-width: 1024px) 360px, 224px"
-                        className="hidden md:block"
+                        phoneHeight={220}
+                        sizes="(min-width: 1024px) 360px, (min-width: 768px) 224px, 100vw"
                     />
                 </div>
                 <div className="flex flex-col border-t border-(--color-border-secondary)">

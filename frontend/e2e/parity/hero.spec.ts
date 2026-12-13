@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { radioBox } from "../support/radio";
 
-// Board parity for the landing hero (Task 4; review IDs L-1 to L-6, LW-1, Review Focus 4): computed values measured in the browser
-// against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md). Run once per project: light and dark at 390 and 1440,
+// Parity for the landing hero (Task 4; review IDs L-1 to L-6, LW-1, Review Focus 4), rewritten on 12 Dec 2026 for the approved v2 design
+// (docs/reviews/2026-12-11-landing-page-review.md; founder decision FE-111; issue #581): computed values measured in the browser.
+// The older boards' values (docs/superpowers/specs/2026-12-01-board-parity-design.md) no longer apply to the hero. Run once per project: light and dark at 390 and 1440,
 // plus the landing's drawn width, 1280. The boards are not read here.
 
 const width = (page: Page) => page.viewportSize()!.width;
@@ -34,9 +35,6 @@ const px = async (page: Page, selector: string, property: string) =>
 
 // The pieces of the hero, found by what they are.
 const grid = (page: Page) => page.locator("h1").locator("xpath=../..");
-// The panel is the svg's wrapper (md:hidden or hidden md:block), then the art box, then the panel.
-const panel = (page: Page) =>
-    page.locator("svg[role=img]:visible").first().locator("xpath=../../..");
 const subline = (page: Page) => page.locator("h1 + p");
 const field = (page: Page) => page.getByLabel("Postcode, town or city", { exact: true });
 const search = (page: Page) => page.getByRole("button", { name: "Search", exact: true });
@@ -50,13 +48,74 @@ test.beforeEach(async ({ page }) => {
     ).toBeVisible();
 });
 
-test("LW-1: the headline is the founder's wording", async ({ page }) => {
+// Contrast (WCAG 2.2) between two computed colours, from the browser's own resolved values ("rgb(r, g, b)").
+const rgb = (css: string): [number, number, number] => {
+    const match = /rgba?\(([^)]+)\)/.exec(css);
+    if (match === null) throw new Error(`Not an rgb colour: ${css}`);
+    const [r = 0, g = 0, b = 0] = match[1]!.split(/[ ,/]+/).map(Number);
+    return [r, g, b];
+};
+const luminance = ([r, g, b]: [number, number, number]) => {
+    const lin = (v: number) => {
+        const c = v / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+const contrast = (a: string, b: string) => {
+    const [x, y] = [luminance(rgb(a)), luminance(rgb(b))];
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+const sheet = (page: Page) => page.locator(".land-sheet");
+const hero = (page: Page) => page.locator(".land-hero");
+
+test("LW-1: the headline is the founder's wording, with one underline on then decide.", async ({
+    page,
+}) => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "Know what’s around a home, then decide.",
     );
+    const marks = page.locator("h1 .land-underline");
+    await expect(marks).toHaveCount(1);
+    await expect(marks).toHaveText("then decide.");
+    // The clay underline of the review: #E49A74 in light, #E8A07A in dark.
+    const colour = await marks.evaluate((el) => getComputedStyle(el).textDecorationColor);
+    expect(rgb(colour)).toEqual((await isDark(page)) ? [232, 160, 122] : [228, 154, 116]);
 });
 
-test("L-1: two columns at 1280 and up with a 560 px map and a 48 px gap; one column below, in the board's order", async ({
+test("v2-1: the hero is the forest surface (#103229 light, #0C211C dark) and holds the energy bar", async ({
+    page,
+}) => {
+    const back = await hero(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(rgb(back)).toEqual((await isDark(page)) ? [12, 33, 28] : [16, 50, 41]);
+    const bar = hero(page).locator(".land-energy");
+    await expect(bar.getByRole("link", { name: "Check an energy certificate" })).toBeVisible();
+    await expect(bar.getByText("In development", { exact: true })).toBeVisible();
+    // The bar is the hero's bottom edge, under the sample sheet.
+    const [barBox, sheetBox, heroBox] = [
+        (await bar.boundingBox())!,
+        (await sheet(page).boundingBox())!,
+        (await hero(page).boundingBox())!,
+    ];
+    expect(barBox.y).toBeGreaterThan(sheetBox.y + sheetBox.height - 1);
+    expect(Math.round(barBox.y + barBox.height)).toBe(Math.round(heroBox.y + heroBox.height));
+});
+
+test("v2-2: the hero's text meets the review's contrast: title 12.75 light, 15.28 dark; muted 9.06 light, 10.12 dark", async ({
+    page,
+}) => {
+    const back = await hero(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const title = await style(page, "h1", "color");
+    const muted = await style(page, "h1 + p", "color");
+    const scope = await style(page, ".land-scope", "color");
+    const dark = await isDark(page);
+    expect(contrast(title, back)).toBeGreaterThanOrEqual(dark ? 15.28 : 12.75);
+    expect(contrast(muted, back)).toBeGreaterThanOrEqual(dark ? 10.12 : 9.06);
+    expect(contrast(scope, back)).toBeGreaterThanOrEqual(dark ? 10.12 : 9.06);
+});
+
+test("L-1: two columns at 1280 and up with a 520 px sheet and a 64 px gap; one column below, in order", async ({
     page,
 }) => {
     const w = width(page);
@@ -66,96 +125,106 @@ test("L-1: two columns at 1280 and up with a 560 px map and a 48 px gap; one col
             .split(" ")
             .map(parseFloat);
         expect(columns).toHaveLength(2);
-        expect(columns[1]).toBe(560);
-        expect(await g.evaluate((el) => parseFloat(getComputedStyle(el).columnGap))).toBe(48);
+        expect(columns[1]).toBe(520);
+        expect(await g.evaluate((el) => parseFloat(getComputedStyle(el).columnGap))).toBe(64);
     } else {
         const tops = [
+            page.locator(".land-scope"),
             page.locator("h1"),
             subline(page),
             field(page),
             page.getByRole("link", { name: "Try a sample", exact: true }),
+            sheet(page),
             page.getByRole("link", { name: "Check an energy certificate", exact: true }),
-            page.locator("svg[role=img]:visible").first(),
         ];
         const ys: number[] = [];
         for (const item of tops) ys.push((await item.boundingBox())!.y);
-        expect(ys, "headline, subline, search, links, energy block, map").toEqual(
+        expect(ys, "scope, headline, subline, search, links, sheet, energy bar").toEqual(
             [...ys].sort((a, b) => a - b),
         );
         expect(new Set(ys).size).toBe(ys.length);
     }
 });
 
-test("L-2: the map panel is 560 by 520 with radius 24 (358 by 400 on a phone); the card is 220 wide with a glass blur", async ({
+test("L-2: the sheet has 24 px corners; the list sits outside the map and the map holds every pin", async ({
     page,
 }) => {
     const w = width(page);
-    // The entry animation (rise) moves the panel for a moment; measure once it has finished.
+    // The entry animation (rise) moves the sheet for a moment; measure once it has finished.
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-    const box = (await panel(page).boundingBox())!;
-    if (w >= 1280) {
-        expect([box.width, box.height]).toEqual([560, 520]);
-    } else if (w < 768) {
-        expect(box.width).toBe(w - 32);
-        expect(box.height).toBeCloseTo(((w - 32) * 400) / 358, 0);
-    }
-    expect(await panel(page).evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(
+    const box = (await sheet(page).boundingBox())!;
+    if (w >= 1280) expect(box.width).toBe(520);
+    else if (w < 768) expect(box.width).toBe(w - 32);
+    expect(await sheet(page).evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(
         "24px",
     );
-    const card = page.locator(".hero-card");
-    const cardBox = (await card.boundingBox())!;
-    if (w >= 768) expect(cardBox.width).toBe(220);
-    else expect(cardBox.width).toBe(box.width - 20);
-    expect(await card.evaluate((el) => getComputedStyle(el).backdropFilter)).toContain("blur");
-    expect(await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
+    const map = (await page.locator("[data-map]").boundingBox())!;
+    const list = (await page.locator(".hero-list").boundingBox())!;
+    // Beside the map (tablet) or below it (phone, desktop), never over it.
+    const below = list.y >= map.y + map.height - 1;
+    const beside = list.x >= map.x + map.width - 1;
+    expect(below || beside, "the list is outside the map").toBe(true);
+    if (w >= 768 && w < 1280) expect(beside, "beside the map on a tablet").toBe(true);
+    else expect(below, "below the map on a phone and on desktop").toBe(true);
+    // Every pin link lies inside the sheet.
+    for (const link of await pinLinks(page).all()) {
+        const b = (await link.boundingBox())!;
+        expect(b.x).toBeGreaterThanOrEqual(box.x - 0.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    }
+    // The four rows are all there to read, without hover.
+    await expect(page.locator(".hero-list li")).toHaveCount(4);
+    for (const row of await page.locator(".hero-list li").all()) await expect(row).toBeVisible();
 });
 
-test("L-3: the field is at least 56 px with radius 16; Search has the gradient and the glow", async ({
+test("L-3: the search is one bar; the field and the mint Search button are at least 44 px tall", async ({
     page,
 }) => {
+    const bar = page.locator(".land-search-bar");
+    expect(await bar.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
     const f = (await field(page).boundingBox())!;
-    expect(f.height).toBeGreaterThanOrEqual(56);
-    expect(await field(page).evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(
-        "16px",
-    );
     const s = (await search(page).boundingBox())!;
-    expect(s.height).toBeGreaterThanOrEqual(56);
-    const look = await search(page).evaluate((el) => {
+    expect(f.height).toBeGreaterThanOrEqual(44);
+    expect(s.height).toBeGreaterThanOrEqual(44);
+    expect(s.width).toBeGreaterThanOrEqual(44);
+    // Side by side inside one bar.
+    const barBox = (await bar.boundingBox())!;
+    expect(f.x).toBeGreaterThanOrEqual(barBox.x);
+    expect(s.x + s.width).toBeLessThanOrEqual(barBox.x + barBox.width);
+    expect(Math.abs(f.y - s.y)).toBeLessThan(2);
+    // The button's colours: the review gives 10.80 (light) and 10.12 (dark).
+    const colours = await search(page).evaluate((el) => {
         const cs = getComputedStyle(el);
-        return { image: cs.backgroundImage, shadow: cs.boxShadow, radius: cs.borderTopLeftRadius };
+        return { back: cs.backgroundColor, text: cs.color };
     });
-    expect(look.image).toContain("linear-gradient");
-    expect(look.shadow).toContain("inset");
-    expect(look.shadow).toMatch(/0px 8px (22|28)px/);
-    expect(look.radius).toBe("16px");
+    expect(contrast(colours.text, colours.back)).toBeGreaterThanOrEqual(
+        (await isDark(page)) ? 10.12 : 10.8,
+    );
 });
 
-test("L-5: the England line comes last in the text column, at 14 px", async ({ page }) => {
-    const line = page.getByText(/^England only for now/);
-    // The Landing board ends the column with the England line. LAND-22 and the RecentPostcodes board (newer) put the "Remember postcodes
-    // on this device" panel straight under that line, so the line is the last of the hero's own parts and only that panel (or its reserved space, before hydration) may follow it.
-    expect(
-        await line.evaluate((el) => {
-            const after = [...el.parentElement!.children].slice(
-                [...el.parentElement!.children].indexOf(el) + 1,
-            );
-            return after.every(
-                (node) =>
-                    node.hasAttribute("data-recent-space") ||
-                    (node.getAttribute("role") === "region" &&
-                        node.getAttribute("aria-labelledby") === "recent-postcodes-title"),
-            );
-        }),
-    ).toBe(true);
+test("L-5: the scope line is one clean sentence above the headline, at 14 px", async ({ page }) => {
+    const line = page.locator(".land-scope");
+    await expect(line).toContainText("England only for now. Free, with no account.");
+    // From 768 px the sentence continues with the nations that are not covered, as before (LAND-02).
+    const nations = line.getByText("Wales, Scotland and Northern Ireland aren’t covered yet.");
+    if (width(page) >= 768) await expect(nations).toBeVisible();
+    else await expect(nations).toBeHidden();
     expect(await line.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(14);
-    const energy = (await page
-        .getByRole("link", { name: "Check an energy certificate" })
-        .boundingBox())!;
-    expect((await line.boundingBox())!.y).toBeGreaterThan(energy.y + energy.height - 1);
+    // No hairline rule above the headline: nothing between the line and the h1 has a border.
+    const borders = await page.evaluate(() => {
+        const first = document.querySelector(".land-scope")!;
+        const h1 = document.querySelector("h1")!;
+        const out: string[] = [];
+        for (let el = first as Element | null; el && el !== h1; el = el.nextElementSibling) {
+            out.push(getComputedStyle(el).borderTopWidth, getComputedStyle(el).borderBottomWidth);
+        }
+        return out;
+    });
+    expect(borders.every((w) => w === "0px")).toBe(true);
 });
 
 // The space the server reserves for the Recent postcodes panel (before the browser has read its storage) matches the off-state panel,
-// so the map below does not jump when the panel appears (LAND-22). Measured with scripts off, which shows the page as the server sent it.
+// so the sheet below does not jump when the panel appears (LAND-22). Measured with scripts off, which shows the page as the server sent it.
 test("LAND-22: the space reserved for Recent postcodes matches the off-state panel to 1 px", async ({
     page,
     browser,
@@ -173,61 +242,26 @@ test("LAND-22: the space reserved for Recent postcodes matches the off-state pan
     );
 });
 
-test("L-6: the subline is 18 px in the secondary colour and at most 520 px wide (16 px on a phone)", async ({
-    page,
-}) => {
+test("L-6: the subline is 18 px (20 px from 768) and at most 34 rem wide", async ({ page }) => {
     const w = width(page);
-    expect(await px(page, "h1 + p", "font-size")).toBe(w >= 768 ? 18 : 16);
-    expect((await subline(page).boundingBox())!.width).toBeLessThanOrEqual(520);
-    const [colour, secondary] = await Promise.all([
-        style(page, "h1 + p", "color"),
-        page.evaluate(() => {
-            const probe = document.createElement("span");
-            probe.style.color = "var(--color-text-secondary)";
-            document.body.append(probe);
-            const colour = getComputedStyle(probe).color;
-            probe.remove();
-            return colour;
-        }),
-    ]);
-    expect(colour).toBe(secondary);
+    expect(await px(page, "h1 + p", "font-size")).toBe(w >= 768 ? 20 : 18);
+    expect((await subline(page).boundingBox())!.width).toBeLessThanOrEqual(544);
 });
 
-// Review item P2 (fix C): the card's offset from the panel's edge is the board's own. 22 px at md and up (desktop board), 10 px
-// on the phone board at the standard text size (390 px).
-test("L-2b: the summary card sits 22 px from the panel's left and bottom edges from 768 px, 10 px on the phone board", async ({
+test("L-27: the sheet is warm paper in light and #141C24 with a #2A3A47 border in dark (review), with readable text", async ({
     page,
 }) => {
-    const w = width(page);
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-    const box = (await panel(page).boundingBox())!;
-    const card = (await page.locator(".hero-card").boundingBox())!;
-    const gap = w >= 768 ? 22 : 10;
-    expect(card.x - box.x, "left offset").toBeCloseTo(gap, 0);
-    expect(box.y + box.height - (card.y + card.height), "bottom gap").toBeCloseTo(gap, 0);
-});
-
-test("L-27: the hero card is glass in light and dark glass in dark", async ({ page }) => {
-    const luminance = (css: string) => {
-        const [r, g, b] = /rgba?\(([^)]+)\)/
-            .exec(css)![1]!
-            .split(/[ ,/]+/)
-            .map(Number);
-        return (0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255;
-    };
-    const card = page.locator(".hero-card");
-    const back = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
-    const text = await card
-        .locator("li")
+    const back = await sheet(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const text = await page
+        .locator(".hero-list li")
         .first()
-        .evaluate((el) => getComputedStyle(el).color);
-    if (await isDark(page)) {
-        expect(luminance(back)).toBeLessThan(0.15);
-        expect(luminance(text)).toBeGreaterThan(0.5);
-    } else {
-        expect(luminance(back)).toBeGreaterThan(0.85);
-        expect(luminance(text)).toBeLessThan(0.45);
-    }
+        .evaluate((el) => getComputedStyle(el.firstElementChild!).color);
+    const dark = await isDark(page);
+    expect(rgb(back)).toEqual(dark ? [20, 28, 36] : [250, 248, 242]);
+    const border = await sheet(page).evaluate((el) => getComputedStyle(el).borderTopColor);
+    if (dark) expect(rgb(border)).toEqual([42, 58, 71]);
+    else expect(border).toBe("rgba(0, 0, 0, 0)");
+    expect(contrast(text, back)).toBeGreaterThanOrEqual(7);
 });
 
 test("Review Focus 4: a focused pin shows its tooltip; Escape hides it; hovering the tooltip keeps it", async ({
@@ -271,8 +305,7 @@ test("P1-1: every pin link is at least 44 by 44 px, and the glyph, not a neighbo
         const name = await link.getAttribute("aria-label");
         expect(box.width, name!).toBeGreaterThanOrEqual(44);
         expect(box.height, name!).toBeGreaterThanOrEqual(44);
-        // Click target at the glyph's centre (the bottom half of the box): it must be this link (focused first: a pin under the card
-        // rises above it only while focused).
+        // Click target at the glyph's centre (the bottom half of the box): it must be this link.
         await link.focus();
         const hit = await link.evaluate((el) => {
             const glyph = el.querySelector("svg")!.getBoundingClientRect();
@@ -286,8 +319,8 @@ test("P1-1: every pin link is at least 44 by 44 px, and the glyph, not a neighbo
     }
 });
 
-// WCAG 2.4.11: a pin that has keyboard focus is not hidden by the summary card, at any text size. Each link is focused with the keyboard
-// and the element at its glyph's centre must be that link.
+// WCAG 2.4.11: a pin that has keyboard focus is not hidden by anything, at any text size. Each link is focused with the keyboard and
+// the element at its glyph's centre must be that link. The distance list no longer lies over the map, so nothing should cover a pin.
 async function expectEveryFocusedPinVisible(page: Page) {
     await page.keyboard.press("Tab"); // keyboard modality, so :focus-visible applies
     const links = await pinLinks(page).all();
@@ -308,15 +341,11 @@ async function expectEveryFocusedPinVisible(page: Page) {
     }
 }
 
-test("P1-2: at the standard text size a focused pin is never covered by the summary card", async ({
-    page,
-}) => {
+test("P1-2: at the standard text size a focused pin is never covered", async ({ page }) => {
     await expectEveryFocusedPinVisible(page);
 });
 
-test("P1-2: at Larger text a focused pin is never covered by the summary card", async ({
-    page,
-}) => {
+test("P1-2: at Larger text a focused pin is never covered", async ({ page }) => {
     await chooseLarger(page);
     await expectEveryFocusedPinVisible(page);
 });
@@ -326,7 +355,7 @@ test("a pin opens the sample result", async ({ page }) => {
     await expect(page).toHaveURL(/\/area#sample$/);
 });
 
-test("Larger text: no sideways scroll, no clipped card, and the Search button keeps its word on one line", async ({
+test("Larger text: no sideways scroll, the Search button keeps its word on one line and the list stays in the sheet", async ({
     page,
 }) => {
     await chooseLarger(page);
@@ -338,8 +367,19 @@ test("Larger text: no sideways scroll, no clipped card, and the Search button ke
         parseFloat(getComputedStyle(el).lineHeight),
     ))!;
     expect(button.height).toBeLessThan(inner * 3);
-    const cardBox = (await page.locator(".hero-card").boundingBox())!;
-    const panelBox = (await panel(page).boundingBox())!;
-    expect(cardBox.y).toBeGreaterThanOrEqual(panelBox.y);
-    expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(panelBox.x + panelBox.width + 0.5);
+    // The placeholder is not clipped: the field wraps its Search button below it rather than cut the hint (#581 visual review).
+    const fit = await field(page).evaluate((el: HTMLInputElement) => {
+        const cs = getComputedStyle(el);
+        const context = document.createElement("canvas").getContext("2d")!;
+        context.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        return {
+            text: context.measureText(el.placeholder).width,
+            room: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+        };
+    });
+    expect(fit.text, "the placeholder fits its field").toBeLessThanOrEqual(fit.room + 1);
+    const listBox = (await page.locator(".hero-list").boundingBox())!;
+    const sheetBox = (await sheet(page).boundingBox())!;
+    expect(listBox.y).toBeGreaterThanOrEqual(sheetBox.y);
+    expect(listBox.x + listBox.width).toBeLessThanOrEqual(sheetBox.x + sheetBox.width + 0.5);
 });

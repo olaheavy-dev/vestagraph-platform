@@ -3,8 +3,9 @@ import postcodeArea from "../../src/lib/generated/postcode-area.json";
 import { radioBox } from "../support/radio";
 
 // Board parity for the landing's showcase sections (Task 6, review IDs L-15 to L-17, L-19 to L-22, the dark part of L-27, and
-// Review Focus 5): How to read a result, Use in ChatGPT or Claude, and Coming next. Computed values measured in the browser
-// against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md). Run once per project: light and dark at 390
+// Review Focus 5): How to read a result, Use in ChatGPT or Claude, and Coming next. Rewritten for the last two on 12 Dec 2026 for the
+// approved v2 design (docs/reviews/2026-12-11-landing-page-review.md; founder decision FE-111; issue #581): borderless rows on the
+// showcase band. Computed values measured in the browser. Run once per project: light and dark at 390
 // and 1440 px, plus the landing's drawn width, 1280 px. The boards are not read here.
 
 const width = (page: Page) => page.viewportSize()!.width;
@@ -142,76 +143,92 @@ test("L-17: the school row shows the name, the inspection date, the distance, th
     await expect(card(page)).not.toContainText(/stale|out of date|score/i);
 });
 
-test("L-19: the assistant panel has 24 px corners, a 1fr and 300 px grid from 768 px, and the glowing main button", async ({
+test("L-19: the assistant row is borderless, with a quiet outline button, an In development note and a transparent picture on the band", async ({
     page,
 }) => {
     await page.goto("/");
-    const panel = assistant(page).locator(".surface-panel");
-    await panel.scrollIntoViewIfNeeded();
-    expect(await panel.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("24px");
-    const columns = await panel.evaluate((el) =>
-        getComputedStyle(el).gridTemplateColumns.split(" "),
-    );
-    if (width(page) >= 768) {
-        expect(columns).toHaveLength(2);
-        expect(columns[1]).toBe("300px");
-    } else {
-        expect(columns).toHaveLength(1);
-    }
-    // W5-4: the gradient and glow as drawn (the founder accepted a second glow on the landing).
-    const button = assistant(page).getByRole("link", { name: "How to connect" });
+    const row = assistant(page);
+    await row.scrollIntoViewIfNeeded();
+    // No panel: nothing in the row has a card shell.
+    await expect(row.locator(".surface-card")).toHaveCount(0);
+    const button = row.getByRole("link", { name: "How to connect" });
     const cs = await button.evaluate((el) => {
         const s = getComputedStyle(el);
         return {
             image: s.backgroundImage,
             shadow: s.boxShadow,
+            border: s.borderTopWidth,
             radius: s.borderTopLeftRadius,
             height: el.getBoundingClientRect().height,
         };
     });
-    expect(cs.image).toContain("linear-gradient");
-    expect(cs.shadow).not.toBe("none");
-    expect(cs.radius).toBe("10px");
+    // A quiet outline: a border, no gradient and no glow, at least 44 px tall.
+    expect(cs.image).toBe("none");
+    expect(cs.shadow).toBe("none");
+    expect(parseFloat(cs.border)).toBeGreaterThanOrEqual(1);
     expect(cs.height).toBeGreaterThanOrEqual(44);
-    // The icon in the button is decoration.
     await expect(button.locator("svg[aria-hidden=true]")).toHaveCount(1);
+    await expect(row.getByText("In development", { exact: true })).toBeVisible();
+    // The picture floats on the band: transparent WebP, no box, no background, no border.
+    const img = row.getByRole("img", { name: /miniature terraced street/ });
+    await expect(img).toBeVisible();
+    await expect(img).toHaveAttribute("src", "/images/speaking-street.webp");
+    const picture = await img.evaluate((el) => {
+        const s = getComputedStyle(el);
+        const parent = getComputedStyle(el.closest("div")!);
+        return {
+            back: s.backgroundColor,
+            parentBack: parent.backgroundColor,
+            radius: parent.borderTopLeftRadius,
+            border: parent.borderTopWidth,
+            loaded: (el as HTMLImageElement).naturalWidth,
+        };
+    });
+    expect(picture.back).toBe("rgba(0, 0, 0, 0)");
+    expect(picture.parentBack).toBe("rgba(0, 0, 0, 0)");
+    expect(picture.radius).toBe("0px");
+    expect(picture.border).toBe("0px");
+    await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+    // Words on the left and the picture on the right from 768 px; stacked on a phone.
+    const [words, art] = [
+        (await row.getByRole("heading").boundingBox())!,
+        (await img.boundingBox())!,
+    ];
+    if (width(page) >= 768) expect(art.x).toBeGreaterThan(words.x + 100);
+    else expect(art.y).toBeGreaterThan(words.y);
 });
 
-test("L-21: Coming next has the same light panel edge as the assistant panel, not a slate outline (W5-3)", async ({
+test("L-21: Coming next is a second borderless row, mirrored: the notebook on the left, the words on the right", async ({
     page,
 }) => {
     await page.goto("/");
-    const panel = comingNext(page).locator(".surface-panel");
-    await panel.scrollIntoViewIfNeeded();
-    const edge = (locator: typeof panel) =>
-        locator.evaluate((el) => {
-            const s = getComputedStyle(el);
-            return {
-                width: s.borderTopWidth,
-                colour: s.borderTopColor,
-                image: s.backgroundImage,
-                radius: s.borderTopLeftRadius,
-            };
-        });
-    const next = await edge(panel);
-    const other = await edge(assistant(page).locator(".surface-panel"));
-    expect(next.width).toBe("1px");
-    expect(next.radius).toBe("24px");
-    // The edge is the surface edge image, the same as the other panel, and it is not the slate outline colour.
-    expect(next.image).toBe(other.image);
-    expect(next.image).not.toContain("rgb(102, 133, 153)");
-    expect(next.image).not.toContain("rgb(147, 184, 206)");
-    // The grid is the words and a 420 px scene (board: minmax(0, 1fr) 420px) from 1024 px.
-    if (width(page) >= 1024) {
-        const columns = await panel.evaluate((el) =>
-            getComputedStyle(el).gridTemplateColumns.split(" "),
-        );
-        expect(columns).toHaveLength(2);
-        expect(columns[1]).toBe("420px");
-    }
+    const row = comingNext(page);
+    await row.scrollIntoViewIfNeeded();
+    await expect(row.locator(".surface-card")).toHaveCount(0);
+    await expect(row.getByText("Coming next — not available yet", { exact: true })).toBeVisible();
+    await expect(row.locator("a, button, input, select, textarea, [tabindex]")).toHaveCount(0);
+    const img = row.getByRole("img", { name: /viewing notebook/ });
+    await expect(img).toBeVisible();
+    await expect(img).toHaveAttribute("src", "/images/viewing-notebook.webp");
+    await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+    const parent = await img.evaluate((el) => {
+        const s = getComputedStyle(el.closest("div")!);
+        return { back: s.backgroundColor, radius: s.borderTopLeftRadius };
+    });
+    expect(parent).toEqual({ back: "rgba(0, 0, 0, 0)", radius: "0px" });
+    const [words, art] = [
+        (await row.getByRole("heading").boundingBox())!,
+        (await img.boundingBox())!,
+    ];
+    if (width(page) >= 768) expect(art.x + art.width).toBeLessThanOrEqual(words.x + 1);
+    else expect(art.y).toBeGreaterThan(words.y);
 });
 
-test("L-20 and L-22: the school pin, the assistant scene and the Coming next scene are drawn, and the two scenes have names", async ({
+test("L-20: the school pin is drawn, and the assistant and Coming next pictures have names", async ({
     page,
 }) => {
     await page.goto("/");
@@ -219,13 +236,8 @@ test("L-20 and L-22: the school pin, the assistant scene and the Coming next sce
     await expect(pin).toHaveCount(1);
     await expect(pin).toHaveAttribute("aria-hidden", "true");
     expect((await box(pin)).width).toBeGreaterThan(100);
-    const assistantScene = assistant(page).getByRole("img", {
-        name: "Your assistant app on the left, connected to Vestagraph’s public facts on the right",
-    });
-    await expect(assistantScene).toBeVisible();
-    const nextScene = comingNext(page).getByRole("img", { name: /model street with one lit home/ });
-    await expect(nextScene).toBeVisible();
-    expect((await box(nextScene)).width).toBeGreaterThan(200);
+    await expect(assistant(page).getByRole("img")).toHaveAccessibleName(/.{20,}/);
+    await expect(comingNext(page).getByRole("img")).toHaveAccessibleName(/.{20,}/);
 });
 
 test("L-27 (dark): the callout markers read in both themes", async ({ page }) => {
@@ -270,9 +282,8 @@ for (const size of [768, 1024]) {
                     true,
                 );
             }
-            for (const panel of [assistant(page), comingNext(page)]) {
-                const p = panel.locator(".surface-panel");
-                expect(await p.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+            for (const row of [assistant(page), comingNext(page)]) {
+                expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
             }
         };
         await check();

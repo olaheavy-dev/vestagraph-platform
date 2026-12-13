@@ -33,7 +33,11 @@ describe("How it works page", () => {
 
     it("page_rendered_linksBackAndToTheOtherPages", () => {
         render(<HowItWorks />);
-        const link = (name: string) => screen.getByRole("link", { name });
+        // The contents also names the sections, so the page's own links are looked up outside it.
+        const link = (name: string) =>
+            screen
+                .getAllByRole("link", { name })
+                .filter((element) => element.closest("nav") === null)[0]!;
         expect(link("← Back to Vestagraph")).toHaveAttribute("href", "/");
         expect(link("About the data")).toHaveAttribute("href", "/about-the-data");
         expect(link("Use in ChatGPT or Claude")).toHaveAttribute(
@@ -76,7 +80,7 @@ describe("How it works page", () => {
         // W6-1 (a): HWW-2, 4 and 5 are the board's; HWW-1 and 3 stay as approved in copy review 4.
         const facts = screen.getByRole("region", { name: "Where the facts come from" });
         expect(facts).toHaveTextContent(
-            "The facts come from named official and open sources. Each fact shows its source and date.",
+            "The facts come from named official and open sources. Each fact names its source; dates are on About the data.",
         );
         expect(facts).not.toHaveTextContent("See About the data");
         const assistant = screen.getByRole("region", { name: "Use in ChatGPT or Claude" });
@@ -107,13 +111,81 @@ describe("How it works page", () => {
             "“Not known right now” means we hold no figure for that fact and have not guessed one.",
             "“Not yet covered” means we do not cover that place or that topic yet.",
             "Wales, Scotland and Northern Ireland are not covered yet. A topic can also be not covered for a place in England.",
-            "The source stamp on a fact shows where the fact came from, with a link to the source.",
+            "The source stamp on a fact shows where the fact came from.",
         ]);
     });
 
-    it("page_rendered_hasNoImage", () => {
+    it("page_rendered_hasOnePhotoWithIllustrativeAltAndNoCaption", () => {
+        // HOW-11 and FE-94: one photo, an alternative text that starts "Illustrative photo:", no visible caption.
         const { container } = render(<HowItWorks />);
-        expect(container.querySelectorAll("img, [role='img']")).toHaveLength(0);
+        const pictures = container.querySelectorAll("img, [role='img']");
+        expect(pictures).toHaveLength(1);
+        const photo = pictures[0] as HTMLImageElement;
+        expect(photo.alt).toMatch(/^Illustrative photo: /);
+        expect(photo.getAttribute("src")).toContain("/images/06-home-viewing-");
+        expect(container.querySelectorAll("figcaption")).toHaveLength(0);
+    });
+
+    it("page_rendered_hasAContentsNavWithSevenNumberedLinksAndNoExtraHeading", () => {
+        render(<HowItWorks />);
+        const nav = screen.getByRole("navigation", { name: "On this page" });
+        const links = within(nav).getAllByRole("link");
+        expect(links.map((link) => link.textContent!.slice(2))).toEqual(SECTIONS);
+        links.forEach((link, index) => {
+            const target = link.getAttribute("href")!;
+            expect(target.startsWith("#")).toBe(true);
+            const section = screen.getByRole("region", { name: SECTIONS[index] });
+            expect(section.id).toBe(target.slice(1));
+        });
+        expect(within(nav).queryByRole("heading")).toBeNull();
+        expect(within(nav).getByText("On this page").tagName).toBe("P");
+    });
+
+    it("page_rendered_linksToCheckAnAreaFromTheRailCard", () => {
+        render(<HowItWorks />);
+        expect(screen.getByRole("link", { name: "Check an area" })).toHaveAttribute(
+            "href",
+            "/area",
+        );
+    });
+
+    it("page_rendered_showsTheTrustBoundaryPillsInsideTheNeverSection", () => {
+        const { container } = render(<HowItWorks />);
+        const never = container.querySelector("#what-it-never-does-section")!;
+        for (const pill of ["No verdicts", "No guessed zeros"])
+            expect(never).toHaveTextContent(pill);
+    });
+
+    it("page_rendered_hidesTheDecorativeSpecimensFromAssistiveTech", () => {
+        const { container } = render(<HowItWorks />);
+        const decorative = Array.from(container.querySelectorAll("[data-specimen]"));
+        // Coverage pair, never pills, source-stamp key, "Explain this" pills, report choices.
+        expect(decorative).toHaveLength(5);
+        for (const element of decorative) expect(element).toHaveAttribute("aria-hidden", "true");
+        const text = decorative.map((element) => element.textContent).join(" ");
+        for (const word of [
+            "Not yet covered",
+            "Not known right now",
+            "Named source",
+            "Written in advance",
+            "Reviewed by a person",
+            "Not live AI",
+            "Wrong",
+            "Out of date",
+            "Missing something",
+        ])
+            expect(text).toContain(word);
+    });
+
+    it("page_rendered_usesNoMiddotsOrVerdictWordsOutsideTheNeverSentences", () => {
+        const { container } = render(<HowItWorks />);
+        const clone = container.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll("[data-never-statement]").forEach((el) => el.remove());
+        const text = clone.textContent ?? "";
+        expect(text).not.toMatch(/[·•]/);
+        expect(text).not.toMatch(
+            /\b(?:safe|verified|approved|scor(?:e|es|ed|ing)|rat(?:ing|ings|ed)|rank(?:s|ed|ing|ings)?)\b/i,
+        );
     });
 
     it("page_rendered_namesTheThreeReasonsAndTheGapLines", () => {

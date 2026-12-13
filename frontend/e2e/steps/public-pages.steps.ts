@@ -130,7 +130,7 @@ Then(
         // The section names no date (a year) and no source of its own: only the words and the link.
         const text = (await body.innerText()).replace(/\s+/g, " ");
         expect(text).toBe(
-            `Where the facts come from The facts come from named official and open sources. Each fact shows its source and date. ${name} →`,
+            `Where the facts come from The facts come from named official and open sources. Each fact names its source; dates are on About the data. ${name} →`,
         );
     },
 );
@@ -176,7 +176,7 @@ Then(
     "it says the source stamp on a fact shows where the fact came from, with a link to the source",
     async ({ page }) => {
         await expect(section(page, "What “Not known” and the source stamp mean")).toContainText(
-            "The source stamp on a fact shows where the fact came from, with a link to the source.",
+            "The source stamp on a fact shows where the fact came from.",
         );
     },
 );
@@ -360,10 +360,15 @@ Then(
         const reached = stops
             .filter((stop) => stop.startsWith("A|"))
             .map((stop) => stop.split("|")[1]);
+        // Only the links that show: the contents' "Check an area" card is hidden below 1024 px (#593), and a hidden link is not a stop.
         const inMain = await page
             .getByRole("main")
             .getByRole("link")
-            .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+            .evaluateAll((links) =>
+                links
+                    .filter((link) => link.checkVisibility())
+                    .map((link) => link.getAttribute("href")),
+            );
         // Reading order: the page's own links are reached in the order they appear.
         expect(reached.filter((href) => href !== "outside-main")).toEqual(inMain);
         for (const stop of stops) expect(stop, "focus indicator").toContain("focus-visible");
@@ -371,6 +376,7 @@ Then(
         for (const control of await page
             .getByRole("main")
             .locator("a[href]:not(p a), button")
+            .filter({ visible: true })
             .all()) {
             const box = await control.boundingBox();
             expect(box?.height ?? 0, await control.innerText()).toBeGreaterThanOrEqual(44);
@@ -1182,16 +1188,22 @@ Then(
         const reached = stops
             .filter((stop) => stop.startsWith("A|"))
             .map((stop) => stop.split("|")[1]);
+        // Only the links that show: the contents' "Check an area" card is hidden below 1024 px (#593), and a hidden link is not a stop.
         const inMain = await page
             .getByRole("main")
             .getByRole("link")
-            .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+            .evaluateAll((links) =>
+                links
+                    .filter((link) => link.checkVisibility())
+                    .map((link) => link.getAttribute("href")),
+            );
         expect(reached.filter((href) => href !== "outside-main")).toEqual(inMain);
         for (const stop of stops) expect(stop, "focus indicator").toContain("focus-visible");
         // A link inside a sentence is exempt (WCAG 2.2 SC 2.5.8, inline targets); standalone links are 44 px tall.
         for (const control of await page
             .getByRole("main")
             .locator("a[href]:not(p a), button")
+            .filter({ visible: true })
             .all()) {
             const box = await control.boundingBox();
             expect(box?.height ?? 0, await control.innerText()).toBeGreaterThanOrEqual(44);

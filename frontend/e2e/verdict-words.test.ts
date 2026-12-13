@@ -8,7 +8,21 @@ describe("verdictWordsIn", () => {
         ).toEqual(["Safe", "verified", "APPROVED", "Score", "rating", "ranking"]);
     });
     it("verdictWordsIn_partOfAnotherWord_notFound", () => {
-        expect(verdictWordsIn("safeguard unverified scores operating")).toEqual([]);
+        expect(verdictWordsIn("safeguard unverified operating scoreboard")).toEqual([]);
+    });
+    it("verdictWordsIn_pluralsAndOtherForms_found", () => {
+        expect(
+            verdictWordsIn("Scores, ratings, rankings, scored, rated, ranked, ranks, scoring"),
+        ).toEqual([
+            "Scores",
+            "ratings",
+            "rankings",
+            "scored",
+            "rated",
+            "ranked",
+            "ranks",
+            "scoring",
+        ]);
     });
 });
 

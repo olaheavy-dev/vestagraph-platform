@@ -3,12 +3,13 @@ import { Then, When } from "../support/fixtures";
 
 // The landing page's showcase: the Schools card and How to read a result (LAND-09, 13).
 
-// The showcase's heading is now the founder's "Every fact comes with its context" (W5-1); the section is still named in the
-// specifications by its eyebrow, "How to read a result", so a section is found by its heading or by its eyebrow.
+// The showcase's heading is the founder's "Every fact comes with its context" (W5-1); the specifications name the section "How to read a
+// result", which the v2 design (12 Dec 2026) writes as the sentence under that heading instead of an uppercase eyebrow. So a section is
+// found by its heading, or by the section that holds a sentence starting with its name.
 function sectionNamed(page: Page, name: string): Locator {
-    return page
-        .locator("section", { has: page.getByRole("heading", { name }) })
-        .or(page.locator("section", { has: page.getByText(name.toUpperCase(), { exact: true }) }));
+    if (name === "How to read a result")
+        return page.locator("section[aria-labelledby=how-to-read]");
+    return page.locator("section", { has: page.getByRole("heading", { name }) });
 }
 
 // The specifications write straight apostrophes; the page has curly ones (LW-11).
@@ -40,3 +41,9 @@ Then(
         expect(plain((await callout.textContent()) ?? "")).toContain(plain(text));
     },
 );
+
+// LAND-13 (12 Dec 2026, #581): the sentence under the heading replaces the old eyebrow. The founder chose its wording (FE-112 copy review).
+Then(/^the line under the heading reads "([^"]+)"$/, async ({ page }, line: string) => {
+    const section = sectionNamed(page, "How to read a result");
+    await expect(section.getByText(line, { exact: true })).toBeVisible();
+});

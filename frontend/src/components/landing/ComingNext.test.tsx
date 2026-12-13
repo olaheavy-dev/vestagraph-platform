@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { ComingNext } from "./ComingNext";
+import { COMING_NEXT_ALT, ComingNext } from "./ComingNext";
 
 describe("ComingNext", () => {
     it("has the founder's words (W5-2, LW-12)", () => {
         render(<ComingNext />);
-        expect(screen.getByText("COMING NEXT · NOT AVAILABLE YET")).toBeInTheDocument();
+        expect(screen.queryByText("COMING NEXT · NOT AVAILABLE YET")).toBeNull();
+        expect(screen.getByText("Coming next — not available yet")).toBeInTheDocument();
         expect(
             screen.getByRole("heading", { level: 2, name: "Found a home you like?" }),
         ).toBeInTheDocument();
@@ -20,15 +21,15 @@ describe("ComingNext", () => {
         expect(container.querySelector("a, button, input, select, textarea")).toBeNull();
     });
 
-    it("shows the scene with its name (L-22)", () => {
+    it("floats the viewing notebook on the band, with a name and no box (L-22, #581)", () => {
         render(<ComingNext />);
-        expect(
-            screen.getByRole("img", { name: /model street with one lit home/i }),
-        ).toBeInTheDocument();
+        const img = screen.getByRole("img", { name: COMING_NEXT_ALT });
+        expect(img).toHaveAttribute("src", "/images/viewing-notebook.webp");
+        expect(img.closest("div")!.className).not.toMatch(/bg-|rounded|border/);
     });
 
-    it("is a light-edged panel, as drawn (W5-3, L-21)", () => {
+    it("is a borderless row, not a panel (#581)", () => {
         const { container } = render(<ComingNext />);
-        expect(container.querySelector("section .surface-panel")).not.toBeNull();
+        expect(container.querySelector(".surface-card")).toBeNull();
     });
 });
