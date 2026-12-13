@@ -312,7 +312,7 @@ export default function Privacy() {
 
                     <Row title="Hosting and security" basis={LEGITIMATE}>
                         <p>These services take part when you visit:</p>
-                        <ul className="priv-list">
+                        <ul role="list" className="priv-list">
                             <li>
                                 Cloudflare proxies every request to Vestagraph. It keeps its own
                                 request analytics, which hold IP addresses and no postcodes, for
