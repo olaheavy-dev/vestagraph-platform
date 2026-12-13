@@ -176,6 +176,12 @@ Then(/^a bottom sheet opens with a "Close" control$/, async ({ page }) => {
     await expect(sheet.getByRole("button", { name: "Close" })).toBeVisible();
     // It sits at the bottom of the screen and spans its width.
     // The sheet's own box (its bordered container), not the dialog inside it.
+    // The sheet rises when it opens (#585, 250 ms), so wait for every animation in it to finish before measuring: mid-rise it sits a few px low.
+    await sheet
+        .locator("xpath=..")
+        .evaluate((el) =>
+            Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+        );
     const box = (await sheet.locator("xpath=..").boundingBox())!;
     expect(Math.round(box.x + box.width)).toBe(PHONE.width);
     expect(Math.round(box.y + box.height)).toBe(PHONE.height);

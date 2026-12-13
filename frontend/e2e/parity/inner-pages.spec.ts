@@ -209,7 +209,7 @@ test("AC-1 and AC-3: Accessibility has the board's intro and a stand-alone exter
     await expect(link).toHaveText(/↗$/);
 });
 
-for (const path of ["/chat", "/use-in-chatgpt-or-claude"]) {
+for (const path of ["/use-in-chatgpt-or-claude"]) {
     test(`stub ${path}: sits in the shell and the inner column, with the draft in the placeholder box`, async ({
         page,
     }) => {

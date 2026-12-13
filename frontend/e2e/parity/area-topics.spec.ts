@@ -95,8 +95,6 @@ test.describe("a topic's detail", () => {
         expect(box.x).toBeGreaterThan(topics.x + topics.width);
         expect(box.width).toBeGreaterThanOrEqual(340);
         // The panel takes the places' place: they are not drawn while it is open.
-        await expect(page.getByRole("heading", { name: "Places near this postcode" })).toHaveCount(
-            0,
-        );
+        await expect(page.getByRole("heading", { name: /^Places near / })).toHaveCount(0);
     });
 });

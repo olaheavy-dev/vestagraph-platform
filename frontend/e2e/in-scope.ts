@@ -162,6 +162,11 @@ export const IN_SCOPE: readonly string[] = [
     // (the privacy notice's entry, PRIV-12, waits for the register to be live). ENERGY-43 waits too: its strip line is held back until the
     // register is connected (FE-115); the strip's links and the hidden lines are covered by EnergyLookup.test.tsx and the parity spec.
     ...ENERGY,
+    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064), so the page opens on
+    // "Chat unavailable right now". The other @ui scenarios need the server and its fake AI provider; the page's side of them is
+    // covered by Vitest with a stand-in service. WCHAT-162 and WCHAT-164 run again, with a connected service, when the server task
+    // lands (they were dropped on 13 Dec 2026, review round 1 of #600, because there is no consent card to test without a server).
+    "WCHAT-118",
 ];
 
 /**
@@ -291,6 +296,11 @@ export const IMPLEMENTED: readonly string[] = [
     // (the privacy notice's entry, PRIV-12, waits for the register to be live). ENERGY-43 waits too: its strip line is held back until the
     // register is connected (FE-115); the strip's links and the hidden lines are covered by EnergyLookup.test.tsx and the parity spec.
     ...ENERGY,
+    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064), so the page opens on
+    // "Chat unavailable right now". The other @ui scenarios need the server and its fake AI provider; the page's side of them is
+    // covered by Vitest with a stand-in service. WCHAT-162 and WCHAT-164 run again, with a connected service, when the server task
+    // lands (they were dropped on 13 Dec 2026, review round 1 of #600, because there is no consent card to test without a server).
+    "WCHAT-118",
 ];
 
 /**
@@ -309,6 +319,7 @@ export const FEATURE_TITLES: readonly string[] = [
     "About the data (batch 1: the sample data's sources)",
     "Report a problem with this fact (a reason, counted per fact per day, never a person)",
     "Check an energy certificate (one home's certificate, looked up by its number)",
+    "The chat (the pilot's anonymous chat: its own page, one tap of consent, then the area and council tools)",
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

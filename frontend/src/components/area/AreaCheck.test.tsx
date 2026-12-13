@@ -63,7 +63,7 @@ describe("AreaCheck", () => {
         render(<AreaCheck registry={registry} samples={samples} />);
         expect(await screen.findByText("Sample data: a made-up town")).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "NB1 4XY" })).toBeInTheDocument();
-        expect(screen.getByText(/Northbridge \(synthetic\)/)).toBeInTheDocument();
+        expect(screen.getByText("Northbridge, England")).toBeInTheDocument();
         for (const topic of registry.topics.slice(0, 3)) {
             expect(screen.getAllByText(topic.name).length).toBeGreaterThan(0);
         }

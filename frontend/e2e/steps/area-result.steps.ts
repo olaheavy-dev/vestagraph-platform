@@ -29,6 +29,37 @@ const routeOnly = () => registry().filter((topic) => topic.kind === "route-only"
 const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const row = (page: Page, key: string) => page.locator(`#topic-${key}`);
 const glance = (page: Page) => region(page, "At a glance");
+// The four chapters of the v3 review (#585; src/lib/area/chapters.ts, tested there), in their order and with the keys each holds.
+const CHAPTERS: [string, string, string[]][] = [
+    [
+        "Daily life & getting around",
+        "Daily life & getting around",
+        [
+            "getting-around",
+            "everyday-places",
+            "schools",
+            "family-view",
+            "places-of-worship",
+            "green-space",
+            "transport-connectivity",
+        ],
+    ],
+    [
+        "Safety, flood & environment",
+        "Safety, flood & environment",
+        ["flood", "crime", "planning-nearby", "air-quality", "radon"],
+    ],
+    [
+        "Homes, costs & broadband",
+        "Homes, costs & broadband",
+        ["sold-nearby", "council-tax-by-band", "housing-affordability", "broadband"],
+    ],
+    ["Wider neighbourhood context", "Wider context", ["deprivation"]],
+];
+const chapterOrder = () =>
+    CHAPTERS.flatMap(([, , keys]) => keys).map(
+        (key) => shownTopics().find((topic) => topic.key === key)?.name,
+    );
 const STATUS_WORDS = /\b(cached|old|unavailable|fallback|live|stale|updated)\b/i;
 
 // ---- Givens: a result is open ----
@@ -152,7 +183,9 @@ Then(/^none of them reads as zero, none or a clean result \(rule 7\)$/, async ({
 Then("the topic summary has no commute row", async ({ page }) => {
     await expect(page.locator("#topics")).toBeVisible();
     const names = await page.locator("#topics h3").allTextContents();
-    expect(names).toEqual(shownTopics().map((topic) => topic.name));
+    // Every shown topic once, in the v3 review's chapter order (#585).
+    expect(names).toEqual(chapterOrder());
+    expect(new Set(names)).toEqual(new Set(shownTopics().map((topic) => topic.name)));
     expect(names.join(" ")).not.toMatch(/commute/i);
 });
 
@@ -160,9 +193,9 @@ When("the results are shown", async ({ page }) => {
     await expect(page.locator("#topics")).toBeVisible();
 });
 Then(
-    /^saving a home, and tracking questions and answers per home, appear only in a "Coming next · not available yet" panel, with no active button$/,
+    /^saving a home, and tracking questions and answers per home, appear only in a "Coming next — not available yet" panel, with no active button$/,
     async ({ page }) => {
-        const panel = region(page, "Coming next · not available yet");
+        const panel = region(page, "Coming next — not available yet");
         await expect(panel).toContainText(/saving a home/i);
         await expect(panel).toContainText(/questions and answers/i);
         await expect(panel.locator("button, a, input, textarea, select")).toHaveCount(0);
@@ -295,13 +328,14 @@ Then(
             "Counts and priority results come from our tested rules, never from AI.",
         );
         await expect(how).toContainText("Sample data: every place is a made-up example.");
-        // At the bottom: only Coming next comes after it.
+        // At the bottom: only Coming next comes after it. The Places ledger and the Remember postcodes control under it (moved there by
+        // the v3 review, #585) are the side column's, wherever the width puts them, so they are left out.
         const after = await page
-            .locator("main h2:not(aside h2)")
+            .locator("main h2:not(aside h2):not(#recent-postcodes-title)")
             .evaluateAll((all) => all.map((h) => h.textContent ?? ""));
         expect(after.slice(after.indexOf("How we got this"))).toEqual([
             "How we got this",
-            "Coming next · not available yet",
+            "Coming next — not available yet",
         ]);
         // Reachable by keyboard: its link takes focus.
         const link = how.getByRole("link", { name: /About the data →/ });
@@ -440,7 +474,7 @@ When(
 Then(
     /^every topic row stays, each says "Not known right now", and no row reads as empty, zero or a clean result$/,
     async ({ page }) => {
-        await expect(page.locator("#topics > ul > li")).toHaveCount(shownTopics().length);
+        await expect(page.locator("#topics li[id^='topic-']")).toHaveCount(shownTopics().length);
         for (const topic of registry().filter((entry) => entry.counted)) {
             const text = await row(page, topic.key).innerText();
             expect(text, topic.key).toContain("Not known right now");
@@ -573,50 +607,77 @@ Then(/^"Things to check in person" shows no count \(FE-41\)$/, async ({ page }) 
     );
 });
 
-When(/^the visitor looks at the "Jump to" row$/, async ({ page }) => {
-    await expect(page.getByRole("navigation", { name: "Jump to" })).toBeVisible();
+When(/^the visitor looks at the "Chapters" bar$/, async ({ page }) => {
+    await expect(page.getByRole("navigation", { name: "Chapters" })).toBeVisible();
 });
 Then(
-    /^it lists "Questions to ask" and "Check in person" first, then every topic shown on the result in registry order of `pilot-topics\.json` \(the counted topics and the Family view\), then "Not yet covered here"$/,
+    /^it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, which lists a link to each of its topics$/,
     async ({ page }) => {
         const labels = await page
-            .getByRole("navigation", { name: "Jump to" })
+            .getByRole("navigation", { name: "Chapters" })
             .getByRole("link")
             .allTextContents();
         expect(labels).toEqual([
-            "Questions to ask",
-            "Check in person",
-            ...shownTopics().map((t) => t.name),
-            "Not yet covered here",
+            ...CHAPTERS.map(([, short]) => short),
+            "Not yet covered",
+            "How we got this",
         ]);
-        expect(labels).toContain("Family view");
+        for (const [title, , keys] of CHAPTERS) {
+            const chapter = region(page, title);
+            await expect(chapter.getByRole("heading", { level: 2, name: title })).toBeVisible();
+            for (const key of keys) await expect(chapter.locator(`#topic-${key}`)).toHaveCount(1);
+            // The per-topic links of the old "Jump to" row, kept under the chapter's heading.
+            const links = await page
+                .getByRole("list", { name: `Topics in ${title}` })
+                .getByRole("link")
+                .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+            expect(links).toEqual(keys.map((key) => `#topic-${key}`));
+        }
+        // No shown topic is left out of the chapters.
+        const grouped = CHAPTERS.flatMap(([, , keys]) => keys);
+        for (const topic of shownTopics()) expect(grouped, topic.key).toContain(topic.key);
     },
 );
 Then(
     "choosing an item moves to that part of the page and moves focus to its heading",
     async ({ page }) => {
-        const nav = page.getByRole("navigation", { name: "Jump to" });
-        await nav.getByRole("link", { name: "Schools", exact: true }).click();
-        await expect(page.locator("#topic-schools [data-jump-heading]")).toBeFocused();
-        await expect(row(page, "schools")).toBeInViewport();
-        await nav.getByRole("link", { name: "Not yet covered here" }).click();
+        const nav = page.getByRole("navigation", { name: "Chapters" });
+        await nav.getByRole("link", { name: "Homes, costs & broadband", exact: true }).click();
+        const heading = page.getByRole("heading", { level: 2, name: "Homes, costs & broadband" });
+        await expect(heading).toBeFocused();
+        await expect(heading).toBeInViewport();
+        await nav.getByRole("link", { name: "Not yet covered", exact: true }).click();
         await expect(page.getByRole("heading", { name: "Not yet covered here" })).toBeFocused();
-        await nav.getByRole("link", { name: "Check in person" }).click();
-        await expect(
-            page.getByRole("heading", { name: "Things to check in person" }),
-        ).toBeFocused();
+        await nav.getByRole("link", { name: "How we got this" }).click();
+        await expect(page.getByRole("heading", { name: "How we got this" })).toBeFocused();
+        // A topic link under its chapter moves to the topic's row and focuses its name.
+        await page
+            .getByRole("list", { name: "Topics in Daily life & getting around" })
+            .getByRole("link", { name: "Schools", exact: true })
+            .click();
+        await expect(page.locator("#topic-schools [data-jump-heading]")).toBeFocused();
+        await expect(page.locator("#topic-schools")).toBeInViewport();
     },
 );
 Then("it can be reached and operated by keyboard", async ({ page }) => {
-    const first = page.getByRole("navigation", { name: "Jump to" }).getByRole("link").first();
-    await first.focus();
-    await expect(first).toBeFocused();
+    const links = page.getByRole("navigation", { name: "Chapters" }).getByRole("link");
+    await links.first().focus();
+    await expect(links.first()).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(
-        page.getByRole("navigation", { name: "Jump to" }).getByRole("link").nth(1),
-    ).toBeFocused();
+    await expect(links.nth(1)).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("heading", { name: "Things to check in person" })).toBeFocused();
+    await expect(
+        page.getByRole("heading", { level: 2, name: "Safety, flood & environment" }),
+    ).toBeFocused();
+    // The chapter's topic links come next in the Tab order; Enter on one focuses that topic's name.
+    await page.keyboard.press("Tab");
+    const first = page
+        .getByRole("list", { name: "Topics in Safety, flood & environment" })
+        .getByRole("link")
+        .first();
+    await expect(first).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#topic-flood [data-jump-heading]")).toBeFocused();
 });
 
 // ---- GLANCE-08, GLANCE-09, GLANCE-10 ----
@@ -1206,7 +1267,7 @@ When(/^the user chooses the text size "Larger"$/, async ({ page }) => {
 });
 Then("the result reflows to one column", async ({ page }) => {
     const topics = (await page.locator("#topics").boundingBox())!;
-    const places = page.getByRole("complementary", { name: "Places near this postcode" });
+    const places = page.getByRole("complementary", { name: /^Places near / });
     // One column: the places column is not drawn beside the topics (it is hidden), or at least not to their right.
     if (await places.isVisible())
         expect((await places.boundingBox())!.x).toBeLessThanOrEqual(topics.x);

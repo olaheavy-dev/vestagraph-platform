@@ -29,6 +29,8 @@ const FEATURES = [
     "../docs/specs/pilot/report-a-problem.feature",
     // Check an energy certificate (#595).
     "../docs/specs/pilot/energy-certificate.feature",
+    // The chat page (#600).
+    "../docs/specs/pilot/chat.feature",
 ];
 
 // Light and dark, at a phone's and a desktop's width.
