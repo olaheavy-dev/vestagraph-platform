@@ -1186,8 +1186,13 @@ Given(
     async ({ page }) => {
         await page.goto(PRIVACY);
         expect([390, 1440]).toContain(page.viewportSize()?.width ?? 0);
-        // Every row open, so the keyboard pass reaches the links inside sections 03 to 09 too (#605).
-        await openAllRows(page);
+        // Every row open, so the keyboard pass reaches the links inside sections 03 to 09 too (#605). Opened by script, not by a click,
+        // so the keyboard pass still starts from the top of the page (a click moves the starting point to the clicked summary).
+        await page.evaluate(() => {
+            for (const details of document.querySelectorAll("main details"))
+                details.setAttribute("open", "");
+        });
+        await expect(page.locator("main details:not([open])")).toHaveCount(0);
     },
 );
 
