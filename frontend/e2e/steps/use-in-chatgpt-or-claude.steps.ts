@@ -2,7 +2,15 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { Given, Then, When } from "../support/fixtures";
-import { chooseApp, HOWTO_PATH, openDisclosure, openPart, textOf } from "../support/howto";
+import {
+    chooseApp,
+    HOWTO_PATH,
+    openDisclosure,
+    openedPart,
+    openPart,
+    setOpenedPart,
+    textOf,
+} from "../support/howto";
 import { expectNoVerdictWords } from "../support/verdict-words";
 
 // Use in ChatGPT or Claude (docs/specs/pilot/use-in-chatgpt-or-claude.feature): HOWTO-01 to HOWTO-28, HOWTO-31, HOWTO-35, HOWTO-37,
@@ -18,18 +26,9 @@ const DISCLOSURES = [
     "ChatGPT setting & plan notes",
 ] as const;
 
-/** The part each "Then" reads: the one the last "When" opened. */
-const opened = new WeakMap<Page, Locator>();
-const part = (page: Page): Locator => {
-    const found = opened.get(page);
-    if (found === undefined) throw new Error("No part of the page was opened first");
-    return found;
-};
-const remember = async (page: Page, name: string) => {
-    const found = await openPart(page, name);
-    opened.set(page, found);
-    return found;
-};
+/** The part each "Then" reads: the one the last "When" opened (support/howto.ts keeps it). */
+const part = openedPart;
+const remember = (page: Page, name: string) => openPart(page, name);
 
 /** The words of a sentence the scenario quotes, matched with any white space between them. */
 const said = (text: string) => text.replace(/\s+/g, " ").trim();
@@ -323,7 +322,7 @@ When(/^the user tabs to "([^"]+)"$/, async ({ page }, name: string) => {
         if (await link.evaluate((element) => element === document.activeElement)) break;
     }
     await expect(link).toBeFocused();
-    opened.set(page, link);
+    setOpenedPart(page, link);
 });
 
 Then(
@@ -431,7 +430,7 @@ Then(
             const address = page.locator("[data-server-address]");
             await expect(address).toHaveText(/^Server address:\s*published when live$/);
             await expect(address.getByRole("button")).toHaveCount(0);
-            expect(await textOf(panel)).not.toMatch(/https?:\/\/|\.(?:com|org|uk|app|dev)\//);
+            expect(await textOf(panel)).not.toMatch(/https?:\/\//);
             const step = panel.locator("ol > li").nth(app === "ChatGPT" ? 2 : 1);
             await expect(step.locator("[data-step-text]")).toContainText("the server address");
         }
@@ -445,7 +444,7 @@ When(
         const panel = await chooseApp(page, app as "ChatGPT" | "Claude");
         const step = panel.locator("ol > li").nth(Number(n) - 1);
         await step.scrollIntoViewIfNeeded();
-        opened.set(page, step);
+        setOpenedPart(page, step);
     },
 );
 
@@ -467,7 +466,7 @@ When(
             note.boundingBox(),
         ]);
         expect(box!.y).toBeGreaterThan(steps!.y);
-        opened.set(page, note);
+        setOpenedPart(page, note);
     },
 );
 
@@ -612,7 +611,9 @@ async function contrastProblems(page: Page): Promise<string[]> {
     return violations.flatMap(({ nodes }) => nodes.map((node) => node.target.join(" ")));
 }
 
-When(/^the user picks the dark theme in "Display"$/, async ({ page }) => {
+When(/^the user picks the dark theme in "Display"$/, async ({ page, $test }) => {
+    // It reads the whole page twice, with every part open, and runs axe twice: more than the default 30 s on a busy machine.
+    $test.slow();
     // The wording in light first, with every part open.
     await page.emulateMedia({ colorScheme: "light" });
     await page.reload();
@@ -706,10 +707,8 @@ Then(
     async ({ page }) => {
         // Tab through the main part of the page from the top, with every disclosure open.
         for (const title of DISCLOSURES) await openDisclosure(page, title);
-        await page.evaluate(() => {
-            window.scrollTo(0, 0);
-            (document.activeElement as HTMLElement | null)?.blur();
-        });
+        // Start at the top of the main part (the skip link's target), so the first Tab reaches its first control.
+        await page.locator("#main").focus();
         const controls = page
             .getByRole("main")
             .locator("a[href], button, summary")

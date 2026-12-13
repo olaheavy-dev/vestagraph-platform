@@ -50,15 +50,38 @@ export async function openDisclosure(page: Page, title: string): Promise<Locator
  * for an h4 such as "What it means", the section that holds it).
  */
 export async function openPart(page: Page, name: string): Promise<Locator> {
-    if (name === "Connect in ChatGPT") return chooseApp(page, "ChatGPT");
-    if (name === "Connect in Claude") return chooseApp(page, "Claude");
+    if (name === "Connect in ChatGPT" || name === "Connect in Claude") {
+        const panel = await chooseApp(page, name === "Connect in ChatGPT" ? "ChatGPT" : "Claude");
+        opened.set(page, panel);
+        return panel;
+    }
     const disclosure = DISCLOSURE_OF[name];
     if (disclosure === undefined) throw new Error(`No part named "${name}" on ${HOWTO_PATH}`);
     const details = await openDisclosure(page, disclosure);
-    const heading = details.getByRole("heading", { name: HEADING_OF[name] ?? name, exact: true });
+    const headingName = HEADING_OF[name] ?? name;
+    const heading = details.getByRole("heading", { name: headingName, exact: true });
     await heading.scrollIntoViewIfNeeded();
     await expect(heading).toBeVisible();
-    return details.locator("section").filter({ has: heading });
+    // A `has` locator is matched inside each section, so it is built from the page, not from `details`.
+    const section = details
+        .locator("section")
+        .filter({ has: page.getByRole("heading", { name: headingName, exact: true }) });
+    await expect(section).toHaveCount(1);
+    opened.set(page, section);
+    return section;
+}
+
+/** The part the last "When" opened, for the "Then" steps (the shared "the user reads …" step opens it too). */
+const opened = new WeakMap<Page, Locator>();
+
+export function setOpenedPart(page: Page, part: Locator): void {
+    opened.set(page, part);
+}
+
+export function openedPart(page: Page): Locator {
+    const found = opened.get(page);
+    if (found === undefined) throw new Error("No part of the page was opened first");
+    return found;
 }
 
 /** A part's text with its white space collapsed. */
