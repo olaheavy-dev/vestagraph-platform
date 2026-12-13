@@ -124,7 +124,8 @@ test("the landing's content box is 1152 px wide and centred", async ({ page, wid
     }
 });
 
-for (const { path } of PAGES.filter((p) => p.path !== "/")) {
+// How it works has the shared 1200 px rail (20 px gutter on a phone, 160 px at 1440), checked in parity/how-it-works.spec.ts (#593).
+for (const { path } of PAGES.filter((p) => p.path !== "/" && p.path !== "/how-it-works")) {
     test(`${path} sits in the centred 720 px column`, async ({ page, width }) => {
         await page.goto(path);
         const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
@@ -138,7 +139,7 @@ for (const { path } of PAGES.filter((p) => p.path !== "/")) {
 test.describe("at 390 px", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    for (const { path } of PAGES) {
+    for (const { path } of PAGES.filter((p) => p.path !== "/how-it-works")) {
         test(`${path} keeps the 16 px phone gutter`, async ({ page }) => {
             await page.goto(path);
             const heading = await page.getByRole("heading", { level: 1 }).boundingBox();

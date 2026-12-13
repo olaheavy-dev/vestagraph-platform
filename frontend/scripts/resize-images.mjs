@@ -16,6 +16,8 @@ const outDir = join(here, "..", "public", "images");
 const photos = [
     { name: "01-terraced-street", widths: [800, 1600] },
     { name: "02-kitchen-table", widths: [400, 800] },
+    // How it works hero (#593): 430 px wide on desktop, full width (350 px) on a phone.
+    { name: "06-home-viewing", widths: [480, 960] },
 ];
 
 await mkdir(outDir, { recursive: true });
