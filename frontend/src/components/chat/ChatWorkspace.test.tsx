@@ -343,6 +343,87 @@ describe("ChatWorkspace: a send that ends early (review round 2, N1)", () => {
     });
 });
 
+describe("ChatWorkspace: one request at a time (Codex round 1)", () => {
+    it("test_doubleEnter_beforeTheFirstEvent_sendsOnce_andSendIsOffWhilePending", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        let release = () => {};
+        const gate = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+        let calls = 0;
+        service.send = async function* () {
+            calls += 1;
+            await gate;
+            yield { type: "sentence", text: "Only answer." } as ChatEvent;
+            yield { type: "done", left: 14 } as ChatEvent;
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await act(async () => {
+            fireEvent.change(box, { target: { value: "Hi" } });
+        });
+        await act(async () => {
+            fireEvent.keyDown(box, { key: "Enter" });
+            fireEvent.keyDown(box, { key: "Enter" });
+        });
+        expect(calls).toBe(1);
+        expect(screen.getByRole("button", { name: COPY.send })).toBeDisabled();
+        await act(async () => release());
+        expect(await screen.findByText("Only answer.", ANSWER)).toBeInTheDocument();
+        expect(calls).toBe(1);
+    });
+
+    it("test_staleRequestFinishing_doesNotChangeTheCurrentAnswerOrAnnouncement", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        const gates: (() => void)[] = [];
+        service.send = async function* (message) {
+            yield { type: "sentence", text: `${message.text} one.` } as ChatEvent;
+            await new Promise<void>((resolve) => gates.push(resolve));
+            yield { type: "sentence", text: `${message.text} two.` } as ChatEvent;
+            yield { type: "done", left: 13 } as ChatEvent;
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await user.type(box, "A{Enter}");
+        await screen.findByText("A one.", ANSWER);
+        await user.click(screen.getByRole("button", { name: COPY.stop }));
+        await user.type(box, "B{Enter}");
+        await screen.findByText("B one.", ANSWER);
+        const announcer = document.querySelector("[data-chat-announcer]");
+        expect(announcer).toHaveTextContent(COPY.writing);
+        // The stopped request A now finishes: it must not end B or announce A.
+        await act(async () => gates[0]?.());
+        expect(screen.getByRole("button", { name: COPY.stop })).toBeInTheDocument();
+        expect(announcer).toHaveTextContent(COPY.writing);
+        expect(screen.queryByText(/A two\./, ANSWER)).toBeNull();
+        await act(async () => gates[1]?.());
+        await waitFor(() => expect(announcer).toHaveTextContent("B one. B two."));
+    });
+
+    it("test_retryThatIsPaused_keepsThePartialAnswerAndItsQuestion", async () => {
+        const user = userEvent.setup();
+        const dropped: ChatEvent[] = [{ type: "sentence", text: "Part one." }, { type: "dropped" }];
+        const paused: ChatEvent[] = [{ type: "paused", kinds: ["rate"] }];
+        render(
+            <ChatWorkspace
+                service={fakeService({ replies: [dropped, paused] })}
+                initialHandover={null}
+            />,
+        );
+        await agree(user);
+        await user.type(screen.getByRole("textbox", { name: COPY.message }), "Hi{Enter}");
+        await user.click(await screen.findByRole("button", { name: COPY.retry }));
+        expect(await screen.findByText(PAUSE_LINES.rate)).toBeInTheDocument();
+        expect(screen.getByText("Part one.", ANSWER)).toBeInTheDocument();
+        expect(document.querySelectorAll('[data-chat-turn="user"]')).toHaveLength(1);
+        expect(screen.getByRole("button", { name: COPY.retry })).toBeInTheDocument();
+    });
+});
+
 describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-163)", () => {
     it("test_tap_runsOneCheck_opensTheChat_andFocusesTheBox", async () => {
         const user = userEvent.setup();

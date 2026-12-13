@@ -100,6 +100,11 @@ export function ChatWorkspace({
     const panelHeading = useRef<HTMLHeadingElement>(null);
     const sheetOpener = useRef<HTMLButtonElement | null>(null);
     const checking = useRef(false);
+    // One request at a time: the lock is taken before the first await of a send and held until that request ends or is stopped
+    // (Codex round 1). The ref stops a second Enter in the same moment; `pending` shows it (Send off). It holds the owning request's
+    // token, so a stale request can never release a newer one's lock.
+    const lock = useRef<symbol | null>(null);
+    const [pending, setPending] = useState(false);
 
     const desktop = useIsDesktop();
     const phone = useIsPhone();
@@ -192,9 +197,50 @@ export function ChatWorkspace({
         });
     }, []);
 
-    async function send(text: string) {
+    /** Changes one answer by its id, so a request only ever touches its own answer (Codex round 1). */
+    const updateAnswer = useCallback(
+        (id: number, change: (turn: AssistantTurn) => AssistantTurn) => {
+            setTurns((current) =>
+                current.map((turn) =>
+                    turn.id === id && turn.role === "assistant" ? change(turn) : turn,
+                ),
+            );
+        },
+        [],
+    );
+
+    function release() {
+        lock.current = null;
+        setPending(false);
+    }
+
+    /**
+     * Sends one message. `replaces` (Retry) names the dropped answer and its question: they are swapped for the new ones only once
+     * the server accepts the retry, so a failed re-check or a pause keeps them on screen (Codex round 1).
+     */
+    async function send(text: string, replaces: readonly number[] = []) {
         const message = text.trim();
-        if (!canSend || message === "" || receipt.current === null || streaming) return;
+        if (
+            lock.current !== null ||
+            !canSend ||
+            message === "" ||
+            receipt.current === null ||
+            streaming
+        )
+            return;
+        const token = Symbol("send");
+        lock.current = token;
+        setPending(true);
+        try {
+            await sendNow(message, replaces);
+        } finally {
+            // Only this request's own lock: Stop or New chat may already have released it for a newer one.
+            if (lock.current === token) release();
+        }
+    }
+
+    async function sendNow(message: string, replaces: readonly number[]) {
+        if (receipt.current === null) return;
         setRecheckFailed(null);
         if (notice === "rate") setNotice(null);
         if (sends.current > 0 && sends.current % RECHECK_EVERY === 0) {
@@ -228,8 +274,12 @@ export function ChatWorkspace({
             if (accepted) return;
             accepted = true;
             sends.current += 1;
-            setDraft("");
-            setTurns((current) => [...current, userTurn, answer]);
+            if (replaces.length === 0) setDraft("");
+            setTurns((current) => [
+                ...current.filter((turn) => !replaces.includes(turn.id)),
+                userTurn,
+                answer,
+            ]);
             setAnnouncement(COPY.writing);
         };
         try {
@@ -242,7 +292,8 @@ export function ChatWorkspace({
                     // A pause keeps the message in the box and counts nothing (WCHAT-127).
                     const kind = firstPause(event.kinds);
                     if (kind !== null) setNotice(kind);
-                    if (accepted) updateLast((turn) => ({ ...turn, streaming: false }));
+                    if (accepted)
+                        updateAnswer(answer.id, (turn) => ({ ...turn, streaming: false }));
                     break;
                 }
                 // A lone "done" adds no turn: an empty answer is never shown (WCHAT-62).
@@ -250,29 +301,29 @@ export function ChatWorkspace({
                 switch (event.type) {
                     case "sentence":
                         sentences.push(event.text);
-                        updateLast((turn) => ({
+                        updateAnswer(answer.id, (turn) => ({
                             ...turn,
                             sentences: [...turn.sentences, event.text],
                         }));
                         break;
                     case "widget-loading":
-                        updateLast((turn) => ({ ...turn, loadingWidget: event.kind }));
+                        updateAnswer(answer.id, (turn) => ({ ...turn, loadingWidget: event.kind }));
                         break;
                     case "widget":
-                        updateLast((turn) => ({
+                        updateAnswer(answer.id, (turn) => ({
                             ...turn,
                             loadingWidget: null,
                             widgets: [...turn.widgets, event.widget],
                         }));
                         break;
                     case "steps":
-                        updateLast((turn) => ({ ...turn, steps: event.steps }));
+                        updateAnswer(answer.id, (turn) => ({ ...turn, steps: event.steps }));
                         break;
                     case "guard-stopped":
-                        updateLast((turn) => ({ ...turn, guardStopped: true }));
+                        updateAnswer(answer.id, (turn) => ({ ...turn, guardStopped: true }));
                         break;
                     case "dropped":
-                        updateLast((turn) => ({ ...turn, dropped: true }));
+                        updateAnswer(answer.id, (turn) => ({ ...turn, dropped: true }));
                         break;
                     case "done":
                         setLeft(event.left);
@@ -285,39 +336,48 @@ export function ChatWorkspace({
             if (controller.signal.aborted) return;
             // Failed after the answer started: the part shown stays, marked as dropped with Retry (WCHAT-16). Failed before anything
             // was shown: the unavailable line, and the message stays in the box (WCHAT-28).
-            if (accepted) updateLast((turn) => ({ ...turn, dropped: true }));
+            if (accepted) updateAnswer(answer.id, (turn) => ({ ...turn, dropped: true }));
             else setNotice("unavailable");
         } finally {
+            // Still the current request? A stopped or replaced one ends its own answer only, and announces nothing.
+            const current = abort.current === controller;
+            if (current) abort.current = null;
             if (accepted) {
-                updateLast((turn) => ({ ...turn, streaming: false, loadingWidget: null }));
+                updateAnswer(answer.id, (turn) => ({
+                    ...turn,
+                    streaming: false,
+                    loadingWidget: null,
+                }));
                 // The whole answer, announced once when it ends (WCHAT-62); never an empty one.
-                setAnnouncement(sentences.join(" "));
+                if (current) setAnnouncement(sentences.join(" "));
             }
-            abort.current = null;
         }
     }
 
     function stop() {
         abort.current?.abort();
+        // The stopped request is stale now: it may still finish in the background, but it no longer holds the lock.
+        abort.current = null;
+        release();
         updateLast((turn) => ({ ...turn, streaming: false, loadingWidget: null }));
         requestAnimationFrame(() => composer.current?.focus());
     }
 
-    // Retry asks the dropped answer's own question again in its place: that answer and its question are taken off and sent again.
+    // Retry asks the dropped answer's own question again in its place: once the server accepts it, the new question and answer
+    // replace the dropped ones; until then (or if it is refused) the dropped answer stays.
     // Retry shows only on the last answer (Thread), so a newer question is never replaced.
     function retry(answerId: number) {
         const at = turns.findIndex((turn) => turn.id === answerId);
         const question = turns[at - 1];
         if (at !== turns.length - 1 || question?.role !== "user") return;
-        setTurns((current) =>
-            current.filter((turn) => turn.id !== answerId && turn.id !== question.id),
-        );
-        void send(question.text);
+        void send(question.text, [question.id, answerId]);
     }
 
     function startNewChat() {
         // Stops a streaming answer first (WCHAT-157); keeps the consent, the day's count and the area (WCHAT-155, WCHAT-156).
         abort.current?.abort();
+        abort.current = null;
+        release();
         setTurns([]);
         setDraft("");
         setRecheckFailed(null);
@@ -609,7 +669,11 @@ export function ChatWorkspace({
                                     {COPY.stop}
                                 </button>
                             ) : (
-                                <button type="submit" className="btn-primary" disabled={!canSend}>
+                                <button
+                                    type="submit"
+                                    className="btn-primary"
+                                    disabled={!canSend || pending}
+                                >
                                     {COPY.send}
                                 </button>
                             )}
