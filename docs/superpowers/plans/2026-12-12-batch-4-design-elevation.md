@@ -18,12 +18,17 @@
 | 4 | How it works | #593 | `docs/reviews/2026-12-12-how-it-works-review.md` |
 | 5 | Energy certificate | #595 | `docs/reviews/2026-12-12-energy-certificate-review.md` |
 | 6 | Chat | #600 | #599 (merged 12 Dec 2026) |
+| 7 | Use in ChatGPT or Claude | #603 | its merged review |
+| 8 | Privacy | #605 | its merged review (#604) |
+| 9 | Retire the separate /accessibility page | #606 | its merged review |
+| 10 | Recovery and Loading states | #608 | its merged review |
+| 11 | Shared site shell (header and footer) | #609 | the landing v2 renders |
 
-Pages 7 to 10 (assistant setup, privacy, accessibility, recovery screens) have no approved review yet; they are not in this batch.
+**Scope while the founder is away (13 Dec 2026, one prompt window):** "All of them, shell last (Recommended)": rows 1 to 11, the shared shell last so every page changes together. #606: "Build it as reviewed" (the inventory shows where every accessibility statement moves). Shell design: "The landing v2 renders (Recommended)". Removals the approved review does not explicitly make: "Keep it, ask you later (Recommended)": the element stays (restyled), the pull request still merges, and each one is listed for the founder. The landing keeps its entrance animation (FE-113).
 
-**Nothing significant dropped (founder, 12 Dec 2026):** before changing a page, the builder takes an inventory of the current page at 390 and 1440 px, light and dark: every section and heading, link and button (with its target), image, factual text (sample facts, source credits, limits), form state, footer link and passing scenario. After building, each row is marked kept, changed or removed. "Removed" is settled only where the page's approved review explicitly removes or replaces it, quoted; any other removal is marked "removed – needs founder" and brought to the founder to discuss (founder: "Don't count as a bug just discuss with me"), with the agent's view on keeping or dropping it. The inventory table goes into the pull request description, with before and after screenshots, and the visual review checks it.
+**Nothing significant dropped (founder, 12 Dec 2026):** before changing a page, the builder takes an inventory of the current page at 390 and 1440 px, light and dark: every section and heading, link and button (with its target), image, factual text (sample facts, source credits, limits), form state, footer link and passing scenario. After building, each row is marked kept, changed or removed. "Removed" is settled only where the page's approved review explicitly removes or replaces it, quoted; any other removal is marked "removed – needs founder" and brought to the founder to discuss (founder: "Don't count as a bug just discuss with me"), with the agent's view on keeping or dropping it; while the founder is away the element is kept and the question waits (13 Dec 2026). The inventory table goes into the pull request description, with before and after screenshots, and the visual review checks it.
 
-**Parallel work:** pages whose files do not overlap may build in parallel worktrees, at most two at a time (the sandbox has 2 GB); each worktree runs its browser tests on its own `E2E_PORT` (#575). Image copies (`make resize-images`) and `docs/assets/README.md` are shared, so merges resolve them in order.
+**Parallel work:** pages whose files do not overlap may build in parallel worktrees, at most two at a time, and at most two browser test jobs at once (the sandbox has 2 GB and ran out of threads with three); each worktree runs its browser tests on its own `E2E_PORT` (#575). Image copies (`make resize-images`) and `docs/assets/README.md` are shared, so merges resolve them in order.
 
 **Who does what (founder, 12 Dec 2026, prompt window: "Other session reviews, I build (Recommended)"):** another session produces #580's design reviews (pages 7 to 10 next); this batch builds each page once its review has merged. The building session comments on a build issue when it starts, so the page is never built twice.
 
