@@ -15,7 +15,7 @@ The live `/privacy` page (`frontend/src/app/(site)/privacy/page.tsx`) is legally
 Following founder approval (13 Dec 2026: *"go for it"*), this proposal applies the **ICO's layered privacy notice** pattern — shrinking the initial desktop height from **5,600 px to 1,858 px** while keeping **100% of every legally required sentence verbatim** in the implementation:
 
 1. **Forest Atlas Header (`#103229` light / `#0C211C` dark):**
-   - `← Back to Vestagraph`, single `<h1>Privacy notice</h1>` with clay-hearth underline, exact unfinished-notice intro, and 3 factual chips (`No accounts or cookies`, `Postcodes never logged`, `Controller: Sunkanmi Olawuwo`).
+   - `← Back to Vestagraph`, single `<h1>Privacy notice</h1>` with clay-hearth underline, exact unfinished-notice intro, and 3 factual chips (`No accounts or cookies`, `Postcodes never logged`, `Private individual controller`; the built page carries the controller's name per decision 0065, omitted from review files and screenshots).
    - Verified `20 / 32 / 160 px` left gutters.
 2. **Band 1 (Warm Paper) — Essentials Open (`01 Who we are` & `02 What we collect and what we never collect`):**
    - Two clean side-by-side cards so every visitor sees who runs Vestagraph and what is never collected immediately.
