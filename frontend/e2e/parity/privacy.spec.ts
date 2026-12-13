@@ -134,7 +134,9 @@ test("with every row open: axe (WCAG 2.2 A and AA, contrast included), 44 px sta
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
     expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
-    const arrow = page.getByRole("link", { name: "About the data", exact: true });
+    const arrow = page
+        .getByRole("region", { name: "Links to other sites", exact: true })
+        .getByRole("link", { name: "About the data", exact: true });
     expect((await arrow.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(
         await page.evaluate(

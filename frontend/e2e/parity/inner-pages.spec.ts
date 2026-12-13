@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSection } from "../support/privacy-rows";
 import { radioBox } from "../support/radio";
 
 // Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4, stubs and the 404 page):
@@ -137,6 +138,8 @@ test("PR-1: Privacy's headings, lists and leads use the same column and sizes (l
     ).toBeGreaterThanOrEqual(600);
     // PR-4 (the three Remembering choices as a 22 px list) returns with that section (SE-13, Recent postcodes). Until then
     // the list of hosting services is the page's one list, with the same indent.
+    // "Hosting and security" is a closed row since #605: open it, as a reader does, so its list is in the accessibility tree.
+    await openSection(page, "Hosting and security");
     const list = page.getByRole("region", { name: "Hosting and security" }).getByRole("list");
     await expect(list.getByRole("listitem")).toHaveCount(4);
     expect(await list.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("22px");

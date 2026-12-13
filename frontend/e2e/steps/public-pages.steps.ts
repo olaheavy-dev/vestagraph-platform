@@ -1162,6 +1162,7 @@ Then(
     async ({ page }, data: string, notice: string) => {
         // The scenario's When chose "← Back to Vestagraph", so the privacy page is opened again here.
         await page.goto(PRIVACY);
+        await openSection(page, LINKS);
         await expect(
             privSection(page, LINKS).getByRole("link", { name: data, exact: true }),
         ).toHaveAttribute("href", "/about-the-data");
