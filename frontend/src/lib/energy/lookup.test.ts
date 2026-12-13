@@ -32,7 +32,9 @@ describe("lookupCertificate", () => {
     it("test_lookupCertificate_testRegisterOn_answersItsReservedNumbers", async () => {
         process.env.VESTAGRAPH_ENERGY_TEST_REGISTER = "on";
         expect((await lookupCertificate(TEST_REGISTER_NUMBERS.notFound)).kind).toBe("not-found");
-        expect((await lookupCertificate(TEST_REGISTER_NUMBERS.unavailable)).kind).toBe("unavailable");
+        expect((await lookupCertificate(TEST_REGISTER_NUMBERS.unavailable)).kind).toBe(
+            "unavailable",
+        );
         expect((await lookupCertificate(TEST_REGISTER_NUMBERS.overLimit)).kind).toBe("unavailable");
         expect((await lookupCertificate("0000-0000-0000-0000-0001")).kind).toBe("shown");
     });

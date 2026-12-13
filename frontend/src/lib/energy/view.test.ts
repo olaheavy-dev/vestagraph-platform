@@ -1,4 +1,12 @@
-import { costRange, isMissing, longDate, partName, pounds, words, NOT_ON_CERTIFICATE } from "./view";
+import {
+    costRange,
+    isMissing,
+    longDate,
+    partName,
+    pounds,
+    words,
+    NOT_ON_CERTIFICATE,
+} from "./view";
 
 // The energy certificate page's wording helpers. Every expected value is worked out by hand from the fixture's inputs, not from the code
 // (rule 2's exception for tests): 36598 pence is £365 and 98p; 13900 pence is £139 exactly, so no pence are shown (formatPence's rule).
