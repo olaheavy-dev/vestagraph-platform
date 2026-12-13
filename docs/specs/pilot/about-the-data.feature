@@ -7,6 +7,8 @@ Feature: About the data (batch 1: the sample data's sources)
   Board: `AboutData` (and its dark twin). Where a scenario says the board differs, the scenario wins (design, agent's calls 8 and 9): the page shows each fixture's own source label, not the board's short real name, and lists only the topics that have sample records.
   Wording status: "Sample data" and its sentence, "Link not recorded yet", "Licence not recorded yet", "Attribution not recorded yet" and the way dates are joined are proposed wording, for the founder's copy review (register line WW-33). The intro line is the board's.
 
+  Design update, 13 Dec 2026 (batch 4, #590; founder-approved Option 1, the Data Transparency Hub, `docs/reviews/2026-12-12-about-the-data-review.md`): the page now has a forest atlas header with the banner photo, a "How a fact reaches your screen" flow (ABOUT-11) and a filterable two-column Source register (ABOUT-10). A topic's row is now a card in that grid; its name is an h3 under the page's two h2 sections. ABOUT-01 to ABOUT-07 and ABOUT-09 are unchanged; ABOUT-08's layout line changed (dated note there). Wording for the copy review: the three stage texts, "Select any stage to inspect what we check. No AI guessing, no hidden scores.", the header strip ("<N> topics documented", "England-first public & open sources", "Sample data: a made-up town"), the chapter names and the hand-off card.
+
   Required states (design "What About the data shows"; AGENTS.md rules 1, 4 and 7):
     the page says it shows sample data -> ABOUT-01
     one row per topic that has sample records, with its dates -> ABOUT-02
@@ -17,6 +19,8 @@ Feature: About the data (batch 1: the sample data's sources)
     only sources a live feature uses -> ABOUT-07
     keyboard, target size, the phone layout widened, the dark twin -> ABOUT-08
     no launch placeholder -> ABOUT-09
+    chapter filter tabs by keyboard -> ABOUT-10
+    the three-stage flow by keyboard -> ABOUT-11
 
   @ui
   Scenario: ABOUT-01 the page says it shows sample data
@@ -69,10 +73,27 @@ Feature: About the data (batch 1: the sample data's sources)
     Given the user has opened "About the data"
     When the user works through About the data by keyboard
     Then every row can be reached and opened, and each target is at least 44 px high
-    And the page is one column at 390 px and the same column widened at 1440 px, with no sideways scroll
+    # Changed 13 Dec 2026 (#590): the next line used to read "the page is one column at 390 px and the same column widened at 1440 px" (the 720 px inner column); the approved design uses the 1200 px rail and a two-column register.
+    And the page content sits in the 1200 px rail and the register is one column at 390 px and two columns at 1440 px, with no sideways scroll
     And the dark theme keeps WCAG 2.2 AA contrast
 
   @ui
   Scenario: ABOUT-09 the page carries no launch placeholder
     Given the user has opened "About the data"
     Then the page shows no placeholder box and no draft marker (OP-06)
+
+  @ui
+  Scenario: ABOUT-10 the chapter tabs filter the register by keyboard
+    # Added 13 Dec 2026 (#590). Chapters as the approved design groups them: Daily life 7, Safety & flood 5, Homes & costs 4, Wider context 1.
+    Given the user has opened "About the data"
+    When the user chooses the "Safety & flood" tab with the keyboard
+    Then the tab says it is selected and the register lists only the topics of that chapter, in the data's order
+    And each chapter tab shows how many topics it holds, and "All" shows every topic
+
+  @ui
+  Scenario: ABOUT-11 the three stages of "How a fact reaches your screen" are chosen by keyboard
+    # Added 13 Dec 2026 (#590).
+    Given the user has opened "About the data"
+    When the user chooses the stage "3. Shown with limits" with the keyboard
+    Then that stage says it is chosen and the other two do not
+    And the page still shows none of "verified", "safe" or "approved" outside a record's own denying sentence

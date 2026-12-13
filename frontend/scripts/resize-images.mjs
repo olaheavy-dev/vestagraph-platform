@@ -20,6 +20,8 @@ const photos = [
     { name: "06-home-viewing", widths: [480, 960] },
     // The park bench in How it works: 470 px wide beside the steps on desktop, full width inside step 2 below that (up to 600 px).
     { name: "08-park-bench", widths: [600, 1200] },
+    // The About the data banner (2800 x 1200), framed beside the headline: about 520 px wide on desktop, full width below that (up to 720 px).
+    { name: "07-about-the-data-banner", widths: [720, 1440] },
 ];
 
 await mkdir(outDir, { recursive: true });

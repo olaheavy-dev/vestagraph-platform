@@ -2,9 +2,9 @@ import { render, screen, within } from "@testing-library/react";
 import { aboutTheData } from "@/lib/about-data";
 import AboutTheData from "./page";
 
-// ABOUT-01 to ABOUT-09 (docs/specs/pilot/about-the-data.feature): the page's structure. Its rows come from the sample data, not from this test.
+// ABOUT-01 to ABOUT-11 (docs/specs/pilot/about-the-data.feature): the page's structure. Its rows come from the sample data, not from this test.
 describe("About the data page", () => {
-    it("page_rendered_hasOneH1TheBoardsIntroAndTheSampleDataLabel", () => {
+    it("page_rendered_hasOneH1TheIntroAndTheSampleDataLabel", () => {
         render(<AboutTheData />);
         expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
         expect(
@@ -16,15 +16,69 @@ describe("About the data page", () => {
             ),
         ).toBeInTheDocument();
         expect(screen.getByText("Sample data")).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                "The sources and dates below are those of the sample data, a made-up town. They are not a record of the real datasets.",
+            ),
+        ).toBeInTheDocument();
     });
 
-    it("page_rendered_putsEachTopicNameInAnH2SoHeadingsDoNotSkipALevel", () => {
+    it("page_rendered_hasTheHeaderStripTheBannerWithoutCaptionAndTheCheckAnAreaHandoffs", () => {
+        const { container } = render(<AboutTheData />);
+        expect(screen.getByText(`${aboutTheData().length} topics documented`)).toBeInTheDocument();
+        expect(screen.getByText("England-first public & open sources")).toBeInTheDocument();
+        expect(screen.getByText("Sample data: a made-up town")).toBeInTheDocument();
+        const photo = screen.getByRole("img");
+        expect(photo.getAttribute("alt")).toMatch(/^Illustrative photo:/);
+        expect(photo.closest("figure")?.querySelector("figcaption")).toBeNull();
+        expect(screen.getByRole("link", { name: "← Back to Vestagraph" })).toHaveAttribute(
+            "href",
+            "/",
+        );
+        const toArea = screen
+            .getAllByRole("link")
+            .filter((link) => link.getAttribute("href") === "/area");
+        // The breadcrumb row's "Check an area" and the hand-off card's button.
+        expect(toArea).toHaveLength(2);
+        expect(container.querySelectorAll("h1")).toHaveLength(1);
+        // The hand-off card stacks, with a full-width button, until md (390 px visual review); the breadcrumb links are small and underlined.
+        const handoff = container.querySelector(".about-handoff") as HTMLElement;
+        expect(handoff.className).toContain("md:flex-row");
+        expect(handoff.className).not.toContain("sm:flex-row");
+        expect(screen.getByRole("link", { name: "← Back to Vestagraph" }).className).toContain(
+            "underline",
+        );
+        // Checking a new postcode is closed until the live switch, so the card offers the sample only (rule 1).
+        expect(screen.getByText("Try the synthetic sample on Check an area.")).toBeInTheDocument();
+        expect(screen.queryByText(/check an England postcode/i)).toBeNull();
+    });
+
+    it("page_rendered_hasTheProvenanceFlowBeforeTheSampleNoticeAndTheRegister", () => {
         render(<AboutTheData />);
-        const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+        const flow = screen.getByRole("heading", {
+            level: 2,
+            name: "How a fact reaches your screen",
+        });
+        const notice = screen.getByText("Sample data");
+        const register = screen.getByRole("heading", { level: 2, name: "Source register" });
+        const order = (a: Node, b: Node) =>
+            Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(order(flow, notice)).toBe(true);
+        expect(order(notice, register)).toBe(true);
+        expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
+    });
+
+    it("page_rendered_putsEachTopicNameInAnH3UnderTheTwoH2SectionsSoHeadingsDoNotSkipALevel", () => {
+        render(<AboutTheData />);
+        expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+            "How a fact reaches your screen",
+            "Source register",
+        ]);
+        const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
         expect(names).toEqual(aboutTheData().map((row) => row.name));
         // Valid HTML: a heading inside a summary sits in a div, not a span.
-        for (const h2 of document.querySelectorAll("summary h2"))
-            expect(h2.parentElement?.tagName).toBe("DIV");
+        for (const h3 of document.querySelectorAll("summary h3"))
+            expect(h3.parentElement?.tagName).toBe("DIV");
     });
 
     it("page_rendered_hasOneClosedDisclosureForEachTopicWithSampleRecords", () => {
@@ -60,6 +114,9 @@ describe("About the data page", () => {
             ),
         ).toBeInTheDocument();
         expect(within(row).getByText("What it can’t tell you")).toBeInTheDocument();
+        expect(
+            within(row).getByText("What it can’t tell you").closest("[data-caveat-panel]"),
+        ).not.toBeNull();
         expect(
             within(row).getByText(
                 "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
