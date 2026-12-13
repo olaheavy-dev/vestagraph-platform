@@ -294,6 +294,10 @@ describe("EnergyLookup", () => {
         const notice = screen.getByRole("status");
         expect(notice).toHaveFocus();
         expect(notice).toHaveTextContent("A newer certificate has replaced this one.");
+        // The sample note sits before the focused notice, so the notice names it as its description (it is still announced).
+        expect(notice).toHaveAccessibleDescription(
+            "This certificate is a made-up example while the register is not connected.",
+        );
     });
 
     it("ENERGY-50: a panel's first line takes the focus", async () => {

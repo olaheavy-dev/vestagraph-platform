@@ -52,7 +52,7 @@ function MetaStrip({
                     data-epc-focus={focusFirst ? "" : undefined}
                 >
                     <span className="epc-sample-chip">Sample data</span>
-                    <span>
+                    <span id="epc-sample-note">
                         This certificate is a made-up example while the register is not connected.
                     </span>
                 </p>
@@ -118,12 +118,22 @@ function hasNotice(certificate: ShownCertificate): boolean {
     );
 }
 
-/** The notice above the rating for an older, replaced or cancelled certificate (ENERGY-22, ENERGY-25, ENERGY-27): the date or the register's own words, nothing more. */
+/**
+ * The notice above the rating for an older, replaced or cancelled certificate (ENERGY-22, ENERGY-25, ENERGY-27): the date or the register's
+ * own words, nothing more. It takes the focus (ENERGY-50), so it names the sample note above it as its description: a screen reader still
+ * hears that the certificate is made up (ENERGY-13).
+ */
 function Notice({ certificate }: { certificate: ShownCertificate }) {
     const { statusLine, moreThanTenYearsOld, validUntil } = certificate;
     if (statusLine !== undefined) {
         return (
-            <div className="epc-notice" role="status" tabIndex={-1} data-epc-focus="">
+            <div
+                className="epc-notice"
+                role="status"
+                tabIndex={-1}
+                data-epc-focus=""
+                aria-describedby="epc-sample-note"
+            >
                 <p>{statusLine.text}</p>
                 {statusLine.status === "superseded" ? (
                     <p>
@@ -138,7 +148,13 @@ function Notice({ certificate }: { certificate: ShownCertificate }) {
     }
     if (moreThanTenYearsOld === true && validUntil !== undefined) {
         return (
-            <div className="epc-notice" role="status" tabIndex={-1} data-epc-focus="">
+            <div
+                className="epc-notice"
+                role="status"
+                tabIndex={-1}
+                data-epc-focus=""
+                aria-describedby="epc-sample-note"
+            >
                 <p>
                     This certificate is more than 10 years old. Valid until {longDate(validUntil)}.
                 </p>
