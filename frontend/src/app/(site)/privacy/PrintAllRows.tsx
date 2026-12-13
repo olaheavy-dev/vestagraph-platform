@@ -8,16 +8,20 @@ import { useEffect } from "react";
 // It renders nothing and changes nothing on screen.
 export function PrintAllRows() {
     useEffect(() => {
-        let opened: HTMLDetailsElement[] = [];
+        // The rows this opened. A second beforeprint before afterprint adds to the set instead of replacing it, so every row it
+        // opened is closed again afterwards (#605 re-review).
+        const opened = new Set<HTMLDetailsElement>();
         const before = () => {
-            opened = Array.from(
-                document.querySelectorAll<HTMLDetailsElement>("details.priv-details:not([open])"),
-            );
-            for (const details of opened) details.open = true;
+            for (const details of document.querySelectorAll<HTMLDetailsElement>(
+                "details.priv-details:not([open])",
+            )) {
+                details.open = true;
+                opened.add(details);
+            }
         };
         const after = () => {
             for (const details of opened) details.open = false;
-            opened = [];
+            opened.clear();
         };
         window.addEventListener("beforeprint", before);
         window.addEventListener("afterprint", after);

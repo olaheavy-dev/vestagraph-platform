@@ -76,6 +76,7 @@ test("one h1 and the 11 h2s in order, the cards two columns from 1024 px and one
         const [a, b] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
         if (width(page) >= 1024) {
             expect(b.y).toBe(a.y);
+            expect(b.height).toBe(a.height);
             expect(b.x).toBeGreaterThan(a.x + a.width);
         } else {
             expect(b.x).toBe(a.x);

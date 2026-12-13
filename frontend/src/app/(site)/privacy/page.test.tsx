@@ -318,4 +318,25 @@ describe("Privacy notice page", () => {
             false,
         ]);
     });
+
+    it("page_printedTwiceBeforeAfterprint_stillClosesEveryRowItOpened_605", () => {
+        render(<Privacy />);
+        const rows = Array.from(
+            document.querySelectorAll<HTMLDetailsElement>("details.priv-details"),
+        );
+        rows[2]!.open = true;
+        window.dispatchEvent(new Event("beforeprint"));
+        window.dispatchEvent(new Event("beforeprint"));
+        expect(rows.every((row) => row.open)).toBe(true);
+        window.dispatchEvent(new Event("afterprint"));
+        expect(rows.map((row) => row.open)).toEqual([
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+        ]);
+    });
 });
