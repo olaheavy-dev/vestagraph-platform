@@ -55,7 +55,7 @@ const topicsWith = (key: string) => {
 const rowNamed = (page: Page, name: string): Locator =>
     page
         .locator("details")
-        .filter({ has: page.getByRole("heading", { level: 2, name, exact: true }) });
+        .filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
 
 const MONTHS = [
     "January",
@@ -113,7 +113,7 @@ Then(
     /^there is one row for each topic in "pilot-topics\.json" that has a record in "postcode-area\.json", in the file's order$/,
     async ({ page }) => {
         const names = expectedTopics().map((entry) => entry.topic.name);
-        const shown = await page.locator("details > summary h2").allTextContents();
+        const shown = await page.locator("details > summary h3").allTextContents();
         expect(shown).toEqual(names);
     },
 );
@@ -317,23 +317,24 @@ Then(
 );
 
 Then(
-    /^the page is one column at 390 px and the same column widened at 1440 px, with no sideways scroll$/,
+    /^the page content sits in the 1200 px rail and the register is one column at 390 px and two columns at 1440 px, with no sideways scroll$/,
     async ({ page }) => {
         const width = page.viewportSize()!.width;
-        const column = page.locator("main .inner-page");
-        const box = (await column.boundingBox())!;
-        // The phone layout, widened: at 1440 px the inner column is 720 px wide; at 390 px it fills the width less its side gutters.
-        if (width >= 768) expect(box.width).toBe(720);
-        else {
-            // The column's box fills the phone's width; its text keeps a gutter of at least 16 px (S-2).
-            expect(box.width).toBeLessThanOrEqual(width);
-            const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-            expect(h1.x).toBeGreaterThanOrEqual(16);
-        }
-        const rows = await page
+        // The rail (updated 13 Dec 2026, #590): a 1200 px box including its gutters (20 px under 768, 32 px to 1023, 40 px from 1024), centred.
+        const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+        const gutter = width < 768 ? 20 : width < 1024 ? 32 : 40;
+        expect(Math.round(h1.x)).toBe(width > 1200 ? (width - 1200) / 2 + gutter : gutter);
+        // The keyboard step above opened every row, and an open row spans the grid, so close them first.
+        await page.evaluate(() => {
+            for (const details of document.querySelectorAll("details")) details.open = false;
+        });
+        // Closed topic cards sit in one column on a phone and two from 768 px.
+        const columns = await page
             .locator("details")
-            .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().x));
-        expect(new Set(rows.map(Math.round)).size).toBe(1);
+            .evaluateAll(
+                (all) => new Set(all.map((el) => Math.round(el.getBoundingClientRect().x))).size,
+            );
+        expect(columns).toBe(width >= 768 ? 2 : 1);
         expect(
             await page.evaluate(
                 () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -359,3 +360,91 @@ Then(/^the page shows no placeholder box and no draft marker \(OP-06\)$/, async 
     await expect(page.locator("[data-placeholder-box], [data-placeholder]")).toHaveCount(0);
     await expect(page.getByText(/^Placeholder/)).toHaveCount(0);
 });
+
+// ABOUT-10 and ABOUT-11 (added 13 Dec 2026, #590). The chapters are the approved design's grouping, written out here as the reviewed example.
+const CHAPTER_KEYS: { [chapter: string]: string[] } = {
+    "Daily life": [
+        "getting-around",
+        "everyday-places",
+        "places-of-worship",
+        "schools",
+        "family-view",
+        "transport-connectivity",
+        "green-space",
+    ],
+    "Safety & flood": ["planning-nearby", "flood", "crime", "air-quality", "radon"],
+    "Homes & costs": ["sold-nearby", "broadband", "council-tax-by-band", "housing-affordability"],
+    "Wider context": ["deprivation"],
+};
+
+When(/^the user chooses the "([^"]+)" tab with the keyboard$/, async ({ page }, name: string) => {
+    const tabs = page.getByRole("tab");
+    const first = tabs.first();
+    for (let i = 0; i < 40; i++) {
+        await page.keyboard.press("Tab");
+        if (await first.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(first).toBeFocused();
+    const names = (await tabs.allTextContents()).map((text) => text.replace(/\s*\d+ topics$/, ""));
+    const target = names.indexOf(name);
+    expect(target).toBeGreaterThan(0);
+    for (let i = 0; i < target; i++) await page.keyboard.press("ArrowRight");
+});
+
+Then(
+    "the tab says it is selected and the register lists only the topics of that chapter, in the data's order",
+    async ({ page }) => {
+        await expect(page.getByRole("tab", { selected: true })).toContainText("Safety & flood");
+        const wanted = expectedTopics()
+            .filter((entry) => CHAPTER_KEYS["Safety & flood"]!.includes(entry.topic.key))
+            .map((entry) => entry.topic.name);
+        expect(wanted.length).toBe(5);
+        await expect(page.locator("details > summary h3")).toHaveText(wanted);
+    },
+);
+
+Then(
+    'each chapter tab shows how many topics it holds, and "All" shows every topic',
+    async ({ page }) => {
+        const all = expectedTopics();
+        await expect(
+            page.getByRole("tab", { name: `All ${all.length} topics`, exact: true }),
+        ).toBeVisible();
+        for (const [chapter, keys] of Object.entries(CHAPTER_KEYS)) {
+            const count = all.filter((entry) => keys.includes(entry.topic.key)).length;
+            await expect(
+                page.getByRole("tab", { name: `${chapter} ${count} topics`, exact: true }),
+            ).toBeVisible();
+        }
+    },
+);
+
+When(
+    /^the user chooses the stage "([^"]+)" with the keyboard$/,
+    async ({ page }, label: string) => {
+        const stage = page.locator(".about-stages button").filter({ hasText: label });
+        for (let i = 0; i < 40; i++) {
+            await page.keyboard.press("Tab");
+            if (await stage.evaluate((el) => el === document.activeElement)) break;
+        }
+        await expect(stage).toBeFocused();
+        await page.keyboard.press("Enter");
+    },
+);
+
+Then("that stage says it is chosen and the other two do not", async ({ page }) => {
+    const stages = page.locator(".about-stages button");
+    await expect(stages).toHaveCount(3);
+    await expect(stages.nth(2)).toHaveAttribute("aria-pressed", "true");
+    await expect(stages.nth(0)).toHaveAttribute("aria-pressed", "false");
+    await expect(stages.nth(1)).toHaveAttribute("aria-pressed", "false");
+});
+
+Then(
+    /^the page still shows none of "verified", "safe" or "approved" outside a record's own denying sentence$/,
+    async ({ page }) => {
+        const text = await visibleText(page);
+        for (const word of ["verified", "safe", "approved"])
+            expect(text, word).not.toMatch(new RegExp(`\\b${word}\\b`, "i"));
+    },
+);

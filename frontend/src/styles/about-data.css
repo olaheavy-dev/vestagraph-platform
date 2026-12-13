@@ -1,0 +1,166 @@
+/*
+ * About the data's own surfaces (approved Option 1 design, 12 Dec 2026; issue #590; founder decision FE-111). Scoped to `.about-data`, so
+ * other pages are unaffected. Three surfaces, as on the landing: the forest atlas header (the landing's `.land-hero` and its tokens), the
+ * quiet linen or slate band (the provenance flow) and the warm paper canvas (the Source register). Colours are the `--color-land-*` and
+ * theme tokens, so light, dark and system-dark all work. Motion: the chosen-stage highlight, the tab fill and the chevron turn take
+ * 180 ms and are off under prefers-reduced-motion; nothing loops or moves on arrival.
+ */
+@layer components {
+    .about-data {
+        background-color: var(--color-land-paper);
+    }
+
+    /* 1200 px wide including the gutters (the review's rail: the h1 sits at 160 px at 1440 px, flush with the header logo). */
+    .about-rail-box {
+        width: 100%;
+        max-width: 75rem;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+        .about-rail-box {
+            padding-inline: 2rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .about-rail-box {
+            padding-inline: 2.5rem;
+        }
+    }
+
+    .about-title {
+        color: var(--color-land-hero-title);
+        font-size: 2.5rem;
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+    }
+
+    @media (min-width: 1024px) {
+        .about-title {
+            font-size: 3.5rem;
+        }
+    }
+
+    /* The header's bottom strip: a quiet second row of facts. */
+    .about-strip {
+        border-top: 1px solid var(--color-land-hairline);
+        background-color: var(--color-land-forest-deep);
+        color: var(--color-land-hero-text);
+    }
+
+    .about-pill {
+        border: 1px solid var(--color-land-hairline);
+        border-radius: 999px;
+        padding: 0.25rem 0.75rem;
+        color: var(--color-land-hero-title);
+    }
+
+    /* Surface 2: the quiet linen (light) or slate (dark) band. */
+    .about-linen {
+        background-color: var(--color-land-linen);
+    }
+
+    .about-notice {
+        border: 1px solid var(--color-land-sheet-divider);
+        background-color: var(--color-land-sheet);
+        border-radius: 0.75rem;
+    }
+
+    /* The provenance stages: a card each; the chosen one gets a stronger border and a lift. */
+    .about-stage {
+        background-color: var(--color-land-sheet);
+        border: 2px solid var(--color-land-sheet-divider);
+        transition:
+            border-color 180ms ease,
+            box-shadow 180ms ease;
+    }
+
+    .about-stage:hover {
+        border-color: var(--color-border-strong);
+    }
+
+    .about-stage[data-selected="true"] {
+        border-color: var(--color-text-link);
+        box-shadow: 0 8px 22px rgb(16 50 41 / 0.16);
+    }
+
+    .about-stage-tile {
+        background-color: var(--color-bg-tint-sage);
+        color: var(--color-accent-primary);
+        transition:
+            background-color 180ms ease,
+            color 180ms ease;
+    }
+
+    .about-stage[data-selected="true"] .about-stage-tile {
+        background-color: var(--color-text-link);
+        color: var(--color-land-sheet);
+    }
+
+    /* Surface 3: the register's topic cards, filter tabs, wells and the amber caveat panel. */
+    .about-topic {
+        background-color: var(--color-land-sheet);
+        border: 1px solid var(--color-land-sheet-divider);
+    }
+
+    .about-topic[open] {
+        border-color: var(--color-border-strong);
+    }
+
+    .about-chevron {
+        transition: transform 180ms ease;
+    }
+
+    .about-sources-well {
+        background-color: var(--color-bg-tertiary);
+    }
+
+    .about-caveat {
+        background-color: var(--color-status-warning-bg);
+        border: 1px solid var(--color-status-warning);
+    }
+
+    .about-caveat h4 {
+        color: var(--color-status-warning);
+    }
+
+    .about-tab {
+        border: 1px solid var(--color-border-strong);
+        background-color: var(--color-land-sheet);
+        color: var(--color-text-primary);
+        transition:
+            background-color 180ms ease,
+            color 180ms ease;
+    }
+
+    .about-tab:hover {
+        background-color: var(--color-bg-tertiary);
+    }
+
+    .about-tab[aria-selected="true"] {
+        border-color: var(--color-text-link);
+        background-color: var(--color-land-forest);
+        color: var(--color-land-hero-title);
+    }
+
+    .about-tab-count {
+        font-variant-numeric: tabular-nums;
+        opacity: 0.85;
+    }
+
+    .about-handoff {
+        background-color: var(--color-land-linen);
+        border: 1px solid var(--color-land-sheet-divider);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .about-stage,
+        .about-stage-tile,
+        .about-chevron,
+        .about-tab {
+            transition: none;
+        }
+    }
+}

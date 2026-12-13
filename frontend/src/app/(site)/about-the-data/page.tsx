@@ -1,152 +1,118 @@
 import type { Metadata } from "next";
-import { ArrowLink } from "@/components/layout/ArrowLink";
-import { InnerPage } from "@/components/layout/InnerPage";
-import {
-    aboutTheData,
-    formatDataFrom,
-    type Recorded,
-    type SourceFacts,
-    type TopicRow,
-} from "@/lib/about-data";
+import Link from "next/link";
+import { ProvenanceStepper } from "@/components/about/ProvenanceStepper";
+import { SourceRegister } from "@/components/about/SourceRegister";
+import { PhotoBand } from "@/components/landing/PhotoBand";
+import { aboutTheData } from "@/lib/about-data";
 
 export const metadata: Metadata = { title: "About the data" };
 
-// About the data (ABOUT-01 to ABOUT-09, docs/specs/pilot/about-the-data.feature; register line FE-106). The rows are built from the sample data's
-// own sources and dates by `about-data.ts`, so nothing here names a real dataset, link or licence (rule 1). Look follows the AboutData board's
-// phone layout (a topic row with its "Data from" line, opening to its sources and limits), reused at desktop width inside the 720 px inner column
-// until a desktop board exists (#352). Differences from the board, for the copy review: the sources show the fixtures' own labels ("Synthetic
-// sample, shaped like …"), only topics with sample records have a row, and the topic icons wait for the area result's icon set.
-// Proposed wording: the "Sample data" sentence and the three "… not recorded yet" lines.
-
-const NOT_RECORDED = {
-    link: "Link not recorded yet",
-    licence: "Licence not recorded yet",
-    attribution: "Attribution not recorded yet",
-} as const;
-
-/** A recorded value, or the plain "not recorded yet" line. A recorded link is shown as text here: this page only ever shows a link a record carries. */
-function recordedOrNot(fact: Recorded<string>, notRecorded: string) {
-    return fact.kind === "recorded" ? fact.value : notRecorded;
-}
-
-function Source({ source }: { source: SourceFacts }) {
-    return (
-        <li className="flex flex-col py-1">
-            <span className="text-sm font-medium text-(--color-text-primary)">{source.label}</span>
-            <span>{recordedOrNot(source.link, NOT_RECORDED.link)}</span>
-            <span>{recordedOrNot(source.licence, NOT_RECORDED.licence)}</span>
-            <span>{recordedOrNot(source.attribution, NOT_RECORDED.attribution)}</span>
-        </li>
-    );
-}
-
-const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-function Quoted({
-    title,
-    items,
-    denies = false,
-    display = (item) => item,
-}: {
-    title: string;
-    items: readonly string[];
-    /** A limit sentence may name a word to deny it ("not … safe"), so it is a never-statement (ABOUT-06). */
-    denies?: boolean;
-    /** Display only: the record's own words, never reworded. */
-    display?: (item: string) => string;
-}) {
-    if (items.length === 0) return null;
-    return (
-        <div className="flex flex-col gap-1">
-            <h3 className="text-base font-medium text-(--color-text-primary)">{title}</h3>
-            {items.map((item) => (
-                <p key={item} data-never-statement={denies ? "" : undefined}>
-                    {display(item)}
-                </p>
-            ))}
-        </div>
-    );
-}
-
-function Topic({ row }: { row: TopicRow }) {
-    return (
-        <details className="group border-t border-(--color-divider)">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
-                <div className="flex flex-col">
-                    <h2 className="text-base font-medium text-(--color-text-primary)">
-                        {row.name}
-                    </h2>
-                    <span className="text-xs text-(--color-text-secondary)">
-                        Data from {formatDataFrom(row.dates)}
-                    </span>
-                    {row.sources.map((source) => (
-                        <span key={source.label} className="text-xs text-(--color-text-secondary)">
-                            {source.label}
-                        </span>
-                    ))}
-                </div>
-                <svg
-                    aria-hidden="true"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="flex-none text-(--color-text-link) group-open:rotate-180"
-                >
-                    <path d="M6 9l6 6 6-6" />
-                </svg>
-            </summary>
-            <div className="flex flex-col gap-4 px-3 pt-3 pb-5">
-                <div className="flex flex-col gap-1">
-                    <h3 className="text-base font-medium text-(--color-text-primary)">
-                        {row.sources.length === 1 ? "Source" : "Sources"}
-                    </h3>
-                    <ul role="list" className="flex flex-col">
-                        {row.sources.map((source) => (
-                            <Source key={source.label} source={source} />
-                        ))}
-                    </ul>
-                </div>
-                <Quoted title="What it can’t tell you" items={row.doesNotEstablish} denies />
-                <Quoted title="Coverage" items={row.coverage} />
-                <Quoted title="Method" items={row.methods} display={capitalise} />
-                {row.links.map((link) => (
-                    <ArrowLink key={`${link.url} ${link.text}`} href={link.url} external>
-                        {link.text}
-                    </ArrowLink>
-                ))}
-            </div>
-        </details>
-    );
-}
+// About the data (ABOUT-01 to ABOUT-11, docs/specs/pilot/about-the-data.feature; register line FE-106). The rows are built from the sample data's
+// own sources and dates by `about-data.ts`, so nothing here names a real dataset, link or licence (rule 1). Look follows the approved Option 1
+// design (Data Transparency Hub; docs/reviews/2026-12-12-about-the-data-review.md, issue #590, founder decision FE-111): the forest atlas
+// header with the banner photo, the "How a fact reaches your screen" flow on the linen band, then the filterable Source register on warm paper.
+// Differences from the review's render, for the copy review, are listed in the pull request and in about-the-data.feature's 13 Dec 2026 note.
+// Proposed wording: the "Sample data" sentence, the three "… not recorded yet" lines, the stage texts and the header strip.
 
 export default function AboutTheData() {
     const rows = aboutTheData();
     // The label only shows while every source is synthetic (FE-106); a real source would need its own wording.
     const allSample = rows.every((row) => row.sources.every((source) => source.sample));
     return (
-        <InnerPage
-            title="About the data"
-            intro="Where each fact comes from, the date of the data we hold, how we use it and what it can’t tell you. The same for every postcode. Tap a topic to open it."
-        >
-            {allSample ? (
-                <div className="flex flex-col gap-1 rounded-lg border border-(--color-border-secondary) bg-(--color-bg-secondary) px-4 py-3">
-                    <p className="text-sm font-medium text-(--color-text-primary)">Sample data</p>
-                    <p>
-                        The sources and dates below are those of the sample data, a made-up town.
-                        They are not a record of the real datasets.
-                    </p>
+        <div className="about-data" data-about-data="">
+            <div className="land-hero">
+                <div className="about-rail-box grid gap-6 pt-8 pb-8 md:pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,32.5rem)] lg:items-center lg:gap-12">
+                    <div data-page-head="" className="land-copy flex flex-col gap-4">
+                        <div className="flex flex-wrap items-center gap-x-5">
+                            <Link
+                                href="/"
+                                className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+                            >
+                                ← Back to Vestagraph
+                            </Link>
+                            <Link
+                                href="/area"
+                                className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+                            >
+                                Check an area
+                            </Link>
+                        </div>
+                        <h1 className="type-display about-title">
+                            <span className="land-underline">About the data</span>
+                        </h1>
+                        <p className="land-subline m-0">
+                            Where each fact comes from, the date of the data we hold, how we use it
+                            and what it can’t tell you. The same for every postcode. Tap a topic to
+                            open it.
+                        </p>
+                    </div>
+                    <PhotoBand
+                        src="/images/07-about-the-data-banner"
+                        widths={[720, 1440]}
+                        alt="Illustrative photo: a tree-lined high street in morning light, with a greengrocer’s awning, a bakery, a pharmacy and a bus shelter."
+                        height={240}
+                        phoneHeight={200}
+                        sizes="(min-width: 1024px) 520px, 100vw"
+                        radius="lg"
+                    />
                 </div>
-            ) : null}
-            <div className="flex flex-col border-b border-(--color-divider)">
-                {rows.map((row) => (
-                    <Topic key={row.key} row={row} />
-                ))}
+                <div className="about-strip">
+                    <div className="about-rail-box flex flex-wrap items-center gap-x-6 gap-y-2 py-3 text-sm">
+                        <p className="m-0">{rows.length} topics documented</p>
+                        <p className="m-0">England-first public &amp; open sources</p>
+                        {allSample ? (
+                            <p className="about-pill m-0 text-xs md:ml-auto">
+                                Sample data: a made-up town
+                            </p>
+                        ) : null}
+                    </div>
+                </div>
             </div>
-        </InnerPage>
+            <section className="about-linen" aria-labelledby="about-flow-heading">
+                <div className="about-rail-box flex flex-col gap-6 py-10 md:py-14">
+                    <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between md:gap-8">
+                        <h2 id="about-flow-heading" className="type-section">
+                            How a fact reaches your screen
+                        </h2>
+                        <p className="m-0 text-sm text-(--color-text-secondary) md:max-w-md md:text-right">
+                            Select a stage to highlight it. No AI guessing, no hidden scores.
+                        </p>
+                    </div>
+                    <ProvenanceStepper />
+                    {allSample ? (
+                        <div className="about-notice flex flex-col gap-1 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3">
+                            <p className="m-0 text-sm font-semibold text-(--color-text-primary)">
+                                Sample data
+                            </p>
+                            <p className="m-0 text-sm text-(--color-text-secondary)">
+                                The sources and dates below are those of the sample data, a made-up
+                                town. They are not a record of the real datasets.
+                            </p>
+                        </div>
+                    ) : null}
+                </div>
+            </section>
+            <section className="land-paper" aria-labelledby="about-register-heading">
+                <div className="about-rail-box flex flex-col gap-8 py-10 md:py-14">
+                    <SourceRegister rows={rows} headingId="about-register-heading" />
+                    <div className="about-handoff flex flex-col gap-4 rounded-2xl p-5 md:flex-row md:items-center md:justify-between">
+                        <div className="flex flex-col gap-1">
+                            <p className="m-0 text-base font-semibold text-(--color-text-primary)">
+                                See how these sources look on a postcode
+                            </p>
+                            <p className="m-0 text-sm text-(--color-text-secondary)">
+                                Try the synthetic sample on Check an area.
+                            </p>
+                        </div>
+                        <Link
+                            href="/area"
+                            className="btn-primary w-full whitespace-nowrap md:w-auto"
+                        >
+                            Check an area <span aria-hidden="true">→</span>
+                        </Link>
+                    </div>
+                </div>
+            </section>
+        </div>
     );
 }
