@@ -329,9 +329,17 @@
         font-size: var(--font-size-sm);
     }
 
+    /* Visibly off (review P3-11): no fill, a dashed edge and the secondary text, not only a colour change. */
     .chat-chip:disabled {
         cursor: not-allowed;
+        border-style: dashed;
+        background-color: transparent;
         color: var(--color-text-secondary);
+    }
+
+    .chat-topbar .btn-quiet[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: 0.6;
     }
 
     .chat-composer {

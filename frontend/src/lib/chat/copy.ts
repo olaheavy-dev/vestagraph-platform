@@ -90,10 +90,13 @@ export const COPY = {
         "What does flood data show?",
         "Summarise broadband & council tax",
     ],
-    /** new: the empty panel (WCHAT-154 asks for a state that says what to ask, not its words). */
+    /**
+     * new: the empty panel (WCHAT-154 asks for a state that says what to ask, not its words). It promises only what the page can do
+     * today: an area handed over from its result shows here. Filling the panel from the chat (WCHAT-88) waits for the server task.
+     */
     emptyTitle: "No area loaded yet",
     emptyText:
-        "Ask about a postcode in England, for example what is within a short walk, and its area result shows here.",
+        "Ask about a postcode in England, for example what is within a short walk. An area you open the chat from shows here.",
     /** new: WCHAT-16 names a notice but not its words. */
     dropped: "The connection dropped. The part already shown stays.",
     /** new: the reassurance under "Chat unavailable right now" (WCHAT-91 asks for one); it reuses the daily line's approved sentence. */

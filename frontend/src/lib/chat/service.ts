@@ -29,6 +29,11 @@ export type NearbyWidget = {
 export type OtherWidget = { kind: string; postcode: string };
 export type Widget = NearbyWidget | OtherWidget;
 
+/** True for the Nearby widget, the only kind the page draws yet (WCHAT-12 asks for more; see the pull request's "Not built yet"). */
+export function isNearby(widget: Widget): widget is NearbyWidget {
+    return widget.kind === "nearby" && "places" in widget;
+}
+
 export type StepState = "done" | "now" | "waiting";
 
 /** What the server streams for one message. Sentences arrive only after the output guard has passed them (WCHAT-09). */
@@ -44,6 +49,10 @@ export type ChatEvent =
 
 export type OutgoingMessage = { text: string; receipt: ConsentReceipt; postcode: string | null };
 
+/**
+ * The chat's server, as the page sees it. An implementation may reject or throw from any call (a dropped connection, a server
+ * error): the page then fails closed with "Chat unavailable right now" (decision 0063). It never fails open.
+ */
 export interface ChatService {
     /** False while the chat's server does not exist: the consent card then carries the "In development" mark. */
     readonly connected: boolean;
@@ -58,13 +67,14 @@ const hasWebCrypto = (): boolean =>
     typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.subtle !== "undefined";
 
 /**
- * The service while the chat's server does not exist. It asks nothing over the network and fails closed: arriving shows the consent
- * card (there is no server to report a pause), the tap's check says the chat is unavailable (or that the browser lacks Web Crypto,
- * WCHAT-117), and a send is refused as unavailable (WCHAT-28).
+ * The service while the chat's server does not exist. It asks nothing over the network and fails closed: with no server the chat
+ * cannot run, so arriving reports "unavailable" and the page shows that line in place of the consent card, with no bot check and
+ * no receipt (WCHAT-123, design section 3). Its check and send also answer "unavailable" (or that the browser lacks Web Crypto,
+ * WCHAT-117), in case anything calls them.
  */
 export const unconnectedChatService: ChatService = {
     connected: false,
-    arrival: () => Promise.resolve([]),
+    arrival: () => Promise.resolve(["unavailable"]),
     check: () =>
         Promise.resolve(
             hasWebCrypto()

@@ -16,8 +16,8 @@ describe("unconnectedChatService (the chat's server is not built)", () => {
         expect(unconnectedChatService.connected).toBe(false);
     });
 
-    it("test_arrival_reportsNoPause", async () => {
-        await expect(unconnectedChatService.arrival()).resolves.toEqual([]);
+    it("test_arrival_reportsUnavailable_soNoCardOrCheckIsShown (WCHAT-123)", async () => {
+        await expect(unconnectedChatService.arrival()).resolves.toEqual(["unavailable"]);
     });
 
     it("test_check_failsClosedAsUnavailable", async () => {

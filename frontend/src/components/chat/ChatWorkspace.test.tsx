@@ -49,7 +49,10 @@ function fakeService({
         },
         send: async function* (message) {
             fake.sent.push(message);
-            const reply = replies[fake.sent.length - 1] ?? [{ type: "done", left: null }];
+            const reply = replies[fake.sent.length - 1] ?? [
+                { type: "sentence", text: "Stand-in answer." },
+                { type: "done", left: null },
+            ];
             for (const [index, event] of reply.entries()) {
                 yield event;
                 if (hold && index === 0) await gate;
@@ -100,8 +103,15 @@ const userEvent = {
     }),
 };
 
+/** "Agree and start chat", once the arrival check has answered (taps before it are ignored, WCHAT-123). */
+async function readyAgree(): Promise<HTMLElement> {
+    const button = screen.getByRole("button", { name: COPY.agree });
+    await waitFor(() => expect(button).not.toHaveAttribute("aria-disabled"));
+    return button;
+}
+
 async function agree(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getByRole("button", { name: COPY.agree }));
+    await user.click(await readyAgree());
     await waitFor(() => expect(screen.getByRole("textbox", { name: COPY.message })).toBeEnabled());
 }
 
@@ -190,22 +200,94 @@ describe("ChatWorkspace: the consent card (WCHAT-06, WCHAT-112, WCHAT-162)", () 
 });
 
 describe("ChatWorkspace: while the chat's server is not built", () => {
-    it("test_unconnectedService_marksTheCardInDevelopment_andTheTapSaysUnavailable", async () => {
-        const user = userEvent.setup();
+    it("test_unconnectedService_opensOnTheUnavailableLine_withNoCardNoCheck_andTheInDevelopmentMark (WCHAT-123)", async () => {
         render(<ChatWorkspace initialHandover={null} />);
-        const card = screen.getByRole("region", { name: /Ask about an area/ });
-        expect(within(card).getByText(COPY.inDevelopment)).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: COPY.agree }));
-        expect(await screen.findByText(PAUSE_LINES.unavailable)).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: COPY.backToCheck })).toHaveAttribute(
+        const alert = screen.getByRole("alert");
+        expect(alert).toHaveTextContent(PAUSE_LINES.unavailable);
+        expect(alert).toHaveTextContent(COPY.stillWorks);
+        expect(within(alert).getByText(COPY.inDevelopment)).toBeInTheDocument();
+        expect(within(alert).getByRole("link", { name: COPY.backToCheck })).toHaveAttribute(
             "href",
             "/area",
+        );
+        expect(screen.queryByRole("button", { name: COPY.agree })).toBeNull();
+        expect(screen.queryByText(CONSENT.answers)).toBeNull();
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        expect(box).toBeDisabled();
+        expect(box).toHaveAttribute("placeholder", "");
+        await waitFor(() =>
+            expect(
+                screen.getByRole("heading", { level: 2, name: PAUSE_LINES.unavailable }),
+            ).toHaveFocus(),
         );
     });
 
     it("test_connectedService_showsNoInDevelopmentMark", () => {
         render(<ChatWorkspace service={fakeService({})} initialHandover={null} />);
         expect(screen.queryByText(COPY.inDevelopment)).toBeNull();
+    });
+
+    it("test_newChat_isMarkedNotAvailable_untilTheChatIsOpen (review P3-7)", async () => {
+        const user = userEvent.setup();
+        render(<ChatWorkspace service={fakeService({})} initialHandover={null} />);
+        const newChat = screen.getByRole("button", { name: /New chat/ });
+        expect(newChat).toHaveAttribute("aria-disabled", "true");
+        await agree(user);
+        expect(newChat).not.toHaveAttribute("aria-disabled");
+    });
+});
+
+describe("ChatWorkspace: a service that fails is unavailable, never open (decision 0063, WCHAT-28)", () => {
+    it("test_arrivalRejects_showsTheUnavailableLine", async () => {
+        const service = fakeService({});
+        service.arrival = () => Promise.reject(new Error("network"));
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        expect(await screen.findByRole("alert")).toHaveTextContent(PAUSE_LINES.unavailable);
+        expect(screen.queryByRole("button", { name: COPY.agree })).toBeNull();
+    });
+
+    it("test_tapBeforeArrivalAnswers_runsNoCheck", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        let answer: (kinds: PauseKind[]) => void = () => {};
+        service.arrival = () =>
+            new Promise((resolve) => {
+                answer = resolve;
+            });
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        const button = screen.getByRole("button", { name: COPY.agree });
+        expect(button).toHaveAttribute("aria-disabled", "true");
+        await user.click(button);
+        expect(service.checks).toBe(0);
+        await act(async () => answer(["monthly"]));
+        expect(await screen.findByText(PAUSE_LINES.monthly)).toBeInTheDocument();
+        expect(service.checks).toBe(0);
+    });
+
+    it("test_checkRejects_showsTheUnavailableLine_notCheckingForever", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        service.check = () => Promise.reject(new Error("network"));
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await user.click(await readyAgree());
+        expect(await screen.findByRole("alert")).toHaveTextContent(PAUSE_LINES.unavailable);
+        expect(screen.queryByText(COPY.checking)).toBeNull();
+    });
+
+    it("test_sendThrows_showsTheUnavailableLine_andKeepsTheMessage", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        service.send = async function* () {
+            yield* [] as ChatEvent[];
+            throw new Error("network");
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await user.type(box, "Hi{Enter}");
+        expect(await screen.findByRole("alert")).toHaveTextContent(PAUSE_LINES.unavailable);
+        expect(box).toHaveValue("Hi");
+        expect(document.querySelector("[data-chat-turn]")).toBeNull();
     });
 });
 
@@ -242,17 +324,19 @@ describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-16
             });
         };
         render(<ChatWorkspace service={service} initialHandover={null} />);
-        const button = screen.getByRole("button", { name: COPY.agree });
+        const button = await readyAgree();
         await user.click(button);
         expect(button).toHaveTextContent(COPY.checking);
         expect(button).toHaveAttribute("aria-disabled", "true");
-        expect(screen.getByRole("status", { name: "" })).toBeInTheDocument();
+        const status = document.querySelector("[role=status].sr-only");
+        expect(status).toHaveTextContent(COPY.checking);
         await user.click(button);
         expect(calls).toBe(1);
         await act(async () => resolve({ ok: true }));
         await waitFor(() =>
             expect(screen.getByRole("textbox", { name: COPY.message })).toBeEnabled(),
         );
+        expect(status).toHaveTextContent("");
     });
 
     it.each([
@@ -266,17 +350,27 @@ describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-16
                 initialHandover={null}
             />,
         );
-        await user.click(screen.getByRole("button", { name: COPY.agree }));
+        await user.click(await readyAgree());
         expect(await screen.findByRole("button", { name: COPY.tryAgain })).toBeInTheDocument();
         expect(screen.getAllByText(text).length).toBeGreaterThan(0);
         expect(screen.getByRole("textbox", { name: COPY.message })).toBeDisabled();
     });
 
-    it("test_checkCannotRun_failsClosedWithTheUnavailableLine (WCHAT-28)", async () => {
+    it("test_checkCannotRun_failsClosedWithTheUnavailableLine_andFocusGoesToIt (WCHAT-28, WCHAT-163)", async () => {
         const user = userEvent.setup();
-        render(<ChatWorkspace initialHandover={null} />);
-        await user.click(screen.getByRole("button", { name: COPY.agree }));
+        render(
+            <ChatWorkspace
+                service={fakeService({ checks: [{ ok: false, cause: "unavailable" }] })}
+                initialHandover={null}
+            />,
+        );
+        await user.click(await readyAgree());
         const alert = await screen.findByRole("alert");
+        await waitFor(() => expect(within(alert).getByRole("heading", { level: 2 })).toHaveFocus());
+        expect(screen.getByRole("textbox", { name: COPY.message })).toHaveAttribute(
+            "placeholder",
+            "",
+        );
         expect(alert).toHaveTextContent(PAUSE_LINES.unavailable);
         expect(within(alert).getByRole("link", { name: COPY.backToCheck })).toHaveAttribute(
             "href",
@@ -394,7 +488,11 @@ describe("ChatWorkspace: answers (WCHAT-09 to WCHAT-13, WCHAT-15, WCHAT-62, WCHA
     it("test_dropped_keepsThePart_andOffersRetry (WCHAT-16)", async () => {
         const user = userEvent.setup();
         const reply: ChatEvent[] = [{ type: "sentence", text: "Part one." }, { type: "dropped" }];
-        const service = fakeService({ replies: [reply] });
+        const again: ChatEvent[] = [
+            { type: "sentence", text: "Whole answer." },
+            { type: "done", left: 13 },
+        ];
+        const service = fakeService({ replies: [reply, again] });
         render(<ChatWorkspace service={service} initialHandover={null} />);
         await agree(user);
         await user.type(screen.getByRole("textbox", { name: COPY.message }), "Hi{Enter}");
@@ -402,6 +500,64 @@ describe("ChatWorkspace: answers (WCHAT-09 to WCHAT-13, WCHAT-15, WCHAT-62, WCHA
         await user.click(screen.getByRole("button", { name: COPY.retry }));
         await waitFor(() => expect(service.sent).toHaveLength(2));
         expect(service.sent[1]?.text).toBe("Hi");
+        // In place: the dropped answer and its question are replaced, not repeated (review P3-4).
+        expect(await screen.findByText("Whole answer.", ANSWER)).toBeInTheDocument();
+        expect(document.querySelectorAll('[data-chat-turn="user"]')).toHaveLength(1);
+        expect(screen.queryByText("Part one.", ANSWER)).toBeNull();
+    });
+
+    it("test_retry_showsOnlyOnTheLastAnswer (review P3-4)", async () => {
+        const user = userEvent.setup();
+        const dropped: ChatEvent[] = [{ type: "sentence", text: "Part one." }, { type: "dropped" }];
+        const next: ChatEvent[] = [
+            { type: "sentence", text: "Next answer." },
+            { type: "done", left: 13 },
+        ];
+        render(
+            <ChatWorkspace
+                service={fakeService({ replies: [dropped, next] })}
+                initialHandover={null}
+            />,
+        );
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await user.type(box, "First{Enter}");
+        expect(await screen.findByRole("button", { name: COPY.retry })).toBeInTheDocument();
+        await user.type(box, "Second{Enter}");
+        await screen.findByText("Next answer.", ANSWER);
+        expect(screen.queryByRole("button", { name: COPY.retry })).toBeNull();
+    });
+
+    it("test_loneDone_addsNoEmptyAnswer (WCHAT-62)", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({ replies: [[{ type: "done", left: 14 }]] });
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        await user.type(screen.getByRole("textbox", { name: COPY.message }), "Hi{Enter}");
+        await waitFor(() => expect(service.sent).toHaveLength(1));
+        expect(document.querySelector('[data-chat-turn="assistant"]')).toBeNull();
+    });
+
+    it("test_twoNearbyWidgetsForOnePostcode_haveTheirOwnHeadingIds (review P2-6)", async () => {
+        const user = userEvent.setup();
+        render(
+            <ChatWorkspace
+                service={fakeService({ replies: [NEARBY, NEARBY] })}
+                initialHandover={null}
+            />,
+        );
+        await agree(user);
+        const box = screen.getByRole("textbox", { name: COPY.message });
+        await user.type(box, "One{Enter}");
+        await screen.findAllByRole("region", { name: "Nearby places, NB1 4XY" });
+        await user.type(box, "Two{Enter}");
+        await waitFor(() =>
+            expect(screen.getAllByRole("region", { name: "Nearby places, NB1 4XY" })).toHaveLength(
+                2,
+            ),
+        );
+        const ids = [...document.querySelectorAll("[data-chat-widget] h3")].map((h) => h.id);
+        expect(new Set(ids).size).toBe(2);
     });
 
     it("test_oneLeft_saysTheApprovedLine (WCHAT-23)", async () => {
@@ -525,6 +681,8 @@ describe("ChatWorkspace: New chat, the sheet and storage (WCHAT-04, WCHAT-05, WC
             await user.click(opener);
             const sheet = await screen.findByRole("dialog", { name: "Area result for NB1 4XY" });
             expect(within(sheet).getByRole("heading", { name: "NB1 4XY" })).toBeInTheDocument();
+            // Focus moves inside the sheet (WCHAT-04).
+            await waitFor(() => expect(sheet.contains(document.activeElement)).toBe(true));
             await user.click(within(sheet).getByRole("button", { name: "Close" }));
             await waitFor(() => expect(opener).toHaveFocus());
         } finally {

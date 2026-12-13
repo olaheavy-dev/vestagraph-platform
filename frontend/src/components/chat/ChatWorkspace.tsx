@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import {
+    useCallback,
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    type FormEvent,
+    type RefObject,
+} from "react";
 import { flushSync } from "react-dom";
 import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { BrandMark } from "@/components/art/BrandMark";
@@ -18,6 +26,7 @@ import {
     unconnectedChatService,
     type ChatService,
     type CheckCause,
+    type CheckOutcome,
     type ConsentReceipt,
 } from "@/lib/chat/service";
 import { AreaPanel } from "./AreaPanel";
@@ -41,7 +50,7 @@ const causeText = (cause: Exclude<CheckCause, "unavailable">): string =>
 
 /**
  * The chat page (decisions 0063, 0064; the "Sourced Split-Pane AI Workspace" review, FE-111): the forest topbar and the 14-day strip,
- * the consent card first, then the conversation with its pinned composer, and the area result beside it from 1024 px (a labelled
+ * the consent card first (or the pause line in its place when the chat cannot run, WCHAT-123), then the conversation with its pinned composer, and the area result beside it from 1024 px (a labelled
  * region) or in a modal sheet below that. Everything lives in this tab's memory: nothing is written to cookies or browser storage,
  * and no postcode or question goes into an address (WCHAT-66, WCHAT-75). The server is reached only through `service`.
  */
@@ -61,7 +70,13 @@ export function ChatWorkspace({
     const view = handover?.view ?? null;
     const postcode = view?.postcode ?? null;
 
-    const [phase, setPhase] = useState<Phase>({ name: "consent" });
+    // A service that is not connected cannot run a chat, so the page starts on the unavailable line (WCHAT-123, design section 3):
+    // no consent card, no bot check and no receipt. The server render draws the same, so the page never flashes the card.
+    const [phase, setPhase] = useState<Phase>(() =>
+        service.connected ? { name: "consent" } : { name: "paused", kind: "unavailable" },
+    );
+    // Taps on "Agree and start chat" are ignored until the arrival check has answered (WCHAT-123: no check for a paused chat).
+    const [arrived, setArrived] = useState(false);
     const [turns, setTurns] = useState<Turn[]>([]);
     const [draft, setDraft] = useState("");
     const [notice, setNotice] = useState<PauseKind | null>(null);
@@ -80,6 +95,7 @@ export function ChatWorkspace({
     const nextId = useRef(1);
     const abort = useRef<AbortController | null>(null);
     const cardHeading = useRef<HTMLHeadingElement>(null);
+    const pauseTitle = useRef<HTMLHeadingElement>(null);
     const composer = useRef<HTMLTextAreaElement>(null);
     const panelHeading = useRef<HTMLHeadingElement>(null);
     const sheetOpener = useRef<HTMLButtonElement | null>(null);
@@ -89,6 +105,7 @@ export function ChatWorkspace({
     const phone = useIsPhone();
     const panelHeadingId = useId();
     const cardHeadingId = useId();
+    const open = phase.name === "open";
     const streaming = turns.some((turn) => turn.role === "assistant" && turn.streaming);
     const hasAnswer = turns.some(
         (turn) =>
@@ -99,17 +116,30 @@ export function ChatWorkspace({
 
     // Arriving: a pause that already applies shows in place of the card, with no check and no receipt (WCHAT-123). Otherwise focus
     // goes to the card's heading, so a screen reader reads it first (WCHAT-162).
+    // A failed arrival check fails closed as unavailable (decision 0063).
     useEffect(() => {
         let live = true;
         cardHeading.current?.focus();
-        void service.arrival().then((kinds) => {
-            const kind = firstPause(kinds);
-            if (live && kind !== null) setPhase({ name: "paused", kind });
-        });
+        service
+            .arrival()
+            .catch((): PauseKind[] => ["unavailable"])
+            .then((kinds) => {
+                if (!live) return;
+                const kind = firstPause(kinds);
+                if (kind !== null) setPhase({ name: "paused", kind });
+                setArrived(true);
+            });
         return () => {
             live = false;
         };
     }, [service]);
+
+    // When a pause replaces the card (on arrival or after the tap), focus goes to its title, so a keyboard user keeps their place
+    // and a screen reader reads it (WCHAT-162, WCHAT-163).
+    const pausedKind = phase.name === "paused" ? phase.kind : null;
+    useEffect(() => {
+        if (pausedKind !== null) pauseTitle.current?.focus();
+    }, [pausedKind]);
 
     // The browser's own leave-page warning while the conversation has an answer (WCHAT-160).
     useEffect(() => {
@@ -129,11 +159,14 @@ export function ChatWorkspace({
 
     async function agree() {
         // One check and one receipt however many taps (WCHAT-114): the button stays focusable but ignores presses while checking.
-        if (checking.current) return;
+        if (checking.current || !arrived) return;
         checking.current = true;
         setPhase({ name: "checking" });
         setCheckStatus(COPY.checking);
-        const outcome = await service.check();
+        // A check that throws fails closed as unavailable (decision 0063), and the button never stays on "Checking…".
+        const outcome = await service
+            .check()
+            .catch((): CheckOutcome => ({ ok: false, cause: "unavailable" }));
         checking.current = false;
         if (outcome.ok) {
             receipt.current = makeReceipt(new Date());
@@ -164,7 +197,9 @@ export function ChatWorkspace({
         setRecheckFailed(null);
         if (notice === "rate") setNotice(null);
         if (sends.current > 0 && sends.current % RECHECK_EVERY === 0) {
-            const outcome = await service.check();
+            const outcome = await service
+                .check()
+                .catch((): CheckOutcome => ({ ok: false, cause: "unavailable" }));
             if (!outcome.ok) {
                 // The message stays in the box and nothing is sent (WCHAT-121).
                 if (outcome.cause === "unavailable") setNotice("unavailable");
@@ -209,7 +244,8 @@ export function ChatWorkspace({
                     if (accepted) updateLast((turn) => ({ ...turn, streaming: false }));
                     break;
                 }
-                accept();
+                // A lone "done" adds no turn: an empty answer is never shown (WCHAT-62).
+                if (event.type !== "done") accept();
                 switch (event.type) {
                     case "sentence":
                         sentences.push(event.text);
@@ -243,6 +279,10 @@ export function ChatWorkspace({
                         break;
                 }
             }
+        } catch {
+            // A send that fails (the connection, the server) fails closed: the unavailable line, and the message stays in the box
+            // when nothing was shown (WCHAT-28).
+            setNotice("unavailable");
         } finally {
             if (accepted) {
                 updateLast((turn) => ({ ...turn, streaming: false, loadingWidget: null }));
@@ -259,9 +299,16 @@ export function ChatWorkspace({
         requestAnimationFrame(() => composer.current?.focus());
     }
 
-    function retry() {
-        const lastUser = [...turns].reverse().find((turn) => turn.role === "user");
-        if (lastUser?.role === "user") void send(lastUser.text);
+    // Retry asks the dropped answer's own question again in its place: that answer and its question are taken off and sent again.
+    // Retry shows only on the last answer (Thread), so a newer question is never replaced.
+    function retry(answerId: number) {
+        const at = turns.findIndex((turn) => turn.id === answerId);
+        const question = turns[at - 1];
+        if (at !== turns.length - 1 || question?.role !== "user") return;
+        setTurns((current) =>
+            current.filter((turn) => turn.id !== answerId && turn.id !== question.id),
+        );
+        void send(question.text);
     }
 
     function startNewChat() {
@@ -277,6 +324,8 @@ export function ChatWorkspace({
     }
 
     function newChat() {
+        // Nothing to start again before the chat is open (it stays visible but marked as not available, P3-7).
+        if (!open) return;
         if (hasAnswer) setConfirmOpen(true);
         else startNewChat();
     }
@@ -301,12 +350,15 @@ export function ChatWorkspace({
         void send(draft);
     }
 
+    // No instruction in a paused chat: there is no button to tap (and none with JavaScript off).
     const placeholder =
-        phase.name !== "open"
-            ? COPY.consentPlaceholder
-            : phone || postcode === null
-              ? COPY.phonePlaceholder
-              : COPY.areaPlaceholder(postcode);
+        phase.name === "paused"
+            ? ""
+            : !open
+              ? COPY.consentPlaceholder
+              : phone || postcode === null
+                ? COPY.phonePlaceholder
+                : COPY.areaPlaceholder(postcode);
 
     const statusLine =
         left === null ? CONSENT.limits : left === 1 ? COPY.oneLeft : COPY.leftOf(left);
@@ -343,7 +395,12 @@ export function ChatWorkspace({
                             </button>
                         )}
                         <DisplayPanel preview={displayPreview} />
-                        <button type="button" className="btn-quiet" onClick={newChat}>
+                        <button
+                            type="button"
+                            className="btn-quiet"
+                            aria-disabled={open ? undefined : true}
+                            onClick={newChat}
+                        >
                             <span aria-hidden="true">+</span> {COPY.newChat}
                         </button>
                     </div>
@@ -365,6 +422,8 @@ export function ChatWorkspace({
                 <main id="main" tabIndex={-1} className="chat-main outline-none">
                     <h1 className="sr-only">Ask about an area in the chat</h1>
                     <noscript>
+                        {/* Without scripts the card and the box can do nothing, so only the notice shows (WCHAT-118). */}
+                        <style>{".chat-consent,.chat-dock{display:none}"}</style>
                         <p className="chat-notice">
                             {COPY.needsJavaScript}.{" "}
                             <a href="/area" className="text-link">
@@ -394,7 +453,11 @@ export function ChatWorkspace({
                     )}
                     <div className="chat-scroll">
                         {phase.name === "paused" ? (
-                            <PauseCard kind={phase.kind} />
+                            <PauseCard
+                                kind={phase.kind}
+                                titleRef={pauseTitle}
+                                inDevelopment={!service.connected}
+                            />
                         ) : phase.name === "open" ? (
                             <section aria-label={COPY.conversation}>
                                 <Thread
@@ -412,7 +475,10 @@ export function ChatWorkspace({
                                 />
                             </section>
                         ) : (
-                            <section className="chat-card" aria-labelledby={cardHeadingId}>
+                            <section
+                                className="chat-card chat-consent"
+                                aria-labelledby={cardHeadingId}
+                            >
                                 <h2
                                     id={cardHeadingId}
                                     ref={cardHeading}
@@ -426,13 +492,6 @@ export function ChatWorkspace({
                                             : CONSENT.title(postcode)}
                                     </span>
                                 </h2>
-                                {service.connected ? null : (
-                                    <p>
-                                        <span className="land-pill text-secondary">
-                                            {COPY.inDevelopment}
-                                        </span>
-                                    </p>
-                                )}
                                 <p>{CONSENT.answers}</p>
                                 <p>{CONSENT.messages}</p>
                                 <p>
@@ -459,7 +518,9 @@ export function ChatWorkspace({
                                     <button
                                         type="button"
                                         className="btn-primary"
-                                        aria-disabled={phase.name === "checking" ? true : undefined}
+                                        aria-disabled={
+                                            phase.name === "checking" || !arrived ? true : undefined
+                                        }
                                         onClick={() => void agree()}
                                     >
                                         {phase.name === "checking"
@@ -623,11 +684,29 @@ export function ChatWorkspace({
     );
 }
 
-/** The line shown in place of the consent card when the chat cannot open (WCHAT-27, WCHAT-123, WCHAT-126), with the way back. */
-function PauseCard({ kind }: { kind: PauseKind }) {
+/**
+ * The line shown in place of the consent card when the chat cannot open (WCHAT-27, WCHAT-123, WCHAT-126), with the way back. Its
+ * title takes focus when it appears. While the chat's server is not built it carries the "In development" mark.
+ */
+function PauseCard({
+    kind,
+    titleRef,
+    inDevelopment,
+}: {
+    kind: PauseKind;
+    titleRef: RefObject<HTMLHeadingElement | null>;
+    inDevelopment: boolean;
+}) {
     return (
         <section className="chat-card" role={kind === "unavailable" ? "alert" : "status"}>
-            <p className="chat-card-title m-0">{PAUSE_LINES[kind]}</p>
+            <h2 ref={titleRef} tabIndex={-1} className="chat-card-title m-0 outline-none">
+                {PAUSE_LINES[kind]}
+            </h2>
+            {inDevelopment ? (
+                <p className="m-0">
+                    <span className="land-pill text-secondary">{COPY.inDevelopment}</span>
+                </p>
+            ) : null}
             {kind === "unavailable" ? <p className="m-0">{COPY.stillWorks}</p> : null}
             <Link href="/area" className="btn-quiet self-start">
                 {COPY.backToCheck}
@@ -648,7 +727,8 @@ function Notice({ kind, onNewChat }: { kind: PauseKind; onNewChat: () => void })
                 <button type="button" className="btn-quiet" onClick={onNewChat}>
                     {COPY.newChat}
                 </button>
-            ) : kind === "rate" ? null : (
+            ) : kind ===
+              "rate" ? null /* No action yet: WCHAT-91 asks for one; the server task decides it (review P3-8). */ : (
                 <Link href="/area" className="btn-quiet">
                     {COPY.backToCheck}
                 </Link>

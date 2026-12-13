@@ -1,6 +1,12 @@
+import { useId } from "react";
 import { Icon } from "@/components/art/Icon";
 import { COPY } from "@/lib/chat/copy";
-import type { NearbyWidget as NearbyData, StepState, Widget } from "@/lib/chat/service";
+import {
+    isNearby,
+    type NearbyWidget as NearbyData,
+    type StepState,
+    type Widget,
+} from "@/lib/chat/service";
 import { NOT_KNOWN } from "@/lib/area/format";
 
 export type UserTurn = { id: number; role: "user"; text: string };
@@ -21,7 +27,8 @@ export type WidgetActions = {
     onOpenFullResult: (button: HTMLButtonElement) => void;
     onCompare: (postcode: string) => void;
     onPrint: (turnId: number) => void;
-    onRetry: () => void;
+    /** Asks the dropped answer's own question again; offered only on the last answer. */
+    onRetry: (answerId: number) => void;
 };
 
 const STEP_MARK: { [state in StepState]: string } = { done: "✓", now: "●", waiting: "○" };
@@ -42,7 +49,7 @@ export function Thread({
 }) {
     return (
         <ol role="list" className="m-0 flex list-none flex-col gap-6 p-0">
-            {turns.map((turn) =>
+            {turns.map((turn, index) =>
                 turn.role === "user" ? (
                     <li key={turn.id} className="chat-user" data-chat-turn="user">
                         <p className="m-0">{turn.text}</p>
@@ -74,11 +81,11 @@ export function Thread({
                         ) : turn.streaming ? (
                             <span className="chat-writing-dot" aria-hidden="true" />
                         ) : null}
-                        {turn.widgets.map((widget, index) =>
-                            widget.kind === "nearby" ? (
+                        {turn.widgets.map((widget, place) =>
+                            isNearby(widget) ? (
                                 <NearbyWidget
-                                    key={index}
-                                    widget={widget as NearbyData}
+                                    key={place}
+                                    widget={widget}
                                     onOpenFullResult={actions.onOpenFullResult}
                                     onCompare={actions.onCompare}
                                     onPrint={() => actions.onPrint(turn.id)}
@@ -91,7 +98,7 @@ export function Thread({
                                 {COPY.guardStopped}
                             </p>
                         ) : null}
-                        {turn.dropped ? (
+                        {turn.dropped && index === turns.length - 1 ? (
                             <div
                                 className="chat-notice flex flex-wrap items-center gap-3"
                                 role="alert"
@@ -100,7 +107,7 @@ export function Thread({
                                 <button
                                     type="button"
                                     className="btn-quiet"
-                                    onClick={actions.onRetry}
+                                    onClick={() => actions.onRetry(turn.id)}
                                 >
                                     {COPY.retry}
                                 </button>
@@ -140,7 +147,8 @@ function NearbyWidget({
     onCompare: (postcode: string) => void;
     onPrint: () => void;
 }) {
-    const headingId = `nearby-${widget.postcode.replace(/\W/g, "")}`;
+    // useId: two widgets for the same postcode must not share an id (axe duplicate-id-aria).
+    const headingId = useId();
     return (
         <section className="chat-widget" aria-labelledby={headingId} data-chat-widget="nearby">
             <div className="chat-widget-head">
