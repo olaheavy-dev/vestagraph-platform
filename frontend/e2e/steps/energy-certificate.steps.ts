@@ -84,6 +84,9 @@ async function search(page: Page, typed: string) {
     await pressSearch(page);
     const response = await answer;
     state(page).lookupHeaders = await response.allHeaders();
+    // The button went to "Checking" on the press, so "Search" again means this answer is on the page (not the one before it).
+    await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
+    await expect(page.locator(".epc-body")).not.toHaveAttribute("aria-busy", "true");
     await expect(result(page)).not.toHaveAttribute("data-epc-result", /^(empty|checking)$/);
 }
 
