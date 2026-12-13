@@ -254,3 +254,16 @@ Local Chromium captures for the [Ask about an area in the chat design review](..
 | `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current draft stub and proposed full `/chat` workspace at 390 px in light and dark mode |
 | `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current draft stub and proposed full `/chat` workspace at 768 px in light and dark mode |
 | `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current draft stub and proposed full `/chat` workspace at 1440 px in light and dark mode |
+
+## Use in ChatGPT or Claude design review (`docs/assets/reviews/2026-12-12-use-in-chatgpt-or-claude/`)
+
+Local Chromium captures for the [Use in ChatGPT or Claude design review](../reviews/2026-12-12-use-in-chatgpt-or-claude-review.md). Before images show the live draft stub on `main` (post-#599). After images show the proposed MCP Connector Setup & Data Transparency Guide across 390, 768, and 1440 px in light and dark mode. Review material only.
+
+| Files | What they show |
+| --- | --- |
+| `before-top-desktop.webp`, `after-top-desktop.webp` | Current draft stub and proposed above-the-fold `/use-in-chatgpt-or-claude` at 1440 × 900 in light mode |
+| `before-top-desktop-dark.webp`, `after-top-desktop-dark.webp` | Current draft stub and proposed above-the-fold `/use-in-chatgpt-or-claude` at 1440 × 900 in dark mode |
+| `after-claude-desktop.webp`, `after-claude-desktop-dark.webp` | Proposed interactive Claude connector tab and dialog mockup at 1440 px in light and dark mode |
+| `before-mobile.webp`, `after-mobile.webp`, `before-mobile-dark.webp`, `after-mobile-dark.webp` | Current draft stub and proposed full `/use-in-chatgpt-or-claude` at 390 px in light and dark mode |
+| `before-tablet.webp`, `after-tablet.webp`, `before-tablet-dark.webp`, `after-tablet-dark.webp` | Current draft stub and proposed full `/use-in-chatgpt-or-claude` at 768 px in light and dark mode |
+| `before-desktop.webp`, `after-desktop.webp`, `before-desktop-dark.webp`, `after-desktop-dark.webp` | Current draft stub and proposed full `/use-in-chatgpt-or-claude` at 1440 px in light and dark mode |
