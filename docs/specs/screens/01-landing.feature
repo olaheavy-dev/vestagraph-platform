@@ -7,7 +7,7 @@ Feature: Landing
   Route: / (the landing is the area check: the one search box, for a postcode or a town, is the main action; decision 0046, FE-37 amended 15 Nov 2026).
   Updated 17 Nov 2026 (PR C of the City Explorer plan, Task 14c; decisions 0055 and 0056; register lines FE-37 amended and FE-49): the postcode box became one box for a postcode, town or city (LAND-01, LAND-02, LAND-11, LAND-14 to LAND-16); the four wording edits and the FAQ answer "Do you keep my search?" are LAND-17 to LAND-19; the City Explorer council link and the how-to section are in the section list below (LAND-20; the section's own scenarios are HOWTO-32 to HOWTO-34). Boards: Landing, LandingDark, LandingPhone and LandingPhoneDark, and LandingAssistantSection and LandingAssistantSectionPhone with their Dark twins, on the canvas page "Pilot · public area check" (design canvas version 407). Quoted strings are the canvas's, word for word.
   The link "No postcode yet? Explore a council area" under the box (the site plan's item 1, which left "kept or dropped" to this task) is dropped: the one box now takes a town, the boards draw no such link, and a second way in under it would compete with the box (agent's call, approved by the founder on 18 Nov 2026 (prompt window, "Keep all (Recommended)")). The council link stays in the footer (LAND-20).
-  Updated 12 Dec 2026 (batch 4, #581; founder decision FE-111: the approved v2 design review, `docs/reviews/2026-12-11-landing-page-review.md`, replaces the canvas board as the floor for this page): the page has three surfaces (a forest hero, a warm paper reading canvas and a linen or slate showcase band), the sample sheet puts its distance list outside the map, the sources are a ledger with one link, the uppercase eyebrows are gone, and unfinished destinations say "In development" or "Coming next". The wording changes are dated on the scenarios below (LAND-02, LAND-05, LAND-06, LAND-08, LAND-17) and the new states are LAND-30 to LAND-32. LAND-29 is withdrawn (see its note). Quoted strings are the review's, word for word.
+  Updated 12 Dec 2026 (batch 4, #581; founder decision FE-111: the approved v2 design review, `docs/reviews/2026-12-11-landing-page-review.md`, replaces the canvas board as the floor for this page): the page has three surfaces (a forest hero, a warm paper reading canvas and a linen or slate showcase band), the sample sheet puts its distance list outside the map, the sources are a ledger with one link, the uppercase eyebrows are gone, and unfinished destinations say "In development" or "Coming next". The wording changes are dated on the scenarios below (LAND-02, LAND-05, LAND-06, LAND-08, LAND-17) and the new states are LAND-30 to LAND-32. LAND-29 waits for the live switch (see its note). Quoted strings are the review's, word for word.
   Sections, in order (v2, 12 Dec 2026): the forest hero (the scope line, the promise, the search box, the sample sheet with its map and distance list, and the energy certificate bar); How to read a result (a showcase card, FE-36; heading "Every fact comes with its context", W5-1); the sources ledger (heading "Official and open sources, named on every fact"); How it works with the park-bench photo and the full-width terraced street; Use in ChatGPT or Claude (a short row with a "How to connect" link, decision 0056; its scenarios are HOWTO-32 to HOWTO-34 in `use-in-chatgpt-or-claude.feature`); Coming next (status mark "Coming next — not available yet", heading "Found a home you like?", W5-2); Questions with the kitchen photo; the footer, with the City Explorer council link "Explore council areas" (decision 0055) and "Use in ChatGPT or Claude" (LAND-20)
     ("Honest by design" removed 14 Nov 2026, FE-35).
   Required states (doc 03 §5):
@@ -36,11 +36,11 @@ Feature: Landing
 
   @ui
   # Changed 17 Nov 2026: under the search box; the desktop board adds a second sentence, the phone board has the first only.
-  # Changed 12 Dec 2026 (batch 4, #581; the approved v2 review, "Put the England scope and search near the top"): the scope is one sentence above the headline, the same on every width. The desktop's second sentence ("Wales, Scotland and Northern Ireland aren’t covered yet.") is not in the approved renders and the review does not remove it: the FAQ "Why England only?" still says it. Question for the founder (batch 4 report).
+  # Changed 12 Dec 2026 (batch 4, #581; the approved v2 review, "Put the England scope and search near the top"): the scope is a sentence above the headline, "England only for now. Free, with no account.", and on desktop it continues with the nations sentence as before. The founder asked for that sentence to stay (12 Dec 2026, "Put it back").
   Scenario: LAND-02 the landing says it covers England only
     Given the user is not signed in
     When the user opens the landing page
-    Then "England only for now. Free, with no account." is shown above the headline, before the search box, on every width
+    Then "England only for now. Free, with no account." is shown above the headline, before the search box, and on desktop it continues "Wales, Scotland and Northern Ireland aren’t covered yet."
 
   @ui
   Scenario: LAND-03 checking a postcode opens Check an area with the postcode in the fragment
@@ -66,7 +66,7 @@ Feature: Landing
 
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY, the hero's nearest places)
   # Changed 1 Dec 2026: the card shows the nearest place of each Nearby kind (FE-95), not the four nearest places.
-  # Changed 12 Dec 2026 (batch 4, #581; the approved v2 review): the sheet's header reads "Sample area" with the postcode, the distance list sits outside the map (below it on a phone and on desktop, beside it on a tablet), and the old "AROUND NB1 4XY · SAMPLE" line is gone. The places, distances and count still come from the sample data. LAND-29 would have removed this example; the approved review keeps it, so LAND-29 is withdrawn and this scenario stays.
+  # Changed 12 Dec 2026 (batch 4, #581; the approved v2 review): the sheet's header reads "Sample area" with the postcode, the distance list sits outside the map (below it on a phone and on desktop, beside it on a tablet), and the old "AROUND NB1 4XY · SAMPLE" line is gone. The places, distances and count still come from the sample data. LAND-29 replaces this example at the live switch (decision 0070); until then the v2 hero keeps it and this scenario stays.
   @ui
   Scenario: LAND-06 the hero's places come from the sample data
     Given the user is not signed in
@@ -234,8 +234,8 @@ Feature: Landing
     Then the link beside the postcode box is shown as usual, because the landing never asks the chat for its state, and the postcode search works (WCHAT-56)
 
   # Added 11 Dec 2026 (batch 3, task B1; board in canvas version 462; the showcase board in 464, approved by the founder on 11 Dec 2026). WORDING STATUS: the alt text is PROPOSED (agent's draft), for the end-of-batch copy review; the rest of the landing's words are unchanged. This scenario is @ui and is NOT in the e2e list until F4 builds it. For F4: LAND-01 and LAND-02 stay, and LAND-07 (a static hero map) and LAND-11 (the hero's places as text on a phone) describe the old hero card, so F4 revisits them with LAND-06. LAND-09 (the sample Schools card in "How to read a result") stays until F4 replaces that card with a figure-free board (founder, 11 Dec 2026, "Replace it, figure-free (Recommended)", FE line in the register); F4 then withdraws LAND-09 and adds its replacement.
-  # Withdrawn 12 Dec 2026 (batch 4, #581): the approved v2 landing review (founder decision FE-111) keeps "Try a sample" and the sample sheet with its distances (LAND-04, LAND-06 stay), so this removal is not built. It was never built or listed in frontend/e2e/in-scope.ts. This conflicts with decision 0070 (founder, 8 Dec 2026, "Remove; illustration instead (Recommended)"): the founder is asked to confirm in the batch 4 report; if the founder wants decision 0070 to stand, this scenario returns and the sample sheet goes.
-  @ui @withdrawn
+  # Applies at the live switch (decision 0070): when the live server reads real data, "Try a sample" is replaced by the figure-free illustration; until then the v2 hero keeps it (founder, 12 Dec 2026). Not built yet and not in frontend/e2e/in-scope.ts, like the other waiting scenarios.
+  @ui
   Scenario: LAND-29 a figure-free illustration replaces "Try a sample" and the example result
     Given the user is not signed in
     When the user opens the landing page

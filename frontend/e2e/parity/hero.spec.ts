@@ -201,7 +201,11 @@ test("L-3: the search is one bar; the field and the mint Search button are at le
 
 test("L-5: the scope line is one clean sentence above the headline, at 14 px", async ({ page }) => {
     const line = page.locator(".land-scope");
-    await expect(line).toHaveText("England only for now. Free, with no account.");
+    await expect(line).toContainText("England only for now. Free, with no account.");
+    // From 768 px the sentence continues with the nations that are not covered, as before (LAND-02).
+    const nations = line.getByText("Wales, Scotland and Northern Ireland aren’t covered yet.");
+    if (width(page) >= 768) await expect(nations).toBeVisible();
+    else await expect(nations).toBeHidden();
     expect(await line.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(14);
     // No hairline rule above the headline: nothing between the line and the h1 has a border.
     const borders = await page.evaluate(() => {

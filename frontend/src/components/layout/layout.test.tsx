@@ -1,20 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { ArrowLink, Band, Container, IconTile, InnerPage, SectionHeader } from "./index";
+import { ArrowLink, Container, IconTile, InnerPage, SectionHeader } from "./index";
 
 describe("layout primitives", () => {
     it("Container marks its width", () => {
         const { container } = render(<Container width="landing">x</Container>);
         expect(container.firstElementChild).toHaveAttribute("data-container", "landing");
         expect(container.firstElementChild).toHaveClass("container-landing");
-    });
-
-    it("Band renders a section when named and marks its tone", () => {
-        render(
-            <Band tone="cream" hairlines aria-labelledby="h">
-                <h2 id="h">T</h2>
-            </Band>,
-        );
-        expect(screen.getByRole("region", { name: "T" })).toHaveAttribute("data-band", "cream");
     });
 
     it("InnerPage has one h1, a lead, a back link and puts sections in the 720 px column", () => {

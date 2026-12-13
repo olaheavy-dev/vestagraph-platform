@@ -21,7 +21,13 @@ export function Hero() {
                 className="grid grid-cols-1 items-center gap-8 pt-8 pb-10 md:pt-12 md:pb-14 xl:grid-cols-[minmax(0,1fr)_520px] xl:gap-16 xl:pt-16 xl:pb-16"
             >
                 <div className="land-copy rise flex flex-col gap-5 md:gap-6">
-                    <p className="land-scope">England only for now. Free, with no account.</p>
+                    <p className="land-scope">
+                        England only for now. Free, with no account.
+                        <span className="hidden md:inline">
+                            {" "}
+                            Wales, Scotland and Northern Ireland aren’t covered yet.
+                        </span>
+                    </p>
                     <h1 className="type-display land-title">
                         Know what’s around a home,{" "}
                         <span className="land-underline">then decide.</span>

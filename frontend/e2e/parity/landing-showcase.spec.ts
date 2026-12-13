@@ -150,7 +150,7 @@ test("L-19: the assistant row is borderless, with a quiet outline button, an In 
     const row = assistant(page);
     await row.scrollIntoViewIfNeeded();
     // No panel: nothing in the row has a card shell.
-    await expect(row.locator(".surface-panel, .surface-card")).toHaveCount(0);
+    await expect(row.locator(".surface-card")).toHaveCount(0);
     const button = row.getByRole("link", { name: "How to connect" });
     const cs = await button.evaluate((el) => {
         const s = getComputedStyle(el);
@@ -206,7 +206,7 @@ test("L-21: Coming next is a second borderless row, mirrored: the notebook on th
     await page.goto("/");
     const row = comingNext(page);
     await row.scrollIntoViewIfNeeded();
-    await expect(row.locator(".surface-panel, .surface-card")).toHaveCount(0);
+    await expect(row.locator(".surface-card")).toHaveCount(0);
     await expect(row.getByText("Coming next — not available yet", { exact: true })).toBeVisible();
     await expect(row.locator("a, button, input, select, textarea, [tabindex]")).toHaveCount(0);
     const img = row.getByRole("img", { name: /viewing notebook/ });

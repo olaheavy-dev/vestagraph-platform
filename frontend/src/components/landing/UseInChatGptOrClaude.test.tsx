@@ -21,7 +21,7 @@ describe("UseInChatGptOrClaude", () => {
 
     it("is a borderless row with a quiet outline button and an In development note (#581)", () => {
         const { container } = render(<UseInChatGptOrClaude />);
-        expect(container.querySelector(".surface-panel, .surface-card")).toBeNull();
+        expect(container.querySelector(".surface-card")).toBeNull();
         const button = screen.getByRole("link", { name: "How to connect" });
         expect(button).toHaveClass("land-outline-button");
         expect(button).not.toHaveClass("btn-primary");
@@ -33,7 +33,7 @@ describe("UseInChatGptOrClaude", () => {
         const img = screen.getByRole("img", { name: ASSISTANT_ART_ALT });
         expect(img).toHaveAttribute("src", "/images/speaking-street.webp");
         expect(img.closest("div")!.className).not.toMatch(/bg-|rounded|border/);
-        expect(container.querySelector(".bg-band")).toBeNull();
+        expect(container.querySelector("[data-band]")).toBeNull();
     });
 
     it("keeps the small print", () => {

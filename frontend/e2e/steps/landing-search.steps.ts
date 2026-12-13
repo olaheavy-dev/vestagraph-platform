@@ -4,6 +4,8 @@ import { Given, Then, When } from "../support/fixtures";
 // The landing page's search box (LAND-01 to LAND-04). Page-wide checks run once per page in pages.spec.ts.
 
 const BOX = "Postcode, town or city";
+// Wide enough for the desktop layout (the `md` breakpoint, 768 px).
+const DESKTOP_MIN = 768;
 
 // Requests made after the postcode was typed, per page, for the "never in a request" check (Review Focus 1 and 2).
 export const requestsAfterTyping = new WeakMap<Page, Request[]>();
@@ -66,8 +68,8 @@ Then(
 
 // LAND-02 (12 Dec 2026, #581): one sentence above the headline, the same on every width.
 Then(
-    /^"([^"]+)" is shown above the headline, before the search box, on every width$/,
-    async ({ page }, sentence: string) => {
+    /^"([^"]+)" is shown above the headline, before the search box, and on desktop it continues "([^"]+)"$/,
+    async ({ page, width }, sentence: string, second: string) => {
         const field = page.getByLabel(BOX, { exact: true });
         const line = page.locator("main p", { hasText: sentence });
         await expect(line).toBeVisible();
@@ -75,6 +77,9 @@ Then(
         const [fieldBox, lineBox] = [await field.boundingBox(), await line.boundingBox()];
         expect(lineBox?.y ?? 0, "above the headline").toBeLessThan(headline?.y ?? 0);
         expect(lineBox?.y ?? 0, "before the box").toBeLessThan(fieldBox?.y ?? 0);
+        const continuation = line.getByText(second);
+        if (width >= DESKTOP_MIN) await expect(continuation).toBeVisible();
+        else await expect(continuation).toBeHidden();
     },
 );
 

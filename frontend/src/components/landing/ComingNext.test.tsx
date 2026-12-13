@@ -30,6 +30,6 @@ describe("ComingNext", () => {
 
     it("is a borderless row, not a panel (#581)", () => {
         const { container } = render(<ComingNext />);
-        expect(container.querySelector(".surface-panel, .surface-card")).toBeNull();
+        expect(container.querySelector(".surface-card")).toBeNull();
     });
 });

@@ -15,7 +15,7 @@ describe("Home", () => {
         expect(page.querySelectorAll("[data-surface=showcase]")).toHaveLength(1);
         expect(page.querySelectorAll("[data-surface=paper]")).toHaveLength(2);
         // No cream band is left on the landing.
-        expect(container.querySelector("[data-band], .bg-band")).toBeNull();
+        expect(container.querySelector("[data-band]")).toBeNull();
     });
 
     it("keeps the review's section order: evidence before sources, then How it works, showcase, Questions (#581)", () => {
