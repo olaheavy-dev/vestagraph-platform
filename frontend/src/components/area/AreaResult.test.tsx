@@ -66,6 +66,31 @@ describe("AreaResult: At a glance", () => {
         delete window.matchMedia;
     });
 
+    it("keeps the name and stamp of a Not known slot whose record exists, and gives no reason (review P3-2)", () => {
+        const view = resultView(foundAnswer("NB1 4XY"), registry, {
+            sample: true,
+            placeName: "Northbridge (synthetic)",
+        });
+        const source = view.glance.figures.find((figure) => figure.stamp !== null)!;
+        const figure = {
+            ...source,
+            slot: "bus-stop" as const,
+            recordId: "record-1",
+            name: "Test Road stop",
+            display: null,
+            walking: null,
+        };
+        view.glance.figures = [figure];
+        // @ts-expect-error jsdom has no matchMedia: the desktop layout
+        delete window.matchMedia;
+        render(<AreaResult view={view} nation="england" />);
+        const card = document.querySelector("[data-glance-slot='bus-stop']") as HTMLElement;
+        expect(within(card).getByText("Not known")).toBeInTheDocument();
+        expect(within(card).getByText("Test Road stop")).toBeInTheDocument();
+        expect(card.textContent).toContain(source.stamp!.name);
+        expect(card.textContent).not.toContain("No record of one in this answer");
+    });
+
     it("quotes NB7 1RR's counts and coverage line from the answer, on desktop (AREA-40)", () => {
         draw(foundAnswer("NB7 1RR"));
         const glance = screen.getByRole("region", { name: "At a glance" });
