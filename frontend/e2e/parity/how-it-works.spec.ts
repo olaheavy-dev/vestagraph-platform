@@ -23,7 +23,11 @@ test("the header is Forest Atlas (#103229 light, #0C211C dark) and the h1 keeps 
         (await isDark(page)) ? "rgb(12, 33, 28)" : "rgb(16, 50, 41)",
     );
     const h1 = (await page.locator("h1").boundingBox())!;
-    expect(h1.x).toBe(width(page) === 1440 ? 160 : 20);
+    // The shared rail: 1200 px wide with 20 px sides on a phone, 32 px from 768 px and 40 px from 1024 px
+    // (how-it-works.css .how-wrap), so 20 at 390, 80 at 1280 and 160 at 1440.
+    const w = width(page);
+    const side = w >= 1024 ? 40 : w >= 768 ? 32 : 20;
+    expect(h1.x).toBe(Math.max(0, (w - 1200) / 2) + side);
 });
 
 test("the h1 has the clay-hearth underline and the intro is the h1's next paragraph", async ({
