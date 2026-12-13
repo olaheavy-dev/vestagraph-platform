@@ -68,6 +68,8 @@ Every subsequent page review inherits these decisions by default unless a page h
   - **Papercraft hero + all-steps-visible card grid:** Reuse Vestagraph's transparent papercraft artwork floating directly on the hero surface without inner boxes, keep every setup step visible at once in a scannable card grid with monospace UI action cues behind an app switcher (`ChatGPT` | `Claude`), and tuck lengthy legal/privacy/host caveats into compact disclosure chips below.
 - **From Privacy notice `/privacy` (approved 13 December 2026):**
   - **ICO-style layered legal notices:** Keep core identity, data-minimisation summary, user rights, and contact/placeholders always open, and group detailed UK GDPR Article 13 processing sections into scannable `<details>` rows surfaced with lawful-basis and retention pills on the closed summary bar.
+- **From Recovery & Loading states (`not-found`, `error`, `loading`; approved 13 December 2026; `/accessibility` skipped per founder decision, follow-up #606):**
+  - **Bespoke papercraft recovery & architectural roofline loader:** Pair `404` (`not-found-street.webp`) and standalone `Error` (`error-blueprint.webp`) with custom transparent cut-paper dioramas matching the `speaking-street.webp` identity, and unify all loading moments behind one inline SVG architectural terraced-roofline trace (`<VestagraphLoader />`, static under `prefers-reduced-motion: reduce`) plus zero-CLS route skeletons (`loading.tsx`).
 
 ## Applying the design kit to the landing
 
