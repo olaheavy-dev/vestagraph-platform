@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Placeholder } from "@/components/Placeholder";
 import { PLACEHOLDERS } from "@/lib/placeholders";
 import { ArrowLink } from "@/components/layout/ArrowLink";
+import { PrintAllRows } from "./PrintAllRows";
 import "./privacy.css";
 
 export const metadata: Metadata = { title: "Privacy notice" };
@@ -25,6 +26,7 @@ export const metadata: Metadata = { title: "Privacy notice" };
 // page before the redesign, in the same section and order (notice-verbatim.test.tsx). The section numbers are CSS counters, so they
 // are not text. The only words added are the basis labels on five rows, each quoting its own section's "on legitimate interests".
 // The review's factual chips, band heading and keeping-period labels are new privacy wording, so they wait for the founder (#605).
+// Printed or saved as a PDF, every row prints open (privacy.css @media print, and PrintAllRows for browsers without ::details-content).
 
 const LINK = "text-link underline underline-offset-4";
 const EMAIL = "privacy@vestagraph.co.uk";
@@ -102,6 +104,7 @@ function Email() {
 export default function Privacy() {
     return (
         <div className="priv-page">
+            <PrintAllRows />
             <div className="priv-hero" data-page-head="">
                 <div className="priv-wrap priv-hero-inner">
                     <Link href="/" className="priv-back">

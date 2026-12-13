@@ -319,3 +319,15 @@
         transition: none;
     }
 }
+
+/* Printing or saving as a PDF gives the whole notice, as before the layered design (#605 review, P1-1): every closed row's body prints,
+   and the chevron does not. PrintAllRows opens the rows on beforeprint for browsers without ::details-content. */
+@media print {
+    .priv-details::details-content {
+        content-visibility: visible;
+    }
+
+    .priv-chevron {
+        display: none;
+    }
+}

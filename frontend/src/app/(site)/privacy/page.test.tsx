@@ -295,4 +295,27 @@ describe("Privacy notice page", () => {
             expect(why.textContent).toContain(`on ${pill.textContent!.toLowerCase()}.`);
         }
     });
+
+    // P1-1 (#605 review): printing gives the whole notice. Browsers with ::details-content print every row through privacy.css; the
+    // fallback opens the closed rows on beforeprint and closes the same rows, and only those, on afterprint.
+    it("page_printed_opensEveryClosedRowAndRestoresThemAfterwards_605", () => {
+        render(<Privacy />);
+        const rows = Array.from(
+            document.querySelectorAll<HTMLDetailsElement>("details.priv-details"),
+        );
+        expect(rows).toHaveLength(7);
+        rows[2]!.open = true;
+        window.dispatchEvent(new Event("beforeprint"));
+        expect(rows.every((row) => row.open)).toBe(true);
+        window.dispatchEvent(new Event("afterprint"));
+        expect(rows.map((row) => row.open)).toEqual([
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+        ]);
+    });
 });
