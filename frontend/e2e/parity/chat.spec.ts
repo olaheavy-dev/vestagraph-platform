@@ -49,12 +49,18 @@ test("there is no sidebar, no Main nav and no Menu button or drawer (WCHAT-01, W
 test("on arrival the unavailable line shows in place of the consent card, takes focus and carries In development (WCHAT-123)", async ({
     page,
 }) => {
-    const alert = page.getByRole("alert").filter({ hasText: "Chat unavailable right now" });
-    await expect(alert).toBeVisible();
-    await expect(alert.getByRole("heading", { level: 2 })).toBeFocused();
-    await expect(alert).toContainText("The area check still works.");
-    await expect(alert.getByText("In development")).toBeVisible();
-    await expect(alert.getByRole("link", { name: "Back to the area check" })).toHaveAttribute(
+    const card = page.getByRole("region", { name: "Chat unavailable right now" });
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("heading", { level: 2 })).toBeFocused();
+    // A heading focused by script shows no ring, in light or dark (visual review P3-1); the region is not also an alert (P3-3).
+    const ring = await card
+        .getByRole("heading", { level: 2 })
+        .evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).boxShadow]);
+    expect(ring).toEqual(["none", "none"]);
+    await expect(page.locator("[data-chat-pause]")).not.toHaveAttribute("role", "alert");
+    await expect(card).toContainText("The area check still works.");
+    await expect(card.getByText("In development")).toBeVisible();
+    await expect(card.getByRole("link", { name: "Back to the area check" })).toHaveAttribute(
         "href",
         "/area",
     );
@@ -104,9 +110,7 @@ test("from 1024 px the area result is a labelled region on the quiet linen; belo
 test("nothing about the chat is kept in the browser or the address (WCHAT-75)", async ({
     page,
 }) => {
-    await expect(
-        page.getByRole("alert").filter({ hasText: "Chat unavailable right now" }),
-    ).toBeVisible();
+    await expect(page.getByRole("region", { name: "Chat unavailable right now" })).toBeVisible();
     const stored = await page.evaluate(async () => ({
         local: window.localStorage.length,
         session: window.sessionStorage.length,
@@ -163,7 +167,9 @@ test("captures for the visual review", async ({ page }) => {
     for (const w of widths) {
         await page.setViewportSize({ width: w, height: 900 });
         await page.goto("/chat");
-        await expect(page.getByRole("alert").filter({ hasText: "Chat unavailable" })).toBeVisible();
+        await expect(
+            page.getByRole("region", { name: "Chat unavailable right now" }),
+        ).toBeVisible();
         await page.screenshot({
             path: `${folder}/chat-unavailable-${theme}-${w}.png`,
             fullPage: true,

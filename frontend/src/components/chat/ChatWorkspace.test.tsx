@@ -202,16 +202,18 @@ describe("ChatWorkspace: the consent card (WCHAT-06, WCHAT-112, WCHAT-162)", () 
 describe("ChatWorkspace: while the chat's server is not built", () => {
     it("test_unconnectedService_opensOnTheUnavailableLine_withNoCardNoCheck_andTheInDevelopmentMark (WCHAT-123)", async () => {
         render(<ChatWorkspace initialHandover={null} />);
-        const alert = screen.getByRole("alert");
-        expect(alert).toHaveTextContent(PAUSE_LINES.unavailable);
-        expect(alert).toHaveTextContent(COPY.stillWorks);
-        expect(within(alert).getByText(COPY.inDevelopment)).toBeInTheDocument();
-        expect(within(alert).getByRole("link", { name: COPY.backToCheck })).toHaveAttribute(
+        const card = screen.getByRole("region", { name: PAUSE_LINES.unavailable });
+        expect(card).toHaveTextContent(PAUSE_LINES.unavailable);
+        expect(card).toHaveTextContent(COPY.stillWorks);
+        expect(within(card).getByText(COPY.inDevelopment)).toBeInTheDocument();
+        expect(within(card).getByRole("link", { name: COPY.backToCheck })).toHaveAttribute(
             "href",
             "/area",
         );
         expect(screen.queryByRole("button", { name: COPY.agree })).toBeNull();
         expect(screen.queryByText(CONSENT.answers)).toBeNull();
+        // Announced once, by its focused title, not also as an card (visual review P3-3).
+        expect(screen.queryByRole("alert")).toBeNull();
         const box = screen.getByRole("textbox", { name: COPY.message });
         expect(box).toBeDisabled();
         expect(box).toHaveAttribute("placeholder", "");
@@ -242,7 +244,7 @@ describe("ChatWorkspace: a service that fails is unavailable, never open (decisi
         const service = fakeService({});
         service.arrival = () => Promise.reject(new Error("network"));
         render(<ChatWorkspace service={service} initialHandover={null} />);
-        expect(await screen.findByRole("alert")).toHaveTextContent(PAUSE_LINES.unavailable);
+        await screen.findByRole("region", { name: PAUSE_LINES.unavailable });
         expect(screen.queryByRole("button", { name: COPY.agree })).toBeNull();
     });
 
@@ -270,7 +272,7 @@ describe("ChatWorkspace: a service that fails is unavailable, never open (decisi
         service.check = () => Promise.reject(new Error("network"));
         render(<ChatWorkspace service={service} initialHandover={null} />);
         await user.click(await readyAgree());
-        expect(await screen.findByRole("alert")).toHaveTextContent(PAUSE_LINES.unavailable);
+        await screen.findByRole("region", { name: PAUSE_LINES.unavailable });
         expect(screen.queryByText(COPY.checking)).toBeNull();
     });
 
@@ -418,14 +420,14 @@ describe("ChatWorkspace: the tap and the check (WCHAT-113 to WCHAT-117, WCHAT-16
             />,
         );
         await user.click(await readyAgree());
-        const alert = await screen.findByRole("alert");
-        await waitFor(() => expect(within(alert).getByRole("heading", { level: 2 })).toHaveFocus());
+        const card = await screen.findByRole("region", { name: PAUSE_LINES.unavailable });
+        await waitFor(() => expect(within(card).getByRole("heading", { level: 2 })).toHaveFocus());
         expect(screen.getByRole("textbox", { name: COPY.message })).toHaveAttribute(
             "placeholder",
             "",
         );
-        expect(alert).toHaveTextContent(PAUSE_LINES.unavailable);
-        expect(within(alert).getByRole("link", { name: COPY.backToCheck })).toHaveAttribute(
+        expect(card).toHaveTextContent(PAUSE_LINES.unavailable);
+        expect(within(card).getByRole("link", { name: COPY.backToCheck })).toHaveAttribute(
             "href",
             "/area",
         );

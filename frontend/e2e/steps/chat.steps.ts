@@ -31,6 +31,8 @@ Then(
             noScriptPage.getByRole("button", { name: "Agree and start chat" }),
         ).toHaveCount(0);
         await expect(noScriptPage.locator(".chat-dock")).toBeHidden();
+        // "Back to the area check" shows once: the pause card's own link is hidden (visual review P3-4).
+        await expect(noScriptPage.locator(".chat-pause-back")).toBeHidden();
         await link.click();
         await expect(noScriptPage).toHaveURL(/\/area$/);
         await expect(noScriptPage.getByRole("heading", { level: 1 })).toHaveCount(1);

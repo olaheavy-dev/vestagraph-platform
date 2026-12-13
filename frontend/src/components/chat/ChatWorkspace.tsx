@@ -426,8 +426,9 @@ export function ChatWorkspace({
                 <main id="main" tabIndex={-1} className="chat-main outline-none">
                     <h1 className="sr-only">Ask about an area in the chat</h1>
                     <noscript>
-                        {/* Without scripts the card and the box can do nothing, so only the notice shows (WCHAT-118). */}
-                        <style>{".chat-consent,.chat-dock{display:none}"}</style>
+                        {/* Without scripts the card and the box can do nothing, so only the notice shows (WCHAT-118); the pause card's own
+                            link back is hidden too, so "Back to the area check" shows once (visual review P3-4). */}
+                        <style>{".chat-consent,.chat-dock,.chat-pause-back{display:none}"}</style>
                         <p className="chat-notice">
                             {COPY.needsJavaScript}.{" "}
                             <a href="/area" className="text-link">
@@ -690,7 +691,7 @@ export function ChatWorkspace({
 
 /**
  * The line shown in place of the consent card when the chat cannot open (WCHAT-27, WCHAT-123, WCHAT-126), with the way back. Its
- * title takes focus when it appears. While the chat's server is not built it carries the "In development" mark.
+ * title takes focus when it appears, which is how a screen reader hears it (once). While the chat's server is not built it carries the "In development" mark.
  */
 function PauseCard({
     kind,
@@ -701,9 +702,17 @@ function PauseCard({
     titleRef: RefObject<HTMLHeadingElement | null>;
     inDevelopment: boolean;
 }) {
+    const titleId = useId();
     return (
-        <section className="chat-card" role={kind === "unavailable" ? "alert" : "status"}>
-            <h2 ref={titleRef} tabIndex={-1} className="chat-card-title m-0 outline-none">
+        // A named region, not a live region: its title takes focus when it appears, which a screen reader reads once. An alert role
+        // as well would announce it twice (visual review P3-3).
+        <section className="chat-card" aria-labelledby={titleId} data-chat-pause={kind}>
+            <h2
+                id={titleId}
+                ref={titleRef}
+                tabIndex={-1}
+                className="chat-card-title m-0 outline-none"
+            >
                 {PAUSE_LINES[kind]}
             </h2>
             {inDevelopment ? (
@@ -712,7 +721,7 @@ function PauseCard({
                 </p>
             ) : null}
             {kind === "unavailable" ? <p className="m-0">{COPY.stillWorks}</p> : null}
-            <Link href="/area" className="btn-quiet self-start">
+            <Link href="/area" className="btn-quiet chat-pause-back self-start">
                 {COPY.backToCheck}
             </Link>
         </section>
