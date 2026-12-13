@@ -104,7 +104,8 @@ Then(/^the council line reads "([^"]+)"$/, async ({ page }, line: string) => {
 });
 
 Then(
-    "the fields it names are the fields the council tools return (TOOLS-52 and TOOLS-53)",
+    /^the fields it names are the fields the council tools return \(TOOLS-52 and TOOLS-53\)$/,
+
     async ({ page }) => {
         // The seven fields TOOLS-52 lists, as council-area.json records them, each with the words the council line uses for it.
         const NAMED: Record<string, string> = {
@@ -622,7 +623,9 @@ When(/^the user picks the dark theme in "Display"$/, async ({ page, $test }) => 
     lightText.set(page, await wholeText(page));
     await page.reload();
     await page.getByRole("button", { name: /^Display/ }).click();
-    await page.getByRole("radio", { name: "Dark" }).click();
+    // As theme.spec.ts does: the choices are radios chosen by keyboard.
+    await page.getByRole("radio", { name: "Dark" }).focus();
+    await page.keyboard.press("Space");
     await page.keyboard.press("Escape");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
