@@ -367,6 +367,17 @@ test("Larger text: no sideways scroll, the Search button keeps its word on one l
         parseFloat(getComputedStyle(el).lineHeight),
     ))!;
     expect(button.height).toBeLessThan(inner * 3);
+    // The placeholder is not clipped: the field wraps its Search button below it rather than cut the hint (#581 visual review).
+    const fit = await field(page).evaluate((el: HTMLInputElement) => {
+        const cs = getComputedStyle(el);
+        const context = document.createElement("canvas").getContext("2d")!;
+        context.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        return {
+            text: context.measureText(el.placeholder).width,
+            room: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+        };
+    });
+    expect(fit.text, "the placeholder fits its field").toBeLessThanOrEqual(fit.room + 1);
     const listBox = (await page.locator(".hero-list").boundingBox())!;
     const sheetBox = (await sheet(page).boundingBox())!;
     expect(listBox.y).toBeGreaterThanOrEqual(sheetBox.y);

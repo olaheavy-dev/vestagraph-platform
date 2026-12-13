@@ -12,7 +12,7 @@ const LINK =
 export function HeroLinks() {
     return (
         <div className="flex flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-x-5">
+            <div className="flex flex-col items-start md:flex-row md:flex-wrap md:items-center md:gap-x-5">
                 <Link href="/area#sample" className={LINK}>
                     Try a sample
                 </Link>

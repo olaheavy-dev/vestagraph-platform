@@ -383,6 +383,41 @@
         overflow-wrap: anywhere;
     }
 
+    /* The page-entrance rise (board S-6). It is off under reduced motion; figures never animate. */
+    .rise {
+        animation: vg-rise var(--duration-slow) var(--easing-default) both;
+    }
+
+    .rise-d1 {
+        animation-delay: 50ms;
+    }
+
+    .rise-d2 {
+        animation-delay: 100ms;
+    }
+
+    .rise-d3 {
+        animation-delay: 150ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .rise {
+            animation: none;
+        }
+    }
+
+    @keyframes vg-rise {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
     /* The two widths: the landing's 1152 px (64 px gutters from `lg`, 32 from `md`, 16 on phones) and the inner pages' column. */
     .container-landing {
         width: 100%;

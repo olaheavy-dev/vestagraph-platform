@@ -31,11 +31,13 @@ const STEPS: readonly { step: StepNumber; title: string; text: string; soon?: bo
 const PARK_ALT =
     "Illustrative photo: a park bench under a tree beside a curving path, with a playground and terraced rooftops behind";
 
+const DELAYS = ["rise-d1", "rise-d2", "rise-d3"] as const;
+
 export function HowItWorks() {
     return (
         <section aria-labelledby="how-it-works" className="py-6 md:py-12">
             <Container width="landing" className="flex flex-col gap-6 md:gap-8">
-                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+                <div className="flex flex-col items-start gap-y-1 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-6">
                     <h2 id="how-it-works" className="type-section">
                         How it works
                     </h2>
@@ -48,10 +50,10 @@ export function HowItWorks() {
                         role="list"
                         className="m-0 grid list-none grid-cols-1 gap-0 p-0 xl:col-span-7"
                     >
-                        {STEPS.map(({ step, title, text, soon }) => (
+                        {STEPS.map(({ step, title, text, soon }, index) => (
                             <li
                                 key={step}
-                                className={`grid grid-cols-1 gap-4 border-b border-(--color-hairline) py-6 first:pt-0 last:border-b-0 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-6`}
+                                className={`rise ${DELAYS[index]} grid grid-cols-1 gap-4 border-b border-(--color-hairline) py-6 first:pt-0 last:border-b-0 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-6`}
                             >
                                 <div className="md:self-start">
                                     <StepArt step={step} />

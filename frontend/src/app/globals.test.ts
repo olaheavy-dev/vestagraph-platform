@@ -67,9 +67,19 @@ describe("the soft gloss utilities (S-1)", () => {
         expect(media?.[1]).toContain("backdrop-filter: none");
     });
 
-    it("has no page-entrance animation: the landing is still on arrival (v2 review, #581)", () => {
-        expect(css).not.toContain("vg-rise");
-        expect(css).not.toMatch(/\.rise\b/);
+    it("rise is the page-entrance fade and slide, with the same delays (S-6; kept on the landing by the founder, 13 Dec 2026)", () => {
+        expect(rule(".rise")).toContain("animation: vg-rise");
+        expect(rule(".rise-d1")).toContain("animation-delay: 50ms");
+        expect(rule(".rise-d2")).toContain("animation-delay: 100ms");
+        expect(rule(".rise-d3")).toContain("animation-delay: 150ms");
+        expect(css).toMatch(/@keyframes vg-rise\s*\{\s*from\s*\{[^}]*translateY\(14px\)/);
+    });
+
+    it("prefers-reduced-motion: reduce turns the rise off completely (S-6)", () => {
+        const media = /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.rise\s*\{([^}]*)\}/.exec(
+            css,
+        );
+        expect(media?.[1]).toContain("animation: none");
     });
 
     it("the focus ring has a 3 px offset token and the dark block adds the halo (S-7)", () => {

@@ -68,14 +68,14 @@ export function HowToReadAResult() {
     return (
         <section aria-labelledby="how-to-read" className="py-6 md:py-16">
             <Container width="landing" className="flex flex-col gap-8 md:gap-10">
-                <div>
+                <div className="rise">
                     <SectionHeader
                         id="how-to-read"
                         description="Every figure names the public record behind it, and a distance where it has one; dates are on About the data."
                         title="Every fact comes with its context"
                     />
                 </div>
-                <div className="@container">
+                <div className="rise rise-d2 @container">
                     <div className="relative mt-12 flex flex-col gap-6 @min-[72rem]:mt-0 @min-[72rem]:block @min-[72rem]:h-[31.25rem] @min-[72rem]:w-[72rem]">
                         {/* Stacked, the pin sits against the card's own width (its top-right corner); wide, this wrapper drops out
                             (display: contents) and both are placed on the board's 72rem composition. */}
