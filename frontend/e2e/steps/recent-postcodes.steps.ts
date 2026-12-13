@@ -1,7 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Request } from "@playwright/test";
 import type { AreaApi } from "../support/area-api";
-import { choosePrivacyNotice } from "../support/chat";
 import { Given, Then, When } from "../support/fixtures";
 import { reportDarkTwin } from "../support/report-checks";
 import {
@@ -235,11 +234,6 @@ When(/^the visitor chooses "([^"]+)"$/, async ({ page, reportApi }, text: string
     if ((await reasons.count()) > 0) {
         reportApi.answer(204);
         await reasons.first().getByRole("button", { name: text, exact: true }).click();
-        return;
-    }
-    if (text === "Privacy notice" && new URL(page.url()).pathname === "/chat") {
-        // WCHAT-164: the chat page's link, which opens in a new tab (support/chat.ts).
-        await choosePrivacyNotice(page);
         return;
     }
     if (text === "Share") {

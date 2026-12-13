@@ -132,11 +132,10 @@ export const IN_SCOPE: readonly string[] = [
     "REPORT-29",
     "REPORT-30",
     "REPORT-31",
-    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064). The other @ui
-    // scenarios need it and its fake AI provider; the page's side of them is covered by Vitest with a stand-in service.
+    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064), so the page opens on
+    // "Chat unavailable right now". The other @ui scenarios need the server and its fake AI provider; the page's side of them is
+    // covered by Vitest with a stand-in service.
     "WCHAT-118",
-    "WCHAT-162",
-    "WCHAT-164",
 ];
 
 /**
@@ -260,11 +259,10 @@ export const IMPLEMENTED: readonly string[] = [
     "REPORT-29",
     "REPORT-30",
     "REPORT-31",
-    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064). The other @ui
-    // scenarios need it and its fake AI provider; the page's side of them is covered by Vitest with a stand-in service.
+    // The chat page (#600): only what runs without the chat's server, which is not built (decisions 0063, 0064), so the page opens on
+    // "Chat unavailable right now". The other @ui scenarios need the server and its fake AI provider; the page's side of them is
+    // covered by Vitest with a stand-in service.
     "WCHAT-118",
-    "WCHAT-162",
-    "WCHAT-164",
 ];
 
 /**
