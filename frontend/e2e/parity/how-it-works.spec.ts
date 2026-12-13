@@ -144,3 +144,27 @@ test("at 1024 px, 700 px high and the Larger text size the sticky rail fits the 
     const rail = (await page.locator(".how-rail").boundingBox())!;
     expect(rail.height).toBeLessThanOrEqual(700);
 });
+
+test("scrolling to a middle section, without choosing its link, moves the current contents link to it", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/how-it-works");
+    const nav = page.getByRole("navigation", { name: "On this page" });
+    await expect(nav.getByRole("link", { name: "What Vestagraph is" })).toHaveAttribute(
+        "aria-current",
+        "location",
+    );
+    // Put the "What “Not known” …" section's top about a third of the way down the window, as a reader scrolling to it would.
+    await page.evaluate(() => {
+        const section = document.getElementById(
+            "what-not-known-and-the-source-stamp-mean-section",
+        )!;
+        window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY - 300);
+    });
+    await expect(nav.getByRole("link", { name: /What “Not known”/ })).toHaveAttribute(
+        "aria-current",
+        "location",
+    );
+    await expect(nav.locator('a[aria-current="location"]')).toHaveCount(1);
+});
