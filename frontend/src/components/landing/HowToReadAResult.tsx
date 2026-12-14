@@ -15,7 +15,9 @@ import { QUALITY_LABEL, sampleSchool } from "@/lib/sample-school";
 // Wide layout: the board's 1152 by 500 composition, with the leader lines drawn here, when the section is 72rem wide or more
 // (a container query in rem, so the larger text sizes fall back to the stacked layout rather than crowd the callouts). Narrower:
 // the card, then the callouts under it, with a numbered marker beside each value inside the card (board, phone). Every size in
-// the composition is in rem, so it scales as one piece.
+// the composition is in rem, so it scales as one piece. Since FE-120 (14 Dec 2026) the landing's content is the 1200 px rail's
+// 70rem, so from 80rem (1280 px, where it went wide before) the composition's box reaches 1rem past the rail on each side to
+// keep its 72rem (x = 144 at 1440); below that it stacks, as before.
 const NOT_KNOWN = "Not known";
 
 const CALLOUTS: readonly { n: number; title: string; text: string; never?: string }[] = [
@@ -75,7 +77,7 @@ export function HowToReadAResult() {
                         title="Every fact comes with its context"
                     />
                 </div>
-                <div className="rise rise-d2 @container">
+                <div className="rise rise-d2 @container min-[80rem]:-mx-4">
                     <div className="relative mt-12 flex flex-col gap-6 @min-[72rem]:mt-0 @min-[72rem]:block @min-[72rem]:h-[31.25rem] @min-[72rem]:w-[72rem]">
                         {/* Stacked, the pin sits against the card's own width (its top-right corner); wide, this wrapper drops out
                             (display: contents) and both are placed on the board's 72rem composition. */}

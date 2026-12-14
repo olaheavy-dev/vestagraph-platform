@@ -13,7 +13,7 @@ export function PhotoBand({
     alt,
     height,
     phoneHeight = 260,
-    sizes = "(min-width: 1280px) 1152px, 100vw",
+    sizes = "(min-width: 1200px) 1120px, 100vw",
     objectPosition,
     radius = "xl",
     className = "",

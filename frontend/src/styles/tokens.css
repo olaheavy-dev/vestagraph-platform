@@ -200,6 +200,7 @@
   /* ── Layout ───────────────────────────────────────────────────── */
   --max-width-content: 42rem;   /* ~70ch reading width */
   --max-width-wide: 72rem;      /* app content */
+  --max-width-rail: 75rem;      /* 1200 px: the shared rail of the shell and the landing (FE-120) */
   --max-width-page: 90rem;      /* landing and full-bleed sections */
   --width-nearby-list: 27.5rem; /* 440 px list column next to the map (desktop) */
   --touch-target-min: 2.75rem;  /* 44 px */

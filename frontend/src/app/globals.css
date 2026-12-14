@@ -414,25 +414,29 @@
         }
     }
 
-    /* The two widths: the landing's 1152 px (64 px gutters from `lg`, 32 from `md`, 16 on phones) and the inner pages' column. */
-    .container-landing {
+    /* The two widths: the shared 1200 px rail and the inner pages' column. FE-120 (founder, 14 Dec 2026: "1200 px rail
+       everywhere, today's size (Recommended)"): the landing's content and the shell (below) sit on the same rail as every
+       page's own content (`.how-wrap` and the others), with 20 px sides on a phone, 32 from `md` and 40 from `lg`, so the
+       content starts at x = 160 at 1440 px. It was 1152 px with 16 / 32 / 64 px sides (x = 144). */
+    .container-landing,
+    .shell-bar {
         width: 100%;
-        max-width: calc(var(--max-width-wide) + 2 * var(--space-6));
+        max-width: var(--max-width-rail);
         margin-inline: auto;
-        padding-inline: var(--space-6);
+        padding-inline: 1.25rem;
     }
 
     @media (min-width: 768px) {
-        .container-landing {
-            max-width: calc(var(--max-width-wide) + 2 * var(--space-8));
-            padding-inline: var(--space-8);
+        .container-landing,
+        .shell-bar {
+            padding-inline: 2rem;
         }
     }
 
     @media (min-width: 1024px) {
-        .container-landing {
-            max-width: calc(var(--max-width-wide) + 2 * var(--space-10));
-            padding-inline: var(--space-10);
+        .container-landing,
+        .shell-bar {
+            padding-inline: 2.5rem;
         }
     }
 
@@ -451,36 +455,16 @@
     }
 
     /* ── The shell's header and footer (board H-1 to H-6, F-3) ───────────────────────────────────────────────────────
-       14 Dec 2026 (#609): every page has the landing's shell, as the approved landing v2 renders draw it: the bar sits in
-       the 1152 px container, with the landing's brand sizes, the 76 px bar and the Main nav from `md`. The only difference
-       left is on a phone: the landing shows the round Menu, and an inner page keeps its Display button (FE-104). */
-    .shell-bar {
-        width: 100%;
-        max-width: calc(var(--max-width-wide) + 2 * var(--space-6));
-        margin-inline: auto;
-        padding-inline: var(--space-6);
-    }
-
-    @media (min-width: 768px) {
-        .shell-bar {
-            max-width: calc(var(--max-width-wide) + 2 * var(--space-8));
-            padding-inline: var(--space-8);
-        }
-    }
-
-    @media (min-width: 1024px) {
-        .shell-bar {
-            max-width: calc(var(--max-width-wide) + 2 * var(--space-10));
-            padding-inline: var(--space-10);
-        }
-    }
-
+       14 Dec 2026 (#609): every page has the landing's shell, as the approved landing v2 renders draw it: the bar sits on
+       the 1200 px rail (FE-120, with `.container-landing` above), with the landing's brand sizes, the 76 px bar and the Main
+       nav from `md`. The only difference left is on a phone: the landing shows the round Menu, and an inner page keeps its
+       Display button (FE-104). */
     .site-header > .shell-bar {
         display: flex;
         flex-wrap: wrap; /* at Larger text on a phone, Display drops below the brand rather than squeezing it */
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem 1.5rem;
+        gap: 0.5rem 1rem; /* 16 px: at 320 px the brand and Display still share a line on the rail's 20 px sides (FE-120) */
         padding-block: var(--space-5) var(--space-2);
     }
 
@@ -495,7 +479,14 @@
         text-decoration: none;
     }
 
+    /* The base sizes (26 px mark) are for any other brand, such as the chat page's own top bar; the shared header's brand
+       is larger (H-1, H-2). */
     .brand-mark {
+        width: 26px;
+        height: 26px;
+    }
+
+    .site-header .brand-mark {
         width: 30px;
         height: 30px;
     }
@@ -512,12 +503,12 @@
     }
 
     @media (min-width: 768px) {
-        .brand-mark {
+        .site-header .brand-mark {
             width: 34px;
             height: 34px;
         }
 
-        .wordmark {
+        .site-header .wordmark {
             font-size: 26px;
         }
     }

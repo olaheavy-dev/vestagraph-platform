@@ -268,6 +268,9 @@ Feature: Use in ChatGPT or Claude (the pilot's how-to page and its landing secti
     When the user picks the dark theme in "Display"
     Then the same headings, steps and quoted wording are shown, and the contrast of every line is at least 4.5:1
 
+  # 14 Dec 2026 (#609): the shared header now shows the Main nav, "How it works" and "About the data", with "Display" on every
+  # page (the landing v2 renders, FE-120). "Check an area" and "City Explorer" are not in it: City Explorer has no page (rule 1),
+  # and both links remain founder questions in the #609 pull request. The scenario is unchanged and stays out of the e2e run.
   @ui
   Scenario: HOWTO-36 the desktop header links Check an area and City Explorer, and the phone header does not
     Given the user opens "Use in ChatGPT or Claude" on desktop and then on a phone 390 pixels wide

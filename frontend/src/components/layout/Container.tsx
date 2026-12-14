@@ -1,8 +1,9 @@
 import type { ComponentPropsWithoutRef } from "react";
 
 /**
- * The page's content width (board S-2). "landing" is 1152 px and centred, with 64 px gutters from `lg`, 32 from `md` and
- * 16 on phones, and it stays 1152 above 1280 px (the boards stop at 1280; agent's call, FE-92). "inner" is the board's
+ * The page's content width (board S-2). "landing" is the shared 1200 px rail, centred, with 40 px sides from `lg`, 32 from
+ * `md` and 20 on phones (FE-120, 14 Dec 2026; it was 1152 px with 64 / 32 / 16 px gutters, FE-92), the same rail as the
+ * shell's header and footer and every page's own content. "inner" is the board's
  * 720 px column (border-box, so 624 px of text at 48 px padding, 16 on phones), centred. The utilities are in globals.css.
  */
 export function Container({
