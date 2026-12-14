@@ -138,7 +138,9 @@ When(
     async ({ page }, name: string) => {
         await page
             .getByRole("heading", {
-                name: new RegExp(`^${name.replace(/[()]/g, "\\$&").replace(/'/g, "[’']")}`),
+                name: new RegExp(
+                    `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "[’']")}`,
+                ),
             })
             .scrollIntoViewIfNeeded();
     },
