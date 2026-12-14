@@ -22,6 +22,7 @@ import pytest
 from vestagraph_pipeline.column_types import check_value
 from vestagraph_pipeline.run import Adapter
 from vestagraph_pipeline.sources import (
+    dfe_schools,
     dft_connectivity,
     ea_flood_risk_postcode,
     iod_2025,
@@ -43,6 +44,7 @@ SMALL: dict[str, Adapter] = {
     ons_affordability.SOURCE_ID: ons_affordability.ADAPTER,
     ons_private_rents.SOURCE_ID: ons_private_rents.ADAPTER,
     dft_connectivity.SOURCE_ID: dft_connectivity.ADAPTER,
+    dfe_schools.SOURCE_ID: dfe_schools.ADAPTER,
 }
 # Several GB (the postcode directory's zip is 254 MB, its CSV 1.5 GB).
 BIG: dict[str, Adapter] = {

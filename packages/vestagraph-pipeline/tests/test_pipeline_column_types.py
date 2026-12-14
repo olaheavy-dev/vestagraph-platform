@@ -11,6 +11,7 @@ from typing import Any
 
 import psycopg
 import pytest
+import test_sources_dfe_schools as dfe
 import test_sources_dft_connectivity as dft
 import test_sources_ea_flood_risk_postcode as ea
 import test_sources_iod_2025 as iod
@@ -25,6 +26,7 @@ from vestagraph_pipeline.editions import COLUMN_TYPES, load_candidate
 from vestagraph_pipeline.identifiers import qualified_table
 from vestagraph_pipeline.run import Adapter
 from vestagraph_pipeline.sources import (
+    dfe_schools,
     dft_connectivity,
     ea_flood_risk_postcode,
     iod_2025,
@@ -52,6 +54,11 @@ def _affordability(tmp_path: Path) -> Path:
 
 
 CASES: dict[str, tuple[Adapter, Callable[[Path], Path], dict[str, str]]] = {
+    "dfe": (
+        dfe_schools.ADAPTER,
+        lambda p: dfe.write_csv(p / "raw", dfe.sample_rows()),
+        dfe_schools.COLUMN_TYPES,
+    ),
     "dft": (
         dft_connectivity.ADAPTER,
         lambda p: dft.make_ods(p / "raw.ods"),
