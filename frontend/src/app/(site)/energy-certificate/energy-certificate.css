@@ -925,6 +925,32 @@
         display: none;
     }
 
+    /* Print in the light palette whatever the theme (Codex, #621): with background graphics on, a dark card would otherwise print
+       with black text on near-black. The page's own surfaces and the shared text tokens are reset together on the page, so every
+       descendant follows. The doubled selector outranks the dark-theme blocks above (:root[data-theme="dark"] .epc-page). */
+    :root:root .epc-page.epc-page {
+        color-scheme: light;
+        --epc-paper: #ffffff;
+        --epc-linen: #f1ede3;
+        --epc-linen-edge: #ddd6c5;
+        --epc-card: #ffffff;
+        --epc-card-edge: #ddd6c5;
+        --epc-marker-current: #000000;
+        --epc-marker-current-text: #ffffff;
+        --color-text-primary: #000000;
+        --color-text-heading: #000000;
+        --color-text-secondary: #333333;
+        --color-text-tertiary: #4a5a53;
+        --color-text-link: #000000;
+        --color-divider: #8a8a8a;
+        --color-border-strong: #857f72;
+        --color-border-gap: #737d78;
+        --color-status-warning: #8f560e;
+        --color-status-warning-bg: #fbf1e2;
+        background: #ffffff;
+        color: #000000;
+    }
+
     .epc-page,
     .epc-body {
         background: #ffffff;

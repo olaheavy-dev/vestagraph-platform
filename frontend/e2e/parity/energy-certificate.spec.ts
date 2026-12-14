@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ratio, rgb } from "../support/contrast";
 
 // Check an energy certificate, Certificate Lookup & Building Performance Dossier (#595): computed values measured in the browser against
 // the approved review (docs/reviews/2026-12-12-energy-certificate-review.md). Run once per project: light and dark at 390 and 1440 px
@@ -137,4 +138,28 @@ test("from the landing's link, by client navigation, a search shows the sample c
     ).toBeVisible();
     await searchSample(page);
     expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe("/energy-certificate");
+});
+
+// Codex P2 on #621: printed in the dark theme (background graphics on), the cards and their text use the light print palette, so a cost
+// amount and a rating score keep at least 4.5:1 against their card.
+test("printing in the dark theme keeps the cost amounts and scores readable on their cards", async ({
+    page,
+}) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await searchSample(page);
+    await page.emulateMedia({ colorScheme: "dark", media: "print" });
+    for (const [text, surface] of [
+        [".epc-ledger .epc-money", ".epc-card"],
+        [".epc-headline .epc-score", ".epc-headline"],
+        [".epc-part p", ".epc-part"],
+    ] as const) {
+        const colour = await style(page, text, "color");
+        const background = await page
+            .locator(text)
+            .first()
+            .evaluate((el, sel) => getComputedStyle(el.closest(sel)!).backgroundColor, surface);
+        expect(ratio(rgb(colour), rgb(background)), `${text} on ${surface}`).toBeGreaterThanOrEqual(
+            4.5,
+        );
+    }
 });

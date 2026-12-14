@@ -19,3 +19,22 @@ describe("the energy certificate page's focus ring for a moved focus", () => {
         expect(css).not.toMatch(/outline:\s*none/);
     });
 });
+
+// Codex P2 on #621: the printout resets the page's surfaces and text tokens to the light palette, so a dark theme never prints black on
+// near-black. The selector must outrank the dark-theme blocks (`:root[data-theme="dark"] .epc-page`, specificity 0,3,0).
+describe("the energy certificate printout's colours", () => {
+    const print = /@media print\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+
+    it("redefines the surfaces and the text tokens on the page, with a selector above the dark theme's", () => {
+        const block = /:root:root \.epc-page\.epc-page\s*\{([^}]*)\}/.exec(print)?.[1] ?? "";
+        for (const token of [
+            "--epc-card: #ffffff",
+            "--epc-linen: #f1ede3",
+            "--epc-paper: #ffffff",
+            "--color-text-primary: #000000",
+            "--color-text-secondary: #333333",
+            "color-scheme: light",
+        ])
+            expect(block).toContain(token);
+    });
+});
