@@ -164,6 +164,8 @@ test.describe("the area result (v3)", () => {
     });
 
     test("a source stamp: 12 px at 500, a target at least 44 px tall", async ({ page }) => {
+        // FE-122: a row's stamps are folded at first; open the row's fold to measure one.
+        await page.locator("#topic-getting-around summary").click();
         const stamp = "#topic-getting-around [data-stamp]";
         expect(await px(page, stamp, "font-size")).toBe(12);
         expect(await style(page, stamp, "font-weight")).toBe("500");
@@ -224,6 +226,89 @@ test.describe("the area result (v3)", () => {
             );
             expect(overflow, `${size} px`).toBeLessThanOrEqual(0);
         }
+    });
+});
+
+// FE-122 (founder, 14 Dec 2026: "Fold the long lists", nothing removed): each topic row's source stamps and How we got this's line per
+// topic sit behind "Show more" folds (ShowMore.tsx, a native <details>), and the per-topic "Topics in <chapter>" links are gone
+// ("Remove them").
+test.describe("the long lists fold behind Show more (FE-122)", () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto("/area#sample");
+        await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
+    });
+
+    test("every fold is closed at first, with its content still in the page", async ({ page }) => {
+        const folds = page.locator("[data-area-found] details[data-show-more]");
+        // One per topic row with stamps, and one in How we got this.
+        expect(await folds.count()).toBeGreaterThan(10);
+        expect(
+            await folds.evaluateAll((all) => all.filter((d) => d.hasAttribute("open")).length),
+        ).toBe(0);
+        // The folded stamps are in the document: 15 or more in the topic rows, each with its label.
+        const stamps = page.locator("#topics [data-stamp]");
+        expect(await stamps.count()).toBeGreaterThan(15);
+        await expect(stamps.first()).toBeHidden();
+        expect(((await stamps.first().textContent()) ?? "").trim()).toMatch(
+            /^Synthetic sample, shaped like /,
+        );
+        const how = page.getByRole("region", { name: "How we got this", exact: true });
+        await expect(how).toContainText("Departure times do not establish that a bus runs on time");
+        // The note and the About the data link stay outside the fold.
+        await expect(how.getByText(/Distances are straight-line/)).toBeVisible();
+        await expect(how.getByRole("link", { name: /About the data →/ })).toBeVisible();
+    });
+
+    test("a fold opens and closes by keyboard, says Show less while open, and its toggle is at least 44 px", async ({
+        page,
+    }) => {
+        const how = page.getByRole("region", { name: "How we got this", exact: true });
+        const toggle = how.locator("summary");
+        await expect(toggle).toHaveAccessibleName("Show more: each topic's sources and limits");
+        const box = (await toggle.boundingBox())!;
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        const line = how.getByText("Getting around", { exact: true });
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        await expect(line).toBeVisible();
+        await expect(how.locator("details")).toHaveAttribute("open", "");
+        await expect(toggle).toHaveAccessibleName("Show less: each topic's sources and limits");
+        await page.keyboard.press("Space");
+        await expect(line).toBeHidden();
+        await expect(toggle).toHaveAccessibleName("Show more: each topic's sources and limits");
+        // A row's fold works the same way, and its stamps sit above the row's own open-the-topic area.
+        const rowToggle = page.locator("#topic-schools summary");
+        await expect(rowToggle).toHaveAccessibleName("Show more: sources for Schools");
+        await rowToggle.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.locator("#topic-schools [data-stamp]").first()).toBeVisible();
+        await expect(page.locator("[data-topic-detail]")).toHaveCount(0);
+    });
+
+    test("in print every folded list shows although the folds are closed, and the toggles do not", async ({
+        page,
+    }) => {
+        // Emulated print media fires no beforeprint event, so this proves the print rule in atlas.css on its own.
+        await page.emulateMedia({ media: "print" });
+        await expect(page.locator("#topics [data-stamp]").first()).toBeVisible();
+        const how = page.getByRole("region", { name: "How we got this", exact: true });
+        await expect(how.getByText("Getting around", { exact: true })).toBeVisible();
+        await expect(
+            page.locator("[data-area-found] details[data-show-more] > summary").first(),
+        ).toBeHidden();
+        expect(
+            await page
+                .locator("[data-area-found] details[data-show-more]")
+                .evaluateAll((all) => all.filter((d) => d.hasAttribute("open")).length),
+        ).toBe(0);
+    });
+
+    test("no chapter lists links to its topics (Topics in <chapter>, removed)", async ({
+        page,
+    }) => {
+        await expect(page.getByRole("list", { name: /^Topics in / })).toHaveCount(0);
+        await expect(page.locator("[data-topic-links]")).toHaveCount(0);
     });
 });
 

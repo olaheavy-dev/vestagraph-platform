@@ -5,9 +5,10 @@ import { Container } from "./Container";
 /**
  * The frame of an inner page (board HW-1 to HW-4): the centred 720 px column, a "← Back to Vestagraph" link, the page title and an
  * optional lead line. The heading and body sizes inside it come from globals.css (`.inner-page`; a direct child `section` also gets a
- * divider). Its one remaining user is Check an area before a result is found (AreaCheck.tsx): the form, and the state cards, whose h2
- * and paragraphs take the `.inner-page h2` and `p` styles (pinned in inner-pages.spec.ts until #620 decides on those styles). How it
- * works (#593), the Privacy notice (#605) and the 404 page (#608) have their own layouts, and #606 removed the Accessibility statement.
+ * divider). 14 Dec 2026: no page uses it any more. Its last user, Check an area before a result, moved to the 1200 px rail (FE-122) with
+ * its own frame (AreaCheck.tsx), which keeps the `.inner-page` class so the state cards' h2 and paragraph styles stay (pinned in
+ * inner-pages.spec.ts). #620 decides whether InnerPage and those styles go. How it works (#593), the Privacy notice (#605) and the 404
+ * page (#608) have their own layouts, and #606 removed the Accessibility statement.
  */
 export function InnerPage({
     title,

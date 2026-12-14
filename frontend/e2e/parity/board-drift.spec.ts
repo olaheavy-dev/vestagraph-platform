@@ -42,11 +42,11 @@ test("V-P3: the Postcode centre pill follows the boards in each theme", async ({
     );
 });
 
-test("an InnerPage h1 sits 60 px into its column, under the back link (Check an area's form view)", async ({
+test("Check an area's form view h1 sits 60 px into its frame, under the back link", async ({
     page,
 }) => {
-    // The 404 page left InnerPage in #608 (recovery.spec.ts measures its own header), so the place is measured on the one InnerPage
-    // left, Check an area before a result: 8 px padding, the 44 px back link and an 8 px gap above the h1 (InnerPage.tsx).
+    // The 404 page left InnerPage in #608 (recovery.spec.ts measures its own header), and Check an area's form view left it for the 1200
+    // px rail on 14 Dec 2026 (FE-122), keeping the same top: 8 px padding, the 44 px back link and an 8 px gap above the h1 (AreaCheck.tsx).
     await page.goto("/area");
     const column = (await page.locator("main .inner-page").boundingBox())!;
     const heading = (await page
