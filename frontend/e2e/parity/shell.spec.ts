@@ -268,6 +268,7 @@ for (const [path, ready] of [
 for (const [path, current] of [
     ["/", null],
     ["/area", "Check an area"],
+    ["/area#sample", "Check an area"],
     ["/how-it-works", "How it works"],
     ["/about-the-data", "About the data"],
     ["/use-in-chatgpt-or-claude", null],
@@ -315,6 +316,72 @@ for (const [path, current] of [
         await expect(menu).toBeFocused();
     });
 }
+
+// FE-123 review P3-4: from a result (`/area#postcode=…`), "Check an area" in the Menu loads the page afresh, as the result's own
+// "← Check another postcode" does: the form opens and focus starts at the top of the new page (the first Tab reaches the skip link).
+test("FE-123: Check an area in the Menu, chosen on a result, opens the form with focus at the top of the page", async ({
+    page,
+}) => {
+    test.skip(width(page) >= 768, "phone only");
+    await page.goto("/area#postcode=NB1%204XY");
+    await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
+    await page.getByRole("banner").getByRole("button", { name: "Menu", exact: true }).click();
+    await page
+        .getByRole("dialog", { name: "Menu" })
+        .getByRole("link", { name: "Check an area" })
+        .click();
+    await expect(page).toHaveURL(/\/area$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Check an area" })).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(":focus")).toHaveAttribute("href", "#main");
+});
+
+// FE-123 review P1-1: from md the bar with the three-link Main nav stays one row (76 px in Standard text) at 768, 900, 1023 and
+// 1024 px, and at Large and Larger too, except 768 px at Larger (logged; the last resort, FE-120).
+test("FE-123: from md the header bar is one row at 768, 900, 1023 and 1024 px", async ({
+    page,
+}) => {
+    test.skip(width(page) !== 390, "sets its own widths; run once per theme");
+    const bar = page.locator("header > .shell-bar");
+    for (const size of ["Standard", "Large", "Larger"] as const) {
+        await page.setViewportSize({ width: 1023, height: 900 });
+        await page.goto("/how-it-works");
+        if (size !== "Standard") {
+            await page.getByRole("button", { name: "Display: theme and text size" }).click();
+            await radioBox(page, size).click();
+            await expect(page.locator("html")).toHaveAttribute(
+                "data-text-size",
+                size.toLowerCase(),
+            );
+            await page.keyboard.press("Escape");
+            await expect(page.getByRole("dialog")).toBeHidden();
+        }
+        for (const w of [768, 900, 1023, 1024]) {
+            await page.setViewportSize({ width: w, height: 900 });
+            const height = (await bar.boundingBox())!.height;
+            const spare = await page.evaluate(() => {
+                const el = document.querySelector("header > .shell-bar")!;
+                const style = getComputedStyle(el);
+                const inner =
+                    el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+                const brand = document.querySelector("header .brand-link")!.getBoundingClientRect();
+                const actions = document
+                    .querySelector("header .header-actions")!
+                    .getBoundingClientRect();
+                return Math.round(inner - brand.width - actions.width);
+            });
+            console.log(`FE-123 header bar: ${w} px, ${size}: ${height} px (spare ${spare} px)`);
+            // One row is the bar's own minimum height, 4.75rem: 76, 90.25 and 104.5 px. At 768 px and Larger the actions
+            // drop below the brand (the last resort), so that case is only logged.
+            const oneRow = { Standard: 76, Large: 90.25, Larger: 104.5 }[size];
+            if (!(size === "Larger" && w === 768)) {
+                expect.soft(height, `${w} px, ${size}`).toBe(oneRow);
+            }
+        }
+    }
+});
 
 // The before/after inventory of the header (FE-123): at each width, on the landing and four inner pages, what the header shows.
 // Nothing from before is dropped: the brand link, the Display button and (from md) the Main nav stay; the Menu is added below md.

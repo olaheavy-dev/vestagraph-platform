@@ -58,9 +58,10 @@ export function PhoneMenu() {
                                 <nav aria-label="Main" className="flex flex-col">
                                     <MainNavLinks
                                         onLinkClick={(event, current) => {
-                                            // Only a plain click on another page's link changes the page; a modifier click
+                                            // Only a plain click on another page's link changes the page here; a modifier click
                                             // opens a new tab or window, and the current page's link leaves the path as it is
-                                            // (so focus returns to the Menu button).
+                                            // (focus returns to the Menu button), or, from a fragment, loads the page afresh
+                                            // (MainNavLinks).
                                             const changesPage =
                                                 !current &&
                                                 event.button === 0 &&

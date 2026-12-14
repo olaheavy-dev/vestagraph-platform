@@ -28,7 +28,8 @@ describe("isCurrentPage", () => {
     it.each([
         ["/area", "/area", true],
         ["/area/", "/area", true],
-        ["/area/nb1-4xy", "/area", true],
+        ["/area/nb1-4xy", "/area", false],
+        ["/how-it-works/typo", "/how-it-works", false],
         ["/areas", "/area", false],
         ["/", "/area", false],
         ["/how-it-works", "/area", false],

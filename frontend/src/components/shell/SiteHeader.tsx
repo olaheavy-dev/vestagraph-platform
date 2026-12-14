@@ -10,8 +10,9 @@ import { PhoneMenu } from "./PhoneMenu";
 // and the wordmark. Every page has the "Main" nav from `md` (14 Dec 2026, #609: the landing v2 renders' header is the shared
 // one): Check an area, How it works and About the data, the current page's link bold with `aria-current="page"` (FE-123).
 // Below `md` every page shows the Display button (FE-104) and, beside it, the round Menu button, whose sheet holds the same
-// links (FE-123, founder, 14 Dec 2026: "Yes, on every page"). globals.css decides which part shows at each width; the header
-// is the same on every page, so it no longer reads the path itself (the landing/inner `data-variant` was removed).
+// links (FE-123, founder, 14 Dec 2026: "Yes, on every page"). globals.css decides which part shows at each width. The
+// `<header>` element no longer depends on the path (the landing/inner `data-variant` was removed); only the nav links read it,
+// to mark the current page.
 export function SiteHeader() {
     return (
         <DisplayChoicesProvider preview={sampleSchool().distance}>

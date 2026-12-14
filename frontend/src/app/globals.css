@@ -540,6 +540,25 @@
         }
     }
 
+    /* FE-123 review P1-1: with three nav links the bar wrapped to two rows at 768 px in Standard text (96 px, measured
+       14 Dec 2026). Between md and lg the nav links and the actions sit 20 px apart, not 32, so the bar stays one 76 px row;
+       at Large and Larger the Display button also shows its icon only there (its name is kept). At 768 px and Larger the
+       actions still drop below the brand, the documented last resort (FE-120). */
+    @media (min-width: 768px) and (max-width: 1023.98px) {
+        .site-header .landing-nav {
+            gap: 1.25rem;
+        }
+
+        .site-header .header-actions {
+            column-gap: 1.25rem;
+        }
+
+        html[data-text-size="large"] .site-header .display-label,
+        html[data-text-size="larger"] .site-header .display-label {
+            display: none;
+        }
+    }
+
     @media (max-width: 767.98px) {
         .site-header .menu-slot {
             display: block;

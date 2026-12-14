@@ -721,7 +721,11 @@ Then(
 );
 
 Then(/^no header link reads "([^"]+)" until that page exists$/, async ({ page }, name: string) => {
-    await expect(page.getByRole("banner").getByRole("link", { name })).toHaveCount(0);
+    // At 1440 px, so the Main nav shows; hidden links (the nav below md) are counted too.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("navigation", { name: "Main" })).toBeVisible();
+    await expect(header.getByRole("link", { name, includeHidden: true })).toHaveCount(0);
 });
 
 // HOWTO-37
