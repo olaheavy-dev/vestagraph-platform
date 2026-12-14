@@ -19,7 +19,7 @@
 | PR | Tickets | Files (main) | Order | Who merges |
 |---|---|---|---|---|
 | A, icons | FE-121 (1): draw about 12 icons (landing sources: shield, house, folded map, panel, sprout; About the data: archive, shield, eye; Use in ChatGPT or Claude: plug, lock; recovery cards: bolt, speech square) in the set's style, register them, swap them in | the icon set, landing, about, assistant, recovery components | parallel | Agent |
-| B, Check an area | FE-122: long lists behind "Show more" (nothing removed), per-topic jump links removed (AREA-41 updated with a dated note), the form view on the 1200 px rail | `frontend/src/components/area/`, area specs | parallel | Agent |
+| B, Check an area | FE-122: groups of two or more source stamps and "How we got this" behind "Show sources" folds (nothing removed; FE-122 note, 14 Dec), per-topic jump links removed (AREA-41 updated with a dated note), the form view on the 1200 px rail | `frontend/src/components/area/`, area specs | parallel | Agent |
 | C, header | FE-123: "Check an area" in the Main nav, the current page bold with `aria-current="page"`, the phone Menu on every page beside Display | `frontend/src/components/shell/`, shell specs | parallel | Agent |
 | D1, area figures | DA-48: `vestagraph_area` computes the nearby places' bar values, the green-space bar and the places-held count, with independent worked test cases (test-first skill); schema and generated files updated | `packages/vestagraph-area`, schemas, `packages/fixtures/generated/` | parallel | Agent |
 | D2, area figures on the page | DA-48: Check an area draws the values from the answer | area components | after B and D1 | Agent |

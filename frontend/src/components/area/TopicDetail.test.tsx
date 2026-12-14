@@ -77,6 +77,32 @@ describe("TopicDetail: the parts, in the order of the design (B29, TOPIC-01 with
         expect(container.querySelectorAll("[data-stamp]").length).toBeGreaterThan(0);
     });
 
+    // FE-122 (founder, 14 Dec 2026: "Only rows with 2+ stamps (Recommended)", "All stamps"): the end list folds only with two or more.
+    it("folds the topic's end stamps behind Show sources when there are two or more, and leaves one in view", () => {
+        const base = { ...detailOf("NB1 4XY", "flood"), facts: [], gaps: [] };
+        const one = {
+            name: "Synthetic sample, shaped like an Environment Agency dataset",
+            icon: "document",
+        } as const;
+        const two = {
+            name: "Synthetic sample, shaped like a council dataset",
+            icon: "document",
+        } as const;
+        const single = render(
+            <TopicDetail detail={{ ...base, stamps: [one] }} onClose={() => {}} />,
+        );
+        expect(single.container.querySelectorAll("[data-stamp]")).toHaveLength(1);
+        expect(single.container.querySelector("details")).toBeNull();
+        single.unmount();
+        const { container } = render(
+            <TopicDetail detail={{ ...base, stamps: [one, two] }} onClose={() => {}} />,
+        );
+        const fold = container.querySelector<HTMLDetailsElement>("details[data-sources-fold]")!;
+        expect(fold.open).toBe(false);
+        expect(fold.querySelectorAll("[data-stamp]")).toHaveLength(2);
+        expect(fold.querySelector("summary")).toHaveAccessibleName(`Show sources for ${base.name}`);
+    });
+
     it("quotes the headline under the title", () => {
         draw("NB1 4XY", "schools");
         expect(screen.getByText("Primary 450 m · Secondary 1,100 m")).toBeInTheDocument();

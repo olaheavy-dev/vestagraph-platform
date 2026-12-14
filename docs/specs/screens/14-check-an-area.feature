@@ -49,7 +49,7 @@ Feature: Check an area
     distances in England: metres under 1 mile, miles from 1 mile, stored in metres -> AREA-24
     an address in Wales, Scotland or Northern Ireland, "not yet covered" -> AREA-01, AREA-02, AREA-08
     narrow and mobile layouts with a list alternative to the map -> covered by NEAR-11 (same topic details; a sheet on a phone, FE-20)
-    a short "How we got this" at the bottom of the result, with one line per topic and a link to About the data, where each topic's method and limits are -> AREA-27
+    a short "How we got this" at the bottom of the result, with one line per topic behind "Show sources" (FE-122) and a link to About the data, where each topic's method and limits are -> AREA-27
     the postcode service down, never "not found" -> AREA-28
     the area check's request limit reached -> AREA-29
     offline -> AREA-30
@@ -242,6 +242,7 @@ Feature: Check an area
   # Added 14 Nov 2026 (FE-33): the stamp on a fact.
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
   # Dated note, 6 Dec 2026 (FE-107; founder, prompt window: "Sample label, no link (Recommended)"): until the licence register (DA-05, group B) records each real source, a stamp shows the sample record's own source label and no official link or "↗", so made-up figures are never presented as coming from a real dataset (rule 1). The scenario's link and "↗" come back with the register.
+  # Dated note, 14 Dec 2026 (FE-122; founder: "Fold the long lists", then in a prompt window the same day "Only rows with 2+ stamps (Recommended)", "All stamps" and "'Show sources' (Recommended)"): wherever two or more stamps sit together (a topic row, an open topic, and At a glance or the Places list if one of their items ever holds two), they fold behind "Show sources", closed at first; a single stamp stays in view.
   @ui
   Scenario: AREA-26 a fact's source stamp is the source's icon, name and link only
     Given the user is on Check an area and has checked a postcode
@@ -267,14 +268,19 @@ Feature: Check an area
   # Changed 14 Nov 2026 (FE-34, FE-24 amended; founder: "General page + short note (Recommended)" and "I pick B but add the icons"): the section is a short note, not every topic's method and limits.
   # Changed 16 Nov 2026 (design pass): the note names the 1 km square for radon and says what the Check this rows are; the founder approved "The warning check is not a flood risk check" (FE-69), and the other added sentences were approved too on 18 Nov 2026 (FE-69, founder, "Approve as written (Recommended)"). The Check this rows are listed in the note with their official links.
   # Changed 20 Nov 2026 (decision 0061; founder: "Remove that part (Recommended)"): the clause about when flood warnings were last checked, and that the warning check is not a flood risk check, is removed. The rest stays.
+  # Changed 14 Dec 2026 (FE-122; founder, end-of-batch-4 prompt window: "Fold the long lists", over the agent's recommendation "Keep
+  # everything"): the line per topic in "How we got this" and each group of two or more source stamps sit behind "Show sources" folds,
+  # closed at first; a single stamp stays in view (founder, 14 Dec 2026: "Only rows with 2+ stamps (Recommended)", "All stamps",
+  # "'Show sources' (Recommended)"). Nothing is removed: a folded list stays in the document and prints in full, and in current browsers
+  # the browser's Find opens a fold that holds a match (older browsers may not search a closed fold; MDN, the details element).
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
   @ui
   Scenario: AREA-27 the postcode result ends with a short "How we got this" and a link to About the data
     Given the user has checked a sample postcode in England
     When the results are shown
-    Then no topic carries its own "How we got this", each topic ends with its source links only
+    Then no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show sources" when it has two or more
     And a short "How we got this" sits at the bottom of the result, reachable by keyboard, with a short paragraph on what is specific to this search (distances are straight-line from the centre of this postcode, the wider areas some figures are published for (the neighbourhood and the council area, and the 1 km square around the postcode for radon), that rows marked "Check this" link to an official service and this address has not been looked up there, that counts and priority results come from tested rules and never AI, and a sample-data note where relevant)
-    And it then shows one line per topic with its icon, name and source links (route-only and "Check this" topics show their official link), and the link "How each source works and what it can't tell you: About the data →"
+    And its "Show sources" then shows one line per topic with its icon, name and source links (route-only and "Check this" topics show their official link), and the link "How each source works and what it can't tell you: About the data →" sits under it
 
   # Added 14 Nov 2026 (first design batch, B22): each state below gives its cause, a line of reassurance and one action.
   @ui
@@ -378,11 +384,14 @@ Feature: Check an area
   # topics into four chapters and replaces the per-topic "Jump to" row with a "Chapters" bar; "Questions to ask" and "Things to check
   # in person" stay one press away in the At a glance counts line. The per-topic links stay as a short list under each chapter heading
   # (founder rule while away: what the review does not remove stays); the founder is asked to confirm.
+  # Changed 14 Dec 2026 (FE-122; founder, end-of-batch-4 prompt window: "Remove them", over the agent's recommendation "Keep them"): the
+  # per-topic links under each chapter heading ("Topics in <chapter>") are removed, as the approved render draws. The Chapters bar stays,
+  # and each topic is still reached from its chapter: Tab from a chapter's heading goes to its first topic.
   @ui
   Scenario: AREA-41 the Chapters bar links to the four chapters, Not yet covered and How we got this
     Given the user has checked a sample postcode on desktop
     When the visitor looks at the "Chapters" bar
-    Then it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, which lists a link to each of its topics
+    Then it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, with no list of links to its topics
     And choosing an item moves to that part of the page and moves focus to its heading
     And it can be reached and operated by keyboard
 

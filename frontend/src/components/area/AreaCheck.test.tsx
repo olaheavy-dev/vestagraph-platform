@@ -52,6 +52,28 @@ describe("AreaCheck", () => {
         expect(screen.getByText("Sample data: a made-up town")).toBeInTheDocument();
     });
 
+    // FE-122 (founder, 14 Dec 2026: "Move it to the rail (Recommended)"): the form view and its state cards sit on the 1200 px rail with
+    // the back link and the h1, no longer in the 720 px inner column (InnerPage). The rail's measured positions are in the browser tests.
+    it("draws the form view on the 1200 px rail with the back link and the one h1, not in the inner column", async () => {
+        render(<AreaCheck registry={registry} samples={samples} />);
+        const frame = screen
+            .getByRole("heading", { level: 1, name: "Check an area" })
+            .closest("[data-area-form]");
+        expect(frame).toHaveAttribute("data-container", "landing");
+        expect(frame).toHaveClass("container-landing");
+        expect(document.querySelector("[data-container=inner]")).toBeNull();
+        expect(screen.getByRole("link", { name: "← Back to Vestagraph" })).toHaveAttribute(
+            "href",
+            "/",
+        );
+        expect(frame).toContainElement(screen.getByLabelText("Postcode"));
+        // A state card sits in the same frame.
+        act(() => setHash("#postcode=NB9%209ZZ"));
+        await waitFor(() => expect(inPage("We don't know this postcode yet")).toHaveLength(1));
+        expect(frame).toContainElement(inPage("We don't know this postcode yet")[0]!);
+        expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    });
+
     it("shows only the form when there is no fragment", () => {
         render(<AreaCheck registry={registry} samples={samples} />);
         expect(screen.getByLabelText("Postcode")).toBeInTheDocument();

@@ -7,7 +7,8 @@ import type { NotCovered, SampleSet, TopicRegistry } from "@/lib/area/types";
 import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { monthYear } from "@/lib/area/format";
 import { resultView } from "@/lib/area/view";
-import { InnerPage } from "@/components/layout/InnerPage";
+import Link from "next/link";
+import { Container } from "@/components/layout/Container";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
 import { StateNotice } from "./StateNotice";
@@ -219,7 +220,7 @@ export function AreaCheck({
           })
         : null;
     // The one live region stays in the same place whatever is drawn, so each state's line is announced. A found result is the full-width
-    // Forest Atlas layout with its own h1 (the postcode) and navigation row; everything else sits in the inner page with its title (#585).
+    // Forest Atlas layout with its own h1 (the postcode) and navigation row; everything else sits in the form view's frame with its title (#585).
     return (
         <ReportedFactsProvider>
             <p role="status" className="sr-only">
@@ -228,17 +229,43 @@ export function AreaCheck({
             {ready && state.kind === "found" ? (
                 <div ref={body}>{content}</div>
             ) : (
-                <InnerPage title="Check an area">
-                    <div className="flex flex-col gap-5">
-                        {ready ? (
-                            <div ref={body} className="flex flex-col gap-5">
-                                {content}
-                            </div>
-                        ) : null}
-                    </div>
-                </InnerPage>
+                <FormFrame>
+                    {ready ? (
+                        <div ref={body} className="flex flex-col gap-5">
+                            {content}
+                        </div>
+                    ) : null}
+                </FormFrame>
             )}
         </ReportedFactsProvider>
+    );
+}
+
+/**
+ * The frame of the form view and its state cards (FE-122; founder, 14 Dec 2026: "Move it to the rail (Recommended)"): the 1200 px rail
+ * the shared header and footer use (FE-120; sides 20 / 32 / 40 px at 390 / 768 / 1440), so the h1 lines up with the logo. It keeps what
+ * the inner page frame (InnerPage) drew: "← Back to Vestagraph", the "Check an area" h1 and the same spacing (the h1 60 px below the
+ * frame's top). The form and cards keep their 624 px reading width, at the rail's left edge. The `inner-page` class keeps the state
+ * cards' h2 and paragraph sizes and grey (globals.css) until #620 decides on those styles.
+ */
+function FormFrame({ children }: { children: React.ReactNode }) {
+    return (
+        <Container
+            width="landing"
+            data-area-form=""
+            className="inner-page flex flex-col gap-5 pt-2 pb-7 md:gap-8 md:pb-10"
+        >
+            <div data-page-head="" className="flex flex-col gap-2">
+                <Link
+                    href="/"
+                    className="text-link inline-flex min-h-11 items-center self-start text-base font-medium md:text-[1.0625rem]"
+                >
+                    ← Back to Vestagraph
+                </Link>
+                <h1 className="type-page-title">Check an area</h1>
+            </div>
+            <div className="flex max-w-[39rem] flex-col gap-5">{children}</div>
+        </Container>
     );
 }
 

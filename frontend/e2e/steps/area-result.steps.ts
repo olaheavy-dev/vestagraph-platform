@@ -300,11 +300,31 @@ Then(
 );
 
 Then(
-    /^no topic carries its own "How we got this", each topic ends with its source links only$/,
+    /^no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show sources" when it has two or more$/,
     async ({ page }) => {
         await expect(page.getByRole("heading", { name: "How we got this" })).toHaveCount(1);
         await expect(page.locator("#topics").getByText("How we got this")).toHaveCount(0);
-        await expect(row(page, "getting-around").locator("[data-stamp]").first()).toBeVisible();
+        // FE-122: a row with one stamp shows it; a row with two or more folds them, and one press on "Show sources" shows them.
+        const rows = page.locator("#topics li[id^='topic-']");
+        let single = 0;
+        let folded = 0;
+        for (const item of await rows.all()) {
+            const stamps = await item.locator("[data-stamp]").count();
+            const fold = item.locator("details[data-sources-fold]");
+            if (stamps === 1) {
+                single++;
+                await expect(fold).toHaveCount(0);
+                await expect(item.locator("[data-stamp]")).toBeVisible();
+            } else if (stamps >= 2) {
+                folded++;
+                await expect(fold).toHaveCount(1);
+                await expect(item.locator("[data-stamp]").first()).toBeHidden();
+                await fold.locator("summary").click();
+                await expect(item.locator("[data-stamp]").first()).toBeVisible();
+            }
+        }
+        expect(single, "rows with one stamp").toBeGreaterThan(0);
+        expect(folded, "rows with two or more stamps").toBeGreaterThan(0);
     },
 );
 Then(
@@ -344,9 +364,12 @@ Then(
     },
 );
 Then(
-    /^it then shows one line per topic with its icon, name and source links \(route-only and "Check this" topics show their official link\), and the link "How each source works and what it can't tell you: About the data →"$/,
+    /^its "Show sources" then shows one line per topic with its icon, name and source links \(route-only and "Check this" topics show their official link\), and the link "How each source works and what it can't tell you: About the data →" sits under it$/,
     async ({ page }) => {
         const how = region(page, "How we got this");
+        // FE-122: the lines are folded at first; the About the data link is not.
+        await expect(how.getByText(registry()[0]!.name, { exact: true })).toBeHidden();
+        await how.locator("summary").click();
         for (const topic of registry())
             await expect(how.getByText(topic.name, { exact: true })).toBeVisible();
         await expect(
@@ -611,7 +634,7 @@ When(/^the visitor looks at the "Chapters" bar$/, async ({ page }) => {
     await expect(page.getByRole("navigation", { name: "Chapters" })).toBeVisible();
 });
 Then(
-    /^it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, which lists a link to each of its topics$/,
+    /^it lists "Daily life & getting around", "Safety, flood & environment", "Homes, costs & broadband" and "Wider context", then "Not yet covered" and "How we got this", and every topic shown on the result sits under one of the four chapter headings, with no list of links to its topics$/,
     async ({ page }) => {
         const labels = await page
             .getByRole("navigation", { name: "Chapters" })
@@ -626,13 +649,10 @@ Then(
             const chapter = region(page, title);
             await expect(chapter.getByRole("heading", { level: 2, name: title })).toBeVisible();
             for (const key of keys) await expect(chapter.locator(`#topic-${key}`)).toHaveCount(1);
-            // The per-topic links of the old "Jump to" row, kept under the chapter's heading.
-            const links = await page
-                .getByRole("list", { name: `Topics in ${title}` })
-                .getByRole("link")
-                .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
-            expect(links).toEqual(keys.map((key) => `#topic-${key}`));
         }
+        // FE-122 (founder, 14 Dec 2026: "Remove them"): no "Topics in <chapter>" list of links under the chapter headings.
+        await expect(page.getByRole("list", { name: /^Topics in / })).toHaveCount(0);
+        await expect(page.locator("[data-topic-links]")).toHaveCount(0);
         // No shown topic is left out of the chapters.
         const grouped = CHAPTERS.flatMap(([, , keys]) => keys);
         for (const topic of shownTopics()) expect(grouped, topic.key).toContain(topic.key);
@@ -650,13 +670,6 @@ Then(
         await expect(page.getByRole("heading", { name: "Not yet covered here" })).toBeFocused();
         await nav.getByRole("link", { name: "How we got this" }).click();
         await expect(page.getByRole("heading", { name: "How we got this" })).toBeFocused();
-        // A topic link under its chapter moves to the topic's row and focuses its name.
-        await page
-            .getByRole("list", { name: "Topics in Daily life & getting around" })
-            .getByRole("link", { name: "Schools", exact: true })
-            .click();
-        await expect(page.locator("#topic-schools [data-jump-heading]")).toBeFocused();
-        await expect(page.locator("#topic-schools")).toBeInViewport();
     },
 );
 Then("it can be reached and operated by keyboard", async ({ page }) => {
@@ -669,15 +682,9 @@ Then("it can be reached and operated by keyboard", async ({ page }) => {
     await expect(
         page.getByRole("heading", { level: 2, name: "Safety, flood & environment" }),
     ).toBeFocused();
-    // The chapter's topic links come next in the Tab order; Enter on one focuses that topic's name.
+    // 14 Dec 2026 (FE-122): with the chapter's topic links removed, Tab from the chapter's heading goes to its first topic.
     await page.keyboard.press("Tab");
-    const first = page
-        .getByRole("list", { name: "Topics in Safety, flood & environment" })
-        .getByRole("link")
-        .first();
-    await expect(first).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#topic-flood [data-jump-heading]")).toBeFocused();
+    await expect(page.locator("#topic-flood [data-topic-open]")).toBeFocused();
 });
 
 // ---- GLANCE-08, GLANCE-09, GLANCE-10 ----

@@ -244,33 +244,72 @@ describe("AreaResult: the Chapters bar (v3 review; replaces the Jump to row of A
         expect(screen.queryByRole("navigation", { name: "Chapters" })).toBeNull();
     });
 
-    it("keeps a link to every shown topic, in a short list under its chapter heading (AREA-41's per-topic links, kept)", () => {
+    // 14 Dec 2026 (FE-122; founder: "Remove them"): the per-topic links under each chapter heading ("Topics in <chapter>") are gone, as
+    // the approved render draws; the Chapters bar and the topic rows stay.
+    it("draws no per-topic link list under the chapter headings (FE-122), on any width", () => {
         draw(foundAnswer("NB1 4XY"));
-        const shown = registry.topics.filter((topic) => topic.kind !== "route-only");
-        const lists = [...document.querySelectorAll<HTMLElement>("[data-topic-links]")];
-        expect(lists).toHaveLength(4);
-        const links = lists.flatMap((list) => within(list).getAllByRole("link"));
-        expect(links.map((link) => link.textContent)).toEqual(CHAPTER_ORDER.map(nameOf));
-        expect(links).toHaveLength(shown.length);
-        for (const link of links) expect(link.getAttribute("href")).toMatch(/^#topic-/);
-        // Each list sits straight under its chapter's heading and is named for it.
-        const homes = screen.getByRole("heading", { level: 2, name: "Homes, costs & broadband" });
-        expect(homes.nextElementSibling).toHaveAttribute("data-topic-links");
-        expect(homes.nextElementSibling).toHaveAccessibleName("Topics in Homes, costs & broadband");
-    });
-
-    it("draws the topic links where the Jump to row was drawn: not on a phone", () => {
-        draw(foundAnswer("NB1 4XY"), { phone: true });
         expect(document.querySelectorAll("[data-topic-links]")).toHaveLength(0);
+        expect(screen.queryByRole("list", { name: /^Topics in / })).toBeNull();
+        const homes = screen.getByRole("heading", { level: 2, name: "Homes, costs & broadband" });
+        expect(homes.nextElementSibling?.querySelector("#topic-sold-nearby")).not.toBeNull();
+    });
+});
+
+describe("AreaResult: the long lists fold behind Show sources (FE-122)", () => {
+    it("folds a topic row's stamps only when it has two or more, closed at first, and leaves a single stamp in view", () => {
+        draw(foundAnswer("NB1 4XY"));
+        let single = 0;
+        let folded = 0;
+        for (const topic of topicRows()) {
+            const stamps = topic.querySelectorAll("[data-stamp]");
+            const folds = topic.querySelectorAll<HTMLDetailsElement>("details[data-sources-fold]");
+            const name = within(topic).getByRole("heading", { level: 3 }).textContent ?? "";
+            if (stamps.length === 1) {
+                single++;
+                expect(folds, name).toHaveLength(0);
+            } else if (stamps.length >= 2) {
+                folded++;
+                expect(folds, name).toHaveLength(1);
+                expect(folds[0]!.open).toBe(false);
+                // Every stamp sits in the fold, still in the page.
+                for (const stamp of stamps) expect(folds[0]).toContainElement(stamp as HTMLElement);
+                expect(folds[0]!.querySelector("summary")).toHaveAccessibleName(
+                    `Show sources for ${name}`,
+                );
+            }
+        }
+        // The sample has both kinds of row, so both branches are proven.
+        expect(single).toBeGreaterThan(0);
+        expect(folded).toBeGreaterThan(0);
     });
 
-    it("moves focus to the topic's heading when its link is chosen", () => {
+    it("never folds the single stamp of an At a glance figure or a nearby place", () => {
         draw(foundAnswer("NB1 4XY"));
-        Element.prototype.scrollIntoView = vi.fn();
-        const list = screen.getByRole("list", { name: "Topics in Daily life & getting around" });
-        fireEvent.click(within(list).getByRole("link", { name: "Schools" }));
-        expect(document.activeElement?.textContent).toBe("Schools");
-        expect(document.activeElement?.closest("li")?.id).toBe("topic-schools");
+        const glanceStamps = [
+            ...document.querySelectorAll("[data-area-found] [data-stamp]"),
+        ].filter((stamp) => !stamp.closest("#topics") && !stamp.closest("#how-we-got-this"));
+        expect(glanceStamps.length).toBeGreaterThan(4);
+        for (const stamp of glanceStamps) expect(stamp.closest("details")).toBeNull();
+    });
+
+    it("folds How we got this's line per topic, and keeps the note and the About the data link outside the fold", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const how = screen.getByRole("region", { name: "How we got this" });
+        const fold = how.querySelector<HTMLDetailsElement>("details[data-sources-fold]")!;
+        expect(fold.open).toBe(false);
+        expect(fold.querySelector("summary")).toHaveAccessibleName(
+            "Show sources and limits for each topic",
+        );
+        expect(fold.querySelectorAll("li").length).toBeGreaterThanOrEqual(registry.topics.length);
+        // No fold inside the fold.
+        expect(fold.querySelectorAll("details")).toHaveLength(0);
+        const note = within(how).getByText(/Distances are straight-line/);
+        expect(note.closest("details")).toBeNull();
+        expect(
+            within(how)
+                .getByRole("link", { name: /About the data →/ })
+                .closest("details"),
+        ).toBeNull();
     });
 });
 
