@@ -33,6 +33,15 @@ describe("Use in ChatGPT or Claude page", () => {
                 .getAllByRole("listitem")
                 .map((li) => li.textContent),
         ).toEqual(["Public area data only", "Read only", "No account or keys"]);
+        // FE-121 (1): a plug and a lock as in the approved render, decorative; the third chip has none.
+        expect(
+            within(chips)
+                .getAllByRole("listitem")
+                .map((li) => li.querySelector("svg[data-icon]")?.getAttribute("data-icon") ?? null),
+        ).toEqual(["plug", "lock", null]);
+        for (const svg of chips.querySelectorAll("svg")) {
+            expect(svg).toHaveAttribute("aria-hidden", "true");
+        }
         // FE-117: the landing's "In development" pill, in the same style (land-pill), while the connection is not live.
         const pill = screen.getByText("In development", { selector: "span" });
         expect(pill).toHaveClass("land-pill");

@@ -84,4 +84,26 @@ describe("SourceWall", () => {
         expect(screen.queryByText(/can.t tell you/i)).toBeNull();
         expect(screen.queryByText(/\brank\b/i)).toBeNull();
     });
+
+    it("draws the icon the approved render shows beside each source (FE-121 (1))", () => {
+        render(<SourceWall />);
+        const icons = screen
+            .getAllByRole("listitem")
+            .map((li) => li.querySelector("svg[data-icon]")?.getAttribute("data-icon"));
+        expect(icons).toEqual([
+            "source-flood",
+            "shield",
+            "house",
+            "source-education",
+            "document",
+            "source-stop",
+            "map-folded",
+            "source-broadband",
+            "panel",
+            "source-deprivation",
+            "source-connectivity",
+            "sprout",
+            "source-affordability",
+        ]);
+    });
 });

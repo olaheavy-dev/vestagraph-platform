@@ -43,6 +43,18 @@ export const ICON_NAMES = [
     "source-connectivity",
     "source-green-space",
     "source-affordability",
+    "shield",
+    "shield-check",
+    "house",
+    "map-folded",
+    "panel",
+    "sprout",
+    "archive",
+    "eye",
+    "plug",
+    "lock",
+    "bolt",
+    "speech-square",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -317,6 +329,82 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
             <circle cx="7" cy="7" r="2.5" />
             <circle cx="17" cy="17" r="2.5" />
             <path d="M18 6L6 18" />
+        </>
+    ),
+    // Batch 5 (FE-121 (1), 14 Dec 2026): twelve icons the approved renders draw, drawn for this set on the same grid. Own geometry.
+    shield: () => (
+        <>
+            <path d="M12 3.2l7 2.6v5.4c0 4.6-3 8.1-7 9.6-4-1.5-7-5-7-9.6V5.8z" />
+        </>
+    ),
+    "shield-check": () => (
+        <>
+            <path d="M12 3.2l7 2.6v5.4c0 4.6-3 8.1-7 9.6-4-1.5-7-5-7-9.6V5.8z" />
+            <path d="M9 12.2l2.2 2.2 3.9-4.3" />
+        </>
+    ),
+    house: () => (
+        <>
+            <path d="M3.5 11.5L12 4.2l8.5 7.3" />
+            <path d="M5.5 10v9a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-9" />
+            <path d="M10 20.5v-4.8h4v4.8" />
+        </>
+    ),
+    "map-folded": () => (
+        <>
+            <path d="M3.5 6.5l4.7-2.2 7.6 2.2 4.7-2.2v13.2l-4.7 2.2-7.6-2.2-4.7 2.2z" />
+            <path d="M8.2 4.3v13.2M15.8 6.5v13.2" />
+        </>
+    ),
+    panel: () => (
+        <>
+            <rect x="4" y="4.5" width="16" height="15" rx="2.5" />
+            <path d="M4 9.5h16M9.5 9.5v10" />
+        </>
+    ),
+    sprout: () => (
+        <>
+            <path d="M12 18.3V10.5" />
+            <path d="M12 14.5c-3 0-5.4-1.8-6-5 3.2 0 5.5 1.8 6 5z" />
+            <path d="M12 10.5c.4-3.6 2.8-6 6.5-6-.2 3.8-2.7 6-6.5 6z" />
+            <path d="M7.5 20.5c1.2-1.5 2.7-2.2 4.5-2.2s3.3.7 4.5 2.2z" />
+        </>
+    ),
+    archive: () => (
+        <>
+            <rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2" />
+            <path d="M5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V9" />
+            <path d="M10 12.8h4" />
+        </>
+    ),
+    eye: () => (
+        <>
+            <path d="M2.8 12c2.2-4 5.4-6.2 9.2-6.2s7 2.2 9.2 6.2c-2.2 4-5.4 6.2-9.2 6.2S5 16 2.8 12z" />
+            <circle cx="12" cy="12" r="2.8" />
+        </>
+    ),
+    plug: () => (
+        <>
+            <path d="M9 3.5v4M15 3.5v4" />
+            <path d="M6.5 7.5h11v3a5.5 5.5 0 0 1-11 0z" />
+            <path d="M12 16v4.5" />
+        </>
+    ),
+    lock: () => (
+        <>
+            <rect x="5" y="10.5" width="14" height="10" rx="2.2" />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+            <path d="M12 14.5v2.2" />
+        </>
+    ),
+    bolt: () => (
+        <>
+            <path d="M13.2 3L5.5 13.2h6l-1 7.8 8-10.4h-6.1z" />
+        </>
+    ),
+    "speech-square": () => (
+        <>
+            <path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h12a1.5 1.5 0 0 1 1.5 1.5V15a1.5 1.5 0 0 1-1.5 1.5H9.5l-5 4z" />
         </>
     ),
 };
