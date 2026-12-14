@@ -100,3 +100,23 @@ test("at 768 px the h1 sits 32 px from the left, with nothing scrolling sideways
     );
     expect(overflow).toBeLessThanOrEqual(0);
 });
+
+// With JavaScript off, every page shows its own content as the server sent it, never a loading state in its place (14 Dec 2026, #608:
+// a (site)/loading.tsx made Next.js send each page as the loader with the page in a hidden block that only JavaScript swaps in, so it is
+// not built; ENERGY-58 and LAND-22 depend on this too).
+test("with JavaScript off, the pages show their content, not a loader", async ({
+    page,
+    browser,
+}) => {
+    const bare = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport: page.viewportSize()!,
+    });
+    const server = await bare.newPage();
+    for (const path of ["/", "/how-it-works", "/privacy", "/energy-certificate", "/no-such-page"]) {
+        await server.goto(new URL(path, page.url()).href);
+        await expect(server.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(server.locator(".vg-loader")).toHaveCount(0);
+    }
+    await bare.close();
+});

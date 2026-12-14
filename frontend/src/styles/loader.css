@@ -1,11 +1,11 @@
 /*
- * The loading system (#608; docs/reviews/2026-12-13-recovery-screens-review.md, Screen 3): VestagraphLoader's roofline trace, the route
- * header's progress hairline and the Warm Paper skeletons of `(site)/loading.tsx`. Every rule starts with `.vg-`, so no other page is
+ * The loading signal (#608; docs/reviews/2026-12-13-recovery-screens-review.md, Screen 3): VestagraphLoader's roofline trace. The review's
+ * route loading state (`(site)/loading.tsx`, its progress hairline and skeletons) is not built: see VestagraphLoader.tsx. Every rule starts with `.vg-`, so no other page is
  * touched. Forest, paper, linen, mint and clay are the landing's `--color-land-*` tokens (tokens.css), so they follow both themes; only
  * the values the review adds are set here, in a light block and both dark blocks (the pattern of tokens.css).
  *
- * The drawing and the shimmer are decoration (aria-hidden); the words are the status. Under reduced motion every animation stops: the
- * line is drawn in full and holds still, the hairline and the skeletons stand still.
+ * The drawing and the shimmer are decoration (aria-hidden); the words are the status. Under reduced motion the animation stops: the
+ * line is drawn in full and holds still.
  */
 :root {
     --vg-trace: var(--color-accent-primary);
@@ -13,20 +13,12 @@
     --vg-window: #c76d45;
     --vg-pill-bg: var(--color-land-linen);
     --vg-pill-edge: #ddd6c5;
-    --vg-skel: #ece7dc;
-    --vg-skel-shine: #f6f3eb;
-    --vg-skel-card: #ffffff;
-    --vg-skel-edge: #e3dccb;
 }
 
 :root[data-theme="dark"] {
     --vg-trace-base: rgb(159 211 186 / 0.2);
     --vg-window: #e8a07a;
     --vg-pill-edge: #26303c;
-    --vg-skel: #1a232e;
-    --vg-skel-shine: #243140;
-    --vg-skel-card: #141c24;
-    --vg-skel-edge: #2a3441;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,10 +26,6 @@
         --vg-trace-base: rgb(159 211 186 / 0.2);
         --vg-window: #e8a07a;
         --vg-pill-edge: #26303c;
-        --vg-skel: #1a232e;
-        --vg-skel-shine: #243140;
-        --vg-skel-card: #141c24;
-        --vg-skel-edge: #2a3441;
     }
 }
 
@@ -155,167 +143,9 @@
     background-color: var(--color-land-clay);
 }
 
-/* ---- The route loading state ---- */
-
-/* The shared rail (as recovery.css's .rec-wrap): 20 px sides on a phone, 32 px from 768 px, 40 px from 1024 px inside 1200 px. */
-.vg-wrap {
-    width: 100%;
-    max-width: 75rem;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
-}
-
-@media (min-width: 768px) {
-    .vg-wrap {
-        padding-inline: 2rem;
-    }
-}
-
-@media (min-width: 1024px) {
-    .vg-wrap {
-        padding-inline: 2.5rem;
-    }
-}
-.vg-loading {
-    background-color: var(--color-land-paper);
-}
-
-.vg-loading-head {
-    position: relative;
-    background-color: var(--color-land-forest);
-    color: var(--color-land-hero-title);
-}
-
-.vg-loading-head-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-    padding-block: 2rem 2.5rem;
-}
-
-/* The title and lead stand-ins on the forest: soft cream bars. */
-.vg-skeleton-on-forest {
-    display: block;
-    max-width: 100%;
-    border-radius: 0.5rem;
-    background-color: rgb(249 246 236 / 0.1);
-}
-
-/* The hairline along the header's bottom edge: mint into clay, sweeping across. */
-.vg-loader-progress {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 3px;
-    overflow: hidden;
-    background-image: linear-gradient(
-        90deg,
-        transparent 0%,
-        var(--color-land-mint) 35%,
-        var(--color-land-clay) 65%,
-        transparent 100%
-    );
-    background-repeat: no-repeat;
-    background-size: 50% 100%;
-    animation: vg-loader-progress 1.8s var(--easing-default, ease-in-out) infinite;
-}
-
-@keyframes vg-loader-progress {
-    from {
-        background-position: -100% 0;
-    }
-    to {
-        background-position: 200% 0;
-    }
-}
-
-.vg-loading-body {
-    display: grid;
-    gap: 1.25rem;
-    padding-block: 2.5rem 3.5rem;
-}
-
-.vg-loading-metrics {
-    display: grid;
-    gap: 1.25rem;
-}
-
-.vg-loading-dossier {
-    display: grid;
-    gap: 1.25rem;
-}
-
-@media (min-width: 768px) {
-    .vg-loading-metrics {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .vg-loading-dossier {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    }
-}
-
-.vg-skeleton-card {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0.875rem;
-    border: 1px solid var(--vg-skel-edge);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    background-color: var(--vg-skel-card);
-}
-
-/* A warm directional shimmer, light to the right. */
-.vg-skeleton {
-    display: block;
-    max-width: 100%;
-    height: 0.75rem;
-    border-radius: 999px;
-    background-color: var(--vg-skel);
-    background-image: linear-gradient(
-        90deg,
-        var(--vg-skel) 0%,
-        var(--vg-skel-shine) 50%,
-        var(--vg-skel) 100%
-    );
-    background-size: 200% 100%;
-    animation: vg-skeleton 1.6s linear infinite;
-}
-
-.vg-skeleton[data-shape="title"] {
-    height: 1.75rem;
-    border-radius: 0.5rem;
-}
-
-.vg-skeleton[data-shape="block"] {
-    height: 4.25rem;
-    border-radius: 0.75rem;
-}
-
-@keyframes vg-skeleton {
-    from {
-        background-position: 100% 0;
-    }
-    to {
-        background-position: -100% 0;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .vg-loader-trace {
         stroke-dashoffset: 0;
-        animation: none;
-    }
-
-    .vg-loader-progress {
-        background-size: 100% 100%;
-        animation: none;
-    }
-
-    .vg-skeleton {
-        background-image: none;
         animation: none;
     }
 }

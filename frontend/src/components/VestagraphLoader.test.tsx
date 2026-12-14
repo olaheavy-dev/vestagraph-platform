@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 
@@ -8,10 +8,10 @@ const css = readFileSync(join(__dirname, "../styles/loader.css"), "utf8");
 
 describe("VestagraphLoader (#608)", () => {
     it("is a polite status with the caller's words, route-sized by default", () => {
-        render(<VestagraphLoader label="Loading the page…" />);
+        render(<VestagraphLoader label="Checking official records…" />);
         const status = screen.getByRole("status");
         expect(status).toHaveAttribute("aria-live", "polite");
-        expect(status).toHaveTextContent("Loading the page…");
+        expect(status).toHaveTextContent("Checking official records…");
         expect(status).toHaveAttribute("data-size", "route");
     });
 
@@ -36,12 +36,23 @@ describe("VestagraphLoader (#608)", () => {
         expect(screen.getByRole("status")).toHaveAttribute("data-size", "xs");
     });
 
-    it("animates the trace and stops every animation under reduced motion", () => {
+    it("animates the trace and stops it under reduced motion", () => {
         expect(css).toMatch(/\.vg-loader-trace\s*\{[^}]*animation:\s*vg-loader-trace/);
         const reduced = /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/.exec(css);
         expect(reduced).not.toBeNull();
         expect(reduced![1]).toMatch(/\.vg-loader-trace[\s\S]*animation:\s*none/);
-        expect(reduced![1]).toMatch(/\.vg-loader-progress[\s\S]*animation:\s*none/);
-        expect(reduced![1]).toMatch(/\.vg-skeleton[\s\S]*animation:\s*none/);
+    });
+
+    it("no route has a loading.tsx: it would hide every page's content from visitors without JavaScript", () => {
+        const found: string[] = [];
+        const walk = (dir: string) => {
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const path = join(dir, entry.name);
+                if (entry.isDirectory()) walk(path);
+                else if (/^loading\.(tsx|ts|jsx|js)$/.test(entry.name)) found.push(path);
+            }
+        };
+        walk(join(__dirname, "../app"));
+        expect(found).toEqual([]);
     });
 });
