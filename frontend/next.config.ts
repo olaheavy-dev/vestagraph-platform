@@ -6,7 +6,10 @@ export const SECURITY_HEADERS = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     // frame-ancestors in the CSP does the same for current browsers.
     { key: "X-Frame-Options", value: "DENY" },
-    { key: "Referrer-Policy", value: "no-referrer" },
+    // Same-origin (FE-116, 13 Dec 2026; was no-referrer since release B, #396): other sites get no Referer, and this site's own requests
+    // carry the page's path. Under no-referrer Chromium sends `Origin: null` with a form post, and Next.js refuses a Server Function
+    // (the energy certificate lookup) as cross-site. Outbound links keep rel="noreferrer". No page puts private data in a path or query.
+    { key: "Referrer-Policy", value: "same-origin" },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     {
         key: "Permissions-Policy",

@@ -61,4 +61,37 @@ describe("the proxy", () => {
         const headers = { "next-router-prefetch": "1" };
         expect(unstable_doesMiddlewareMatch({ config, url: "/", headers })).toBe(false);
     });
+
+    // The energy certificate page (ENERGY-41, ENERGY-55, ENERGY-58): never cached, and a number in the query string is refused.
+    it("marks the energy certificate page and its lookup Cache-Control: no-store", () => {
+        const page = proxy(new NextRequest("http://app.test/energy-certificate"));
+        expect(page.headers.get("cache-control")).toBe("no-store");
+        const lookup = proxy(
+            new NextRequest("http://app.test/energy-certificate", { method: "POST" }),
+        );
+        expect(lookup.headers.get("cache-control")).toBe("no-store");
+        expect(proxy(new NextRequest("http://app.test/")).headers.get("cache-control")).toBeNull();
+    });
+
+    it.each([
+        "?certificate_number=0000-0000-0000-0000-0001",
+        "?number=0000%200000%200000%200000%200001",
+        "?n=00000000000000000001",
+        "?00000000000000000001",
+    ])(
+        "refuses /energy-certificate%s with a 400 that says nothing about the number",
+        async (query) => {
+            const response = proxy(new NextRequest(`http://app.test/energy-certificate${query}`));
+            expect(response.status).toBe(400);
+            const body = await response.text();
+            expect(body).not.toMatch(/\d{4}/);
+            expect(response.headers.get("cache-control")).toBe("no-store");
+        },
+    );
+
+    it("lets a query string with no certificate number through", () => {
+        expect(proxy(new NextRequest("http://app.test/energy-certificate?_rsc=1x2y")).status).toBe(
+            200,
+        );
+    });
 });

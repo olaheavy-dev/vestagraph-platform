@@ -1,0 +1,986 @@
+/*
+ * Check an energy certificate: the Certificate Lookup & Building Performance Dossier (review of 12 Dec 2026, #595). Page-scoped on
+ * purpose: every rule starts with `.epc-`, so no other page's styles are touched. Surfaces as the locked pilot direction
+ * (docs/reviews/2026-12-12-pilot-design-direction.md): Forest Atlas header, Warm Paper reading surface, Quiet Linen or Slate insets.
+ * Text and status colours come from tokens.css; the band colours are the register's own A to G colours (drawing only).
+ */
+.epc-page {
+    --epc-hero-bg: #103229;
+    --epc-hero-text: #fbfaf7;
+    --epc-hero-soft: #c9dbd1;
+    --epc-hero-link: #d6e6dd;
+    --epc-hero-edge: rgb(255 255 255 / 0.18);
+    --epc-hearth: #e49a74;
+    --epc-paper: #faf8f2;
+    --epc-linen: #f1ede3;
+    --epc-linen-edge: #ddd6c5;
+    --epc-card: #ffffff;
+    --epc-card-edge: #e3dccb;
+    --epc-field: #ffffff;
+    --epc-field-text: #10201a;
+    --epc-marker-current: #10201a;
+    --epc-marker-current-text: #ffffff;
+    --epc-skel: #e7e1d3;
+    --epc-skel-shine: #f3efe5;
+    --epc-error-text: #ffd9c7;
+}
+
+:root[data-theme="dark"] .epc-page {
+    --epc-hero-bg: #0c211c;
+    --epc-hero-text: #e6e8ea;
+    --epc-hero-soft: #b9c9c1;
+    --epc-hero-link: #a9cdb9;
+    --epc-hero-edge: rgb(255 255 255 / 0.12);
+    --epc-hearth: #e8a07a;
+    --epc-paper: #0d1117;
+    --epc-linen: #121922;
+    --epc-linen-edge: #26303c;
+    --epc-card: #161d27;
+    --epc-card-edge: #2a3441;
+    --epc-field: #f4f6f5;
+    --epc-field-text: #0a1a15;
+    --epc-marker-current: #e6e8ea;
+    --epc-marker-current-text: #0d1117;
+    --epc-skel: #1f2833;
+    --epc-skel-shine: #29333f;
+    --epc-error-text: #ffd0bd;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .epc-page {
+        --epc-hero-bg: #0c211c;
+        --epc-hero-text: #e6e8ea;
+        --epc-hero-soft: #b9c9c1;
+        --epc-hero-link: #a9cdb9;
+        --epc-hero-edge: rgb(255 255 255 / 0.12);
+        --epc-hearth: #e8a07a;
+        --epc-paper: #0d1117;
+        --epc-linen: #121922;
+        --epc-linen-edge: #26303c;
+        --epc-card: #161d27;
+        --epc-card-edge: #2a3441;
+        --epc-field: #f4f6f5;
+        --epc-field-text: #0a1a15;
+        --epc-marker-current: #e6e8ea;
+        --epc-marker-current-text: #0d1117;
+        --epc-skel: #1f2833;
+        --epc-skel-shine: #29333f;
+        --epc-error-text: #ffd0bd;
+    }
+}
+
+.epc-page {
+    background-color: var(--epc-paper);
+    color: var(--color-text-primary);
+}
+
+/* The shared rail: 20 px sides on a phone, 32 px from 768 px, 40 px from 1024 px inside 1200 px. Inner containers pad only
+   vertically (padding-block), so these sides are never zeroed. */
+.epc-wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .epc-wrap {
+        padding-inline: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .epc-wrap {
+        padding-inline: 2.5rem;
+    }
+}
+
+/* ---- The Forest Atlas lookup header ---- */
+.epc-hero {
+    background-color: var(--epc-hero-bg);
+    color: var(--epc-hero-text);
+}
+
+.epc-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-block: 0.5rem 2rem;
+}
+
+@media (min-width: 1024px) {
+    .epc-hero-inner {
+        padding-block: 2.25rem 3rem;
+    }
+}
+
+.epc-back {
+    display: inline-flex;
+    min-height: var(--touch-target-min);
+    align-items: center;
+    color: var(--epc-hero-link);
+    font-size: 1rem;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+}
+
+.epc-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.epc-h1 {
+    font-family: var(--font-family-display);
+    font-size: 2.25rem;
+    font-weight: var(--font-weight-heading);
+    line-height: 1.12;
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--epc-hero-text);
+    /* The one clay-hearth underline of the page, under the title only. */
+    text-decoration: underline;
+    text-decoration-color: var(--epc-hearth);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+    text-decoration-skip-ink: none;
+}
+
+@media (min-width: 768px) {
+    .epc-h1 {
+        font-size: 3.25rem;
+    }
+}
+
+.epc-form {
+    display: flex;
+    width: 100%;
+    max-width: 46.25rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.epc-label {
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.epc-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.4375rem;
+    border: 1px solid var(--epc-hero-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: rgb(255 255 255 / 0.04);
+}
+
+@media (min-width: 768px) {
+    .epc-bar {
+        flex-direction: row;
+    }
+}
+
+.epc-input {
+    min-height: 3rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: var(--border-radius-md);
+    background-color: var(--epc-field);
+    color: var(--epc-field-text);
+    font-family: var(--font-family-mono);
+    font-size: 1.0625rem;
+    letter-spacing: 0.02em;
+}
+
+.epc-input::placeholder {
+    color: #5d6863;
+}
+
+.epc-input[aria-invalid="true"] {
+    box-shadow: 0 0 0 3px var(--epc-hearth);
+}
+
+.epc-input:focus-visible,
+.epc-search:focus-visible,
+.epc-back:focus-visible,
+.epc-hero-link:focus-visible {
+    outline: 3px solid var(--color-land-mint);
+    outline-offset: 2px;
+}
+
+.epc-search {
+    min-height: 3rem;
+    min-width: 6.5rem;
+    padding-inline: 1.5rem;
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-land-mint);
+    color: var(--color-land-on-mint);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    transition: background-color var(--duration-fast) var(--easing-default);
+}
+
+.epc-search:hover {
+    background-color: var(--color-land-mint-hover);
+}
+
+.epc-search[aria-disabled="true"] {
+    cursor: progress;
+}
+
+.epc-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--epc-error-text);
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.epc-error:empty {
+    display: none;
+}
+
+.epc-error svg {
+    flex: none;
+    margin-top: 0.125rem;
+}
+
+.epc-help {
+    color: var(--epc-hero-soft);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+.epc-hero-link {
+    display: inline-flex;
+    min-height: var(--touch-target-min);
+    align-items: center;
+    color: var(--epc-hero-text);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.epc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.epc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--epc-hero-edge);
+    border-radius: var(--border-radius-full);
+    color: var(--epc-hero-soft);
+    font-size: 0.8125rem;
+}
+
+/* ---- Warm Paper body ---- */
+.epc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-block: 2rem 3.5rem;
+}
+
+.epc-h2 {
+    font-family: var(--font-family-display);
+    font-size: 1.375rem;
+    font-weight: var(--font-weight-heading);
+    line-height: 1.25;
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--color-text-heading);
+}
+
+@media (min-width: 768px) {
+    .epc-h2 {
+        font-size: 1.5rem;
+    }
+}
+
+.epc-h3 {
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-heading);
+}
+
+.epc-link {
+    display: inline-flex;
+    min-height: var(--touch-target-min);
+    align-items: center;
+    color: var(--color-text-link);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.epc-small {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.55;
+}
+
+/* Empty page: three Quiet Linen cards. */
+.epc-orient {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .epc-orient {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+}
+
+.epc-orient-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+    border: 1px solid var(--epc-linen-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--epc-linen);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+/* Dossier: metadata strip. */
+.epc-dossier {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.epc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-divider);
+}
+
+@media (min-width: 1024px) {
+    .epc-meta {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.epc-meta-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.epc-sample {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+}
+
+.epc-sample-chip {
+    display: inline-flex;
+    min-height: 1.875rem;
+    align-items: center;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--color-status-warning);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--color-status-warning-bg);
+    color: var(--color-status-warning);
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.epc-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.epc-pill {
+    display: inline-flex;
+    min-height: 2rem;
+    align-items: center;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--epc-linen-edge);
+    border-radius: var(--border-radius-md);
+    background-color: var(--epc-linen);
+    font-size: 0.9375rem;
+}
+
+.epc-pill strong {
+    font-weight: var(--font-weight-semibold);
+}
+
+.epc-meta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+}
+
+.epc-print {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 1.125rem;
+    border: 1px solid var(--epc-card-edge);
+    border-radius: var(--border-radius-md);
+    background-color: var(--epc-card);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+    transition: border-color var(--duration-fast) var(--easing-default);
+}
+
+.epc-print:hover {
+    border-color: var(--color-border-strong);
+}
+
+/* A fact the certificate lacks: dashed, never blank or zero. */
+.epc-gap {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border: var(--border-width-gap, 1.5px) dashed var(--color-border-gap);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+}
+
+.epc-pill:has(.epc-gap) {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+/* Notices: amber, above the top grid, with the facts still below. */
+.epc-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-status-warning);
+    border-left-width: 4px;
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-status-warning-bg);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-medium);
+}
+
+/* Top grid: rating and running costs. */
+.epc-top {
+    display: grid;
+    gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+    .epc-top {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 1.75rem;
+    }
+}
+
+.epc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border: 1px solid var(--epc-card-edge);
+    border-radius: var(--border-radius-xl);
+    background-color: var(--epc-card);
+}
+
+@media (min-width: 768px) {
+    .epc-card {
+        padding: 1.5rem;
+    }
+}
+
+.epc-headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--epc-linen-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--epc-linen);
+}
+
+.epc-headline-part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.epc-headline-label {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+}
+
+.epc-headline-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.epc-score {
+    font-family: var(--font-family-mono);
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-medium);
+}
+
+.epc-arrow {
+    color: var(--color-text-secondary);
+    font-size: 1.25rem;
+}
+
+.epc-band {
+    display: inline-flex;
+    width: 2.375rem;
+    height: 2.375rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-sm);
+    font-size: 1.25rem;
+    font-weight: var(--font-weight-bold);
+}
+
+/* The register's band colours; dark ink on all but A, so each letter keeps 4.5:1. */
+.epc-band-a {
+    background-color: #008054;
+    color: #ffffff;
+}
+.epc-band-b {
+    background-color: #19b459;
+    color: #000000;
+}
+.epc-band-c {
+    background-color: #8dce46;
+    color: #000000;
+}
+.epc-band-d {
+    background-color: #ffd500;
+    color: #000000;
+}
+.epc-band-e {
+    background-color: #fcaa65;
+    color: #000000;
+}
+.epc-band-f {
+    background-color: #ef8023;
+    color: #000000;
+}
+.epc-band-g {
+    background-color: #e9153b;
+    color: #000000;
+}
+
+.epc-scale {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.epc-scale-head,
+.epc-scale-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.epc-scale-head {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-medium);
+}
+
+.epc-scale-cell {
+    display: flex;
+    justify-content: center;
+}
+
+.epc-scale-bar {
+    display: flex;
+    min-height: 1.625rem;
+    align-items: center;
+    padding-inline: 0.625rem;
+    border-radius: 4px;
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-bold);
+}
+
+.epc-marker {
+    display: inline-flex;
+    min-width: 3rem;
+    min-height: 1.625rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-family: var(--font-family-mono);
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.epc-marker-current {
+    background-color: var(--epc-marker-current);
+    color: var(--epc-marker-current-text);
+}
+
+.epc-marker-potential {
+    border: 1.5px solid var(--color-text-primary);
+    color: var(--color-text-primary);
+}
+
+/* Running costs: a ledger with no total row. */
+.epc-ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+}
+
+.epc-ledger thead th {
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--color-divider);
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-medium);
+    text-align: left;
+}
+
+.epc-ledger thead th:last-child,
+.epc-ledger td {
+    text-align: right;
+}
+
+.epc-ledger tbody th,
+.epc-ledger td {
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--color-divider);
+}
+
+.epc-ledger tbody th {
+    font-weight: var(--font-weight-normal);
+    text-align: left;
+}
+
+.epc-money {
+    font-family: var(--font-family-mono);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.epc-arrow-small {
+    color: var(--color-text-secondary);
+}
+
+.epc-per-year {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+}
+
+/* Parts and improvements. */
+.epc-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.epc-section-note {
+    margin-top: -0.5rem;
+    color: var(--color-text-secondary);
+}
+
+.epc-parts {
+    display: grid;
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .epc-parts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.epc-part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--epc-card-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--epc-card);
+}
+
+.epc-part p {
+    color: var(--color-text-secondary);
+}
+
+.epc-stars {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-divider);
+}
+
+.epc-star-icons {
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+.epc-star-icons svg {
+    fill: none;
+    stroke: var(--color-text-tertiary);
+    stroke-width: 1.5;
+}
+
+.epc-star-icons svg[data-filled] {
+    fill: var(--color-text-primary);
+    stroke: var(--color-text-primary);
+}
+
+.epc-star-text {
+    font-family: var(--font-family-mono);
+    font-size: 0.875rem;
+}
+
+.epc-improvements {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--epc-card-edge);
+    border-radius: var(--border-radius-xl);
+    background-color: var(--epc-card);
+}
+
+.epc-improvement {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: 1.125rem 1.25rem;
+}
+
+.epc-improvement + .epc-improvement {
+    border-top: 1px solid var(--color-divider);
+}
+
+.epc-improvement .epc-figure {
+    grid-column: 2;
+}
+
+@media (min-width: 768px) {
+    .epc-improvement {
+        grid-template-columns: 2rem minmax(0, 1fr) 11rem 9rem;
+        align-items: center;
+    }
+
+    .epc-improvement .epc-figure {
+        grid-column: auto;
+        text-align: right;
+    }
+}
+
+.epc-seq {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--epc-linen-edge);
+    border-radius: var(--border-radius-sm);
+    background-color: var(--epc-linen);
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.epc-improvement-name {
+    font-weight: var(--font-weight-semibold);
+}
+
+.epc-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.epc-figure-label {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+}
+
+/* A state with no certificate: one calm panel. */
+.epc-panel {
+    display: flex;
+    max-width: 46.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--epc-linen-edge);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--epc-linen);
+}
+
+.epc-panel-lead {
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-medium);
+}
+
+/* The slim reference strip. */
+.epc-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-divider);
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+}
+
+@media (min-width: 1024px) {
+    .epc-strip {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.epc-strip-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+}
+
+/* Checking: a still or softly shimmering skeleton, never a spinner. */
+.epc-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.epc-skel {
+    border-radius: var(--border-radius-lg);
+    background-color: var(--epc-skel);
+}
+
+.epc-skel-strip {
+    height: 4.5rem;
+}
+
+.epc-skel-card {
+    height: 16rem;
+}
+
+.epc-skel-row {
+    height: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .epc-skel {
+        background-image: linear-gradient(
+            90deg,
+            var(--epc-skel) 0%,
+            var(--epc-skel-shine) 50%,
+            var(--epc-skel) 100%
+        );
+        background-size: 200% 100%;
+        animation: epc-shimmer 1.4s linear infinite;
+    }
+}
+
+@keyframes epc-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}
+
+/* The printout: the certificate only, at 12 pt or more, readable in greyscale (PRINT-16, PRINT-17). */
+@media print {
+    .epc-hero,
+    .epc-meta-actions,
+    .epc-strip-links {
+        display: none;
+    }
+
+    /* Print in the light palette whatever the theme (Codex, #621): with background graphics on, a dark card would otherwise print
+       with black text on near-black. The page's own surfaces and the shared text tokens are reset together on the page, so every
+       descendant follows. The doubled selector outranks the dark-theme blocks above (:root[data-theme="dark"] .epc-page). */
+    :root:root .epc-page.epc-page {
+        color-scheme: light;
+        --epc-paper: #ffffff;
+        --epc-linen: #f1ede3;
+        --epc-linen-edge: #ddd6c5;
+        --epc-card: #ffffff;
+        --epc-card-edge: #ddd6c5;
+        --epc-marker-current: #000000;
+        --epc-marker-current-text: #ffffff;
+        --color-text-primary: #000000;
+        --color-text-heading: #000000;
+        --color-text-secondary: #333333;
+        --color-text-tertiary: #4a5a53;
+        --color-text-link: #000000;
+        --color-divider: #8a8a8a;
+        --color-border-strong: #857f72;
+        --color-border-gap: #737d78;
+        --color-status-warning: #8f560e;
+        --color-status-warning-bg: #fbf1e2;
+        background: #ffffff;
+        color: #000000;
+    }
+
+    .epc-page,
+    .epc-body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 12pt;
+    }
+
+    .epc-small,
+    .epc-figure-label,
+    .epc-per-year,
+    .epc-headline-label,
+    .epc-scale-head,
+    .epc-star-text,
+    .epc-chip,
+    .epc-pill {
+        font-size: 12pt;
+    }
+
+    .epc-card,
+    .epc-part,
+    .epc-improvement {
+        break-inside: avoid;
+    }
+}
+
+/* The answer's first line takes the focus when it appears (ENERGY-50). Script focus after a mouse press is not :focus-visible, so the
+   site's own focus ring (globals.css: 2 px, 3 px offset, the focus token, the dark halo) is drawn on :focus here: a keyboard user who
+   pressed Search with the mouse still sees where they are. */
+[data-epc-focus]:focus {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: var(--focus-offset);
+    box-shadow: var(--focus-halo);
+}

@@ -129,6 +129,10 @@ test("the landing's content box is 1152 px wide and centred", async ({ page, wid
 // About the data has its own 1200 px rail since the Option 1 design (#590): 20 px gutters on a phone, box centred at 1440 px (h1 at 160 px).
 const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
     "/about-the-data": { phone: 20, desktop: 160 },
+    // The Use in ChatGPT or Claude page (#603) sits on the same 1200 px rail.
+    "/use-in-chatgpt-or-claude": { phone: 20, desktop: 160 },
+    // Check an energy certificate (#595): the Forest Atlas header on the shared 1200 px rail.
+    "/energy-certificate": { phone: 20, desktop: 160 },
 };
 // A found area result (#585) draws its postcode h1 on the full-width Forest Atlas header, on the shared 1200 px rail (20 px on a phone,
 // 160 px at 1440), not in the 720 px column; the form and the state cards of /area keep the column. The page first draws the form's
