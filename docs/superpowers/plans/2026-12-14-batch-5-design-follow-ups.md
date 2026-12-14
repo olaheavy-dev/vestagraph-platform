@@ -22,12 +22,12 @@
 | B, Check an area | FE-122: long lists behind "Show more" (nothing removed), per-topic jump links removed (AREA-41 updated with a dated note), the form view on the 1200 px rail | `frontend/src/components/area/`, area specs | parallel | Agent |
 | C, header | FE-123: "Check an area" in the Main nav, the current page bold with `aria-current="page"`, the phone Menu on every page beside Display | `frontend/src/components/shell/`, shell specs | parallel | Agent |
 | D1, area figures | DA-48: `vestagraph_area` computes the nearby places' bar values, the green-space bar and the places-held count, with independent worked test cases (test-first skill); schema and generated files updated | `packages/vestagraph-area`, schemas, `packages/fixtures/generated/` | parallel | Agent |
-| D2, area figures on the page | DA-48: Check an area draws the values from the answer | area components | after B and D1 | Agent |
+| D2, area figures on the page | DA-48: Check an area draws the values from the answer; hides the places-held count when the place data is missing or failed (a real 0 shows); a 0% bar for a real place gets a small visible mark; `check.ts` checks the new fields | area components | after B and D1 | Agent |
 | E, page loader | FE-121 (2): investigate a loader that never hides content without JavaScript (e.g. a slim top bar on navigation only); build it if clean, otherwise report back with evidence | site layout, loader | after C | Agent |
 | F, process | WW-42: AGENTS.md "Keep the handover current" and the reviewers' handover check say the status file is updated per batch; a matching pull request in agent-workflows for the house rules | `AGENTS.md` | any time | **Founder** ("merge #N") |
 | Wording review page | FE-126: every new line from batches 3 and 4 (including About the data's licence line, FE-124), where it appears, a screenshot; the founder approves, changes or rejects each | an Artifact page | any time | — |
 
-Not in batch 5: the energy band ranges (FE-125, once a cited source is found) and batch 3's R10 (first load, needs the founder's Neon steps), which stays next after this batch.
+Not in batch 5: the chat's place bars (DA-48, #638, with the chat server), the energy band ranges (FE-125, once a cited source is found) and batch 3's R10 (first load, needs the founder's Neon steps), which stays next after this batch.
 
 ## D1 definitions (DA-48)
 
