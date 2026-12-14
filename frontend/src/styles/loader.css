@@ -146,7 +146,7 @@
 
 /* ---- PageProgress: the hairline while a link moves to another page ----
  * Fixed to the top of the window and out of the page's flow, so nothing moves when it comes and goes (no layout shift), and clicks
- * pass through it. Forest (dark: mint) to terracotta, the review's pair. It grows quickly at first, then ever more slowly, and never
+ * pass through it. Forest (dark: mint) to terracotta, the roofline loader's colours. It grows quickly at first, then ever more slowly, and never
  * reaches the end: Next.js gives no real progress figure, so the bar does not pretend to know how far the move has got. */
 .vg-progress {
     position: fixed;
@@ -161,6 +161,12 @@
     transform-origin: left center;
     background-image: linear-gradient(90deg, var(--vg-trace), var(--vg-window));
     animation: vg-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+/* The chat page's top bar is forest in both themes, and the light theme's forest start would vanish on it (1.19:1). There the bar starts
+ * in mint, as on the dark theme (the roofline loader's mint-on-forest pair). */
+body:has(.chat-topbar) .vg-progress-bar {
+    --vg-trace: var(--color-land-mint);
 }
 
 @keyframes vg-progress {

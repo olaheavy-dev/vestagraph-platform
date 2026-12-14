@@ -100,3 +100,31 @@ test("a quick move never shows the hairline", async ({ page }) => {
         await page.evaluate(() => (window as unknown as { seen: { bar: boolean } }).seen.bar),
     ).toBe(false);
 });
+
+// Back and forward also start the bar (Next.js's onRouterTransitionStart reports them as "traverse"). Their address changes first, so
+// they end when the shown page changes: the bar must never stay up after the page is back.
+test("a back move never leaves the hairline behind", async ({ page }) => {
+    let slow = false;
+    await page.route("**/*", async (route) => {
+        if (slow && route.request().headers()["rsc"] !== undefined) {
+            await new Promise((resolve) => setTimeout(resolve, 2_000));
+        }
+        await route.continue();
+    });
+    await page.goto("/how-it-works");
+    await page.waitForLoadState("networkidle");
+    await page
+        .getByRole("navigation", { name: "Footer" })
+        .getByRole("link", { name: "Privacy notice" })
+        .click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Privacy");
+    await expect(page.locator(".vg-progress")).toHaveCount(0);
+
+    slow = true;
+    await page.goBack();
+    await expect(page).toHaveURL(/\/how-it-works$/);
+    await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Privacy");
+    await page.waitForTimeout(600);
+    await expect(page.locator(".vg-progress")).toHaveCount(0);
+    await expect(page.locator('[role="status"][aria-live="polite"].sr-only').last()).toBeEmpty();
+});
