@@ -89,7 +89,7 @@ test("/area with Report a problem's choices open passes axe and the 44 px target
     await checkDetail(page, "the choices");
 });
 
-// S-2: the landing's content is 1152 px wide and centred (it stays 1152 above 1280 px); an inner page is a centred 720 px
+// S-2: the landing's content is on the 1200 px rail (FE-120, 14 Dec 2026; it was 1152 px); an inner page is a centred 720 px
 // column, so its h1 starts 48 px inside it (x = 408 at 1440) and 16 px from the edge on a phone. The header's brand link is
 // named "Vestagraph home" (founder, 30 Nov 2026).
 test("the brand link is named Vestagraph home on every page", async ({ page }) => {
@@ -102,7 +102,9 @@ test("the brand link is named Vestagraph home on every page", async ({ page }) =
     }
 });
 
-test("the landing's content box is 1152 px wide and centred", async ({ page, width }) => {
+// 14 Dec 2026 (FE-120): the landing's content is on the shared 1200 px rail (1120 px of content from 1200 px wide, 20 px sides
+// on a phone); it was 1152 px with 16 px sides.
+test("the landing's content box is on the 1200 px rail and centred", async ({ page, width }) => {
     await page.goto("/");
     const boxes = await page.locator("main [data-container=landing]").evaluateAll((els) =>
         els.map((el) => {
@@ -116,11 +118,11 @@ test("the landing's content box is 1152 px wide and centred", async ({ page, wid
     expect(boxes.length).toBeGreaterThan(0);
     for (const box of boxes) {
         if (width === 1440) {
-            expect(box.width).toBe(1152);
-            expect(box.left).toBe((box.viewport - 1152) / 2);
+            expect(box.width).toBe(1120);
+            expect(box.left).toBe((box.viewport - 1120) / 2);
         } else {
-            expect(box.left).toBe(16);
-            expect(box.width).toBe(box.viewport - 32);
+            expect(box.left).toBe(20);
+            expect(box.width).toBe(box.viewport - 40);
         }
     }
 });
@@ -134,6 +136,8 @@ const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
     "/energy-certificate": { phone: 20, desktop: 160 },
     // The Privacy notice too since the Layered Privacy Notice design (#605); parity/privacy.spec.ts checks its rail and bands.
     "/privacy": { phone: 20, desktop: 160 },
+    // The landing's content joined the same rail on 14 Dec 2026 (FE-120).
+    "/": { phone: 20, desktop: 160 },
 };
 // A found area result (#585) draws its postcode h1 on the full-width Forest Atlas header, on the shared 1200 px rail (20 px on a phone,
 // 160 px at 1440), not in the 720 px column; the form and the state cards of /area keep the column. The page first draws the form's
@@ -190,7 +194,7 @@ test.describe("at 390 px", () => {
             .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
         expect(cards.length).toBeGreaterThan(1);
         expect(new Set(cards).size).toBe(1);
-        expect(cards[0]).toBe(16);
+        expect(cards[0]).toBe(20); // the 1200 px rail's phone side (FE-120; 16 before 14 Dec 2026)
     });
 });
 

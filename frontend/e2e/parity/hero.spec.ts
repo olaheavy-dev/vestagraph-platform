@@ -154,7 +154,7 @@ test("L-2: the sheet has 24 px corners; the list sits outside the map and the ma
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     const box = (await sheet(page).boundingBox())!;
     if (w >= 1280) expect(box.width).toBe(520);
-    else if (w < 768) expect(box.width).toBe(w - 32);
+    else if (w < 768) expect(box.width).toBe(w - 40); // 20 px rail sides (FE-120; 16 before 14 Dec 2026)
     expect(await sheet(page).evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(
         "24px",
     );

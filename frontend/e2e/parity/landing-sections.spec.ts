@@ -148,8 +148,9 @@ test("L-park: the park bench is in 5 of 12 columns beside the steps from 1280, a
         await expect(inStep).toBeHidden();
         const [list, photo] = [(await steps.boundingBox())!, (await beside.boundingBox())!];
         expect(photo.x).toBeGreaterThanOrEqual(list.x + list.width);
-        // 7 and 5 of 12 columns, with a 48 px gap: 1152 wide gives 7/12 and 5/12 of (1152 - 11 gaps) plus their own gaps.
-        expect(Math.round(photo.width)).toBeGreaterThan(440);
+        // 7 and 5 of 12 columns, with a 48 px gap: 1120 wide (the 1200 px rail, FE-120; 1152 before 14 Dec 2026) gives 7/12 and
+        // 5/12 of (1120 - 11 gaps) plus their own gaps, so the photo is about 439 px.
+        expect(Math.round(photo.width)).toBeGreaterThan(430);
         expect(Math.round(photo.width)).toBeLessThan(500);
     } else {
         await expect(beside).toBeHidden();
