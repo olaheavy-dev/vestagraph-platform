@@ -2,7 +2,7 @@ import { councilRentLine } from "./council-rent";
 import type { IconName } from "@/components/art/Icon";
 import { CHECK_THIS_IN_TOPIC, ROUTE_ONLY_WORDS, SOURCE_FAILED } from "./route-only-words";
 import { FIXED_LINKS } from "./fixed-links";
-import { headlineFor, type Headline } from "./headline";
+import { greenSpaceHeadline, headlineFor, type Headline } from "./headline";
 import { compareMetres, levelLine, NOT_KNOWN, plainName } from "./format";
 import { sourceStamp, type SourceStamp } from "./sources";
 import {
@@ -82,6 +82,8 @@ export type PlaceView = {
     display: string;
     walking: string;
     stamp: SourceStamp;
+    /** The place's distance bar as a whole percent of the farthest held place, quoted from the answer (DA-48), or null with none. */
+    bar: number | null;
 };
 export type CouncilRef = { name: string; code: string | null };
 export type ResultView = {
@@ -111,7 +113,37 @@ export type ResultView = {
     council: CouncilRef | null;
     /** True when the place search reaches into another nation, quoted from the answer (AREA-32, AREA-35). */
     crossesBorder: boolean;
+    /**
+     * The "nearby places held" count, quoted from the answer (DA-48), or null when the place data is missing or failed: the count is
+     * then hidden, never shown as 0 (founder, DA-48 note: "Hide the count"). A real 0 (the sources answered and held no place) is 0.
+     */
+    placesHeld: number | null;
 };
+
+// The area figures the answer carries (DA-48). The contract requires them, but an older answer may not hold them, so they are read as
+// optional and their absence means no count and no bars (rule 7).
+type AreaFigures = {
+    heldPlaces?: Found["result"]["heldPlaces"];
+    greenSpaceBar?: Found["result"]["greenSpaceBar"];
+};
+
+const PLACE_TOPICS: readonly string[] = ["transport-stop", "amenity", "school"];
+// The statuses that say the place sources answered: a record held (or held but stale), or the source looked and held none.
+const ANSWERED: readonly string[] = ["recorded", "stale", "no-record-in-source"];
+
+/**
+ * The places-held count to show, or null to hide it: the answer's count only when it carries one, it holds at least one place record,
+ * and every place record says its source answered. A failed or uncovered place source (or no place record at all) would make the count
+ * look smaller than it is, so the count is hidden then.
+ */
+function placesHeldOf(records: AreaRecord[], figures: AreaFigures): number | null {
+    if (figures.heldPlaces === undefined) return null;
+    const places = records.filter((record) => PLACE_TOPICS.includes(record.topic));
+    if (places.length === 0) return null;
+    return places.every((record) => ANSWERED.includes(record.status))
+        ? figures.heldPlaces.count
+        : null;
+}
 
 const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -241,6 +273,18 @@ function outcomeOf(topic: RegistryTopic, result: Found["result"]): TopicRowView[
     return result.topics.find((entry) => entry.key === topic.key)?.outcome ?? "not-known";
 }
 
+/** A row's headline: green space quotes the answer's green-space bar (DA-48); every other topic quotes its records (headline.ts). */
+function headlineOf(
+    topic: RegistryTopic,
+    own: AreaRecord[],
+    distances: Distances,
+    registry: TopicRegistry,
+    figures: AreaFigures,
+): Headline | null {
+    if (topic.key === "green-space") return greenSpaceHeadline(figures.greenSpaceBar);
+    return headlineFor(topic, own, distances, registry);
+}
+
 function rowFor(
     topic: RegistryTopic,
     registry: TopicRegistry,
@@ -303,7 +347,7 @@ function rowFor(
         links: summary.links,
         stamps: stampsOf(own),
         note,
-        headline: outcome === "found" ? headlineFor(topic, own, distances, registry) : null,
+        headline: outcome === "found" ? headlineOf(topic, own, distances, registry, result) : null,
     };
 }
 
@@ -396,9 +440,12 @@ function placesFor(
     records: AreaRecord[],
     distances: Distances,
     registry: TopicRegistry,
+    figures: AreaFigures,
 ): PlaceView[] {
-    const isPlace = (record: AreaRecord) =>
-        isFact(record) && ["transport-stop", "amenity", "school"].includes(record.topic);
+    const bars = new Map(
+        (figures.heldPlaces?.bars ?? []).map((bar) => [bar.recordId, bar.percent]),
+    );
+    const isPlace = (record: AreaRecord) => isFact(record) && PLACE_TOPICS.includes(record.topic);
     return records
         .filter(isPlace)
         .sort((a, b) => {
@@ -418,6 +465,7 @@ function placesFor(
                 walking:
                     minutes === undefined ? "Walking time not recorded" : `${minutes} min walk`,
                 stamp: sourceStamp(record),
+                bar: bars.get(record.id) ?? null,
             };
         });
 }
@@ -475,6 +523,7 @@ export function resultView(
     options: { sample: boolean; placeName: string | null },
 ): ResultView {
     const { result } = answer;
+    const figures: AreaFigures = result;
     const records = namedRecords(answer.records);
     const distances: Distances = new Map(
         result.distances.map((distance) => [distance.recordId, distance]),
@@ -529,7 +578,7 @@ export function resultView(
         notYetCovered,
         gaps,
         showGapsSection: gaps.some((gap) => !inlineIds.has(gap.recordId)),
-        places: placesFor(records, distances, registry),
+        places: placesFor(records, distances, registry, figures),
         checkInPerson: counted.flatMap((topic) =>
             topic.checkInPerson
                 ? [{ topicKey: topic.key, topicName: topic.name, items: [...topic.checkInPerson] }]
@@ -564,5 +613,6 @@ export function resultView(
             counted.every((topic) => outcomeOf(topic, result) === "not-known"),
         council: councilOf(records),
         crossesBorder: result.crossesBorder,
+        placesHeld: placesHeldOf(answer.records, figures),
     };
 }

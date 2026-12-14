@@ -41,8 +41,9 @@ function CoverageBar({ found, notKnown }: { found: number; notKnown: number }) {
  * The Forest Atlas header of a found result (v3 review, P1 fix): one navigation row ("← Check another postcode" and "Back to Vestagraph"),
  * the postcode as the page's one h1 with the clay-hearth underline, the place line and, for a sample, the "Sample data: a made-up town" pill
  * (LAND-04, FE-46, FE-105). On the right, the coverage plaque: "<found> of <total> topics returned facts" quoted from the answer, its
- * segmented bar and Share (SHARE-01). The postcode keeps to one line and takes focus when the result appears. There is no map and no
- * Compare, Set priorities, Ask about this area or Print this batch (FE-105).
+ * segmented bar, the "<n> nearby places held" count from the answer where the place data answered (DA-48), and Share (SHARE-01). The
+ * postcode keeps to one line and takes focus when the result appears. There is no map and no Compare, Set priorities, Ask about this
+ * area or Print this batch (FE-105).
  */
 export function ResultHeader({
     postcode,
@@ -50,12 +51,15 @@ export function ResultHeader({
     placeName,
     sample,
     glance,
+    placesHeld = null,
 }: {
     postcode: string;
     nation: Found["nation"];
     placeName: string | null;
     sample: boolean;
     glance: Pick<GlanceView, "coverageFound" | "coverageTotal" | "notKnown">;
+    /** The answer's "nearby places held" count (DA-48), or null to hide it (the place data is missing or failed; never shown as 0). */
+    placesHeld?: number | null;
 }) {
     const nationName = NATION_NAMES[nation];
     // Where a refused copy is drawn: under the place line, full width.
@@ -128,6 +132,14 @@ export function ResultHeader({
                         />
                         Not known
                     </span>
+                    {placesHeld === null ? null : (
+                        // The answer's count, quoted (DA-48). Hidden when the place data is missing or failed; a real 0 shows.
+                        <span data-places-held="" className="tabular-nums sm:ml-auto">
+                            {placesHeld === 1
+                                ? "1 nearby place held"
+                                : `${placesHeld} nearby places held`}
+                        </span>
+                    )}
                 </p>
             </div>
         </header>

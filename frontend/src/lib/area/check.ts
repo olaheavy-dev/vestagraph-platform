@@ -30,6 +30,35 @@ const KNOWN_PLACES = ["channel-islands", "isle-of-man"];
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
 
+const isWholePercent = (value: unknown): boolean =>
+    Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 100;
+
+const isBar = (value: unknown): boolean =>
+    isObject(value) && typeof value.recordId === "string" && isWholePercent(value.percent);
+
+/**
+ * The area figures the page draws (DA-48), when the answer carries them: the places held (a whole count, the farthest held distance as
+ * a number, decimal text or null, and one bar per place with a whole percent from 0 to 100) and the green-space bar (a bar or null). An
+ * answer without them (an older answer) is still drawn, with no count and no bars (rule 7); an answer whose figures are malformed is
+ * not, so a broken figure is never drawn as a bar.
+ */
+function hasValidFigures(result: Record<string, unknown>): boolean {
+    const { heldPlaces, greenSpaceBar } = result;
+    if (heldPlaces !== undefined) {
+        if (!isObject(heldPlaces)) return false;
+        const { count, farthestMetres, bars } = heldPlaces;
+        if (!Number.isInteger(count) || (count as number) < 0) return false;
+        if (
+            farthestMetres !== null &&
+            typeof farthestMetres !== "number" &&
+            typeof farthestMetres !== "string"
+        )
+            return false;
+        if (!Array.isArray(bars) || !bars.every(isBar)) return false;
+    }
+    return greenSpaceBar === undefined || greenSpaceBar === null || isBar(greenSpaceBar);
+}
+
 /**
  * Whether an answer has the shape the result page reads: a known state and, for a found answer, the postcode, the records and the
  * result's glance, topics and distances. An answer that does not is read as "could not load" rather than drawn (a half-empty result
@@ -63,7 +92,8 @@ function hasKnownShape(data: unknown): data is AreaAnswer {
         // them a gap would lose its distance or a border go unsaid, so an answer without them is not drawn.
         Array.isArray(result.searchDistances) &&
         isObject(result.councilRent) &&
-        typeof result.crossesBorder === "boolean"
+        typeof result.crossesBorder === "boolean" &&
+        hasValidFigures(result)
     );
 }
 

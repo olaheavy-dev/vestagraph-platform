@@ -363,7 +363,34 @@ describe("AreaResult: rows, stamps and links", () => {
         ) as HTMLElement;
         expect(bar.style.width).toBe("86%");
         expect(headline("flood")).toBeNull();
-        expect(headline("green-space")).toBeNull();
+        // Green space draws the answer's green-space bar (DA-48), its width the answer's percent.
+        const green = foundAnswer("NB1 4XY").result.greenSpaceBar;
+        expect(
+            (headline("green-space")?.querySelector("[data-coverage-line] span") as HTMLElement)
+                .style.width,
+        ).toBe(`${green?.percent}%`);
+        expect(headline("green-space")).toHaveTextContent(`${green?.percent}%coverage`);
+    });
+
+    it("draws the area figures from the answer: the places-held count and one distance bar per place with a bar (DA-48)", () => {
+        const answer = foundAnswer("NB1 4XY");
+        draw(answer);
+        const plaque = document.querySelector("[data-coverage-plaque]") as HTMLElement;
+        expect(plaque).toHaveTextContent(`${answer.result.heldPlaces.count} nearby places held`);
+        const bars = [...document.querySelectorAll<HTMLElement>("[data-distance-bar]")];
+        expect(bars.map((bar) => Number(bar.dataset.distanceBar)).sort()).toEqual(
+            answer.result.heldPlaces.bars.map((bar) => bar.percent).sort(),
+        );
+    });
+
+    it("hides the count and draws no bars for an answer without the area figures (an older answer, rule 7)", () => {
+        const answer = structuredClone(foundAnswer("NB1 4XY"));
+        delete (answer.result as { heldPlaces?: unknown }).heldPlaces;
+        delete (answer.result as { greenSpaceBar?: unknown }).greenSpaceBar;
+        draw(answer);
+        expect(document.querySelector("[data-places-held]")).toBeNull();
+        expect(document.querySelector("[data-distance-bar]")).toBeNull();
+        expect(document.querySelector("#topic-green-space [data-headline]")).toBeNull();
     });
 
     it("shows every stamp as the sample's own label with an icon: no link, no arrow, no real dataset name alone (FE-107)", () => {
@@ -509,6 +536,8 @@ describe("AreaResult: every source unavailable (AREA-31, AREA-34)", () => {
             "/about-the-data",
         );
         expect(screen.queryByRole("button", { name: /Try again/i })).toBeNull();
+        // The place data failed, so the places-held count is hidden, never shown as 0 (DA-48 note: "Hide the count").
+        expect(document.querySelector("[data-places-held]")).toBeNull();
         const rows = topicRows();
         expect(rows).toHaveLength(
             registry.topics.filter((topic) => topic.kind !== "route-only").length,

@@ -680,3 +680,107 @@ describe("resultView: real-data shapes (F1b, FE-110)", () => {
         );
     });
 });
+
+// The area figures (DA-48) are worked out by the area package and quoted from the answer; these tests compare the view with the
+// answer's own values (never a number worked out here) and damage a copy of the answer for each missing or failed state.
+describe("resultView: the area figures from the answer (DA-48)", () => {
+    const PLACE_TOPICS = ["transport-stop", "amenity", "school"];
+    const copy = (postcode: string) => structuredClone(found(postcode));
+    const viewOf = (answer: Found) =>
+        resultView(answer, registry, { sample: true, placeName: null });
+    type Optional = { heldPlaces?: unknown; greenSpaceBar?: unknown };
+
+    it("quotes the places-held count from the answer (NB1 4XY and NB7 1RR)", () => {
+        expect(nb1().placesHeld).toBe(found("NB1 4XY").result.heldPlaces.count);
+        expect(nb7().placesHeld).toBe(found("NB7 1RR").result.heldPlaces.count);
+    });
+
+    it("hides the count when the answer carries no places held (founder, DA-48 note: 'Hide the count')", () => {
+        const answer = copy("NB1 4XY");
+        delete (answer.result as Optional).heldPlaces;
+        expect(viewOf(answer).placesHeld).toBeNull();
+    });
+
+    it.each(["source-failed", "not-covered"] as const)(
+        "hides the count when a place record is %s (the place data failed or is missing)",
+        (status) => {
+            const answer = copy("NB1 4XY");
+            const place = answer.records.find((record) => record.topic === "school");
+            if (!place) throw new Error("no school record");
+            place.status = status;
+            expect(viewOf(answer).placesHeld).toBeNull();
+        },
+    );
+
+    it("hides the count when the answer holds no place record at all (nothing was looked up)", () => {
+        const answer = copy("NB1 4XY");
+        answer.records = answer.records.filter((record) => !PLACE_TOPICS.includes(record.topic));
+        expect(viewOf(answer).placesHeld).toBeNull();
+    });
+
+    it("shows a real 0 when the sources loaded and found no place (no record in source)", () => {
+        const answer = copy("NB1 4XY");
+        for (const record of answer.records)
+            if (PLACE_TOPICS.includes(record.topic)) record.status = "no-record-in-source";
+        answer.result.heldPlaces = { count: 0, farthestMetres: null, bars: [] };
+        expect(viewOf(answer).placesHeld).toBe(0);
+    });
+
+    it("gives each place the answer's bar percent, and every listed place with a bar has its own (NB1 4XY, NB7 1RR)", () => {
+        for (const postcode of ["NB1 4XY", "NB7 1RR"]) {
+            const answer = found(postcode);
+            const percents = new Map(
+                answer.result.heldPlaces.bars.map((bar) => [bar.recordId, bar.percent]),
+            );
+            const places = viewOf(answer).places;
+            for (const place of places)
+                expect(place.bar).toBe(percents.get(place.recordId) ?? null);
+            expect(places.filter((place) => place.bar !== null)).toHaveLength(percents.size);
+        }
+    });
+
+    it("gives a place with no bar entry no bar, never 0 (rule 7), and keeps a real 0", () => {
+        const answer = copy("NB1 4XY");
+        const [first, second] = answer.result.heldPlaces.bars;
+        if (!first || !second) throw new Error("too few bars");
+        answer.result.heldPlaces.bars = [{ recordId: first.recordId, percent: 0 }];
+        const places = viewOf(answer).places;
+        expect(places.find((place) => place.recordId === first.recordId)?.bar).toBe(0);
+        expect(places.find((place) => place.recordId === second.recordId)?.bar).toBeNull();
+    });
+
+    it("gives every place no bar when the answer carries no places held", () => {
+        const answer = copy("NB1 4XY");
+        delete (answer.result as Optional).heldPlaces;
+        expect(viewOf(answer).places.every((place) => place.bar === null)).toBe(true);
+    });
+
+    it("draws the green-space headline and bar from the answer's green-space bar (NB1 4XY)", () => {
+        const percent = found("NB1 4XY").result.greenSpaceBar?.percent;
+        if (percent === undefined) throw new Error("no green-space bar");
+        expect(row(nb1(), "green-space").headline).toEqual({
+            value: `${percent}%`,
+            caption: "coverage",
+            decile: null,
+            percent: String(percent),
+        });
+    });
+
+    it("has no green-space headline when the bar is null or absent (NB7 1RR is not covered; an older answer)", () => {
+        expect(row(nb7(), "green-space").headline).toBeNull();
+        const answer = copy("NB1 4XY");
+        answer.result.greenSpaceBar = null;
+        expect(row(viewOf(answer), "green-space").headline).toBeNull();
+        delete (answer.result as Optional).greenSpaceBar;
+        expect(row(viewOf(answer), "green-space").headline).toBeNull();
+    });
+
+    it("keeps a real 0% green-space share as a bar of 0", () => {
+        const answer = copy("NB1 4XY");
+        answer.result.greenSpaceBar = { recordId: "NB1-4XY-AREA-GREEN-SPACE-1", percent: 0 };
+        expect(row(viewOf(answer), "green-space").headline).toMatchObject({
+            value: "0%",
+            percent: "0",
+        });
+    });
+});

@@ -45,8 +45,10 @@ describe("the topic headline (NB1 4XY)", () => {
         expect(h.deprivation).toMatchObject({ decile: 3, percent: null });
         expect(h["transport-connectivity"]).toMatchObject({ decile: null, percent: null });
         expect(h.broadband).toMatchObject({ decile: null, percent: "86" });
-        // Green space publishes a sentence, not a number, so it has no headline and no bar.
-        expect(h["green-space"]).toBeNull();
+        // Green space draws the answer's green-space bar (DA-48), the area package's whole percent of the published share ("94" in
+        // postcode-area.json's homesWithinPercent), quoted from the answer, not worked out here.
+        const bar = (sampleAnswer("NB1 4XY") as Found).result.greenSpaceBar;
+        expect(h["green-space"]).toMatchObject({ decile: null, percent: String(bar?.percent) });
     });
 
     it("has no headline for a topic with no single figure (flood, crime, the Family view)", () => {

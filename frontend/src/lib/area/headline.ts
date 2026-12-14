@@ -193,3 +193,14 @@ export function headlineFor(
             return null;
     }
 }
+
+/**
+ * The green-space headline (DA-48): the answer's green-space bar, a whole percent the area package worked out from the record's
+ * published share, quoted as "<percent>%" over a bar of that width. The page never works it out. No bar in the answer (no share held,
+ * or an older answer) gives no headline, never 0% (rule 7); a real 0 is drawn as 0%.
+ */
+export function greenSpaceHeadline(bar: { percent: number } | null | undefined): Headline | null {
+    if (bar === null || bar === undefined) return null;
+    const percent = String(bar.percent);
+    return made(`${percent}%`, "coverage", { percent });
+}

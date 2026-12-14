@@ -162,4 +162,55 @@ describe("ResultHeader (the v3 Forest Atlas header)", () => {
         );
         expect(screen.getByText("England")).toBeInTheDocument();
     });
+
+    describe("the places-held count (DA-48)", () => {
+        const header = (placesHeld: number | null) =>
+            render(
+                <ResultHeader
+                    postcode="NB1 4XY"
+                    nation="england"
+                    placeName="Northbridge"
+                    sample
+                    glance={NB1}
+                    placesHeld={placesHeld}
+                />,
+            );
+        const plaque = () => document.querySelector<HTMLElement>("[data-coverage-plaque]")!;
+
+        it("quotes the answer's count in the plaque", () => {
+            header(14);
+            expect(within(plaque()).getByText("14 nearby places held")).toHaveAttribute(
+                "data-places-held",
+            );
+        });
+
+        it("says one place in the singular", () => {
+            header(1);
+            expect(within(plaque()).getByText("1 nearby place held")).toBeInTheDocument();
+        });
+
+        it("shows a real 0 (the sources answered and held no place)", () => {
+            header(0);
+            expect(within(plaque()).getByText("0 nearby places held")).toBeInTheDocument();
+        });
+
+        it("hides the count when the place data is missing or failed, never showing 0 (founder: 'Hide the count')", () => {
+            header(null);
+            expect(plaque().querySelector("[data-places-held]")).toBeNull();
+            expect(plaque()).not.toHaveTextContent(/places? held/);
+        });
+
+        it("hides the count when no count is given (an older caller)", () => {
+            render(
+                <ResultHeader
+                    postcode="NB1 4XY"
+                    nation="england"
+                    placeName="Northbridge"
+                    sample
+                    glance={NB1}
+                />,
+            );
+            expect(plaque().querySelector("[data-places-held]")).toBeNull();
+        });
+    });
 });

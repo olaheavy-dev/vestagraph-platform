@@ -121,6 +121,7 @@ export function AreaResult({
                     placeName={view.placeName}
                     sample={view.sample}
                     glance={view.glance}
+                    placesHeld={view.placesHeld}
                 />
             </div>
             {view.crossesBorder || view.everySourceUnavailable ? (

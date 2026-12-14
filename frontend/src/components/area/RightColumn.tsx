@@ -1,13 +1,47 @@
 import type { ReactNode } from "react";
 import type { PlaceView } from "@/lib/area/view";
-import { PinBadge } from "./PinBadge";
+import { categoryOf, PinBadge, type PinCategory } from "./PinBadge";
 import { SourceStampLink } from "./SourceStampLink";
+
+// The bar fill in each category's map colour (tokens.css), at least 3:1 against the linen panel and the bar's track in both themes.
+const FILLS: { [category in PinCategory]: string } = {
+    transport: "bg-(--color-map-marker-transport)",
+    shops: "bg-(--color-map-marker-shops)",
+    health: "bg-(--color-map-marker-health)",
+    schools: "bg-(--color-map-marker-schools)",
+    parks: "bg-(--color-map-marker-parks)",
+    police: "bg-(--color-map-marker-police)",
+    worship: "bg-(--color-map-marker-worship)",
+};
+
+/**
+ * A place's distance bar (DA-48): a track with a fill whose width is the answer's percent (its distance against the farthest held
+ * place, worked out by the area package; nothing is worked out here). A real 0% keeps a small minimum mark (founder, DA-48 note), so it
+ * never looks like a place with no bar. The distance beside it says the same in words, so the bar is hidden from screen readers.
+ */
+function DistanceBar({ percent, category }: { percent: number; category: PinCategory }) {
+    return (
+        <span
+            aria-hidden="true"
+            data-distance-bar={percent}
+            className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-(--atlas-linen-edge)"
+        >
+            <span
+                data-bar-fill=""
+                data-pin={category}
+                data-minimum-mark={percent === 0 ? "" : undefined}
+                className={`block h-full min-w-1 rounded-full ${FILLS[category]}`}
+                style={{ width: `${percent}%` }}
+            />
+        </span>
+    );
+}
 
 /**
  * The Places ledger (v3 review): "Places near <postcode>" on Quiet Linen/Slate, nearest first, each with its category pin, its name, its
- * kind and a walking time only where one is held on the left (no middots), the engine's distance right-aligned in tabular figures, and its
- * source. There is no map this batch, so there are no numbered pins. `after` (Remember postcodes) sits straight under it. When a topic's
- * detail is open (B3) it takes this column's place.
+ * kind and a walking time only where one is held on the left (no middots), the distance bar the answer gives it (DA-48; none where
+ * it has none), the engine's distance right-aligned in tabular figures, and its source. There is no map this batch, so there are no
+ * numbered pins. `after` (Remember postcodes) sits straight under it. When a topic's detail is open (B3) it takes this column's place.
  */
 export function RightColumn({
     postcode,
@@ -35,11 +69,15 @@ export function RightColumn({
                 <p className="text-secondary m-0 text-sm">
                     Nearest first. Distances are straight-line from the postcode centre; a walking
                     time shows only where we hold one.
+                    {places.some((place) => place.bar !== null)
+                        ? " The bar shows relative distance."
+                        : null}
                 </p>
                 <ul role="list" className="m-0 flex list-none flex-col p-0">
                     {places.map((place) => (
                         <li
                             key={place.recordId}
+                            data-place={place.recordId}
                             className="flex items-start gap-3 border-t border-(--atlas-linen-edge) py-2.5"
                         >
                             <PinBadge icon={place.icon} />
@@ -48,6 +86,12 @@ export function RightColumn({
                                 <span className="text-secondary text-xs">
                                     {place.kind} — {place.walking}
                                 </span>
+                                {place.bar === null ? null : (
+                                    <DistanceBar
+                                        percent={place.bar}
+                                        category={categoryOf(place.icon)}
+                                    />
+                                )}
                                 <SourceStampLink stamp={place.stamp} />
                             </div>
                             <span className="flex-none pt-0.5 text-sm font-semibold whitespace-nowrap tabular-nums">

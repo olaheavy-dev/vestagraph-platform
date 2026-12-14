@@ -163,6 +163,113 @@ describe("checkPostcode", () => {
         });
     });
 
+    describe("the area figures the page draws (DA-48): places held, distance bars and the green-space bar", () => {
+        type Result = Record<string, unknown> & {
+            heldPlaces: { count: unknown; farthestMetres: unknown; bars: unknown[] };
+            greenSpaceBar: unknown;
+        };
+        const withResult = async (change: (result: Result) => void) => {
+            const { sampleAnswer } = await import("./sample-answers");
+            const answer = structuredClone(sampleAnswer("NB1 4XY")) as unknown as {
+                result: Result;
+            };
+            change(answer.result);
+            return checkPostcode("NB2 2AA", {
+                samples,
+                signal: signal(),
+                client: client({
+                    data: answer as unknown as AreaAnswer,
+                    response: { status: 200 },
+                }),
+            });
+        };
+
+        it.each([
+            ["the figures as the sample holds them", () => {}],
+            [
+                "no places held (an older answer)",
+                (r: Result) => delete (r as Partial<Result>).heldPlaces,
+            ],
+            [
+                "no green-space bar (an older answer)",
+                (r: Result) => delete (r as Partial<Result>).greenSpaceBar,
+            ],
+            ["a null green-space bar (no share held)", (r: Result) => (r.greenSpaceBar = null)],
+            [
+                "no held distance (farthest null, no bars)",
+                (r: Result) => {
+                    r.heldPlaces.farthestMetres = null;
+                    r.heldPlaces.bars = [];
+                },
+            ],
+            [
+                "a real 0 places held",
+                (r: Result) => {
+                    r.heldPlaces = { count: 0, farthestMetres: null, bars: [] };
+                },
+            ],
+            [
+                "a bar of 0 and a bar of 100",
+                (r: Result) => {
+                    r.heldPlaces.bars = [
+                        { recordId: "A", percent: 0 },
+                        { recordId: "B", percent: 100 },
+                    ];
+                },
+            ],
+            [
+                "a farthest distance as a decimal string",
+                (r: Result) => (r.heldPlaces.farthestMetres = "1300.5"),
+            ],
+        ])("accepts %s", async (_name, change) => {
+            expect((await withResult(change)).kind).toBe("answer");
+        });
+
+        it.each([
+            ["places held that is not an object", (r: Result) => (r.heldPlaces = "14" as never)],
+            ["a count that is not a whole number", (r: Result) => (r.heldPlaces.count = 1.5)],
+            ["a negative count", (r: Result) => (r.heldPlaces.count = -1)],
+            ["a count as text", (r: Result) => (r.heldPlaces.count = "14")],
+            ["bars that are not a list", (r: Result) => (r.heldPlaces.bars = {} as never)],
+            [
+                "a farthest distance that is not a number or text",
+                (r: Result) => (r.heldPlaces.farthestMetres = true),
+            ],
+            [
+                "a bar over 100",
+                (r: Result) => (r.heldPlaces.bars = [{ recordId: "A", percent: 101 }]),
+            ],
+            [
+                "a bar under 0",
+                (r: Result) => (r.heldPlaces.bars = [{ recordId: "A", percent: -1 }]),
+            ],
+            [
+                "a bar that is not whole",
+                (r: Result) => (r.heldPlaces.bars = [{ recordId: "A", percent: 9.5 }]),
+            ],
+            [
+                "a bar as text",
+                (r: Result) => (r.heldPlaces.bars = [{ recordId: "A", percent: "9" }]),
+            ],
+            ["a bar with no record id", (r: Result) => (r.heldPlaces.bars = [{ percent: 9 }])],
+            [
+                "a green-space bar over 100",
+                (r: Result) => (r.greenSpaceBar = { recordId: "G", percent: 120 }),
+            ],
+            [
+                "a green-space bar that is not whole",
+                (r: Result) => (r.greenSpaceBar = { recordId: "G", percent: 94.5 }),
+            ],
+            [
+                "a green-space bar with no record id",
+                (r: Result) => (r.greenSpaceBar = { percent: 94 }),
+            ],
+            ["a green-space bar that is a number", (r: Result) => (r.greenSpaceBar = 94)],
+        ])("reads %s as could not load", async (_name, change) => {
+            expect(await withResult(change)).toEqual({ kind: "couldNotLoad" });
+        });
+    });
+
     describe("the answer states of the real-data lookup (AREA-54 to AREA-57, AREA-04, AREA-28, AREA-19)", () => {
         const check = (reply: Reply | Error) =>
             checkPostcode("NB2 2AA", { samples, signal: signal(), client: client(reply) });

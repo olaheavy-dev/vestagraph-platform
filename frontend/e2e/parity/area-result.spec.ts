@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import areaResult from "../../src/lib/generated/area-result.json";
+import { over, ratio, rgb } from "../support/contrast";
 
 // Parity for the area result in its approved v3 design (#585). FE-111: the approved review (docs/reviews/2026-12-12-area-page-review.md),
 // the pilot design direction's locked decisions and the renders in docs/assets/reviews/2026-12-12-area/ replace the canvas boards for this
@@ -367,3 +369,93 @@ test.describe("the sparse result (NB7 1RR, v3)", () => {
         await expect(page.locator('[data-coverage-bar] [data-segment="not-known"]')).toHaveCount(3);
     });
 });
+
+// The area figures (DA-48) on the built page: the values are read from the generated answer (area-result.json), never typed here, and
+// the page draws them only. Each bar's fill is the answer's percent of its track (a 0% place keeps a 4 px minimum mark), the count is
+// the answer's, and every fill is at least 3:1 against the linen panel and against its own track, in both themes.
+for (const postcode of ["NB1 4XY", "NB7 1RR"]) {
+    const answer = areaResult.postcodes.find((entry) => entry.postcode === postcode)!;
+    test.describe(`the area figures (${postcode}, DA-48)`, () => {
+        test.beforeEach(async ({ page }) => {
+            await page.goto(`/area#postcode=${encodeURIComponent(postcode)}`);
+            await expect(page.getByRole("heading", { level: 1, name: postcode })).toBeVisible();
+        });
+
+        test("the plaque quotes the answer's places-held count", async ({ page }) => {
+            const { count } = answer.heldPlaces;
+            await expect(page.locator("[data-coverage-plaque] [data-places-held]")).toHaveText(
+                count === 1 ? "1 nearby place held" : `${count} nearby places held`,
+            );
+        });
+
+        test("each place's distance bar is the answer's percent of its track; a place with no bar has none", async ({
+            page,
+        }) => {
+            const places = page.getByRole("complementary", { name: `Places near ${postcode}` });
+            const percents = new Map(
+                answer.heldPlaces.bars.map((bar) => [bar.recordId, bar.percent]),
+            );
+            const items = places.locator("li[data-place]");
+            const ids = await items.evaluateAll((els) =>
+                els.map((el) => (el as HTMLElement).dataset.place!),
+            );
+            expect(ids.length).toBeGreaterThan(0);
+            for (const id of ids) {
+                const bar = places.locator(`li[data-place="${id}"] [data-distance-bar]`);
+                const percent = percents.get(id);
+                if (percent === undefined) {
+                    await expect(bar).toHaveCount(0);
+                    continue;
+                }
+                await expect(bar).toHaveAttribute("aria-hidden", "true");
+                const { track, fill } = await bar.evaluate((el) => ({
+                    track: el.getBoundingClientRect().width,
+                    fill: el.querySelector("[data-bar-fill]")!.getBoundingClientRect().width,
+                }));
+                if (percent === 0) expect(fill).toBeGreaterThanOrEqual(4);
+                else expect(Math.abs(fill - (track * percent) / 100), id).toBeLessThanOrEqual(1);
+            }
+            await expect(places.locator("[data-distance-bar]")).toHaveCount(
+                ids.filter((id) => percents.has(id)).length,
+            );
+        });
+
+        test("every bar fill is at least 3:1 against the linen panel and its track", async ({
+            page,
+        }) => {
+            const places = page.getByRole("complementary", { name: `Places near ${postcode}` });
+            const linen = rgb(await places.evaluate((el) => getComputedStyle(el).backgroundColor));
+            const colours = await places.locator("[data-distance-bar]").evaluateAll((bars) =>
+                bars.map((bar) => ({
+                    track: getComputedStyle(bar).backgroundColor,
+                    fill: getComputedStyle(bar.querySelector("[data-bar-fill]")!).backgroundColor,
+                })),
+            );
+            for (const { track, fill } of colours) {
+                const alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(track)?.[1];
+                const trackOnLinen = over(rgb(track), alpha ? Number(alpha) : 1, linen);
+                expect(ratio(rgb(fill), linen)).toBeGreaterThanOrEqual(3);
+                expect(ratio(rgb(fill), trackOnLinen)).toBeGreaterThanOrEqual(3);
+            }
+        });
+
+        test("the green-space bar is the answer's percent, and there is none without one", async ({
+            page,
+        }) => {
+            const headline = page.locator("#topic-green-space [data-headline]");
+            const bar = answer.greenSpaceBar;
+            if (bar === null) {
+                await expect(headline).toHaveCount(0);
+                return;
+            }
+            await expect(headline).toContainText(`${bar.percent}%`);
+            const { track, fill } = await headline
+                .locator("[data-coverage-line]")
+                .evaluate((el) => ({
+                    track: el.getBoundingClientRect().width,
+                    fill: el.querySelector("span")!.getBoundingClientRect().width,
+                }));
+            expect(Math.abs(fill - (track * bar.percent) / 100)).toBeLessThanOrEqual(1);
+        });
+    });
+}
