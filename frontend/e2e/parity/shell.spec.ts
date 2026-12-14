@@ -111,7 +111,7 @@ test("S-2: the landing's content box is 1152 px and centred at 1280 and 1440, wi
     }
 });
 
-// How it works left InnerPage in #593, so these use /privacy; when Privacy changes layout too, use /accessibility or the 404 page.
+// How it works left InnerPage in #593 and the 404 page in #608, so these use /privacy; when Privacy changes layout too, use /accessibility.
 test("S-2 and S-3: an inner h1 is 44 px at x = 408 at 1440 (28 px at 16 on a phone), and the h2s have dividers", async ({
     page,
 }) => {

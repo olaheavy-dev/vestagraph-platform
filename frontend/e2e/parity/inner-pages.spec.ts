@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { radioBox } from "../support/radio";
 
-// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4, stubs and the 404 page):
+// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4 and stubs; the 404 page moved to recovery.spec.ts in #608):
 // computed values measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md).
 // Run once per project: light and dark at 390 and 1440 px. The boards are not read here.
 
@@ -230,18 +230,4 @@ for (const path of ["/use-in-chatgpt-or-claude"]) {
     });
 }
 
-test("the 404 page sits in the shell and the inner column, with no back link and an arrow link home", async ({
-    page,
-}) => {
-    const response = await page.goto("/no-such-page");
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole("banner")).toBeVisible();
-    const column = page.locator("main .inner-page");
-    await expect(column.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
-    await expect(column.getByRole("link", { name: "← Back to Vestagraph" })).toHaveCount(0);
-    const home = column.getByRole("link", { name: "Go to the home page" });
-    await expect(home).toHaveClass(/arrow-link/);
-    await expect(home).toHaveText(/→$/);
-    expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    if (width(page) >= 768) expect((await column.boundingBox())!.width).toBe(720);
-});
+// The 404 page left the inner column in #608 (the approved Recovery design); its checks are in recovery.spec.ts.

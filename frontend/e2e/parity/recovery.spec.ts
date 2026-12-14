@@ -1,0 +1,86 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The 404 page in the approved Recovery design (#608; docs/reviews/2026-12-13-recovery-screens-review.md, Screen 1): computed values
+// measured in the browser. Run once per parity project: light and dark at 390 and 1440 px, and light at 1280. The error page and the
+// route loading state have no address that shows them on purpose, so their unit tests (error-message.test.tsx, loading.test.tsx,
+// VestagraphLoader.test.tsx) cover them.
+//
+// The 404 page left InnerPage here: it is no longer the inner column (720 px, back link, arrow link) that the earlier checks measured.
+// Whichever of #605 (Privacy, which moves the InnerPage checks onto the 404 page) and #608 merges second re-homes those checks (#620).
+
+const width = (page: Page) => page.viewportSize()!.width;
+const isDark = (page: Page) =>
+    page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
+const style = (page: Page, selector: string, property: string) =>
+    page
+        .locator(selector)
+        .first()
+        .evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+
+test.beforeEach(async ({ page }) => {
+    const response = await page.goto("/no-such-page");
+    expect(response?.status()).toBe(404);
+});
+
+test("the 404 sits in the shell with a Forest Atlas header, and its h1 keeps the shared rail: 20 px at 390, 160 px at 1440", async ({
+    page,
+}) => {
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+    expect(await style(page, ".rec-hero", "background-color")).toBe(
+        (await isDark(page)) ? "rgb(12, 33, 28)" : "rgb(16, 50, 41)",
+    );
+    const h1 = (await page
+        .getByRole("heading", { level: 1, name: "Page not found" })
+        .boundingBox())!;
+    const w = width(page);
+    const side = w >= 1024 ? 40 : w >= 768 ? 32 : 20;
+    expect(h1.x).toBe(Math.max(0, (w - 1200) / 2) + side);
+    // The 404 pill is mono, and the h1 has the clay-hearth underline under its words.
+    expect((await style(page, ".rec-code", "font-family")).toLowerCase()).toContain("mono");
+    expect(await style(page, ".rec-hearth", "border-bottom-color")).toBe(
+        (await isDark(page)) ? "rgb(232, 160, 122)" : "rgb(228, 154, 116)",
+    );
+});
+
+test("the home link is the cream 48 px action, with no back link", async ({ page }) => {
+    const home = page.getByRole("link", { name: "Go to the home page" });
+    await expect(home).toHaveAttribute("href", "/");
+    await expect(home).toHaveText(/→$/);
+    expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+    expect(await home.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+        (await isDark(page)) ? "rgb(245, 246, 247)" : "rgb(249, 246, 236)",
+    );
+    await expect(page.getByRole("link", { name: "← Back to Vestagraph" })).toHaveCount(0);
+});
+
+test("the street illustration is decoration and loads", async ({ page }) => {
+    const img = page.locator('main img[src="/images/not-found-street.webp"]');
+    await expect(img).toHaveAttribute("alt", "");
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(960);
+});
+
+test("three ways on, side by side from 1024 px and stacked below, each at least 44 px to tap", async ({
+    page,
+}) => {
+    const section = page.getByRole("region", { name: "Or jump straight to" });
+    const links = section.getByRole("link");
+    await expect(links).toHaveText(["Check an area", "Energy certificate", "How it works"]);
+    const cards = await section.locator("li").all();
+    const boxes = await Promise.all(cards.map(async (card) => (await card.boundingBox())!));
+    if (width(page) >= 1024) {
+        expect(new Set(boxes.map((b) => Math.round(b.y))).size).toBe(1);
+    } else {
+        expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y + boxes[0]!.height - 1);
+    }
+    for (const link of await links.all()) {
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+});
+
+test("nothing scrolls the page sideways", async ({ page }) => {
+    const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+});

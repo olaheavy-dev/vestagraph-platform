@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Small differences from the boards, measured in the browser (final fix wave A, review items V-P3 and the 404 spacing). Run once per
+// Small differences from the boards, measured in the browser (final fix wave A, review item V-P3; the 404 spacing check left with #608). Run once per
 // project: light and dark at 390 and 1440, plus 1280 in light.
 
 const isDark = (page: Page) =>
@@ -42,12 +42,4 @@ test("V-P3: the Postcode centre pill follows the boards in each theme", async ({
     );
 });
 
-test("the 404 page's heading sits where the inner pages' headings do, not tucked under the header", async ({
-    page,
-}) => {
-    await page.goto("/privacy");
-    const inner = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-    await page.goto("/no-such-page");
-    const missing = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-    expect(Math.abs(missing.y - inner.y)).toBeLessThanOrEqual(1);
-});
+// The 404 page's heading no longer lines up with the inner pages': it sits in its own Forest Atlas header since #608 (recovery.spec.ts).
