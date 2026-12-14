@@ -255,33 +255,54 @@ describe("AreaResult: the Chapters bar (v3 review; replaces the Jump to row of A
     });
 });
 
-describe("AreaResult: the long lists fold behind Show more (FE-122)", () => {
-    it("folds each topic row's source stamps, closed at first, with the stamps still in the page", () => {
+describe("AreaResult: the long lists fold behind Show sources (FE-122)", () => {
+    it("folds a topic row's stamps only when it has two or more, closed at first, and leaves a single stamp in view", () => {
         draw(foundAnswer("NB1 4XY"));
-        const row = document.getElementById("topic-getting-around")!;
-        const fold = row.querySelector<HTMLDetailsElement>("details[data-show-more]")!;
-        expect(fold.open).toBe(false);
-        expect(fold.querySelectorAll("[data-stamp]").length).toBeGreaterThan(0);
-        expect(fold.querySelector("summary")).toHaveAccessibleName(
-            "Show more: sources for Getting around",
-        );
-        // Every stamp in a topic row sits in its row's fold; no row has more than one fold.
+        let single = 0;
+        let folded = 0;
         for (const topic of topicRows()) {
-            expect(topic.querySelectorAll("details[data-show-more]").length).toBeLessThanOrEqual(1);
-            for (const stamp of topic.querySelectorAll("[data-stamp]"))
-                expect(stamp.closest("details[data-show-more]")).not.toBeNull();
+            const stamps = topic.querySelectorAll("[data-stamp]");
+            const folds = topic.querySelectorAll<HTMLDetailsElement>("details[data-sources-fold]");
+            const name = within(topic).getByRole("heading", { level: 3 }).textContent ?? "";
+            if (stamps.length === 1) {
+                single++;
+                expect(folds, name).toHaveLength(0);
+            } else if (stamps.length >= 2) {
+                folded++;
+                expect(folds, name).toHaveLength(1);
+                expect(folds[0]!.open).toBe(false);
+                // Every stamp sits in the fold, still in the page.
+                for (const stamp of stamps) expect(folds[0]).toContainElement(stamp as HTMLElement);
+                expect(folds[0]!.querySelector("summary")).toHaveAccessibleName(
+                    `Show sources for ${name}`,
+                );
+            }
         }
+        // The sample has both kinds of row, so both branches are proven.
+        expect(single).toBeGreaterThan(0);
+        expect(folded).toBeGreaterThan(0);
+    });
+
+    it("never folds the single stamp of an At a glance figure or a nearby place", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const glanceStamps = [
+            ...document.querySelectorAll("[data-area-found] [data-stamp]"),
+        ].filter((stamp) => !stamp.closest("#topics") && !stamp.closest("#how-we-got-this"));
+        expect(glanceStamps.length).toBeGreaterThan(4);
+        for (const stamp of glanceStamps) expect(stamp.closest("details")).toBeNull();
     });
 
     it("folds How we got this's line per topic, and keeps the note and the About the data link outside the fold", () => {
         draw(foundAnswer("NB1 4XY"));
         const how = screen.getByRole("region", { name: "How we got this" });
-        const fold = how.querySelector<HTMLDetailsElement>("details[data-show-more]")!;
+        const fold = how.querySelector<HTMLDetailsElement>("details[data-sources-fold]")!;
         expect(fold.open).toBe(false);
         expect(fold.querySelector("summary")).toHaveAccessibleName(
-            "Show more: each topic's sources and limits",
+            "Show sources and limits for each topic",
         );
         expect(fold.querySelectorAll("li").length).toBeGreaterThanOrEqual(registry.topics.length);
+        // No fold inside the fold.
+        expect(fold.querySelectorAll("details")).toHaveLength(0);
         const note = within(how).getByText(/Distances are straight-line/);
         expect(note.closest("details")).toBeNull();
         expect(

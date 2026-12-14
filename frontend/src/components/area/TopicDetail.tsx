@@ -3,7 +3,8 @@ import { Icon } from "@/components/art/Icon";
 import { TOPIC_ICONS } from "@/lib/area/topic-icons";
 import type { FactContext, FactView, TopicDetailView } from "@/lib/area/topic-detail";
 import { OutboundLink } from "./OutboundLink";
-import { SourceStampLink, StampList } from "./SourceStampLink";
+import { SourceStampLink } from "./SourceStampLink";
+import { StampGroup } from "./ShowSources";
 
 /** Draws what goes inside one fact or gap: its context and its heading (a fact drawn under another, such as a school's inspection, has the parent's name and its own first line), for its accessible name. */
 export type FactActionRenderer = (fact: FactContext, factTitle: string) => ReactNode;
@@ -165,7 +166,8 @@ export function TopicDetail({
                     </p>
                 </section>
                 {detail.facts.length === 0 && detail.gaps.length === 0 ? (
-                    <StampList stamps={detail.stamps} />
+                    // Two or more stamps fold behind "Show sources"; one stays in view (FE-122).
+                    <StampGroup stamps={detail.stamps} subject={`for ${detail.name}`} />
                 ) : null}
             </div>
         </div>

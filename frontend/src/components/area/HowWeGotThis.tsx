@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ResultView } from "@/lib/area/view";
 import { OutboundLink } from "./OutboundLink";
-import { ShowMore } from "./ShowMore";
+import { ShowSources } from "./ShowSources";
 import { StampList } from "./SourceStampLink";
 
 function joined(items: string[]): string {
@@ -11,7 +11,7 @@ function joined(items: string[]): string {
 
 /**
  * "How we got this" (AREA-27, FE-34): a short note on what is specific to this search, then one line per topic with its source stamps
- * and, for the topics we only link to, their official link (the lines fold behind "Show more", FE-122). The sentences are fixed words;
+ * and, for the topics we only link to, their official link (the lines fold behind "Show sources", FE-122). The sentences are fixed words;
  * the names and the postcode are the result's.
  */
 export function HowWeGotThis({ view }: { view: ResultView }) {
@@ -34,8 +34,8 @@ export function HowWeGotThis({ view }: { view: ResultView }) {
                 AI.
                 {view.sample ? " Sample data: every place is a made-up example." : null}
             </p>
-            {/* The line per topic folds behind "Show more" (FE-122: "Fold the long lists"); it stays in the page while folded. */}
-            <ShowMore about="each topic's sources and limits">
+            {/* The line per topic folds behind "Show sources" (FE-122: "Fold the long lists"); it stays in the page while folded. */}
+            <ShowSources subject="and limits for each topic">
                 <ul role="list" className="m-0 flex list-none flex-col p-0">
                     {lines.map((line) => (
                         <li key={line.topicKey} className="flex flex-col py-1">
@@ -58,7 +58,7 @@ export function HowWeGotThis({ view }: { view: ResultView }) {
                         </li>
                     ))}
                 </ul>
-            </ShowMore>
+            </ShowSources>
             <Link href="/about-the-data" className="arrow-link">
                 How each source works and what it can&apos;t tell you: About the data →
             </Link>

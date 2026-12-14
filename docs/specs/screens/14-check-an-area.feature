@@ -49,7 +49,7 @@ Feature: Check an area
     distances in England: metres under 1 mile, miles from 1 mile, stored in metres -> AREA-24
     an address in Wales, Scotland or Northern Ireland, "not yet covered" -> AREA-01, AREA-02, AREA-08
     narrow and mobile layouts with a list alternative to the map -> covered by NEAR-11 (same topic details; a sheet on a phone, FE-20)
-    a short "How we got this" at the bottom of the result, with one line per topic behind "Show more" (FE-122) and a link to About the data, where each topic's method and limits are -> AREA-27
+    a short "How we got this" at the bottom of the result, with one line per topic behind "Show sources" (FE-122) and a link to About the data, where each topic's method and limits are -> AREA-27
     the postcode service down, never "not found" -> AREA-28
     the area check's request limit reached -> AREA-29
     offline -> AREA-30
@@ -242,7 +242,7 @@ Feature: Check an area
   # Added 14 Nov 2026 (FE-33): the stamp on a fact.
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
   # Dated note, 6 Dec 2026 (FE-107; founder, prompt window: "Sample label, no link (Recommended)"): until the licence register (DA-05, group B) records each real source, a stamp shows the sample record's own source label and no official link or "↗", so made-up figures are never presented as coming from a real dataset (rule 1). The scenario's link and "↗" come back with the register.
-  # Dated note, 14 Dec 2026 (FE-122; founder: "Fold the long lists"): a topic row's stamps sit behind its "Show more" fold, closed at first; the stamps on At a glance, the Places list and an open topic are not folded.
+  # Dated note, 14 Dec 2026 (FE-122; founder: "Fold the long lists", then in a prompt window the same day "Only rows with 2+ stamps (Recommended)", "All stamps" and "'Show sources' (Recommended)"): wherever two or more stamps sit together (a topic row, an open topic, and At a glance or the Places list if one of their items ever holds two), they fold behind "Show sources", closed at first; a single stamp stays in view.
   @ui
   Scenario: AREA-26 a fact's source stamp is the source's icon, name and link only
     Given the user is on Check an area and has checked a postcode
@@ -269,16 +269,18 @@ Feature: Check an area
   # Changed 16 Nov 2026 (design pass): the note names the 1 km square for radon and says what the Check this rows are; the founder approved "The warning check is not a flood risk check" (FE-69), and the other added sentences were approved too on 18 Nov 2026 (FE-69, founder, "Approve as written (Recommended)"). The Check this rows are listed in the note with their official links.
   # Changed 20 Nov 2026 (decision 0061; founder: "Remove that part (Recommended)"): the clause about when flood warnings were last checked, and that the warning check is not a flood risk check, is removed. The rest stays.
   # Changed 14 Dec 2026 (FE-122; founder, end-of-batch-4 prompt window: "Fold the long lists", over the agent's recommendation "Keep
-  # everything"): each topic's source stamps and the line per topic in "How we got this" sit behind "Show more" folds, closed at first.
-  # Nothing is removed: a folded list stays in the page (found by the browser's Find, read in the document) and prints in full.
+  # everything"): the line per topic in "How we got this" and each group of two or more source stamps sit behind "Show sources" folds,
+  # closed at first; a single stamp stays in view (founder, 14 Dec 2026: "Only rows with 2+ stamps (Recommended)", "All stamps",
+  # "'Show sources' (Recommended)"). Nothing is removed: a folded list stays in the document and prints in full, and in current browsers
+  # the browser's Find opens a fold that holds a match (older browsers may not search a closed fold; MDN, the details element).
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
   @ui
   Scenario: AREA-27 the postcode result ends with a short "How we got this" and a link to About the data
     Given the user has checked a sample postcode in England
     When the results are shown
-    Then no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show more"
+    Then no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show sources" when it has two or more
     And a short "How we got this" sits at the bottom of the result, reachable by keyboard, with a short paragraph on what is specific to this search (distances are straight-line from the centre of this postcode, the wider areas some figures are published for (the neighbourhood and the council area, and the 1 km square around the postcode for radon), that rows marked "Check this" link to an official service and this address has not been looked up there, that counts and priority results come from tested rules and never AI, and a sample-data note where relevant)
-    And its "Show more" then shows one line per topic with its icon, name and source links (route-only and "Check this" topics show their official link), and the link "How each source works and what it can't tell you: About the data →" sits under it
+    And its "Show sources" then shows one line per topic with its icon, name and source links (route-only and "Check this" topics show their official link), and the link "How each source works and what it can't tell you: About the data →" sits under it
 
   # Added 14 Nov 2026 (first design batch, B22): each state below gives its cause, a line of reassurance and one action.
   @ui

@@ -100,22 +100,27 @@ test.describe("/area (the form view)", () => {
 });
 
 test.describe("the state cards inside the frame (/area, a postcode not in the list)", () => {
-    test("FE-122: a state card sits on the 1200 px rail, at the h1's x", async ({ page }) => {
-        const w = width(page);
-        const railX = Math.max(0, (w - 1200) / 2) + (w >= 1024 ? 40 : w >= 768 ? 32 : 20);
-        const card = page.locator("main section").filter({
-            has: page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
-        });
-        expect((await card.boundingBox())!.x).toBe(railX);
-        expect((await card.boundingBox())!.width).toBeLessThanOrEqual(624);
-    });
-
     test.beforeEach(async ({ page }) => {
         // NB9 9ZZ is the sample unknown postcode (postcode-area.json), so the "We don't know this postcode yet" card shows with no request.
         await page.goto("/area#postcode=NB9%209ZZ");
         await expect(
             page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
         ).toBeVisible();
+    });
+
+    test("FE-122: a state card sits on the 1200 px rail, at the h1's x", async ({ page }) => {
+        const w = width(page);
+        const railX = Math.max(0, (w - 1200) / 2) + (w >= 1024 ? 40 : w >= 768 ? 32 : 20);
+        const card = page.locator("main section").filter({
+            has: page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
+        });
+        const box = (await card.boundingBox())!;
+        const h1 = (await page
+            .getByRole("heading", { level: 1, name: "Check an area" })
+            .boundingBox())!;
+        expect(box.x).toBe(railX);
+        expect(box.x).toBe(h1.x);
+        expect(box.width).toBeLessThanOrEqual(624);
     });
 
     test("HW-4 and S-4: the card's h2 is 26 px from 768 px (22 on a phone), its body text 17/16 px in the secondary grey", async ({

@@ -185,29 +185,29 @@
     }
 }
 
-/* "Show more" folds (FE-122, ShowMore.tsx): the chevron turns when open. Printing or saving as a PDF gives every folded list, as before
-   the folds: each closed fold's content prints and the toggle does not (ShowMore also opens closed folds on beforeprint for browsers
+/* "Show sources" folds (FE-122, ShowSources.tsx): the chevron turns when open. Printing or saving as a PDF gives every folded list, as before
+   the folds: each closed fold's content prints and the toggle does not (ShowSources also opens closed folds on beforeprint for browsers
    without ::details-content). */
-.area-more-chevron {
+.area-fold-chevron {
     transition: transform 150ms ease;
 }
 
-.area-more[open] > summary .area-more-chevron {
+.area-fold[open] > summary .area-fold-chevron {
     transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .area-more-chevron {
+    .area-fold-chevron {
         transition: none;
     }
 }
 
 @media print {
-    .area-more::details-content {
+    .area-fold::details-content {
         content-visibility: visible;
     }
 
-    .area-more > summary {
+    .area-fold > summary {
         display: none;
     }
 }

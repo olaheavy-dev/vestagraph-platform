@@ -300,15 +300,31 @@ Then(
 );
 
 Then(
-    /^no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show more"$/,
+    /^no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show sources" when it has two or more$/,
     async ({ page }) => {
         await expect(page.getByRole("heading", { name: "How we got this" })).toHaveCount(1);
         await expect(page.locator("#topics").getByText("How we got this")).toHaveCount(0);
-        // FE-122: the row's stamps are folded at first, and one press on its "Show more" shows them.
-        const stamp = row(page, "getting-around").locator("[data-stamp]").first();
-        await expect(stamp).toBeHidden();
-        await row(page, "getting-around").locator("summary").click();
-        await expect(stamp).toBeVisible();
+        // FE-122: a row with one stamp shows it; a row with two or more folds them, and one press on "Show sources" shows them.
+        const rows = page.locator("#topics li[id^='topic-']");
+        let single = 0;
+        let folded = 0;
+        for (const item of await rows.all()) {
+            const stamps = await item.locator("[data-stamp]").count();
+            const fold = item.locator("details[data-sources-fold]");
+            if (stamps === 1) {
+                single++;
+                await expect(fold).toHaveCount(0);
+                await expect(item.locator("[data-stamp]")).toBeVisible();
+            } else if (stamps >= 2) {
+                folded++;
+                await expect(fold).toHaveCount(1);
+                await expect(item.locator("[data-stamp]").first()).toBeHidden();
+                await fold.locator("summary").click();
+                await expect(item.locator("[data-stamp]").first()).toBeVisible();
+            }
+        }
+        expect(single, "rows with one stamp").toBeGreaterThan(0);
+        expect(folded, "rows with two or more stamps").toBeGreaterThan(0);
     },
 );
 Then(
@@ -348,7 +364,7 @@ Then(
     },
 );
 Then(
-    /^its "Show more" then shows one line per topic with its icon, name and source links \(route-only and "Check this" topics show their official link\), and the link "How each source works and what it can't tell you: About the data →" sits under it$/,
+    /^its "Show sources" then shows one line per topic with its icon, name and source links \(route-only and "Check this" topics show their official link\), and the link "How each source works and what it can't tell you: About the data →" sits under it$/,
     async ({ page }) => {
         const how = region(page, "How we got this");
         // FE-122: the lines are folded at first; the About the data link is not.

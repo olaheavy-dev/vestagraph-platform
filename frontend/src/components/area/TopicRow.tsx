@@ -5,8 +5,7 @@ import { TOPIC_ICONS } from "@/lib/area/topic-icons";
 import type { TopicRowView } from "@/lib/area/view";
 import { CheckThisRow } from "./CheckThisRow";
 import { OutboundLink } from "./OutboundLink";
-import { ShowMore } from "./ShowMore";
-import { StampList } from "./SourceStampLink";
+import { StampGroup } from "./ShowSources";
 
 /**
  * The right-aligned headline figure (v3 review, "Factual Right-Aligned Metrics"): one figure the row's summary already quotes, with its
@@ -55,7 +54,7 @@ function Metric({ headline }: { headline: Headline }) {
 /**
  * One topic's summary row (v3 ledger): an icon tile, its name, the summary lines quoted from the records, the area each fact covers, any
  * gap under it (an amber cue), the sentence that says what the figure does not show, its links, the slate "Check this" rows and its source
- * stamps (folded behind "Show more", FE-122), with the headline figure on the right. The name is the row's heading. With `onOpen` (the
+ * stamps (two or more fold behind "Show sources", FE-122), with the headline figure on the right. The name is the row's heading. With `onOpen` (the
  * topic details, B3) the name is a button whose hit area covers the whole row, and the row draws its chevron; without it the row is not
  * a button and draws none.
  */
@@ -129,11 +128,9 @@ export function TopicRow({
                     </div>
                 ))}
                 {row.stamps.length === 0 ? null : (
-                    // The stamps fold behind "Show more" (FE-122: "Fold the long lists"); they stay in the page while folded.
+                    // Two or more stamps fold behind "Show sources"; one stays in view (FE-122). Folded stamps stay in the page.
                     <div className="relative z-10 self-start">
-                        <ShowMore about={`sources for ${row.name}`}>
-                            <StampList stamps={row.stamps} />
-                        </ShowMore>
+                        <StampGroup stamps={row.stamps} subject={`for ${row.name}`} />
                     </div>
                 )}
             </div>
