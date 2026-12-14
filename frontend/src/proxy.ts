@@ -6,7 +6,36 @@ import { connectOrigins, contentSecurityPolicy, usesNonce } from "@/lib/csp";
 
 const CSP = "content-security-policy";
 
+// The energy certificate page (ENERGY-39 to ENERGY-41, ENERGY-55, ENERGY-58): its lookup answers are never cached, and a certificate
+// number (20 digits once spaces and dashes are taken out) is never accepted in a query string. The refusal says nothing about the number.
+const ENERGY_PAGE = "/energy-certificate";
+
+function carriesCertificateNumber(search: string): boolean {
+    let text: string;
+    try {
+        text = decodeURIComponent(search.replace(/\+/g, " "));
+    } catch {
+        text = search;
+    }
+    return /\d{20}/.test(text.replace(/[\s-]/g, ""));
+}
+
 export function proxy(request: NextRequest) {
+    const response = pageResponse(request);
+    if (request.nextUrl.pathname === ENERGY_PAGE) response.headers.set("cache-control", "no-store");
+    return response;
+}
+
+function pageResponse(request: NextRequest) {
+    if (
+        request.nextUrl.pathname === ENERGY_PAGE &&
+        carriesCertificateNumber(request.nextUrl.search)
+    ) {
+        return new NextResponse("Bad request", {
+            status: 400,
+            headers: { "content-type": "text/plain; charset=utf-8" },
+        });
+    }
     const options = {
         dev: process.env.NODE_ENV === "development",
         // Read per request, like API_BASE_URL, so one build serves every environment.

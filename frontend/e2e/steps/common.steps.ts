@@ -18,12 +18,11 @@ When("the user reaches the footer", async ({ page }) => {
 // LAND-25. The pages themselves are built by later tasks, so this step checks where each footer link points
 // (its address), not the page it opens.
 Then(
-    /^"([^"]+)" opens "([^"]+)" \([A-Z0-9-]+\), "([^"]+)" opens "([^"]+)" \([A-Z0-9-]+\) and "([^"]+)" opens "([^"]+)" \([A-Z0-9-]+\)$/,
-    async ({ page }, l1: string, h1: string, l2: string, h2: string, l3: string, h3: string) => {
+    /^"([^"]+)" opens "([^"]+)" \([A-Z0-9-]+\) and "([^"]+)" opens "([^"]+)" \([A-Z0-9-]+\)$/,
+    async ({ page }, l1: string, h1: string, l2: string, h2: string) => {
         for (const [name, href] of [
             [l1, h1],
             [l2, h2],
-            [l3, h3],
         ] as const) {
             const link = page.getByRole("contentinfo").getByRole("link", { name, exact: true });
             await expect(link, `footer link "${name}"`).toHaveAttribute("href", href);

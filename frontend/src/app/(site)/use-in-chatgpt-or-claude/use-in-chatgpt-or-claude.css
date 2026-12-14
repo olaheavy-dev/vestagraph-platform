@@ -1,0 +1,451 @@
+/*
+ * Use in ChatGPT or Claude: Papercraft Hero + Visual Stepboard (approved review of 12 Dec 2026, #603). Page-scoped on purpose: every
+ * rule starts with `.howto-`, so other pages are not touched. Colours are the `--color-land-*` and theme tokens (tokens.css), so light,
+ * dark and system-dark all work. Motion (founder, 13 Dec 2026, on #603): the tab pill slides (200 ms), the cards fade and rise in a
+ * 30 ms stagger (180 ms) after the visitor changes app, a card lifts on hover (150 ms), Copy morphs into Copied, and the illustration
+ * floats a little on hover. Nothing moves on arrival, and all of it is off under prefers-reduced-motion: reduce.
+ */
+@layer components {
+    .howto-page {
+        background-color: var(--color-land-paper);
+        /* The chosen tab's pill (and Copied): forest in light. In dark, forest on the slate bar is about 1:1, so the pill is mint with
+           its dark ink, well over the 3:1 a selected-state indicator needs against the bar and the unchosen tab (WCAG 1.4.11; visual
+           review of #603). The CSS test checks these pairs. */
+        --howto-chosen-bg: var(--color-land-forest);
+        --howto-chosen-text: var(--color-land-hero-title);
+    }
+
+    :root[data-theme="dark"] .howto-page {
+        --howto-chosen-bg: var(--color-land-mint);
+        --howto-chosen-text: var(--color-land-on-mint);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .howto-page {
+            --howto-chosen-bg: var(--color-land-mint);
+            --howto-chosen-text: var(--color-land-on-mint);
+        }
+    }
+
+    /* The shared 1200 px rail with the review's gutters: 20 px at 390, 32 px at 768, 40 px from 1024 (the h1 at 160 px at 1440). */
+    .howto-rail {
+        width: 100%;
+        max-width: 75rem;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+        .howto-rail {
+            padding-inline: 2rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .howto-rail {
+            padding-inline: 2.5rem;
+        }
+    }
+
+    .howto-title {
+        color: var(--color-land-hero-title);
+        font-size: 2.5rem;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
+        text-wrap: balance;
+    }
+
+    @media (min-width: 1024px) {
+        .howto-title {
+            font-size: 3.25rem;
+        }
+    }
+
+    .howto-trust {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--color-land-hairline);
+        border-radius: 999px;
+        padding: 0.375rem 0.875rem;
+        color: var(--color-land-hero-title);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+    }
+
+    .howto-art {
+        transition: transform 300ms ease;
+    }
+
+    .howto-art:hover {
+        transform: translateY(-4px);
+    }
+
+    /* The segmented switcher: a pill slides under the chosen tab. */
+    .howto-tabs {
+        position: relative;
+        display: inline-grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-self: stretch;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 0.875rem;
+        padding: 0.25rem;
+        background-color: var(--color-land-linen);
+    }
+
+    @media (min-width: 768px) {
+        .howto-tabs {
+            align-self: auto;
+        }
+    }
+
+    .howto-tab-pill {
+        position: absolute;
+        inset-block: 0.25rem;
+        left: 0.25rem;
+        width: calc(50% - 0.25rem);
+        border-radius: 0.625rem;
+        background-color: var(--howto-chosen-bg);
+        transition: transform 200ms ease-out;
+    }
+
+    .howto-tabs[data-chosen="claude"] .howto-tab-pill {
+        transform: translateX(100%);
+    }
+
+    .howto-tab {
+        position: relative;
+        display: inline-flex;
+        min-height: 2.75rem;
+        min-width: 0;
+        align-items: baseline;
+        justify-content: center;
+        border-radius: 0.625rem;
+        padding: 0.625rem 0.75rem;
+        color: var(--color-text-primary);
+        font-size: var(--font-size-base);
+        font-weight: var(--font-weight-semibold);
+        flex-wrap: wrap;
+        column-gap: 0.375rem;
+        row-gap: 0;
+        text-align: center;
+        transition: color 200ms ease-out;
+    }
+
+    .howto-tab > span {
+        white-space: nowrap;
+    }
+
+    @media (min-width: 768px) {
+        .howto-tab {
+            column-gap: 0.5rem;
+            padding-inline: 1.25rem;
+        }
+    }
+
+    .howto-tab[aria-selected="true"] {
+        color: var(--howto-chosen-text);
+    }
+
+    .howto-tab:focus-visible {
+        outline: 2px solid var(--color-border-focus);
+        outline-offset: 2px;
+    }
+
+    .howto-tab-count {
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-medium);
+    }
+
+    /* The server address pill. */
+    .howto-address {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 0.75rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 0.875rem;
+        padding: 0.5rem 0.5rem 0.5rem 1rem;
+        background-color: var(--color-land-sheet);
+        min-height: 3.25rem;
+    }
+
+    .howto-address-text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        color: var(--color-text-secondary);
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: var(--font-size-sm);
+    }
+
+    .howto-address-value {
+        color: var(--color-text-primary);
+    }
+
+    .howto-copy {
+        display: inline-flex;
+        min-height: 2.75rem;
+        min-width: 2.75rem;
+        flex: none;
+        align-items: center;
+        gap: 0.375rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 0.625rem;
+        padding: 0 0.875rem;
+        background-color: var(--color-land-linen);
+        color: var(--color-text-primary);
+        font-weight: var(--font-weight-semibold);
+        transition:
+            background-color 150ms ease,
+            color 150ms ease,
+            transform 150ms ease;
+    }
+
+    .howto-copy[data-copied="true"] {
+        background-color: var(--howto-chosen-bg);
+        color: var(--howto-chosen-text);
+        transform: scale(0.97);
+    }
+
+    .howto-panel[hidden] {
+        display: none;
+    }
+
+    /* The step cards: 3 by 2 for ChatGPT and 2 by 2 for Claude from 1024 px, two columns from 768 px, one on a phone. */
+    .howto-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+        .howto-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .howto-grid[data-app="chatgpt"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .howto-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 1rem;
+        padding: 1.375rem;
+        background-color: var(--color-bg-primary);
+        color: var(--color-text-primary);
+        transition:
+            transform 150ms ease,
+            box-shadow 150ms ease,
+            border-color 150ms ease;
+    }
+
+    .howto-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--color-border-strong);
+        box-shadow: 0 10px 24px rgb(16 50 41 / 0.12);
+    }
+
+    .howto-grid[data-reveal="true"] .howto-card {
+        /* backwards, not both: the card is hidden during its stagger delay, and after the animation the card's own hover lift works again. */
+        animation: howto-rise 180ms ease-out backwards;
+        animation-delay: var(--howto-stagger, 0ms);
+    }
+
+    @keyframes howto-rise {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    .howto-badge {
+        display: inline-flex;
+        min-width: 2rem;
+        height: 2rem;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        background-color: var(--color-land-linen);
+        color: var(--color-text-primary);
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .howto-card-title {
+        font-size: 1.125rem;
+        font-weight: var(--font-weight-semibold);
+        line-height: 1.3;
+    }
+
+    .howto-cue {
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--color-land-linen);
+        color: var(--color-text-primary);
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-semibold);
+        overflow-wrap: anywhere;
+    }
+
+    .howto-card-text {
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-sm);
+        line-height: 1.6;
+    }
+
+    .howto-note {
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 0.75rem;
+        padding: 0.875rem 1.125rem 0.375rem;
+        background-color: var(--color-land-linen);
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-sm);
+        line-height: 1.6;
+    }
+
+    .howto-try {
+        border: 1.5px dashed var(--color-border-strong);
+        border-radius: 0.75rem;
+        padding: 0.875rem 1.125rem;
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    .howto-try strong {
+        color: var(--color-text-primary);
+    }
+
+    /* Surface 3: the quiet linen (light) or slate (dark) band with the disclosure chips. */
+    .howto-linen {
+        background-color: var(--color-land-linen);
+        border-top: 1px solid var(--color-hairline);
+    }
+
+    .howto-disclosures {
+        display: flex;
+        min-width: 0;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .howto-disclosure[open] {
+        flex-basis: 100%;
+    }
+
+    .howto-chip {
+        display: inline-flex;
+        min-height: 2.75rem;
+        cursor: pointer;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 0.625rem;
+        padding: 0.5rem 1rem;
+        background-color: var(--color-bg-primary);
+        color: var(--color-text-primary);
+        font-weight: var(--font-weight-semibold);
+        list-style: none;
+    }
+
+    .howto-chip::-webkit-details-marker {
+        display: none;
+    }
+
+    .howto-chip:hover {
+        border-color: var(--color-border-strong);
+    }
+
+    .howto-chevron {
+        transition: transform 180ms ease;
+    }
+
+    .howto-disclosure[open] .howto-chevron {
+        transform: rotate(180deg);
+    }
+
+    .howto-disclosure-body {
+        display: flex;
+        max-width: 46rem;
+        flex-direction: column;
+        gap: 1.25rem;
+        margin-top: 0.75rem;
+        border: 1px solid var(--color-land-sheet-divider);
+        border-radius: 0.875rem;
+        padding: 1.25rem;
+        background-color: var(--color-bg-primary);
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-base);
+        line-height: 1.6;
+    }
+
+    .howto-disclosure-body section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+    }
+
+    .howto-disclosure-body :is(h3, h4) {
+        margin: 0;
+        color: var(--color-text-primary);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    .howto-disclosure-body h3 {
+        font-size: 1.125rem;
+    }
+
+    .howto-disclosure-body h4 {
+        margin-top: 0.25rem;
+        font-size: 1rem;
+    }
+
+    .howto-disclosure-body :is(p, ul) {
+        margin: 0;
+    }
+
+    .howto-disclosure-body ul {
+        padding-left: 1.25rem;
+        list-style: disc;
+    }
+
+    .howto-not-known strong {
+        color: var(--color-text-primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .howto-art,
+        .howto-tab-pill,
+        .howto-tab,
+        .howto-copy,
+        .howto-card,
+        .howto-chevron {
+            transition: none;
+        }
+
+        .howto-art:hover,
+        .howto-card:hover,
+        .howto-copy[data-copied="true"] {
+            transform: none;
+        }
+
+        .howto-grid[data-reveal="true"] .howto-card {
+            animation: none;
+        }
+    }
+}

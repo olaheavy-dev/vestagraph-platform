@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openSection } from "../support/privacy-rows";
 import { radioBox } from "../support/radio";
 
-// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4, stubs and the 404 page):
+// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, stubs and the 404 page):
 // computed values measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md).
 // Run once per project: light and dark at 390 and 1440 px. The boards are not read here.
 
@@ -27,9 +27,9 @@ async function chooseLarger(page: Page) {
 }
 
 // How it works (Editorial Field Guide, #593) and the Privacy notice (Layered Privacy Notice, #605) have their own layouts and their
-// own checks in how-it-works.spec.ts and privacy.spec.ts. The frame's checks run on the 404 page, the one InnerPage page this batch
-// keeps (the Accessibility statement goes in #606; the stubs get their own designs). It has no back link and no sections, so HW-2,
-// HW-3 and the h2 and body sizes of HW-4 skip there; after #606 no page has InnerPage sections (#605 review, P2-3).
+// own checks in how-it-works.spec.ts and privacy.spec.ts. The frame's checks run on the 404 page, the one InnerPage page left (#606
+// removed the Accessibility statement; the stubs have their own designs; #608 redesigns the 404 page and re-homes these). It has no
+// back link and no sections, so HW-2, HW-3 and the h2 and body sizes of HW-4 skip there (#605 review, P2-3).
 const PAGES = ["/no-such-page"] as const;
 
 for (const path of PAGES) {
@@ -94,7 +94,7 @@ for (const path of PAGES) {
             }
         });
 
-        test("HW-5, PR-6 and AC-3: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3", async ({
+        test("HW-5 and PR-6: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3", async ({
             page,
         }) => {
             const links = page.locator("main a.arrow-link");
@@ -157,7 +157,7 @@ test("PR-1: Privacy's headings, lists and leads use the same column and sizes (l
 });
 
 test.describe("the placeholder box (PR-2)", () => {
-    for (const path of ["/accessibility", "/privacy"]) {
+    for (const path of ["/privacy"]) {
         test(`${path}: a 2 px dashed 12 px box with hatching, and a mono capitals label inside it`, async ({
             page,
         }) => {
@@ -211,39 +211,6 @@ test.describe("the placeholder box (PR-2)", () => {
         });
     }
 });
-
-test("AC-1 and AC-3: Accessibility has the board's intro and a stand-alone external link to the standard", async ({
-    page,
-}) => {
-    await page.goto("/accessibility");
-    await expect(
-        page.getByText("What we aim for, where we are, and how to tell us about a problem."),
-    ).toBeVisible();
-    const link = page.getByRole("link", { name: /^W3C: WCAG 2\.2 \(opens w3\.org\)/ });
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveText(/↗$/);
-});
-
-for (const path of ["/energy-certificate", "/use-in-chatgpt-or-claude"]) {
-    test(`stub ${path}: sits in the shell and the inner column, with the draft in the placeholder box`, async ({
-        page,
-    }) => {
-        await page.goto(path);
-        await expect(page.getByRole("banner")).toBeVisible();
-        const column = page.locator("main .inner-page");
-        await expect(column).toHaveCount(1);
-        await expect(column.locator("h1")).toHaveCount(1);
-        await expect(column.locator("[data-placeholder-box] [data-placeholder-label]")).toHaveText(
-            "Placeholder · Page",
-        );
-        await expect(column.locator("[data-placeholder-box] [data-placeholder]")).toContainText(
-            "Page not built yet",
-        );
-        if (width(page) >= 768) {
-            expect((await column.boundingBox())!.width).toBe(720);
-        }
-    });
-}
 
 test("the 404 page sits in the shell and the inner column, with no back link and an arrow link home", async ({
     page,

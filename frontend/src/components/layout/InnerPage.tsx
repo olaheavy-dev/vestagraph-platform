@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Container } from "./Container";
 
 /**
- * The frame of an inner page (Accessibility, the stubs, the 404 page; board HW-1 to HW-4; How it works and the Privacy notice have their own layouts since #593 and #605):
+ * The frame of an inner page (the 404 page and Check an area before a result is found (AreaCheck.tsx); board HW-1 to HW-4; How it works, the Privacy notice and the other pages have their own layouts since #593, #605 and batch 4):
  * the centred 720 px column, a "← Back to Vestagraph" link, the page title and a lead line. Each child `section` gets a
  * divider above its heading and the board's heading and body sizes from globals.css (`.inner-page`).
  */

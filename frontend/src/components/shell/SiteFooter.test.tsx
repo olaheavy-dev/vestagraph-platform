@@ -6,12 +6,11 @@ const EXPECTED = [
     { href: "/how-it-works", label: "How it works" },
     { href: "/about-the-data", label: "About the data" },
     { href: "/privacy", label: "Privacy notice" },
-    { href: "/accessibility", label: "Accessibility" },
     { href: "/use-in-chatgpt-or-claude", label: "Use in ChatGPT or Claude" },
 ];
 
 describe("SiteFooter", () => {
-    it("lists the five links in the board's order (FE-98, amending HOWTO-31)", () => {
+    it("lists the four links in the board's order (FE-98, amending HOWTO-31)", () => {
         expect(FOOTER_LINKS).toEqual(EXPECTED);
     });
 

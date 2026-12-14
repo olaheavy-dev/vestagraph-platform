@@ -266,7 +266,7 @@ def test_main_draft_found_returns_1(
     assert "Nothing was released." in err
 
 
-def test_main_default_paths_are_the_four_pages(
+def test_main_default_paths_are_the_three_pages(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls: list[str] = []
@@ -283,7 +283,7 @@ def test_main_default_paths_are_the_four_pages(
         ["--base-url", BASE, "--strings", str(_strings_file(tmp_path, [DRAFT]))]
     )
     assert code == 0
-    assert calls[1:] == [f"{BASE}{p}" for p in ("/", "/how-it-works", "/privacy", "/accessibility")]
+    assert calls[1:] == [f"{BASE}{p}" for p in ("/", "/how-it-works", "/privacy")]
 
 
 def test_main_app_never_starts_returns_1(

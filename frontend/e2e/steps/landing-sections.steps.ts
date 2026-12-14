@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { Then, When } from "../support/fixtures";
+import { HOWTO_PATH, isHowtoPart, openPart } from "../support/howto";
 import { openSection } from "../support/privacy-rows";
 import { expectNoVerdictWords } from "../support/verdict-words";
 
@@ -100,6 +101,11 @@ Then(
 
 // LAND-18 and LAND-26 (step 3, "Print or save it", is the board's launch wording, W4-2)
 When(/^the user reads "([^"]+)"(?: \([A-Z]+-\d+\))?$/, async ({ page }, name: string) => {
+    // Use in ChatGPT or Claude (HOWTO-03 and others) keeps its parts in tabs and closed disclosures, so the part is opened first (#603).
+    if (new URL(page.url()).pathname === HOWTO_PATH && isHowtoPart(name)) {
+        await openPart(page, name);
+        return;
+    }
     // The How it works and Privacy notice scenarios (HOW-03, PRIV-04 and others) read a section of the page they already opened.
     const path = new URL(page.url()).pathname;
     if (!["/how-it-works", "/privacy"].includes(path)) await page.goto("/");
