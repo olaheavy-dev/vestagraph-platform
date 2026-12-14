@@ -21,21 +21,21 @@ const STAGES: readonly {
         title: "Named public sources",
         body: "Each fact starts as a record from a named public source. This page lists the source’s name, link, licence and attribution, or says that one is not recorded yet.",
         note: "Names only: no logos and no implied endorsement",
-        icon: "document",
+        icon: "archive",
     },
     {
         label: "2. Checked editions",
         title: "Checked, dated & tested",
         body: "Each source’s licence is checked before use and stamped with its publication date. Tested rules calculate every distance and count. AI never calculates a number.",
         note: "Every edition keeps its own date",
-        icon: "check",
+        icon: "shield-check",
     },
     {
         label: "3. Shown with limits",
         title: "Honest about gaps",
         body: "Every figure names its source, its date and what it can’t tell you. If a source has no record, or the lookup failed, we show Not known, never zero.",
         note: "No made-up scores, bands or verdicts",
-        icon: "info",
+        icon: "eye",
     },
 ];
 

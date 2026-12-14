@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/art/Icon";
 import { SERVER_ADDRESS } from "@/components/assistant/content";
 import { Disclosures } from "@/components/assistant/Disclosures";
 import { StepBoard } from "@/components/assistant/StepBoard";
@@ -16,7 +17,12 @@ export const metadata: Metadata = { title: "Use in ChatGPT or Claude" };
 // disclosures with the privacy link. The page quotes no figure (rule 2) and shows no server address until the server is built (HOWTO-22).
 // The words and links live in components/assistant/content.ts and Disclosures.tsx.
 
-const CHIPS = ["Public area data only", "Read only", "No account or keys"] as const;
+// The approved render draws a plug on the first chip and a lock on the second (FE-121 (1)); the third has no icon. Decorative.
+const CHIPS: readonly { label: string; icon?: IconName }[] = [
+    { label: "Public area data only", icon: "plug" },
+    { label: "Read only", icon: "lock" },
+    { label: "No account or keys" },
+];
 
 export default function UseInChatgptOrClaude() {
     return (
@@ -47,9 +53,10 @@ export default function UseInChatgptOrClaude() {
                             aria-label="In short"
                             className="m-0 flex list-none flex-wrap gap-2 p-0"
                         >
-                            {CHIPS.map((chip) => (
-                                <li key={chip} className="howto-trust">
-                                    {chip}
+                            {CHIPS.map(({ label, icon }) => (
+                                <li key={label} className="howto-trust">
+                                    {icon ? <Icon name={icon} size={14} /> : null}
+                                    {label}
                                 </li>
                             ))}
                         </ul>

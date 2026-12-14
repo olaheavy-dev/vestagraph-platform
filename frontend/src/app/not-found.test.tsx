@@ -54,4 +54,20 @@ describe("the 404 page", () => {
         // One h1 only.
         expect(within(main).getAllByRole("heading", { level: 1 })).toHaveLength(1);
     });
+
+    it("draws a map pin, a bolt and a speech square on the three cards (FE-121 (1))", () => {
+        render(<NotFound />);
+        const section = screen
+            .getByRole("heading", { level: 2, name: "Or jump straight to" })
+            .closest("section")!;
+        const icons = within(section)
+            .getAllByRole("listitem")
+            .map((li) => li.querySelector("svg[data-icon]"));
+        expect(icons.map((svg) => svg?.getAttribute("data-icon"))).toEqual([
+            "source-map",
+            "bolt",
+            "speech-square",
+        ]);
+        for (const svg of icons) expect(svg).toHaveAttribute("aria-hidden", "true");
+    });
 });

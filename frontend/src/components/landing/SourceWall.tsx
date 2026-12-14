@@ -8,18 +8,18 @@ import { SectionHeader } from "@/components/layout/SectionHeader";
 // endorsement) and no "can't tell you" line (FE-34). Words, not figures. The final list follows DA-05.
 export const SOURCES: readonly { name: string; covers: string; icon: IconName }[] = [
     { name: "Environment Agency", covers: "Flood risk by postcode", icon: "source-flood" },
-    { name: "police.uk", covers: "Recorded crime", icon: "source-crime" },
-    { name: "HM Land Registry", covers: "Sold prices", icon: "source-prices" },
+    { name: "police.uk", covers: "Recorded crime", icon: "shield" },
+    { name: "HM Land Registry", covers: "Sold prices", icon: "house" },
     { name: "Department for Education", covers: "Schools", icon: "source-education" },
     { name: "Ofsted", covers: "School inspections", icon: "document" },
     { name: "NaPTAN", covers: "Transport stops", icon: "source-stop" },
     {
         name: "OpenStreetMap",
         covers: "Shops, parks, health and places of worship",
-        icon: "source-map",
+        icon: "map-folded",
     },
     { name: "Ofcom", covers: "Broadband", icon: "source-broadband" },
-    { name: "Planning Data", covers: "Planning applications", icon: "source-planning" },
+    { name: "Planning Data", covers: "Planning applications", icon: "panel" },
     {
         name: "MHCLG",
         covers: "Official deprivation measures (English Indices of Deprivation 2025)",
@@ -30,7 +30,7 @@ export const SOURCES: readonly { name: string; covers: string; icon: IconName }[
         covers: "Transport connectivity",
         icon: "source-connectivity",
     },
-    { name: "Natural England", covers: "Access to green space", icon: "source-green-space" },
+    { name: "Natural England", covers: "Access to green space", icon: "sprout" },
     {
         name: "Office for National Statistics",
         covers: "Housing affordability by council",

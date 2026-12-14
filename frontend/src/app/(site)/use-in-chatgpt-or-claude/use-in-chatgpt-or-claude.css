@@ -64,6 +64,7 @@
     .howto-trust {
         display: inline-flex;
         align-items: center;
+        gap: 0.375rem;
         border: 1px solid var(--color-land-hairline);
         border-radius: 999px;
         padding: 0.375rem 0.875rem;
