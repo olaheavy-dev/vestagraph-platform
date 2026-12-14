@@ -20,13 +20,13 @@ const WAYS: readonly { href: string; title: string; text: string; icon: IconName
         href: "/energy-certificate",
         title: "Energy certificate",
         text: "Have a certificate number? Only the sample certificates can be shown while the register is not connected.",
-        icon: "document",
+        icon: "bolt",
     },
     {
         href: "/how-it-works",
         title: "How it works",
         text: "What Vestagraph is, where its facts come from and what it will never do.",
-        icon: "info",
+        icon: "speech-square",
     },
 ];
 

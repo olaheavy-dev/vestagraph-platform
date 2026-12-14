@@ -13,7 +13,7 @@ import {
 } from "../support/howto";
 import { expectNoVerdictWords } from "../support/verdict-words";
 
-// Use in ChatGPT or Claude (docs/specs/pilot/use-in-chatgpt-or-claude.feature): HOWTO-01 to HOWTO-28, HOWTO-31, HOWTO-35, HOWTO-37,
+// Use in ChatGPT or Claude (docs/specs/pilot/use-in-chatgpt-or-claude.feature): HOWTO-01 to HOWTO-28, HOWTO-31, HOWTO-35 to HOWTO-37,
 // HOWTO-38 and HOWTO-40, on the approved Papercraft Hero + Visual Stepboard design (#603). The expected sentences are the scenarios' own
 // (each step's captured text), so the page is checked against the specification, not against itself. Shared steps used here: "the user is
 // on the landing page" (common), "the user chooses …" (landing-search), "the landing page opens", "the user reads the whole page" and "the
@@ -677,6 +677,56 @@ Then(
         ).toEqual([]);
     },
 );
+
+// HOWTO-36 (changed 14 Dec 2026, FE-123): the Main nav from md, and on a phone the Display button with the Menu beside it.
+Given(
+    /^the user opens "Use in ChatGPT or Claude" on desktop and then on a phone 390 pixels wide$/,
+    async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(HOWTO_PATH);
+    },
+);
+
+Then(
+    /^on desktop the header shows "([^"]+)" and "([^"]+)", and on the phone it shows the logo link "([^"]+)", "([^"]+)" and "([^"]+)", whose sheet lists "([^"]+)"$/,
+    async (
+        { page },
+        navLink: string,
+        display: string,
+        logo: string,
+        phoneDisplay: string,
+        menu: string,
+        inMenu: string,
+    ) => {
+        const header = page.getByRole("banner");
+        const displayButton = (name: string) =>
+            header.getByRole("button", { name: new RegExp(`^${name}\\b`) });
+        await expect(
+            header.getByRole("navigation", { name: "Main" }).getByRole("link", { name: navLink }),
+        ).toBeVisible();
+        await expect(displayButton(display)).toBeVisible();
+        await expect(header.getByRole("button", { name: menu, exact: true })).toBeHidden();
+        await page.setViewportSize({ width: 390, height: 900 });
+        await expect(header.getByRole("navigation", { name: "Main" })).toBeHidden();
+        await expect(header.getByRole("link", { name: logo })).toBeVisible();
+        await expect(displayButton(phoneDisplay)).toBeVisible();
+        const menuButton = header.getByRole("button", { name: menu, exact: true });
+        await expect(menuButton).toBeVisible();
+        await menuButton.click();
+        const sheet = page.getByRole("dialog", { name: menu });
+        await expect(sheet.getByRole("link", { name: inMenu })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(sheet).toBeHidden();
+    },
+);
+
+Then(/^no header link reads "([^"]+)" until that page exists$/, async ({ page }, name: string) => {
+    // At 1440 px, so the Main nav shows; hidden links (the nav below md) are counted too.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("navigation", { name: "Main" })).toBeVisible();
+    await expect(header.getByRole("link", { name, includeHidden: true })).toHaveCount(0);
+});
 
 // HOWTO-37
 Given(

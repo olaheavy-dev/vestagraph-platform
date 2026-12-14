@@ -26,16 +26,16 @@ describe("SiteHeader", () => {
         expect(button).toHaveTextContent("Display");
     });
 
-    it("sets the landing variant on / and the inner variant elsewhere", () => {
+    it("is the same header on every page, with no landing or inner variant (FE-123)", () => {
         const { unmount } = render(<SiteHeader />);
-        expect(screen.getByRole("banner")).toHaveAttribute("data-variant", "landing");
+        expect(screen.getByRole("banner")).not.toHaveAttribute("data-variant");
         unmount();
         path.current = "/how-it-works";
         render(<SiteHeader />);
-        expect(screen.getByRole("banner")).toHaveAttribute("data-variant", "inner");
+        expect(screen.getByRole("banner")).not.toHaveAttribute("data-variant");
     });
 
-    it("has a Main nav with How it works and About the data, and a Menu button (H-3, H-4)", () => {
+    it("has a Main nav with Check an area, How it works and About the data, and a Menu button (H-3, H-4, FE-123)", () => {
         render(<SiteHeader />);
         const nav = screen.getByRole("navigation", { name: "Main" });
         expect(
@@ -43,13 +43,16 @@ describe("SiteHeader", () => {
                 .getAllByRole("link")
                 .map((a) => [a.textContent, a.getAttribute("href")]),
         ).toEqual([
+            ["Check an area", "/area"],
             ["How it works", "/how-it-works"],
             ["About the data", "/about-the-data"],
         ]);
+        // On the landing no link is the current page.
+        expect(within(nav).queryByRole("link", { current: "page" })).toBeNull();
         expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
     });
 
-    it("gives an inner page the same Main nav and the Display button (#609, the landing v2 header on every page)", () => {
+    it("gives an inner page the same Main nav, the Display button and the Menu (#609, FE-123)", () => {
         path.current = "/privacy";
         render(<SiteHeader />);
         const nav = screen.getByRole("navigation", { name: "Main" });
@@ -57,11 +60,23 @@ describe("SiteHeader", () => {
             within(nav)
                 .getAllByRole("link")
                 .map((a) => a.getAttribute("href")),
-        ).toEqual(["/how-it-works", "/about-the-data"]);
+        ).toEqual(["/area", "/how-it-works", "/about-the-data"]);
         expect(
             screen.getByRole("button", { name: "Display: theme and text size" }),
         ).toBeInTheDocument();
-        // Rule 1: the header links only to pages that exist; no "City Explorer" until it has a page (HOWTO-36 waits).
+        expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+        // Rule 1: the header links only to pages that exist; no "City Explorer" until it has a page (HOWTO-36).
         expect(screen.queryByRole("link", { name: /City Explorer/ })).toBeNull();
+    });
+
+    it.each([
+        ["/area", "Check an area"],
+        ["/how-it-works", "How it works"],
+        ["/about-the-data", "About the data"],
+    ])("on %s marks %s as the current page in the Main nav (FE-123)", (pathname, label) => {
+        path.current = pathname;
+        render(<SiteHeader />);
+        const nav = screen.getByRole("navigation", { name: "Main" });
+        expect(within(nav).getByRole("link", { current: "page" })).toHaveTextContent(label);
     });
 });

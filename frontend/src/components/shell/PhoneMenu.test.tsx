@@ -28,14 +28,14 @@ describe("PhoneMenu", () => {
         document.documentElement.removeAttribute("data-text-size");
     });
 
-    it("opens a sheet with the two links and the Display choices (W2-3)", () => {
+    it("opens a sheet with the Main nav's three links and the Display choices (W2-3, FE-123)", () => {
         open();
         const dialog = screen.getByRole("dialog", { name: "Menu" });
         expect(
             within(dialog)
                 .getAllByRole("link")
                 .map((a) => a.textContent),
-        ).toEqual(["How it works", "About the data"]);
+        ).toEqual(["Check an area", "How it works", "About the data"]);
         expect(within(dialog).getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
         expect(within(dialog).getByRole("radiogroup", { name: "Text size" })).toBeInTheDocument();
     });
@@ -51,6 +51,16 @@ describe("PhoneMenu", () => {
         press(screen.getByRole("dialog"), "Escape");
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(button).toHaveFocus();
+    });
+
+    it("marks the current page's link in the sheet with aria-current=page (FE-123)", () => {
+        path.current = "/area";
+        open();
+        const dialog = screen.getByRole("dialog", { name: "Menu" });
+        expect(within(dialog).getByRole("link", { current: "page" })).toHaveTextContent(
+            "Check an area",
+        );
+        path.current = "/";
     });
 
     it("closes when a link is chosen", () => {
@@ -99,6 +109,34 @@ describe("PhoneMenu", () => {
         );
         fireEvent.click(screen.getByRole("button", { name: "Menu" }));
         fireEvent.click(screen.getByRole("link", { name: "How it works" }), { ctrlKey: true });
+        // A later page change made some other way must not pull focus to main.
+        path.current = "/about-the-data";
+        act(() => {
+            rerender(
+                <DisplayChoicesProvider>
+                    <PhoneMenu />
+                </DisplayChoicesProvider>,
+            );
+        });
+        expect(main).not.toHaveFocus();
+        main.remove();
+        path.current = "/";
+    });
+
+    it("leaves focus alone after the current page's own link, which does not change the page", () => {
+        path.current = "/how-it-works";
+        const main = document.createElement("main");
+        main.id = "main";
+        main.tabIndex = -1;
+        document.body.append(main);
+        const { rerender } = render(
+            <DisplayChoicesProvider>
+                <PhoneMenu />
+            </DisplayChoicesProvider>,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+        fireEvent.click(screen.getByRole("link", { name: "How it works" }));
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         // A later page change made some other way must not pull focus to main.
         path.current = "/about-the-data";
         act(() => {

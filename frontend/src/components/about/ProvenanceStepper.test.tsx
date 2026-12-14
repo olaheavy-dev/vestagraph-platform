@@ -55,4 +55,16 @@ describe("ProvenanceStepper", () => {
         expect(text).toContain("No made-up scores, bands or verdicts");
         expect(text).toContain("Each source’s licence is checked before use");
     });
+
+    it("stepper_stages_drawTheRendersArchiveShieldAndEyeIcons", () => {
+        // FE-121 (1): the approved render draws an archive box, a shield with a check and an eye; decorative, so hidden.
+        render(<ProvenanceStepper />);
+        const icons = screen.getAllByRole("button").map((b) => b.querySelector("svg[data-icon]")!);
+        expect(icons.map((svg) => svg.getAttribute("data-icon"))).toEqual([
+            "archive",
+            "shield-check",
+            "eye",
+        ]);
+        for (const svg of icons) expect(svg).toHaveAttribute("aria-hidden", "true");
+    });
 });

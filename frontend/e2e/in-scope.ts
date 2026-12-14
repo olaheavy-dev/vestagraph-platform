@@ -168,12 +168,12 @@ export const IN_SCOPE: readonly string[] = [
     "WCHAT-118",
     // Use in ChatGPT or Claude (#603, batch 4). Left out: HOWTO-29 and HOWTO-30 (the links from an area result and from City Explorer, which
     // wait for their pages, FE-109), HOWTO-32 to HOWTO-34 (the landing section; the specification keeps them out of the e2e run, and
-    // LAND-* cover the section), HOWTO-36 (the inner header's "Check an area" and "City Explorer" links: the shared header (#609, 14 Dec 2026) follows the landing v2
-    // renders, "How it works" and "About the data", and City Explorer has no page (rule 1), so it waits for the founder) and
-    // HOWTO-39 (@mcp, the widget in an assistant).
+    // LAND-* cover the section) and HOWTO-39 (@mcp, the widget in an assistant). HOWTO-36 (the header's "Check an area" and the phone
+    // Menu) joined on 14 Dec 2026 (FE-123); it was left out while the header had no "Check an area" link (#609).
     ...ids("HOWTO", 1, 28),
     "HOWTO-31",
     "HOWTO-35",
+    "HOWTO-36",
     "HOWTO-37",
     "HOWTO-38",
     "HOWTO-40",
@@ -312,12 +312,12 @@ export const IMPLEMENTED: readonly string[] = [
     "WCHAT-118",
     // Use in ChatGPT or Claude (#603, batch 4). Left out: HOWTO-29 and HOWTO-30 (the links from an area result and from City Explorer, which
     // wait for their pages, FE-109), HOWTO-32 to HOWTO-34 (the landing section; the specification keeps them out of the e2e run, and
-    // LAND-* cover the section), HOWTO-36 (the inner header's "Check an area" and "City Explorer" links: the shared header (#609, 14 Dec 2026) follows the landing v2
-    // renders, "How it works" and "About the data", and City Explorer has no page (rule 1), so it waits for the founder) and
-    // HOWTO-39 (@mcp, the widget in an assistant).
+    // LAND-* cover the section) and HOWTO-39 (@mcp, the widget in an assistant). HOWTO-36 (the header's "Check an area" and the phone
+    // Menu) joined on 14 Dec 2026 (FE-123); it was left out while the header had no "Check an area" link (#609).
     ...ids("HOWTO", 1, 28),
     "HOWTO-31",
     "HOWTO-35",
+    "HOWTO-36",
     "HOWTO-37",
     "HOWTO-38",
     "HOWTO-40",

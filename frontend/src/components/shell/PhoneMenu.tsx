@@ -1,22 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { DisplayControls } from "./DisplayChoices";
-import { MAIN_LINKS } from "./nav-links";
+import { MainNavLinks } from "./MainNav";
 
 /**
- * The landing's round "Menu" button on phones (board H-4; founder, 30 Nov 2026, "Nav links + Display (Recommended)"). It opens
- * one bottom sheet that holds How it works, About the data and the Display choices, so a phone header has one button, not
- * two (two would risk the 320 px Larger-text overflow that R12 fixed). The sheet is a React Aria modal: focus stays inside,
- * Escape or a tap outside closes it and focus returns to the Menu button. A link closes it, because the header stays on screen
- * when the page changes.
+ * The round "Menu" button on phones (board H-4). Since FE-123 (founder, 14 Dec 2026: "Yes, on every page") it shows on every
+ * page below `md`, beside the Display button (FE-104); until then only the landing had it, in place of Display. It opens one
+ * bottom sheet that holds the Main nav's links (the same list as the header's nav, with the current page bold and marked
+ * `aria-current="page"`) and the Display choices (kept in the sheet, as on main, when Display moved beside it). The sheet is a
+ * React Aria modal: focus stays inside, Escape or a tap outside closes it and focus returns to the Menu button. A link closes
+ * it, because the header stays on screen when the page changes.
  */
 export function PhoneMenu() {
-    // The Menu button is hidden once the page is an inner one, so focus would be lost with the closed sheet. After a link in
-    // the sheet changes the page, focus moves to the main landmark (the same place the skip link goes).
+    // After a link in the sheet changes the page, focus moves to the main landmark (the same place the skip link goes), so a
+    // keyboard or screen reader user starts on the new page's content rather than back on the Menu button.
     const pathname = usePathname();
     const focusMainAfterNavigation = useRef(false);
     useEffect(() => {
@@ -56,28 +56,26 @@ export function PhoneMenu() {
                                     Menu
                                 </Heading>
                                 <nav aria-label="Main" className="flex flex-col">
-                                    {MAIN_LINKS.map(({ href, label }) => (
-                                        <Link
-                                            key={href}
-                                            href={href}
-                                            onClick={(event) => {
-                                                // Only a plain click changes this page; a modifier click opens a new tab or window.
-                                                const plain =
-                                                    event.button === 0 &&
-                                                    !(
-                                                        event.metaKey ||
-                                                        event.ctrlKey ||
-                                                        event.shiftKey ||
-                                                        event.altKey
-                                                    );
-                                                focusMainAfterNavigation.current = plain;
-                                                close();
-                                            }}
-                                            className="text-ink inline-flex min-h-11 items-center text-base font-medium"
-                                        >
-                                            {label}
-                                        </Link>
-                                    ))}
+                                    <MainNavLinks
+                                        onLinkClick={(event, current) => {
+                                            // Only a plain click on another page's link changes the page here; a modifier click
+                                            // opens a new tab or window, and the current page's link leaves the path as it is
+                                            // (focus returns to the Menu button), or, from a fragment, loads the page afresh
+                                            // (MainNavLinks).
+                                            const changesPage =
+                                                !current &&
+                                                event.button === 0 &&
+                                                !(
+                                                    event.metaKey ||
+                                                    event.ctrlKey ||
+                                                    event.shiftKey ||
+                                                    event.altKey
+                                                );
+                                            focusMainAfterNavigation.current = changesPage;
+                                            close();
+                                        }}
+                                        className="text-ink inline-flex min-h-11 items-center text-base font-medium"
+                                    />
                                 </nav>
                                 <DisplayControls />
                                 <Button
