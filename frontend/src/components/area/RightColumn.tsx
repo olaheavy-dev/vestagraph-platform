@@ -18,19 +18,20 @@ const FILLS: { [category in PinCategory]: string } = {
  * A place's distance bar (DA-48): a track with a fill whose width is the answer's percent (its distance against the farthest held
  * place, worked out by the area package; nothing is worked out here). A real 0% keeps a small minimum mark (founder, DA-48 note), so it
  * never looks like a place with no bar. The distance beside it says the same in words, so the bar is hidden from screen readers.
+ * It prints with its colours (print-color-adjust: exact): a default print would otherwise drop background fills.
  */
 function DistanceBar({ percent, category }: { percent: number; category: PinCategory }) {
     return (
         <span
             aria-hidden="true"
             data-distance-bar={percent}
-            className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-(--atlas-linen-edge)"
+            className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-(--atlas-linen-edge) [print-color-adjust:exact]"
         >
             <span
                 data-bar-fill=""
                 data-pin={category}
                 data-minimum-mark={percent === 0 ? "" : undefined}
-                className={`block h-full min-w-1 rounded-full ${FILLS[category]}`}
+                className={`block h-full min-w-1 rounded-full [print-color-adjust:exact] ${FILLS[category]}`}
                 style={{ width: `${percent}%` }}
             />
         </span>
@@ -69,9 +70,10 @@ export function RightColumn({
                 <p className="text-secondary m-0 text-sm">
                     Nearest first. Distances are straight-line from the postcode centre; a walking
                     time shows only where we hold one.
-                    {places.some((place) => place.bar !== null)
-                        ? " The bar shows relative distance."
-                        : null}
+                    {/* The bars are hidden from screen readers (the distance says it in words), so their caption is too. */}
+                    {places.some((place) => place.bar !== null) ? (
+                        <span aria-hidden="true"> The bar shows relative distance.</span>
+                    ) : null}
                 </p>
                 <ul role="list" className="m-0 flex list-none flex-col p-0">
                     {places.map((place) => (
