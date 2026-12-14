@@ -22,6 +22,7 @@ Feature: Check an energy certificate (one home's certificate, looked up by its n
     8. a certificate for Wales -> ENERGY-30, ENERGY-31
     9. not found -> ENERGY-32
     10. register unavailable or over its limit, "Not known right now" -> ENERGY-33, ENERGY-34
+    10b. while the register is not connected, a number that is not a sample: only the samples can be shown -> ENERGY-61 (added 13 Dec 2026, FE-114)
     11. a fact missing from an older certificate, "Not on this certificate" -> ENERGY-35, ENERGY-36
     the printout, ending with its sources page -> ENERGY-45 to ENERGY-47
     anti-goal: an address or postcode shown, implied, kept or sent on to the browser -> ENERGY-37, ENERGY-38, ENERGY-41, ENERGY-54
@@ -349,14 +350,17 @@ Feature: Check an energy certificate (one home's certificate, looked up by its n
 
   # ---- Sources ----
 
+  # 13 Dec 2026 (FE-115, founder: "Hide until the register is live (Recommended)"): the strip's register line is held back until the register adapter ships, so this
+  # scenario waits for it (e2e/in-scope.ts); the links show now.
+  # Changed 12 Dec 2026 (founder, design review of this page, docs/reviews/2026-12-12-energy-certificate-review.md: "Remove it completely"): the page has no "How we got this" box,
+  # because it repeated About the data and the privacy notice. A slim strip at the end of a result carries the approved ENERGY-60 line and links to both (#595).
   @ui
-  Scenario: ENERGY-43 How we got this names the register, the date and what the certificate can't tell
+  Scenario: ENERGY-43 the strip at the end of a result says where the number goes and links to About the data and the privacy notice
     Given the visitor has searched for the sample number "0000-0000-0000-0000-0001"
-    When the visitor opens "How we got this"
-    Then it names the energy certificate register, its open government licence, the certificate's inspection date and valid-until date and that the figures are estimates from the certificate
-    And it says what a certificate can't tell the visitor, and that we don't show or keep the address
-    And it says, in the approved line, "We send the number to the government's energy certificate register to look it up; it doesn't go anywhere else." (ENERGY-60)
-    And it says "Valid until" is "10 years from the date the certificate was registered" (approved wording), so that a certificate inspected a day before it was registered does not look to be off by a day
+    When the visitor reads the strip at the end of the result
+    Then it says, in the approved line, "We send the number to the government's energy certificate register to look it up; it doesn't go anywhere else." (ENERGY-60)
+    And it has the links "About the data" to "/about-the-data" and "Privacy notice" to "/privacy"
+    And the page shows no "How we got this" box
 
   @ui
   Scenario: ENERGY-44 About the data has one entry for the register
@@ -467,9 +471,22 @@ Feature: Check an energy certificate (one home's certificate, looked up by its n
     Then the page reads "Not known right now" (the same words and link as ENERGY-34) without calling the register
     And the count is kept in memory only, keyed by the visitor's IP address and never by the number, and neither the count nor the address is logged (decision 0014, part 1)
 
+  # Changed 12 Dec 2026 (founder: "Remove it completely"): the page's line is in the strip at the end of a result, not in a "How we got this" box (ENERGY-43, #595).
+  # 13 Dec 2026 (FE-115): the page's line, and the "Sent only to the GOV.UK register" chip, are held back until the register adapter ships, unchanged.
   @ui
   Scenario: ENERGY-60 the privacy notice and the page say the number goes to the register
-    Given the visitor opens the privacy notice's entry for this page (SE-02) and the page's "How we got this"
+    Given the visitor opens the privacy notice's entry for this page (SE-02) and reads the strip at the end of a result on the page
     When the visitor reads them
     Then both say, in the approved line, "We send the number to the government's energy certificate register to look it up; it doesn't go anywhere else." and name the register as the party that receives it under its own terms
     And neither says that "nobody" keeps the number
+
+  # ---- While the register is not connected (added 13 Dec 2026, FE-114, #595) ----
+
+  # Founder, 13 Dec 2026, prompt window: "Honest 'samples only' line (Recommended)". Until the register adapter ships, a number that is not one of the
+  # samples is never answered "not found" or "the register isn't answering", because the register was not asked (rule 1). New wording, for the founder's copy review.
+  @ui
+  Scenario: ENERGY-61 while the register is not connected, a number that is not a sample says only the samples can be shown
+    Given the register is not connected and the visitor has typed a number that is not a sample
+    When the visitor presses "Search"
+    Then the page reads "Only the sample certificates can be shown while the register is not connected. Look for this number on GOV.UK." with the link "Find an energy certificate (gov.uk) ↗"
+    And it doesn't say the register isn't answering or that no certificate has that number

@@ -27,6 +27,8 @@ const FEATURES = [
     "../docs/specs/pilot/about-the-data.feature",
     // Report a problem (C2).
     "../docs/specs/pilot/report-a-problem.feature",
+    // Check an energy certificate (#595).
+    "../docs/specs/pilot/energy-certificate.feature",
     // The chat page (#600).
     "../docs/specs/pilot/chat.feature",
 ];
@@ -115,6 +117,8 @@ export default defineConfig({
             PORT: String(PORT),
             HOSTNAME: "127.0.0.1",
             NEXT_TELEMETRY_DISABLED: "1",
+            // The energy certificate lookup's stand-in register for the browser tests (src/lib/energy/lookup.ts): never set in a real environment.
+            VESTAGRAPH_ENERGY_TEST_REGISTER: "on",
         },
         reuseExistingServer: !CI,
         timeout: 300_000,

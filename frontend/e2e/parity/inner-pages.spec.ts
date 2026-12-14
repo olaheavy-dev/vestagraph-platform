@@ -197,7 +197,7 @@ test.describe("the placeholder box (PR-2)", () => {
     }
 });
 
-for (const path of ["/energy-certificate", "/use-in-chatgpt-or-claude"]) {
+for (const path of ["/use-in-chatgpt-or-claude"]) {
     test(`stub ${path}: sits in the shell and the inner column, with the draft in the placeholder box`, async ({
         page,
     }) => {
