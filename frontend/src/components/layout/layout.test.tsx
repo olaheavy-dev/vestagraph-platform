@@ -61,17 +61,6 @@ describe("layout primitives", () => {
         expect(screen.getByRole("link", { name: "More" })).toBeInTheDocument();
     });
 
-    it("InnerPage without the back link keeps the title where the other pages have it (3.75rem above)", () => {
-        const { container: withBack } = render(<InnerPage title="A">x</InnerPage>);
-        expect(withBack.firstElementChild!.className).toContain("pt-2");
-        const { container } = render(
-            <InnerPage title="A" back={false}>
-                x
-            </InnerPage>,
-        );
-        expect(container.firstElementChild!.className).toContain("pt-15");
-    });
-
     it("ArrowLink small is 14 px (text-sm), the default is not", () => {
         render(
             <>

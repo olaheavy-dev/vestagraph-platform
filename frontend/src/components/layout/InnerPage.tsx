@@ -3,38 +3,33 @@ import type { ReactNode } from "react";
 import { Container } from "./Container";
 
 /**
- * The frame of an inner page (the 404 page and Check an area before a result is found (AreaCheck.tsx); board HW-1 to HW-4; How it works, the Privacy notice and the other pages have their own layouts since #593, #605 and batch 4):
- * the centred 720 px column, a "← Back to Vestagraph" link, the page title and a lead line. Each child `section` gets a
- * divider above its heading and the board's heading and body sizes from globals.css (`.inner-page`).
+ * The frame of an inner page (board HW-1 to HW-4): the centred 720 px column, a "← Back to Vestagraph" link, the page title and an
+ * optional lead line. The heading and body sizes inside it come from globals.css (`.inner-page`; a direct child `section` also gets a
+ * divider). Its one remaining user is Check an area before a result is found (AreaCheck.tsx): the form, and the state cards, whose h2
+ * and paragraphs take the `.inner-page h2` and `p` styles (pinned in inner-pages.spec.ts until #620 decides on those styles). How it
+ * works (#593), the Privacy notice (#605) and the 404 page (#608) have their own layouts, and #606 removed the Accessibility statement.
  */
-// Without the back link (the 404 page) the title keeps the place it has on the other pages: the link's 44 px and the 8 px under it
-// become top padding (0.5rem + 2.75rem + 0.5rem = 3.75rem), so the heading is not tucked under the header.
 export function InnerPage({
     title,
     intro,
-    back = true,
     children,
 }: {
     title: string;
     intro?: ReactNode;
-    back?: boolean;
     children?: ReactNode;
 }) {
     return (
         <Container
             width="inner"
-            className={`inner-page flex flex-col gap-5 pb-7 md:gap-8 md:pb-10 ${back ? "pt-2" : "pt-15"}`}
+            className="inner-page flex flex-col gap-5 pt-2 pb-7 md:gap-8 md:pb-10"
         >
             <div data-page-head="" className="flex flex-col gap-2">
-                {back ? (
-                    <Link
-                        href="/"
-
-                        className="text-link inline-flex min-h-11 items-center self-start text-base font-medium md:text-[1.0625rem]"
-                    >
-                        ← Back to Vestagraph
-                    </Link>
-                ) : null}
+                <Link
+                    href="/"
+                    className="text-link inline-flex min-h-11 items-center self-start text-base font-medium md:text-[1.0625rem]"
+                >
+                    ← Back to Vestagraph
+                </Link>
                 <h1 className="type-page-title">{title}</h1>
                 {intro === undefined ? null : <p className="type-lead">{intro}</p>}
             </div>

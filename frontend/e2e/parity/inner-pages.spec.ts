@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openSection } from "../support/privacy-rows";
 import { radioBox } from "../support/radio";
 
-// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, stubs and the 404 page):
+// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6; the 404 page moved to recovery.spec.ts in #608):
 // computed values measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md).
 // Run once per project: light and dark at 390 and 1440 px. The boards are not read here.
 
@@ -26,108 +26,119 @@ async function chooseLarger(page: Page) {
     await expect(page.getByRole("dialog")).toBeHidden();
 }
 
-// How it works (Editorial Field Guide, #593) and the Privacy notice (Layered Privacy Notice, #605) have their own layouts and their
-// own checks in how-it-works.spec.ts and privacy.spec.ts. The frame's checks run on the 404 page, the one InnerPage page left (#606
-// removed the Accessibility statement; the stubs have their own designs; #608 redesigns the 404 page and re-homes these). It has no
-// back link and no sections, so HW-2, HW-3 and the h2 and body sizes of HW-4 skip there (#605 review, P2-3).
-const PAGES = ["/no-such-page"] as const;
-
-for (const path of PAGES) {
-    test.describe(path, () => {
-        test.beforeEach(async ({ page }) => {
-            await page.goto(path);
-        });
-
-        test("HW-1: the main column is 720 px wide and centred (the viewport's width, less nothing, on a phone)", async ({
-            page,
-        }) => {
-            const box = (await page.locator("main .inner-page").first().boundingBox())!;
-            const w = width(page);
-            if (w >= 768) {
-                expect(box.width).toBe(720);
-                expect(box.x).toBe((w - 720) / 2);
-            } else {
-                expect(box.x).toBe(0);
-                expect(box.width).toBe(w);
-                // 16 px sides on a phone.
-                expect(await px(page, "main .inner-page", "padding-left")).toBe(16);
-            }
-        });
-
-        test("HW-2: every h2 section has a 1 px top border", async ({ page }) => {
-            test.skip(
-                (await page.locator("main .inner-page > section").count()) === 0,
-                "this page has no sections",
-            );
-            const borders = await page.locator("main .inner-page > section").evaluateAll((els) =>
-                els.map((el) => {
-                    const cs = getComputedStyle(el);
-                    return [cs.borderTopWidth, cs.borderTopStyle];
-                }),
-            );
-            expect(borders.length).toBeGreaterThan(0);
-            for (const border of borders) expect(border).toEqual(["1px", "solid"]);
-        });
-
-        test("HW-3: the back link has no underline and is at least 44 px tall", async ({
-            page,
-        }) => {
-            const link = page.getByRole("link", { name: "← Back to Vestagraph" });
-            test.skip((await link.count()) === 0, "this page has no back link");
-            expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe(
-                "none",
-            );
-            expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-        });
-
-        test("HW-4: h1, lead, h2 and body sizes are 44/18/26/17 from 768 px and 28/17/22/16 on a phone", async ({
-            page,
-        }) => {
-            const wide = width(page) >= 768;
-            expect(await px(page, "main h1", "font-size")).toBe(wide ? 44 : 28);
-            expect(await px(page, "main h1 + p", "font-size")).toBe(wide ? 18 : 17);
-            if ((await page.locator("main .inner-page h2").count()) > 0) {
-                expect(await px(page, "main .inner-page h2", "font-size")).toBe(wide ? 26 : 22);
-                expect(await px(page, "main .inner-page section p", "font-size")).toBe(
-                    wide ? 17 : 16,
-                );
-            }
-        });
-
-        test("HW-5 and PR-6: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3", async ({
-            page,
-        }) => {
-            const links = page.locator("main a.arrow-link");
-            const count = await links.count();
-            test.skip(count === 0, "this page has no stand-alone link");
-            for (const link of await links.all()) {
-                expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-                const css = await link.evaluate((el) => {
-                    const cs = getComputedStyle(el);
-                    return [cs.fontSize, cs.fontWeight, cs.textUnderlineOffset];
-                });
-                expect(css).toEqual([width(page) >= 768 ? "17px" : "16px", "500", "3px"]);
-            }
-        });
-
-        test("at the Larger text size no heading, arrow link or placeholder label scrolls the page sideways or splits a word", async ({
-            page,
-        }) => {
-            await chooseLarger(page);
-            const overflow = await page.evaluate(
-                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-            );
-            expect(overflow).toBeLessThanOrEqual(0);
-            // A word is split only if overflow-wrap broke it: nothing here may be wider than its own box.
-            for (const item of await page
-                .locator("main h1, main h2, main .arrow-link, main [data-placeholder-label]")
-                .all()) {
-                const fits = await item.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
-                expect(fits).toBe(true);
-            }
-        });
+// How it works (Editorial Field Guide, #593), the Privacy notice (Layered Privacy Notice, #605) and the 404 page (Recovery design, #608)
+// have their own layouts and checks (how-it-works.spec.ts, privacy.spec.ts, recovery.spec.ts), and #606 removed the Accessibility
+// statement. The frame's checks run on the one InnerPage page left: Check an area before a result (/area, the form view).
+// 14 Dec 2026 (#608): no InnerPage page has a direct-child section (HW-2's divider) or a lead any more, so those checks were removed, not
+// skipped. The state cards (StateNotice) sit inside the frame and their h2 and paragraphs take the `.inner-page h2` and `p` styles, so
+// HW-4's h2 and body sizes and S-4's body colour are pinned on a state card below, until #620 decides on those styles. The stand-alone
+// arrow link (HW-5, PR-6) is a site-wide style, checked on the Privacy notice below.
+test.describe("/area (the form view)", () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto("/area");
+        await expect(page.getByRole("heading", { level: 1, name: "Check an area" })).toBeVisible();
     });
-}
+
+    test("HW-1: the main column is 720 px wide and centred (the viewport's width, less nothing, on a phone)", async ({
+        page,
+    }) => {
+        const box = (await page.locator("main .inner-page").first().boundingBox())!;
+        const w = width(page);
+        if (w >= 768) {
+            expect(box.width).toBe(720);
+            expect(box.x).toBe((w - 720) / 2);
+        } else {
+            expect(box.x).toBe(0);
+            expect(box.width).toBe(w);
+            // 16 px sides on a phone.
+            expect(await px(page, "main .inner-page", "padding-left")).toBe(16);
+        }
+    });
+
+    test("HW-3: the back link has no underline and is at least 44 px tall", async ({ page }) => {
+        const link = page.getByRole("link", { name: "← Back to Vestagraph" });
+        expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
+        expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    });
+
+    test("HW-4: the h1 is 44 px from 768 px and 28 px on a phone", async ({ page }) => {
+        expect(await px(page, "main h1", "font-size")).toBe(width(page) >= 768 ? 44 : 28);
+    });
+
+    // The form view has an h1 and no h2; the state card test below repeats this for a card's longer h2.
+    test("at the Larger text size no heading scrolls the page sideways or splits a word", async ({
+        page,
+    }) => {
+        await chooseLarger(page);
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+        // A word is split only if overflow-wrap broke it: nothing here may be wider than its own box.
+        for (const item of await page.locator("main h1, main h2").all()) {
+            const fits = await item.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+            expect(fits).toBe(true);
+        }
+    });
+});
+
+test.describe("the state cards inside the frame (/area, a postcode not in the list)", () => {
+    test.beforeEach(async ({ page }) => {
+        // NB9 9ZZ is the sample unknown postcode (postcode-area.json), so the "We don't know this postcode yet" card shows with no request.
+        await page.goto("/area#postcode=NB9%209ZZ");
+        await expect(
+            page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
+        ).toBeVisible();
+    });
+
+    test("HW-4 and S-4: the card's h2 is 26 px from 768 px (22 on a phone), its body text 17/16 px in the secondary grey", async ({
+        page,
+    }) => {
+        const wide = width(page) >= 768;
+        const card = page.locator("main .inner-page section").filter({
+            has: page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
+        });
+        expect(await px(page, "main .inner-page section h2", "font-size")).toBe(wide ? 26 : 22);
+        const body = card.locator("p").first();
+        expect(await body.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(
+            wide ? 17 : 16,
+        );
+        expect(await body.evaluate((el) => getComputedStyle(el).color)).toBe(
+            (await isDark(page)) ? "rgb(177, 183, 189)" : "rgb(74, 90, 83)",
+        );
+    });
+
+    test("at the Larger text size the card's heading neither scrolls the page sideways nor splits a word", async ({
+        page,
+    }) => {
+        await chooseLarger(page);
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+        for (const item of await page.locator("main h1, main h2").all()) {
+            const fits = await item.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+            expect(fits).toBe(true);
+        }
+    });
+});
+
+test("HW-5 and PR-6: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3 (Privacy, Links to other sites)", async ({
+    page,
+}) => {
+    await page.goto("/privacy");
+    await openSection(page, "Links to other sites");
+    const link = page
+        .getByRole("region", { name: "Links to other sites", exact: true })
+        .getByRole("link", { name: "About the data" });
+    await expect(link).toHaveClass(/arrow-link/);
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const css = await link.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return [cs.fontSize, cs.fontWeight, cs.textUnderlineOffset];
+    });
+    expect(css).toEqual([width(page) >= 768 ? "17px" : "16px", "500", "3px"]);
+});
 
 test('HW-6: How it works splits the "Not yet covered" paragraph into its own paragraphs', async ({
     page,
@@ -212,18 +223,4 @@ test.describe("the placeholder box (PR-2)", () => {
     }
 });
 
-test("the 404 page sits in the shell and the inner column, with no back link and an arrow link home", async ({
-    page,
-}) => {
-    const response = await page.goto("/no-such-page");
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole("banner")).toBeVisible();
-    const column = page.locator("main .inner-page");
-    await expect(column.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
-    await expect(column.getByRole("link", { name: "← Back to Vestagraph" })).toHaveCount(0);
-    const home = column.getByRole("link", { name: "Go to the home page" });
-    await expect(home).toHaveClass(/arrow-link/);
-    await expect(home).toHaveText(/→$/);
-    expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    if (width(page) >= 768) expect((await column.boundingBox())!.width).toBe(720);
-});
+// The 404 page left the inner column in #608 (the approved Recovery design); its checks are in recovery.spec.ts.

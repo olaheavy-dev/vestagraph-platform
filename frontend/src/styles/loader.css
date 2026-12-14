@@ -1,0 +1,151 @@
+/*
+ * The loading signal (#608; docs/reviews/2026-12-13-recovery-screens-review.md, Screen 3): VestagraphLoader's roofline trace. The review's
+ * route loading state (`(site)/loading.tsx`, its progress hairline and skeletons) is not built: see VestagraphLoader.tsx. Every rule starts with `.vg-`, so no other page is
+ * touched. Forest, paper, linen, mint and clay are the landing's `--color-land-*` tokens (tokens.css), so they follow both themes; only
+ * the values the review adds are set here, in a light block and both dark blocks (the pattern of tokens.css).
+ *
+ * The drawing and the shimmer are decoration (aria-hidden); the words are the status. Under reduced motion the animation stops: the
+ * line is drawn in full and holds still.
+ */
+:root {
+    --vg-trace: var(--color-accent-primary);
+    --vg-trace-base: rgb(21 63 53 / 0.18);
+    --vg-window: #c76d45;
+    --vg-pill-bg: var(--color-land-linen);
+    --vg-pill-edge: #ddd6c5;
+}
+
+:root[data-theme="dark"] {
+    --vg-trace-base: rgb(159 211 186 / 0.2);
+    --vg-window: #e8a07a;
+    --vg-pill-edge: #26303c;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --vg-trace-base: rgb(159 211 186 / 0.2);
+        --vg-window: #e8a07a;
+        --vg-pill-edge: #26303c;
+    }
+}
+
+/* ---- VestagraphLoader ---- */
+.vg-loader {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--color-text-primary);
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+}
+
+.vg-loader-art {
+    flex: none;
+    width: 2rem;
+    height: 1rem;
+}
+
+.vg-loader-base,
+.vg-loader-trace {
+    stroke-width: 1.75;
+}
+
+.vg-loader-base {
+    stroke: var(--vg-trace-base);
+}
+
+.vg-loader-trace {
+    stroke: var(--vg-trace);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: vg-loader-trace 2.4s var(--easing-default, ease-in-out) infinite;
+}
+
+.vg-loader-window {
+    fill: var(--vg-window);
+}
+
+.vg-loader-label {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+@keyframes vg-loader-trace {
+    0% {
+        stroke-dashoffset: 100;
+    }
+    55% {
+        stroke-dashoffset: 0;
+    }
+    100% {
+        stroke-dashoffset: -100;
+    }
+}
+
+/* sm: an inline lookup. A linen pill with the forest (dark: mint) line. */
+.vg-loader[data-size="sm"] {
+    min-height: 2.75rem;
+    border: 1px solid var(--vg-pill-edge);
+    border-radius: var(--border-radius-md, 0.5rem);
+    padding: 0.375rem 1rem;
+    background-color: var(--vg-pill-bg);
+}
+
+/* xs: the chat's thinking line. Smaller, quieter words. */
+.vg-loader[data-size="xs"] {
+    gap: 0.5rem;
+    border: 1px solid var(--vg-pill-edge);
+    border-radius: 999px;
+    padding: 0.25rem 0.875rem;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+}
+
+.vg-loader[data-size="xs"] .vg-loader-art {
+    width: 1.5rem;
+    height: 0.75rem;
+}
+
+/* route: on the forest header. A mint line, then a hairline pill with a clay dot. */
+.vg-loader[data-size="route"] {
+    gap: 1rem;
+    color: var(--color-land-mint);
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-medium);
+    --vg-trace: var(--color-land-mint);
+    --vg-trace-base: rgb(166 227 199 / 0.22);
+    --vg-window: var(--color-land-clay);
+}
+
+.vg-loader[data-size="route"] .vg-loader-art {
+    width: 3.25rem;
+    height: 1.625rem;
+}
+
+.vg-loader[data-size="route"] .vg-loader-label {
+    min-height: 2.25rem;
+    border: 1px solid var(--color-land-hairline);
+    border-radius: 999px;
+    padding: 0.25rem 1rem;
+}
+
+.vg-loader-dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--color-land-clay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vg-loader-trace {
+        stroke-dashoffset: 0;
+        animation: none;
+    }
+}

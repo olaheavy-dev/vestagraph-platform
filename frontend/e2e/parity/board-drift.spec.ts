@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Small differences from the boards, measured in the browser (final fix wave A, review items V-P3 and the 404 spacing). Run once per
+// Small differences from the boards, measured in the browser (final fix wave A, review item V-P3; the 404 spacing check left with #608). Run once per
 // project: light and dark at 390 and 1440, plus 1280 in light.
 
 const isDark = (page: Page) =>
@@ -42,14 +42,15 @@ test("V-P3: the Postcode centre pill follows the boards in each theme", async ({
     );
 });
 
-test("the 404 page's heading sits where the inner pages' headings do, not tucked under the header", async ({
+test("an InnerPage h1 sits 60 px into its column, under the back link (Check an area's form view)", async ({
     page,
 }) => {
-    // No other InnerPage page with a back link outlasts batch 4 (#605 review, P2-3), so the place is measured, not compared: an inner
-    // page's h1 sits 60 px into its column (8 px padding, the 44 px back link, an 8 px gap), and without the link the 404 page's top
-    // padding is those 60 px (InnerPage.tsx).
-    await page.goto("/no-such-page");
+    // The 404 page left InnerPage in #608 (recovery.spec.ts measures its own header), so the place is measured on the one InnerPage
+    // left, Check an area before a result: 8 px padding, the 44 px back link and an 8 px gap above the h1 (InnerPage.tsx).
+    await page.goto("/area");
     const column = (await page.locator("main .inner-page").boundingBox())!;
-    const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    const heading = (await page
+        .getByRole("heading", { level: 1, name: "Check an area" })
+        .boundingBox())!;
     expect(Math.abs(heading.y - column.y - 60)).toBeLessThanOrEqual(1);
 });
