@@ -89,6 +89,50 @@ describe("icons", () => {
     });
 });
 
+describe("the batch 5 icons (FE-121 (1))", () => {
+    const BATCH_5 = [
+        "shield",
+        "shield-check",
+        "house",
+        "map-folded",
+        "panel",
+        "sprout",
+        "archive",
+        "eye",
+        "plug",
+        "lock",
+        "bolt",
+        "speech-square",
+    ] as const;
+    it("test_ICON_NAMES_batch5_areAllRegistered", () => {
+        for (const name of BATCH_5) expect(ICON_NAMES).toContain(name);
+        expect(new Set(ICON_NAMES).size).toBe(ICON_NAMES.length);
+    });
+    it.each([...BATCH_5])("test_Icon_%s_isAnOutlineInTheSetsStyle", (name) => {
+        const { container } = render(<Icon name={name} />);
+        const svg = container.querySelector("svg")!;
+        // The set's frame: 24 point grid, 1.75 stroke in the text colour, no fill.
+        expect(svg).toHaveAttribute("viewBox", "0 0 24 24");
+        expect(svg).toHaveAttribute("stroke-width", "1.75");
+        expect(svg).toHaveAttribute("fill", "none");
+        // Outline only: no child sets its own fill or stroke width.
+        for (const el of svg.querySelectorAll("*")) {
+            expect(el.getAttribute("fill"), name).toBeNull();
+            expect(el.getAttribute("stroke-width"), name).toBeNull();
+        }
+        // Every absolute coordinate stays on the 24 point grid.
+        for (const el of svg.querySelectorAll("rect, circle")) {
+            for (const attr of ["x", "y", "cx", "cy"]) {
+                const v = el.getAttribute(attr);
+                if (v !== null) {
+                    expect(Number(v)).toBeGreaterThanOrEqual(0);
+                    expect(Number(v)).toBeLessThanOrEqual(24);
+                }
+            }
+        }
+    });
+});
+
 describe("hero pin slots", () => {
     const records = new Map(postcodeArea.area.map((r) => [r.id, r]));
     for (const variant of ["desktop", "phone"] as const) {
