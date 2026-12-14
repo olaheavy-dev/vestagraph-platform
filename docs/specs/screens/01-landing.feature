@@ -19,7 +19,7 @@ Feature: Landing
     the hero's wording, How it works and the FAQ answer for the one box -> LAND-17 to LAND-19
     the link to Check an energy certificate -> LAND-21
     Recent postcodes under the search box, off by default, on with its list, storage unavailable -> LAND-22 to LAND-24 (the behaviour is `pilot/area-share.feature`, RECENT-01 to RECENT-14)
-    the footer links to How it works, Privacy notice and Accessibility, and the How it works section's link -> LAND-25, LAND-26 (the pages are `pilot/public-pages.feature`)
+    the footer links to How it works and Privacy notice (and, until 13 Dec 2026, Accessibility, #606), and the How it works section's link -> LAND-25, LAND-26 (the pages are `pilot/public-pages.feature`)
     the chat link beside the postcode box, shown with the chat paused too -> LAND-27, LAND-28 (the chat itself is `pilot/chat.feature`; 0063 point 8, FE-85)
     the "How to read a result" showcase and where "How we got this" is -> LAND-13
     A complete postcode hands over to Check an area (14-check-an-area.feature), which holds the
@@ -170,7 +170,7 @@ Feature: Landing
     Then it reads "No. What you type, a postcode or a place name, is only used to show your result. We don’t keep it or link it to you."
     # Replaced 21 Nov 2026: the earlier ending, "unless you sign in and save an area", is untrue in the pilot (no sign-in or Save). The founder approved the replacement in the chat copy review on 21 Nov 2026 (prompt window, "Proposed replacement (Recommended)").
 
-  # The boards draw a footer of How it works, About the data, Privacy and Accessibility. The site plan's footer also lists "Explore council areas" (0055) and "Use in ChatGPT or Claude" (0056); neither is drawn on the landing boards, so this scenario is proposed wording, approved by the founder on 18 Nov 2026 (prompt window, "Keep all (Recommended)"), finalised in the build.
+  # The boards draw a footer of How it works, About the data, Privacy and Accessibility (Accessibility left on 13 Dec 2026, #606). The site plan's footer also lists "Explore council areas" (0055) and "Use in ChatGPT or Claude" (0056); neither is drawn on the landing boards, so this scenario is proposed wording, approved by the founder on 18 Nov 2026 (prompt window, "Keep all (Recommended)"), finalised in the build.
   @ui
   Scenario: LAND-20 the footer links the council pages and the how-to page
     Given the user is not signed in
@@ -207,12 +207,12 @@ Feature: Landing
     Then the setting says it can't be turned on here (RECENT-10) and no list is shown
     And the postcode search works exactly as before
 
-  # Added 19 Nov 2026 (pilot design batch, PR 2; `pilot/public-pages.feature`). LAND-22 to LAND-24 are the area features pull request's (#350). The boards draw the footer of How it works, About the data, Privacy and Accessibility (LAND-20's comment); this scenario only says where its three links go. Proposed wording, for the founder's copy review.
+  # Added 19 Nov 2026 (pilot design batch, PR 2; `pilot/public-pages.feature`). LAND-22 to LAND-24 are the area features pull request's (#350). The boards draw the footer of How it works, About the data, Privacy and Accessibility (LAND-20's comment); this scenario only says where its links go. Proposed wording, for the founder's copy review. Changed 13 Dec 2026 (#606; the separate Accessibility page was retired, founder, 13 Dec 2026): it covers the two links that remain.
   @ui
-  Scenario: LAND-25 the footer links How it works, Privacy notice and Accessibility to their pages
+  Scenario: LAND-25 the footer links How it works and Privacy notice to their pages
     Given the user is on the landing page
     When the user reaches the footer
-    Then "How it works" opens "/how-it-works" (HOW-01), "Privacy notice" opens "/privacy" (PRIV-01) and "Accessibility" opens "/accessibility" (A11Y-01)
+    Then "How it works" opens "/how-it-works" (HOW-01) and "Privacy notice" opens "/privacy" (PRIV-01)
     And the links carry no postcode, no search text and no certificate number
 
   @ui

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { radioBox } from "../support/radio";
 
-// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4; the 404 page moved to recovery.spec.ts in #608):
+// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6; the 404 page moved to recovery.spec.ts in #608):
 // computed values measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md).
 // Run once per project: light and dark at 390 and 1440 px. The boards are not read here.
 
@@ -26,7 +26,7 @@ async function chooseLarger(page: Page) {
 }
 
 // How it works has its own layout (Editorial Field Guide, #593) and its own checks in how-it-works.spec.ts.
-const PAGES = ["/privacy", "/accessibility"] as const;
+const PAGES = ["/privacy"] as const;
 
 for (const path of PAGES) {
     test.describe(path, () => {
@@ -81,7 +81,7 @@ for (const path of PAGES) {
             expect(await px(page, "main .inner-page section p", "font-size")).toBe(wide ? 17 : 16);
         });
 
-        test("HW-5, PR-6 and AC-3: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3", async ({
+        test("HW-5 and PR-6: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3", async ({
             page,
         }) => {
             const links = page.locator("main a.arrow-link");
@@ -142,7 +142,7 @@ test("PR-1: Privacy's headings, lists and leads use the same column and sizes (l
 });
 
 test.describe("the placeholder box (PR-2)", () => {
-    for (const path of ["/accessibility", "/privacy"]) {
+    for (const path of ["/privacy"]) {
         test(`${path}: a 2 px dashed 12 px box with hatching, and a mono capitals label inside it`, async ({
             page,
         }) => {
@@ -195,18 +195,6 @@ test.describe("the placeholder box (PR-2)", () => {
             }
         });
     }
-});
-
-test("AC-1 and AC-3: Accessibility has the board's intro and a stand-alone external link to the standard", async ({
-    page,
-}) => {
-    await page.goto("/accessibility");
-    await expect(
-        page.getByText("What we aim for, where we are, and how to tell us about a problem."),
-    ).toBeVisible();
-    const link = page.getByRole("link", { name: /^W3C: WCAG 2\.2 \(opens w3\.org\)/ });
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveText(/↗$/);
 });
 
 // The 404 page left the inner column in #608 (the approved Recovery design); its checks are in recovery.spec.ts.

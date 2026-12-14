@@ -36,9 +36,6 @@ export const BOARDS = [
     { file: "Privacy", route: "/privacy", width: 1440, theme: "light" },
     { file: "PrivacyDark", route: "/privacy", width: 1440, theme: "dark" },
     { file: "PrivacyPhone", route: "/privacy", width: 390, theme: "light" },
-    { file: "Accessibility", route: "/accessibility", width: 1440, theme: "light" },
-    { file: "AccessibilityDark", route: "/accessibility", width: 1440, theme: "dark" },
-    { file: "AccessibilityPhone", route: "/accessibility", width: 390, theme: "light" },
     {
         file: "DisplaySettings",
         route: "/how-it-works",
@@ -99,7 +96,7 @@ export const BOARDS = [
 ];
 
 // Built pages that are also shot alone, at a phone's and a desktop's width, in both themes.
-export const BUILT_ROUTES = ["/", "/how-it-works", "/privacy", "/accessibility"];
+export const BUILT_ROUTES = ["/", "/how-it-works", "/privacy"];
 export const BUILT_WIDTHS = [390, 1440];
 export const THEMES = ["light", "dark"];
 

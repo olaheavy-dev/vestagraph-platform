@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import TextIO
 from urllib.parse import urldefrag, urljoin, urlsplit
 
-DEFAULT_PATHS = ("/", "/how-it-works", "/privacy", "/accessibility")
+DEFAULT_PATHS = ("/", "/how-it-works", "/privacy")
 DEFAULT_PAGE_LIMIT = 200
 DEFAULT_START_TIMEOUT_S = 60
 DEFAULT_PAGE_TIMEOUT_S = 10

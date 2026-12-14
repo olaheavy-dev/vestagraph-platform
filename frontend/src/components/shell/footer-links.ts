@@ -1,13 +1,12 @@
 /**
  * The footer's links, in the board's order (founder, 30 Nov 2026, "Use the board's (Recommended)"): How it works, About the
- * data, Privacy notice, Accessibility, Use in ChatGPT or Claude. The specs (HOWTO-31) already list "Use in ChatGPT or Claude"
+ * data, Privacy notice, Use in ChatGPT or Claude (Accessibility left on 13 Dec 2026, #606). The specs (HOWTO-31) already list "Use in ChatGPT or Claude"
  * last; the first slice's code had put it third, and this order fixes that. Register line FE-98. "Explore council areas" waits for City Explorer.
  */
 export const FOOTER_LINKS: readonly { href: string; label: string }[] = [
     { href: "/how-it-works", label: "How it works" },
     { href: "/about-the-data", label: "About the data" },
     { href: "/privacy", label: "Privacy notice" },
-    { href: "/accessibility", label: "Accessibility" },
     { href: "/use-in-chatgpt-or-claude", label: "Use in ChatGPT or Claude" },
 ];
 

@@ -237,7 +237,7 @@ Feature: Use in ChatGPT or Claude (the pilot's how-to page and its landing secti
     Given the user is on any page of the site with the footer
     When the user chooses "Use in ChatGPT or Claude" in the footer
     Then "Use in ChatGPT or Claude" opens
-    And on the how-to page the footer reads "How it works", "About the data", "Privacy notice", "Accessibility" and "Use in ChatGPT or Claude"
+    And on the how-to page the footer reads "How it works", "About the data", "Privacy notice" and "Use in ChatGPT or Claude" (the Accessibility link left on 13 Dec 2026, #606)
 
   # The landing section (boards LandingAssistantSection and LandingAssistantSectionPhone; 0056, founder: "Short section on landing").
   # Changed 12 Dec 2026 (batch 4, #581; the approved landing v2 review): the section is a borderless row on the showcase band, after How it works and before "Coming next"; it is no longer a panel, and "How to connect" is a quiet outline button. The scenario is not in the e2e run.

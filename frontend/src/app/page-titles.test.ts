@@ -1,6 +1,5 @@
 import { metadata as layout } from "./layout";
 import { metadata as aboutTheData } from "./(site)/about-the-data/page";
-import { metadata as accessibility } from "./(site)/accessibility/page";
 import { metadata as area } from "./(site)/area/page";
 import { metadata as chat } from "./chat/page";
 import { metadata as energyCertificate } from "./(site)/energy-certificate/page";
@@ -19,7 +18,6 @@ vi.mock("@/fonts/fonts", () => ({
 // The wording is the page's h1; the layout's template adds " · Vestagraph".
 const pages = [
     ["about-the-data", aboutTheData, "About the data"],
-    ["accessibility", accessibility, "Accessibility"],
     ["area", area, "Check an area"],
     ["chat", chat, "Ask about an area in the chat"],
     ["energy-certificate", energyCertificate, "Check an energy certificate"],

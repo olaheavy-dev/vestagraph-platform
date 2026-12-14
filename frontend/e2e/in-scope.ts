@@ -51,7 +51,6 @@ export const IN_SCOPE: readonly string[] = [
     ...ids("PRIV", 14, 17),
     "PRIV-19",
     ...ids("PRIV", 22, 25),
-    ...ids("A11Y", 1, 9),
     // Check an area, B1 (#153): the data path and the states of a check.
     "AREA-03",
     "AREA-04",
@@ -210,7 +209,6 @@ export const IMPLEMENTED: readonly string[] = [
     ...ids("PRIV", 14, 17),
     "PRIV-19",
     ...ids("PRIV", 22, 25),
-    ...ids("A11Y", 1, 9),
     "AREA-03",
     "AREA-04",
     "AREA-06",
@@ -329,7 +327,7 @@ export const IMPLEMENTED: readonly string[] = [
  */
 export const FEATURE_TITLES: readonly string[] = [
     "Landing",
-    "How it works, Privacy and Accessibility (the pilot's three public pages)",
+    "How it works and Privacy (the pilot's two public pages)",
     // Check an area (#153): later pull requests add scenario IDs, not titles.
     "Check an area",
     "At a glance (the first thing on an area result)",

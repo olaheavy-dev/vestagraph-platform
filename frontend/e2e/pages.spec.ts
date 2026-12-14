@@ -13,7 +13,6 @@ const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/", status: 200, shell: true },
     { path: "/how-it-works", status: 200, shell: true },
     { path: "/privacy", status: 200, shell: true },
-    { path: "/accessibility", status: 200, shell: true },
     { path: "/area", status: 200, shell: true },
     // The result of the sample postcode (B2): axe, contrast and the 44 px targets run on the real layout; no request is made. A found result
     // takes focus on its postcode heading (B1, so a keyboard user is not left on a control that went away), so the first Tab does not reach
