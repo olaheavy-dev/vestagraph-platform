@@ -550,6 +550,16 @@
         }
     }
 
+    /* Below 375 px at the Large and Larger text sizes, an inner page's Display button shows its icon only, so it stays on the
+       brand's row (the bar would otherwise wrap to two rows). Its name, "Display: theme and text size", is unchanged and it
+       stays a 44 px target (#609 visual review, 14 Dec 2026). */
+    @media (max-width: 374.98px) {
+        html[data-text-size="large"] .site-header .display-label,
+        html[data-text-size="larger"] .site-header .display-label {
+            display: none;
+        }
+    }
+
     .site-footer {
         border-top: 1px solid var(--color-hairline);
     }

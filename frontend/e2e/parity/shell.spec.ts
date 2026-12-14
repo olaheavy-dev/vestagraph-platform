@@ -342,6 +342,31 @@ for (const viewport of [320, 768]) {
     }
 }
 
+// #609 visual review (14 Dec 2026): at 320 px and the Larger text size an inner page's header stays one row; the Display button
+// shows its icon only there, keeps its name and stays a 44 px target. The landing keeps its Menu.
+for (const path of ["/", "/how-it-works", "/privacy"]) {
+    test(`at 320 px and Larger text on ${path} the header is one row and its control keeps its name`, async ({
+        page,
+    }) => {
+        test.skip(width(page) >= 768, "phone only");
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.goto(path);
+        await chooseLarger(page);
+        const brand = (await page.locator("header .brand-link").boundingBox())!;
+        const control = page.getByRole(
+            "button",
+            path === "/" ? { name: "Menu", exact: true } : { name: "Display: theme and text size" },
+        );
+        await expect(control).toBeVisible();
+        const box = (await control.boundingBox())!;
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        // One row: the control starts above the brand link's bottom edge.
+        expect(box.y).toBeLessThan(brand.y + brand.height);
+        expect(box.x + box.width).toBeLessThanOrEqual(320);
+    });
+}
+
 test("H-5: the Display button reads Display, with an icon, and the selected segment has a visible border (R25)", async ({
     page,
 }) => {

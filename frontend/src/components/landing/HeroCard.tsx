@@ -27,16 +27,17 @@ export function HeroCard({ places }: { places: HeroPlaces }) {
                         const distance = splitDistance(row.display);
                         return (
                             // flex-wrap: at 320 px and the Larger text size the distance drops under its name rather than
-                            // spill past the row (the 1200 px rail's 20 px sides, FE-120, left 8 px less room).
+                            // spill past the row (the 1200 px rail's 20 px sides, FE-120, left 8 px less room); gap-y-1 and
+                            // py-1 keep the two lines apart, and ml-auto keeps the distance on the right.
                             <li
                                 key={row.recordId}
-                                className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-b border-(--color-divider) text-sm"
+                                className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-(--color-divider) py-1 text-sm"
                             >
                                 <span className="inline-flex items-center gap-2 text-(--color-text-primary)">
                                     {category && <HeroPinGlyph category={category} />}
                                     {row.category}
                                 </span>
-                                <span className="font-semibold">
+                                <span className="ml-auto font-semibold">
                                     {distance ? (
                                         <>
                                             {distance.value}

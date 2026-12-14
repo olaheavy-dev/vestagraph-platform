@@ -55,7 +55,7 @@ function Panel() {
                 className="btn-quiet min-h-11 min-w-11 data-[pressed]:bg-(--color-bg-tertiary)"
             >
                 <Icon name="display" />
-                Display
+                <span className="display-label">Display</span>
             </Button>
             {phone ? (
                 <ModalOverlay
