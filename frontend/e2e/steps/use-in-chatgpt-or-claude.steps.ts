@@ -593,7 +593,7 @@ Then('"Use in ChatGPT or Claude" opens', async ({ page }) => {
 
 Then(/^on the how-to page the footer reads (.+)$/, async ({ page }, list: string) => {
     const names = [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]!);
-    expect(names).toHaveLength(5);
+    expect(names).toHaveLength(4); // the Accessibility link left on 13 Dec 2026 (#606, FE-118)
     await expect(page.getByRole("navigation", { name: "Footer" }).getByRole("link")).toHaveText(
         names,
     );
