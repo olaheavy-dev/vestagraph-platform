@@ -28,6 +28,11 @@ export interface Postcode {
   busesPerHour: BusesPerHour[];
   priorities: Priority[];
   nearbyPlaces: NearbyPlaces;
+  heldPlaces: HeldPlaces;
+  /**
+   * The green-space bar (DA-48): the green-space record's published share of homes (homesWithinPercent) as a whole percent, halves away from zero, worked out by the area package. Null when no share is held (a gap, or a record without a share); never 0 for a missing figure (AGENTS.md rule 7).
+   */
+  greenSpaceBar: null | Bar;
 }
 export interface SearchDistance {
   recordId: string;
@@ -160,4 +165,16 @@ export interface NearbyPlaces {
         },
       ];
   moreNearby: Count;
+}
+/**
+ * The places the answer holds and their distance bars (DA-48), worked out by the area package; the page draws them and never works one out. count: the recorded or stale transport-stop, amenity and school records (the Places ledger's records), with or without a distance. farthestMetres: the largest held distance, null when no held place has one. bars: one per held place with a distance, in record id order, its distance x 100 / farthestMetres as a whole percent (halves away from zero; 0 for every place when farthestMetres is 0). A place without a distance has no bar, never a bar of 0 (AGENTS.md rule 7).
+ */
+export interface HeldPlaces {
+  count: Count;
+  farthestMetres: null | WholeOrDecimal;
+  bars: Bar[];
+}
+export interface Bar {
+  recordId: string;
+  percent: number;
 }

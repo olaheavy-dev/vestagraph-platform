@@ -29,6 +29,15 @@
 
 Not in batch 5: the energy band ranges (FE-125, once a cited source is found) and batch 3's R10 (first load, needs the founder's Neon steps), which stays next after this batch.
 
+## D1 definitions (DA-48)
+
+Read from the approved Check an area render (`docs/assets/reviews/2026-12-12-area/after-desktop.webp`, [area review](../../reviews/2026-12-12-area-page-review.md)): the Places ledger says "bar shows relative distance", the 120 m bar is about 9% of the track and the 1,300 m place (the farthest) fills it; the plaque says "14 nearby places held", which is NB1 4XY's 14 recorded place records; Green space shows "94%" over a bar about 94% full.
+
+- **Places held** (`heldPlaces.count`): the recorded or stale records of topic `transport-stop`, `amenity` or `school` (the records the Places ledger lists), with or without a distance. A gap record is not held. No search radius applies: the ledger lists every held place.
+- **Distance bar** (`heldPlaces.bars`): for each held place with a distance, that distance x 100 / the farthest held distance (`heldPlaces.farthestMetres`), a whole percent, halves away from zero (decision 0034). Boundary cases: 0 m gives 0 (a real distance); the farthest gives 100; nothing can lie beyond the farthest (refused as a programming error); a place with no distance has no bar, never 0 (rule 7); with no held distance, `farthestMetres` is null and there are no bars; when every held distance is 0 m, every bar is 0. Not a share of the search radius (FE-12's 5 km would draw 120 m as 2%, not the render's 9%).
+- **Green-space bar** (`greenSpaceBar`): the green-space record's published share of homes, recorded once as the new input `homesWithinPercent` (the figure its `publishedFigure` quotes; a test keeps the two the same), a whole percent, halves away from zero. Null when no share is held. 0% is a real figure and gives 0.
+- Worked cases: `packages/fixtures/test-cases/area-held-places.json` and `area-green-space-bar.json`. The chat server's values (DA-48's second answer) are not in D1.
+
 ## Per pull request
 
 Before/after inventory → build (test-first for D1) → code review (opus) → visual review for A, B, C, D2, E → `make check-fast` → pull request → Codex → merge.

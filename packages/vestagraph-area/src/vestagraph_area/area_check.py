@@ -14,6 +14,7 @@ from vestagraph_area.buses import buses_in_hour
 from vestagraph_area.captions import series_caption
 from vestagraph_area.council_records import CouncilArea
 from vestagraph_area.distance import display_distance
+from vestagraph_area.figure_bars import green_space_bar, held_places
 from vestagraph_area.glance import at_a_glance
 from vestagraph_area.hero_places import HERO_RING_METRES, nearby_places
 from vestagraph_area.priorities import PLACE_SEARCH_LIMITS, priority_result
@@ -133,6 +134,21 @@ def _nearby_places(records: list[AreaRecord]) -> dict[str, Any]:
     }
 
 
+def _held_places(records: Sequence[AreaRecord]) -> dict[str, Any]:
+    found = held_places(records)
+    farthest = found.farthest_metres
+    return {
+        "count": found.count,
+        "farthestMetres": None if farthest is None else json_number(farthest),
+        "bars": [{"recordId": b.record_id, "percent": b.percent} for b in found.bars],
+    }
+
+
+def _green_space_bar(records: Sequence[AreaRecord]) -> dict[str, Any] | None:
+    bar = green_space_bar(records)
+    return None if bar is None else {"recordId": bar.record_id, "percent": bar.percent}
+
+
 def council_code_of(records: Sequence[AreaRecord]) -> str | None:
     """The council a postcode's council-rent record names, or ``None`` when it names none."""
     for record in records:
@@ -221,6 +237,8 @@ def postcode_result(
         "busesPerHour": _buses(records),
         "priorities": postcode_priorities,
         "nearbyPlaces": _nearby_places(records),
+        "heldPlaces": _held_places(records),
+        "greenSpaceBar": _green_space_bar(records),
         "searchDistances": _search_distances(records),
         "councilRent": _council_rent(records, councils, council_code_of(records)),
         "crossesBorder": crosses_border,

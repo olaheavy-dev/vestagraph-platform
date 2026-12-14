@@ -987,7 +987,8 @@
       "value": {
         "standardName": "Accessible Greenspace Standard (synthetic example)",
         "publishedFigure": "94% of homes in the area within 300 metres of an accessible green space, as published (synthetic)",
-        "edition": "2024 (synthetic)"
+        "edition": "2024 (synthetic)",
+        "homesWithinPercent": "94"
       },
       "level": {
         "kind": "neighbourhood",

@@ -234,6 +234,20 @@ export interface components {
           }[];
           moreNearby: number;
         };
+        /** @description The places the answer holds and their distance bars (DA-48), worked out by the area package; the page draws them and never works one out. count: the recorded or stale transport-stop, amenity and school records (the Places ledger's records), with or without a distance. farthestMetres: the largest held distance, null when no held place has one. bars: one per held place with a distance, in record id order, its distance x 100 / farthestMetres as a whole percent (halves away from zero; 0 for every place when farthestMetres is 0). A place without a distance has no bar, never a bar of 0 (AGENTS.md rule 7). */
+        heldPlaces: {
+          count: number;
+          farthestMetres: null | (number | string);
+          bars: {
+            recordId: string;
+            percent: number;
+          }[];
+        };
+        /** @description The green-space bar (DA-48): the green-space record's published share of homes (homesWithinPercent) as a whole percent, halves away from zero, worked out by the area package. Null when no share is held (a gap, or a record without a share); never 0 for a missing figure (AGENTS.md rule 7). */
+        greenSpaceBar: null | {
+          recordId: string;
+          percent: number;
+        };
       };
       /** Records */
       records: ({

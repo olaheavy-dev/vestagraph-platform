@@ -29,6 +29,8 @@
         "busesPerHour",
         "priorities",
         "nearbyPlaces",
+        "heldPlaces",
+        "greenSpaceBar",
         "searchDistances",
         "councilRent",
         "crossesBorder"
@@ -59,7 +61,12 @@
           "type": "array",
           "items": { "$ref": "#/$defs/priority" }
         },
-        "nearbyPlaces": { "$ref": "#/$defs/nearbyPlaces" }
+        "nearbyPlaces": { "$ref": "#/$defs/nearbyPlaces" },
+        "heldPlaces": { "$ref": "#/$defs/heldPlaces" },
+        "greenSpaceBar": {
+          "description": "The green-space bar (DA-48): the green-space record's published share of homes (homesWithinPercent) as a whole percent, halves away from zero, worked out by the area package. Null when no share is held (a gap, or a record without a share); never 0 for a missing figure (AGENTS.md rule 7).",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/bar" }]
+        }
       },
       "additionalProperties": false
     },
@@ -160,6 +167,28 @@
         "destination": { "type": "string", "minLength": 1 },
         "hour": { "enum": [8, 12] },
         "count": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "bar": {
+      "type": "object",
+      "required": ["recordId", "percent"],
+      "properties": {
+        "recordId": { "type": "string", "minLength": 1 },
+        "percent": { "type": "integer", "minimum": 0, "maximum": 100 }
+      },
+      "additionalProperties": false
+    },
+    "heldPlaces": {
+      "description": "The places the answer holds and their distance bars (DA-48), worked out by the area package; the page draws them and never works one out. count: the recorded or stale transport-stop, amenity and school records (the Places ledger's records), with or without a distance. farthestMetres: the largest held distance, null when no held place has one. bars: one per held place with a distance, in record id order, its distance x 100 / farthestMetres as a whole percent (halves away from zero; 0 for every place when farthestMetres is 0). A place without a distance has no bar, never a bar of 0 (AGENTS.md rule 7).",
+      "type": "object",
+      "required": ["count", "farthestMetres", "bars"],
+      "properties": {
+        "count": { "$ref": "#/$defs/count" },
+        "farthestMetres": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/wholeOrDecimal" }]
+        },
+        "bars": { "type": "array", "items": { "$ref": "#/$defs/bar" } }
       },
       "additionalProperties": false
     },
