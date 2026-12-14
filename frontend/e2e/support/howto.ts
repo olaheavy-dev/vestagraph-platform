@@ -32,6 +32,11 @@ export async function chooseApp(page: Page, app: "ChatGPT" | "Claude"): Promise<
     await expect(tab).toHaveAttribute("aria-selected", "true");
     const panel = page.getByRole("tabpanel");
     await expect(panel.getByRole("heading", { name: `Connect in ${app}` })).toBeAttached();
+    // Switching app plays the cards' short reveal (fade and rise). Wait for it to finish, so a check reads the settled page: a contrast
+    // or position check made mid-reveal measures part-transparent cards (seen in CI on HOWTO-35).
+    await panel.evaluate((el) =>
+        Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    );
     return panel;
 }
 
