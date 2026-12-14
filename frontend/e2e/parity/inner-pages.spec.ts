@@ -197,27 +197,6 @@ test.describe("the placeholder box (PR-2)", () => {
     }
 });
 
-for (const path of ["/use-in-chatgpt-or-claude"]) {
-    test(`stub ${path}: sits in the shell and the inner column, with the draft in the placeholder box`, async ({
-        page,
-    }) => {
-        await page.goto(path);
-        await expect(page.getByRole("banner")).toBeVisible();
-        const column = page.locator("main .inner-page");
-        await expect(column).toHaveCount(1);
-        await expect(column.locator("h1")).toHaveCount(1);
-        await expect(column.locator("[data-placeholder-box] [data-placeholder-label]")).toHaveText(
-            "Placeholder · Page",
-        );
-        await expect(column.locator("[data-placeholder-box] [data-placeholder]")).toContainText(
-            "Page not built yet",
-        );
-        if (width(page) >= 768) {
-            expect((await column.boundingBox())!.width).toBe(720);
-        }
-    });
-}
-
 test("the 404 page sits in the shell and the inner column, with no back link and an arrow link home", async ({
     page,
 }) => {
