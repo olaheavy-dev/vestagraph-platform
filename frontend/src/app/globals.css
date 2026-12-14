@@ -554,26 +554,15 @@
        reader: the button's name, "Display: theme and text size", is unchanged). The Display button shows its icon only below
        375 px at every text size, and below 480 px at the Large and Larger sizes. Below 375 px at Large and Larger, the
        Display and Menu buttons are 44 px squares (their rem sizes would grow to 52 and 60 px there and push the row to two
-       lines); 44 px is still the brief's touch target. */
+       lines), the brand sits 12 px from them and its mark 8 px from the wordmark; 44 px is still the brief's touch target. */
     @media (max-width: 374.98px) {
         .site-header .display-label {
             display: none;
         }
 
-        html[data-text-size="large"] .site-header .display-slot .btn-quiet,
-        html[data-text-size="larger"] .site-header .display-slot .btn-quiet,
-        html[data-text-size="large"] .site-header .phone-menu-button,
-        html[data-text-size="larger"] .site-header .phone-menu-button {
-            width: 44px;
-            height: 44px;
-            min-width: 44px;
-            min-height: 44px;
-            padding: 0;
-        }
-
         html[data-text-size="large"] .site-header > .shell-bar,
         html[data-text-size="larger"] .site-header > .shell-bar {
-            column-gap: 16px;
+            column-gap: 12px;
         }
     }
 
@@ -597,5 +586,26 @@
         .site-footer > .shell-bar {
             padding-block: var(--space-7) 2.5rem; /* 24 and 40 */
         }
+    }
+}
+
+/* FE-123: below 375 px at the Large and Larger text sizes, the header's Display and Menu buttons are 44 px squares (see the
+   header notes in the components layer). Outside any layer on purpose: the buttons' sizes come from Tailwind utilities
+   (min-h-11, min-w-11, size-11), and the utilities layer would beat a rule in the components layer. */
+@media (max-width: 374.98px) {
+    html[data-text-size="large"] .site-header .display-slot .btn-quiet,
+    html[data-text-size="larger"] .site-header .display-slot .btn-quiet,
+    html[data-text-size="large"] .site-header .phone-menu-button,
+    html[data-text-size="larger"] .site-header .phone-menu-button {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    html[data-text-size="large"] .site-header .brand-link,
+    html[data-text-size="larger"] .site-header .brand-link {
+        column-gap: 8px;
     }
 }
