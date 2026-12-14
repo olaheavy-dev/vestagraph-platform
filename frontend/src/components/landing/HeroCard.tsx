@@ -26,9 +26,11 @@ export function HeroCard({ places }: { places: HeroPlaces }) {
                         const category: PinCategory | undefined = CATEGORY_OF.get(row.recordId);
                         const distance = splitDistance(row.display);
                         return (
+                            // flex-wrap: at 320 px and the Larger text size the distance drops under its name rather than
+                            // spill past the row (the 1200 px rail's 20 px sides, FE-120, left 8 px less room).
                             <li
                                 key={row.recordId}
-                                className="flex min-h-11 items-center justify-between gap-3 border-b border-(--color-divider) text-sm"
+                                className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-b border-(--color-divider) text-sm"
                             >
                                 <span className="inline-flex items-center gap-2 text-(--color-text-primary)">
                                     {category && <HeroPinGlyph category={category} />}
