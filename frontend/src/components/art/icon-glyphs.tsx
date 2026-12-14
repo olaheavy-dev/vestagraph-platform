@@ -352,8 +352,8 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
     ),
     "map-folded": () => (
         <>
-            <path d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2l-5.5 2.2-6-2.2-5.5 2.2z" />
-            <path d="M9 4.3v13.2M15 6.5v13.2" />
+            <path d="M3.5 6.5l4.7-2.2 7.6 2.2 4.7-2.2v13.2l-4.7 2.2-7.6-2.2-4.7 2.2z" />
+            <path d="M8.2 4.3v13.2M15.8 6.5v13.2" />
         </>
     ),
     panel: () => (
@@ -364,10 +364,10 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
     ),
     sprout: () => (
         <>
-            <path d="M12 20.5V11.5" />
-            <path d="M12 13.5c-4 0-6.5-2.2-6.5-6.2 4 0 6.5 2.2 6.5 6.2z" />
-            <path d="M12 11.5c0-3.6 2.1-5.7 6.5-5.7 0 3.8-2.3 5.7-6.5 5.7z" />
-            <path d="M8.5 20.5h7" />
+            <path d="M12 18.3V10.5" />
+            <path d="M12 14.5c-3 0-5.4-1.8-6-5 3.2 0 5.5 1.8 6 5z" />
+            <path d="M12 10.5c.4-3.6 2.8-6 6.5-6-.2 3.8-2.7 6-6.5 6z" />
+            <path d="M7.5 20.5c1.2-1.5 2.7-2.2 4.5-2.2s3.3.7 4.5 2.2z" />
         </>
     ),
     archive: () => (

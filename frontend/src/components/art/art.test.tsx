@@ -120,15 +120,111 @@ describe("the batch 5 icons (FE-121 (1))", () => {
             expect(el.getAttribute("fill"), name).toBeNull();
             expect(el.getAttribute("stroke-width"), name).toBeNull();
         }
-        // Every absolute coordinate stays on the 24 point grid.
-        for (const el of svg.querySelectorAll("rect, circle")) {
-            for (const attr of ["x", "y", "cx", "cy"]) {
-                const v = el.getAttribute(attr);
-                if (v !== null) {
-                    expect(Number(v)).toBeGreaterThanOrEqual(0);
-                    expect(Number(v)).toBeLessThanOrEqual(24);
-                }
+    });
+});
+
+// The points a path passes through or bends towards (end points and curve control points), made absolute. Arc radii, rotation
+// and flags are not positions, so only an arc's end point counts.
+const PATH_ARGS: Record<string, number> = {
+    M: 2,
+    L: 2,
+    H: 1,
+    V: 1,
+    C: 6,
+    S: 4,
+    Q: 4,
+    T: 2,
+    A: 7,
+    Z: 0,
+};
+function pathPoints(d: string): [number, number][] {
+    const tokens = d.match(/[A-Za-z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) ?? [];
+    const points: [number, number][] = [];
+    let [x, y, startX, startY, i] = [0, 0, 0, 0, 0];
+    let command = "";
+    const take = () => Number(tokens[i++]);
+    // An arc flag is one digit, and SVG lets flags run into the next number ("a1 1 0 01 2 2").
+    const flag = () => {
+        const token = tokens[i]!;
+        if (token.length > 1 && /^[01]/.test(token)) {
+            tokens[i] = token.slice(1);
+            return Number(token[0]);
+        }
+        i++;
+        return Number(token);
+    };
+    while (i < tokens.length) {
+        if (/^[A-Za-z]$/.test(tokens[i]!)) command = tokens[i++]!;
+        const upper = command.toUpperCase();
+        const relative = command !== upper;
+        if (upper === "Z") {
+            [x, y] = [startX, startY];
+            continue;
+        }
+        const args: number[] = [];
+        for (let k = 0; k < PATH_ARGS[upper]!; k++) {
+            args.push(upper === "A" && (k === 3 || k === 4) ? flag() : take());
+        }
+        if (upper === "H") x = relative ? x + args[0]! : args[0]!;
+        else if (upper === "V") y = relative ? y + args[0]! : args[0]!;
+        else {
+            const pairs = upper === "A" ? [args.slice(5)] : [];
+            if (upper !== "A")
+                for (let k = 0; k < args.length; k += 2) pairs.push(args.slice(k, k + 2));
+            for (const [px, py] of pairs) {
+                const point: [number, number] = relative ? [x + px!, y + py!] : [px!, py!];
+                points.push(point);
             }
+            [x, y] = relative
+                ? [x + pairs.at(-1)![0]!, y + pairs.at(-1)![1]!]
+                : [pairs.at(-1)![0]!, pairs.at(-1)![1]!];
+        }
+        if (upper === "H" || upper === "V") points.push([x, y]);
+        if (upper === "M") {
+            [startX, startY] = [x, y];
+            command = relative ? "l" : "L";
+        }
+    }
+    return points;
+}
+
+describe("every icon stays on the 24 point grid", () => {
+    it("test_pathPoints_relativeAndArcs_areMadeAbsolute", () => {
+        // Worked by hand: M2 3 -> (2,3); h4 -> (6,3); v2 -> (6,5); l-1 1 -> (5,6); a1 1 0 01 2 2 -> end (7,8); Z back to (2,3);
+        // L20 21 -> (20,21).
+        expect(pathPoints("M2 3h4v2l-1 1a1 1 0 01 2 2zL20 21")).toEqual([
+            [2, 3],
+            [6, 3],
+            [6, 5],
+            [5, 6],
+            [7, 8],
+            [20, 21],
+        ]);
+        expect(pathPoints("M26 4h1")).toContainEqual([26, 4]);
+    });
+    it.each([...ICON_NAMES])("test_Icon_%s_everyPointIsInsideTheGrid", (name) => {
+        const { container } = render(<Icon name={name} />);
+        const svg = container.querySelector("svg")!;
+        const shapes = svg.querySelectorAll("path, rect, circle");
+        expect(shapes.length, name).toBeGreaterThan(0);
+        const points: [number, number][] = [];
+        for (const el of shapes) {
+            if (el.tagName === "path") points.push(...pathPoints(el.getAttribute("d") ?? ""));
+            else if (el.tagName === "rect") {
+                const [x, y, w, h] = ["x", "y", "width", "height"].map((a) =>
+                    Number(el.getAttribute(a) ?? 0),
+                );
+                points.push([x!, y!], [x! + w!, y! + h!]);
+            } else {
+                const [cx, cy, r] = ["cx", "cy", "r"].map((a) => Number(el.getAttribute(a) ?? 0));
+                points.push([cx! - r!, cy! - r!], [cx! + r!, cy! + r!]);
+            }
+        }
+        for (const [px, py] of points) {
+            expect(px, `${name} x`).toBeGreaterThanOrEqual(0);
+            expect(px, `${name} x`).toBeLessThanOrEqual(24);
+            expect(py, `${name} y`).toBeGreaterThanOrEqual(0);
+            expect(py, `${name} y`).toBeLessThanOrEqual(24);
         }
     });
 });
