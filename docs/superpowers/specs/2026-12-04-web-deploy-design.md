@@ -78,7 +78,7 @@ flowchart LR
 
 ## What this does not do yet
 
-- **The web release stops at the launch guard** until the pages hold no draft text. Today these show a guard-listed marker on purpose: the Privacy notice's unwritten parts (SE-02), Check an area (`/area`), About the data, Use in ChatGPT or Claude, the energy certificate and chat stubs, and the place-search line. So each merge that changes the web app queues a release the founder can reject or let fail at the guard; nothing is pushed.
+- **The web release stops at the launch guard** until the pages hold no draft text. *Updated 13 Dec 2026 (#603, after #614 and #616):* the pages that show a guard-listed marker on purpose are now the Privacy notice's unwritten parts (SE-02), the Accessibility page's contact line and its "To be completed after testing" line, the energy certificate stub (until #595) and the place-search line on the landing. Check an area (`/area`) and About the data no longer carry one. Chat (#614) and Use in ChatGPT or Claude (#603) no longer carry a marker either (PD-22 amendment, 13 Dec 2026: the founder checks them by hand at go-live; FE-117 shows "In development" on this page instead). So each merge that changes the web app queues a release the founder can reject or let fail at the guard; nothing is pushed.
 - **The server needs the infrastructure change** before any web release can pass its last step: the `web` service in the server's Compose file and the Caddy split (`/api/*` and `/healthz` to `api:8080`, everything else to `web:3000`). This is added to the cut-over issue for the founder's Mac session. Until then a web release would time out at its health check, as the API release did before its cut-over.
 
 ## Left to the builder

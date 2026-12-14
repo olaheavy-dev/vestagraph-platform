@@ -31,6 +31,8 @@ const FEATURES = [
     "../docs/specs/pilot/energy-certificate.feature",
     // The chat page (#600).
     "../docs/specs/pilot/chat.feature",
+    // Use in ChatGPT or Claude (#603).
+    "../docs/specs/pilot/use-in-chatgpt-or-claude.feature",
 ];
 
 // Light and dark, at a phone's and a desktop's width.

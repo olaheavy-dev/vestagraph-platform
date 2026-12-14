@@ -7,7 +7,7 @@ import { test } from "./support/fixtures";
 
 // Every page that exists, checked once per project (light and dark, 390 and 1440 px) with checkPage: axe, target
 // sizes, the skip link, sideways scroll, CSP violations and page errors. A later task that builds a page adds its
-// route here (/about-the-data, /area, /use-in-chatgpt-or-claude).
+// route here (/about-the-data, /area and /use-in-chatgpt-or-claude are built).
 // `shell: false` would mark a page outside the shared shell (no skip link); the 404 page sits inside it too.
 const PAGES: readonly { path: string; status: number; shell: boolean }[] = [
     { path: "/", status: 200, shell: true },
@@ -129,6 +129,8 @@ test("the landing's content box is 1152 px wide and centred", async ({ page, wid
 // About the data has its own 1200 px rail since the Option 1 design (#590): 20 px gutters on a phone, box centred at 1440 px (h1 at 160 px).
 const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
     "/about-the-data": { phone: 20, desktop: 160 },
+    // The Use in ChatGPT or Claude page (#603) sits on the same 1200 px rail.
+    "/use-in-chatgpt-or-claude": { phone: 20, desktop: 160 },
     // Check an energy certificate (#595): the Forest Atlas header on the shared 1200 px rail.
     "/energy-certificate": { phone: 20, desktop: 160 },
     // The 404 page (#608): the Forest Atlas header on the shared 1200 px rail.

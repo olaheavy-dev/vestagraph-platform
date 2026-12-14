@@ -167,6 +167,16 @@ export const IN_SCOPE: readonly string[] = [
     // covered by Vitest with a stand-in service. WCHAT-162 and WCHAT-164 run again, with a connected service, when the server task
     // lands (they were dropped on 13 Dec 2026, review round 1 of #600, because there is no consent card to test without a server).
     "WCHAT-118",
+    // Use in ChatGPT or Claude (#603, batch 4). Left out: HOWTO-29 and HOWTO-30 (the links from an area result and from City Explorer, which
+    // wait for their pages, FE-109), HOWTO-32 to HOWTO-34 (the landing section; the specification keeps them out of the e2e run, and
+    // LAND-* cover the section), HOWTO-36 (the inner header's "Check an area" and "City Explorer" links: the shared header, #609) and
+    // HOWTO-39 (@mcp, the widget in an assistant).
+    ...ids("HOWTO", 1, 28),
+    "HOWTO-31",
+    "HOWTO-35",
+    "HOWTO-37",
+    "HOWTO-38",
+    "HOWTO-40",
 ];
 
 /**
@@ -301,6 +311,16 @@ export const IMPLEMENTED: readonly string[] = [
     // covered by Vitest with a stand-in service. WCHAT-162 and WCHAT-164 run again, with a connected service, when the server task
     // lands (they were dropped on 13 Dec 2026, review round 1 of #600, because there is no consent card to test without a server).
     "WCHAT-118",
+    // Use in ChatGPT or Claude (#603, batch 4). Left out: HOWTO-29 and HOWTO-30 (the links from an area result and from City Explorer, which
+    // wait for their pages, FE-109), HOWTO-32 to HOWTO-34 (the landing section; the specification keeps them out of the e2e run, and
+    // LAND-* cover the section), HOWTO-36 (the inner header's "Check an area" and "City Explorer" links: the shared header, #609) and
+    // HOWTO-39 (@mcp, the widget in an assistant).
+    ...ids("HOWTO", 1, 28),
+    "HOWTO-31",
+    "HOWTO-35",
+    "HOWTO-37",
+    "HOWTO-38",
+    "HOWTO-40",
 ];
 
 /**
@@ -320,6 +340,7 @@ export const FEATURE_TITLES: readonly string[] = [
     "Report a problem with this fact (a reason, counted per fact per day, never a person)",
     "Check an energy certificate (one home's certificate, looked up by its number)",
     "The chat (the pilot's anonymous chat: its own page, one tap of consent, then the area and council tools)",
+    "Use in ChatGPT or Claude (the pilot's how-to page and its landing section)",
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

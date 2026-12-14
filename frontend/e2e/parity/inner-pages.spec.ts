@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { radioBox } from "../support/radio";
 
-// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4 and stubs; the 404 page moved to recovery.spec.ts in #608):
+// Board parity for the inner pages (Task 7, review IDs HW-1 to HW-6, PR-1 to PR-6, AC-1 to AC-4; the 404 page moved to recovery.spec.ts in #608):
 // computed values measured in the browser against the boards' (docs/superpowers/specs/2026-12-01-board-parity-design.md).
 // Run once per project: light and dark at 390 and 1440 px. The boards are not read here.
 
@@ -208,26 +208,5 @@ test("AC-1 and AC-3: Accessibility has the board's intro and a stand-alone exter
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveText(/↗$/);
 });
-
-for (const path of ["/use-in-chatgpt-or-claude"]) {
-    test(`stub ${path}: sits in the shell and the inner column, with the draft in the placeholder box`, async ({
-        page,
-    }) => {
-        await page.goto(path);
-        await expect(page.getByRole("banner")).toBeVisible();
-        const column = page.locator("main .inner-page");
-        await expect(column).toHaveCount(1);
-        await expect(column.locator("h1")).toHaveCount(1);
-        await expect(column.locator("[data-placeholder-box] [data-placeholder-label]")).toHaveText(
-            "Placeholder · Page",
-        );
-        await expect(column.locator("[data-placeholder-box] [data-placeholder]")).toContainText(
-            "Page not built yet",
-        );
-        if (width(page) >= 768) {
-            expect((await column.boundingBox())!.width).toBe(720);
-        }
-    });
-}
 
 // The 404 page left the inner column in #608 (the approved Recovery design); its checks are in recovery.spec.ts.

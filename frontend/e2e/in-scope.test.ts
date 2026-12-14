@@ -16,6 +16,7 @@ const FEATURE_FILES = [
     "../../docs/specs/pilot/report-a-problem.feature",
     "../../docs/specs/pilot/energy-certificate.feature",
     "../../docs/specs/pilot/chat.feature",
+    "../../docs/specs/pilot/use-in-chatgpt-or-claude.feature",
 ];
 
 interface Scenario {
