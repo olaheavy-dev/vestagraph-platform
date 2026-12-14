@@ -26,6 +26,7 @@ from vestagraph_pipeline.sources import (
     ea_flood_risk_postcode,
     iod_2025,
     mhclg_council_tax,
+    naptan_stops,
     ons_affordability,
     ons_postcode_directory,
     ons_private_rents,
@@ -35,11 +36,12 @@ from vestagraph_pipeline.sources import (
 
 pytestmark = pytest.mark.live
 
-# Each under 70 MB on 11 Dec 2026.
+# Each under 70 MB on 11 Dec 2026 (NaPTAN: 102 MB on 14 Dec 2026).
 SMALL: dict[str, Adapter] = {
     ea_flood_risk_postcode.SOURCE_ID: ea_flood_risk_postcode.ADAPTER,
     iod_2025.SOURCE_ID: iod_2025.ADAPTER,
     mhclg_council_tax.SOURCE_ID: mhclg_council_tax.ADAPTER,
+    naptan_stops.SOURCE_ID: naptan_stops.ADAPTER,
     ons_affordability.SOURCE_ID: ons_affordability.ADAPTER,
     ons_private_rents.SOURCE_ID: ons_private_rents.ADAPTER,
     dft_connectivity.SOURCE_ID: dft_connectivity.ADAPTER,
