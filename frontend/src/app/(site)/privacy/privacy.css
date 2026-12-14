@@ -1,0 +1,335 @@
+/*
+ * Privacy notice: the Layered Privacy Notice (review of 13 Dec 2026, #605; docs/reviews/2026-12-13-privacy-review.md). Page-scoped on
+ * purpose: every rule starts with `.priv-`, so the other pages' styles are not touched. Three surfaces from the locked direction
+ * (docs/reviews/2026-12-12-pilot-design-direction.md): the Forest Atlas header, Warm Paper bands (the always-open cards) and the Quiet
+ * Linen or Slate band (the closed processing rows). The colours are the theme tokens in tokens.css (`--color-land-*` and the text and
+ * surface tokens), so light, dark and system-dark all work. Motion: only the 150 ms chevron turn and row hover, off under
+ * prefers-reduced-motion; nothing moves on arrival or scroll.
+ */
+.priv-page {
+    background-color: var(--color-land-paper);
+    counter-reset: priv-section;
+}
+
+/* The shared rail: 20 px sides on a phone, 32 px from 768 px, 40 px from 1024 px inside 1200 px. The bands' inner containers set
+   only padding-block, so these sides are never zeroed. */
+.priv-wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .priv-wrap {
+        padding-inline: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .priv-wrap {
+        padding-inline: 2.5rem;
+    }
+}
+
+/* ---- The Forest Atlas header ---- */
+.priv-hero {
+    background-color: var(--color-land-forest);
+    background-image: repeating-linear-gradient(
+        -24deg,
+        transparent 0 46px,
+        var(--color-land-stripe) 46px 47px
+    );
+    color: var(--color-land-hero-text);
+    /* Links and the focus ring read on the forest. */
+    --color-text-link: var(--color-land-hero-title);
+    --color-border-focus: var(--color-land-mint);
+    --focus-halo: 0 0 0 2px var(--color-land-forest);
+}
+
+.priv-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-block: 0.5rem 2.25rem;
+}
+
+@media (min-width: 1024px) {
+    .priv-hero-inner {
+        padding-block: 2rem 3rem;
+    }
+}
+
+.priv-back {
+    display: inline-flex;
+    min-height: var(--touch-target-min);
+    align-items: center;
+    color: var(--color-land-hero-title);
+    font-size: 1rem;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+}
+
+.priv-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.priv-h1 {
+    color: var(--color-land-hero-title);
+    font-family: var(--font-family-display);
+    font-size: 2.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    /* The one clay-hearth underline of the page, under the title only. */
+    text-decoration: underline;
+    text-decoration-color: var(--color-land-clay);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.3em;
+    text-decoration-skip-ink: none;
+}
+
+@media (min-width: 1024px) {
+    .priv-h1 {
+        font-size: 3rem;
+    }
+}
+
+.priv-lead {
+    max-width: 42rem;
+    margin: 0.5rem 0 0;
+    color: var(--color-land-hero-text);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+    .priv-lead {
+        font-size: 1.125rem;
+    }
+}
+
+/* ---- The bands ---- */
+.priv-paper {
+    background-color: var(--color-land-paper);
+}
+
+.priv-linen {
+    border-block: 1px solid var(--color-land-sheet-divider);
+    background-color: var(--color-land-linen);
+}
+
+.priv-grid {
+    display: grid;
+    align-items: start;
+    gap: 1.25rem;
+    padding-block: 2rem;
+}
+
+@media (min-width: 1024px) {
+    /* The two cards of a band are the same height from 1024 px, as in the render. */
+    .priv-grid {
+        align-items: stretch;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+        padding-block: 2.5rem 3rem;
+    }
+}
+
+.priv-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-block: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .priv-rows {
+        padding-block: 3rem;
+    }
+}
+
+/* ---- Sections: numbered by a CSS counter, shown before the heading with empty alternative text, so the number is neither part
+   of the heading's text nor of its accessible name. ---- */
+.priv-section {
+    counter-increment: priv-section;
+    min-width: 0;
+}
+
+.priv-h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    color: var(--color-text-heading);
+    font-family: var(--font-family-display);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.priv-h2::before {
+    content: counter(priv-section, decimal-leading-zero) / "";
+    flex: none;
+    color: var(--color-text-secondary);
+    font-family: var(--font-family-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+@media (min-width: 768px) {
+    .priv-card .priv-h2 {
+        font-size: 1.375rem;
+    }
+}
+
+.priv-section p,
+.priv-section li {
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+@media (min-width: 768px) {
+    .priv-section p,
+    .priv-section li {
+        font-size: 1.0625rem;
+    }
+}
+
+.priv-section strong {
+    color: var(--color-text-primary);
+    font-weight: 600;
+}
+
+.priv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0;
+    padding-left: 22px;
+    list-style: disc;
+}
+
+/* Bands 1 and 3: always-open cards. */
+.priv-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-land-sheet-divider);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--color-bg-secondary);
+}
+
+@media (min-width: 768px) {
+    .priv-card {
+        padding: 1.5rem 1.75rem;
+    }
+}
+
+/* Band 2: the processing rows. */
+.priv-details {
+    border: 1px solid var(--color-land-sheet-divider);
+    border-radius: var(--border-radius-lg);
+    background-color: var(--color-bg-secondary);
+    transition: border-color 150ms ease;
+}
+
+.priv-details:hover,
+.priv-details[open] {
+    border-color: var(--color-border-strong);
+}
+
+.priv-summary {
+    display: flex;
+    min-height: var(--touch-target-min);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--border-radius-lg);
+    cursor: pointer;
+    list-style: none;
+}
+
+.priv-summary::-webkit-details-marker {
+    display: none;
+}
+
+.priv-summary:focus-visible {
+    outline-offset: -2px;
+}
+
+.priv-summary .priv-h2 {
+    flex: 1 1 14rem;
+    min-width: 0;
+    font-size: 1.125rem;
+}
+
+@media (min-width: 768px) {
+    .priv-summary .priv-h2 {
+        font-size: 1.25rem;
+    }
+}
+
+.priv-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--color-bg-tint-sage);
+    border: 1px solid var(--color-land-sheet-divider);
+    color: var(--color-text-link);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.priv-chevron {
+    flex: none;
+    margin-left: auto;
+    color: var(--color-text-link);
+    transition: transform 150ms ease;
+}
+
+.priv-details[open] .priv-chevron {
+    transform: rotate(180deg);
+}
+
+.priv-row-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 0.25rem 1.25rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .priv-row-body {
+        padding-inline: 1.25rem 3rem;
+    }
+
+    .priv-row-body > :is(p, ul) {
+        max-width: 68ch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .priv-details,
+    .priv-chevron {
+        transition: none;
+    }
+}
+
+/* Printing or saving as a PDF gives the whole notice, as before the layered design (#605 review, P1-1): every closed row's body prints,
+   and the chevron does not. PrintAllRows opens the rows on beforeprint for browsers without ::details-content. */
+@media print {
+    .priv-details::details-content {
+        content-visibility: visible;
+    }
+
+    .priv-chevron {
+        display: none;
+    }
+}

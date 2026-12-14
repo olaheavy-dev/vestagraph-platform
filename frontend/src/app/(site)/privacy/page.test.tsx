@@ -69,7 +69,10 @@ describe("Privacy notice page", () => {
 
     it("page_rendered_statesTheLawfulBasesOnlyWhere0069And0063DecideThem_PRIV23", () => {
         render(<Privacy />);
-        const text = (document.body.textContent ?? "").replace(/\s+/g, " ");
+        // The basis labels on the closed rows quote their section's basis and are checked on their own below.
+        const copy = document.body.cloneNode(true) as HTMLElement;
+        for (const pill of copy.querySelectorAll("[data-basis-pill]")) pill.remove();
+        const text = (copy.textContent ?? "").replace(/\s+/g, " ");
         const bases = [
             ...text.matchAll(
                 /legitimate interests|legal obligation|contract|public task|vital interests/gi,
@@ -222,5 +225,118 @@ describe("Privacy notice page", () => {
         expect(text).toContain("before our own logs are written");
         expect(text).not.toContain("a place name");
         expect(text).toContain("Caddy’s own error log holds no IP address, web address or headers");
+    });
+
+    // ---- Layered Privacy Notice (#605; docs/reviews/2026-12-13-privacy-review.md) ----
+
+    const ESSENTIALS = ["Who we are", "What we collect and what we never collect"];
+    const LAYERED = [
+        "Checking an area",
+        "Remembering things on your device",
+        "Report a problem counts",
+        "The bot check",
+        "Rate limits",
+        "Links to other sites",
+        "Hosting and security",
+    ];
+    const RIGHTS = ["Your rights", "Contact"];
+
+    it("page_rendered_groupsTheSectionsIntoThreeBandsInOrder_605", () => {
+        render(<Privacy />);
+        const bands = Array.from(document.querySelectorAll("[data-privacy-band]"));
+        expect(bands.map((band) => band.getAttribute("data-privacy-band"))).toEqual([
+            "essentials",
+            "layered",
+            "rights",
+        ]);
+        const titles = (band: Element) =>
+            Array.from(band.querySelectorAll("h2")).map((h) => h.textContent);
+        expect(titles(bands[0]!)).toEqual(ESSENTIALS);
+        expect(titles(bands[1]!)).toEqual(LAYERED);
+        expect(titles(bands[2]!)).toEqual(RIGHTS);
+    });
+
+    it("page_rendered_putsSections03To09InClosedDisclosureRowsWithTheHeadingInTheSummary_605", () => {
+        render(<Privacy />);
+        for (const name of LAYERED) {
+            const region = screen.getByRole("region", { name });
+            const details = region.querySelector("details");
+            expect(details, name).not.toBeNull();
+            expect(details!.open, name).toBe(false);
+            const summary = details!.querySelector(":scope > summary")!;
+            expect(summary.querySelector("h2")?.textContent, name).toBe(name);
+            // Every sentence sits in the row's body, not in the summary bar.
+            expect(summary.querySelectorAll("p, li"), name).toHaveLength(0);
+        }
+        for (const name of [...ESSENTIALS, ...RIGHTS])
+            expect(screen.getByRole("region", { name }).querySelector("details"), name).toBeNull();
+    });
+
+    // The basis label quotes the section's own "on legitimate interests". No label where the section states no UK GDPR basis:
+    // "Remembering things on your device" rests on PECR consent (no GDPR basis is decided, PRIV-06) and "Links to other sites" states none.
+    it("page_rendered_labelsOnlyTheRowsThatStateLegitimateInterestsAndQuotesTheirOwnWords_PRIV23", () => {
+        render(<Privacy />);
+        const labelled = Array.from(document.querySelectorAll("[data-basis-pill]")).map((pill) => [
+            pill.closest("section")!.querySelector("h2")!.textContent,
+            pill.textContent,
+        ]);
+        expect(labelled).toEqual([
+            ["Checking an area", "Legitimate interests"],
+            ["Report a problem counts", "Legitimate interests"],
+            ["The bot check", "Legitimate interests"],
+            ["Rate limits", "Legitimate interests"],
+            ["Hosting and security", "Legitimate interests"],
+        ]);
+        for (const pill of document.querySelectorAll("[data-basis-pill]")) {
+            expect(pill.closest("summary")).not.toBeNull();
+            const why = Array.from(pill.closest("section")!.querySelectorAll("p")).find(
+                (p) => p.firstElementChild?.textContent === "Why, and on what basis.",
+            )!;
+            expect(why.textContent).toContain(`on ${pill.textContent!.toLowerCase()}.`);
+        }
+    });
+
+    // P1-1 (#605 review): printing gives the whole notice. Browsers with ::details-content print every row through privacy.css; the
+    // fallback opens the closed rows on beforeprint and closes the same rows, and only those, on afterprint.
+    it("page_printed_opensEveryClosedRowAndRestoresThemAfterwards_605", () => {
+        render(<Privacy />);
+        const rows = Array.from(
+            document.querySelectorAll<HTMLDetailsElement>("details.priv-details"),
+        );
+        expect(rows).toHaveLength(7);
+        rows[2]!.open = true;
+        window.dispatchEvent(new Event("beforeprint"));
+        expect(rows.every((row) => row.open)).toBe(true);
+        window.dispatchEvent(new Event("afterprint"));
+        expect(rows.map((row) => row.open)).toEqual([
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+        ]);
+    });
+
+    it("page_printedTwiceBeforeAfterprint_stillClosesEveryRowItOpened_605", () => {
+        render(<Privacy />);
+        const rows = Array.from(
+            document.querySelectorAll<HTMLDetailsElement>("details.priv-details"),
+        );
+        rows[2]!.open = true;
+        window.dispatchEvent(new Event("beforeprint"));
+        window.dispatchEvent(new Event("beforeprint"));
+        expect(rows.every((row) => row.open)).toBe(true);
+        window.dispatchEvent(new Event("afterprint"));
+        expect(rows.map((row) => row.open)).toEqual([
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+        ]);
     });
 });

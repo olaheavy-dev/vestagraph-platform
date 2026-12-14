@@ -111,22 +111,19 @@ test("S-2: the landing's content box is 1152 px and centred at 1280 and 1440, wi
     }
 });
 
-// How it works left InnerPage in #593 and the 404 page in #608, so these use /privacy, the last page on InnerPage; when Privacy changes
-// layout too (#605), these checks move or go with InnerPage (#620).
-test("S-2 and S-3: an inner h1 is 44 px at x = 408 at 1440 (28 px at 16 on a phone), and the h2s have dividers", async ({
-    page,
-}) => {
-    await page.goto("/privacy");
+// How it works left InnerPage in #593, the Privacy notice in #605, #606 removed the Accessibility statement and #608 redesigned the 404
+// page, so these run on the one InnerPage page left: Check an area before a result (/area, the form view).
+// 14 Dec 2026 (#608): that view has no h2 sections, no lead and no body paragraph, so the h2 divider and lead checks of S-2 and S-3, all
+// of S-4 (inner body text grey) and the h2 part of S-5 were removed, not skipped: no page has those parts in InnerPage any more. They
+// return with a page that does, or go with InnerPage's section styles (#620).
+test("S-2: an inner h1 is 44 px at x = 408 at 1440 (28 px at 16 on a phone)", async ({ page }) => {
+    await page.goto("/area");
     const w = width(page);
-    expect(await px(page, "h1", "font-size")).toBe(w >= 768 ? 44 : 28);
-    expect((await page.locator("h1").boundingBox())!.x).toBe(
-        w === 1440 ? 408 : w === 1280 ? 328 : 16,
+    const h1 = page.getByRole("heading", { level: 1, name: "Check an area" });
+    expect(await h1.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(
+        w >= 768 ? 44 : 28,
     );
-    expect(await px(page, "main h2", "font-size")).toBe(w >= 768 ? 26 : 22);
-    expect(await px(page, "main section", "border-top-width")).toBe(1);
-    expect(await px(page, "main p.type-lead, main header + p, h1 + p", "font-size")).toBe(
-        w >= 768 ? 18 : 17,
-    );
+    expect((await h1.boundingBox())!.x).toBe(w === 1440 ? 408 : w === 1280 ? 328 : 16);
 });
 
 test("S-3: the landing headline is 72 px from 1024 (40 px on a phone), tracking -0.04em", async ({
@@ -138,18 +135,14 @@ test("S-3: the landing headline is 72 px from 1024 (40 px on a phone), tracking 
     expect(await px(page, "h1", "letter-spacing")).toBeCloseTo((w >= 1024 ? 72 : 40) * -0.04, 1);
 });
 
-test("S-4: inner-page body text is the secondary grey", async ({ page }) => {
-    await page.goto("/privacy");
-    const colour = await style(page, "main section p", "color");
-    expect(colour).toBe((await isDark(page)) ? "rgb(177, 183, 189)" : "rgb(74, 90, 83)");
-});
-
 test("S-5: headings use the heading colour and weight (dark: #F5F6F7 at 570)", async ({ page }) => {
-    await page.goto("/privacy");
+    await page.goto("/area");
     const dark = await isDark(page);
-    expect(await style(page, "h1", "color")).toBe(dark ? "rgb(245, 246, 247)" : "rgb(24, 41, 35)");
-    expect(await style(page, "h1", "font-weight")).toBe(dark ? "570" : "600");
-    expect(await style(page, "main h2", "font-weight")).toBe(dark ? "570" : "600");
+    const h1 = page.getByRole("heading", { level: 1, name: "Check an area" });
+    expect(await h1.evaluate((el) => getComputedStyle(el).color)).toBe(
+        dark ? "rgb(245, 246, 247)" : "rgb(24, 41, 35)",
+    );
+    expect(await h1.evaluate((el) => getComputedStyle(el).fontWeight)).toBe(dark ? "570" : "600");
 });
 
 test("H-1 and H-2: the mark is 34, 30 or 26 px, the wordmark 26 or 23 px in the accent colour", async ({

@@ -132,6 +132,8 @@ const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
     "/use-in-chatgpt-or-claude": { phone: 20, desktop: 160 },
     // Check an energy certificate (#595): the Forest Atlas header on the shared 1200 px rail.
     "/energy-certificate": { phone: 20, desktop: 160 },
+    // The Privacy notice too since the Layered Privacy Notice design (#605); parity/privacy.spec.ts checks its rail and bands.
+    "/privacy": { phone: 20, desktop: 160 },
     // The 404 page (#608): the Forest Atlas header on the shared 1200 px rail.
     "/a-page-that-does-not-exist": { phone: 20, desktop: 160 },
 };

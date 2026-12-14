@@ -42,4 +42,15 @@ test("V-P3: the Postcode centre pill follows the boards in each theme", async ({
     );
 });
 
-// The 404 page's heading no longer lines up with the inner pages': it sits in its own Forest Atlas header since #608 (recovery.spec.ts).
+test("an InnerPage h1 sits 60 px into its column, under the back link (Check an area's form view)", async ({
+    page,
+}) => {
+    // The 404 page left InnerPage in #608 (recovery.spec.ts measures its own header), so the place is measured on the one InnerPage
+    // left, Check an area before a result: 8 px padding, the 44 px back link and an 8 px gap above the h1 (InnerPage.tsx).
+    await page.goto("/area");
+    const column = (await page.locator("main .inner-page").boundingBox())!;
+    const heading = (await page
+        .getByRole("heading", { level: 1, name: "Check an area" })
+        .boundingBox())!;
+    expect(Math.abs(heading.y - column.y - 60)).toBeLessThanOrEqual(1);
+});

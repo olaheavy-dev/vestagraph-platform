@@ -140,6 +140,7 @@ Feature: How it works and Privacy (the pilot's two public pages)
   # ---- Privacy (design section 6; SE-07) ----
 
   # SE-07 (founder, 19 Nov 2026): every section the notice needs is drawn, filled with facts already decided; the legal parts are placeholders. The page is a draft until SE-02 is written; it never claims to be the final notice.
+  # Changed 13 Dec 2026 (#605, the approved Layered Privacy Notice, docs/reviews/2026-12-13-privacy-review.md): layout only. "Who we are", "What we collect and what we never collect", "Your rights" and "Contact" are always-open cards; the seven processing sections ("Checking an area" to "Hosting and security") are closed <details> rows that the reader opens, so "the user reads" a row means opening it first. Every sentence and heading is unchanged. The review's header chips, band heading and keeping-period labels are proposed wording not yet approved and are not on the page; five rows carry a label quoting their section's "legitimate interests".
   @ui
   Scenario: PRIV-01 the page opens with its title and says it is not final
     Given the user is on the landing page

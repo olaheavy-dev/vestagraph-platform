@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { Container } from "./Container";
 
 /**
- * The frame of an inner page (the Privacy notice and Check an area's form and state cards; board HW-1 to HW-4; How it works has its own
- * layout since #593 and the 404 page since #608):
+ * The frame of an inner page (board HW-1 to HW-4). Its one remaining user is Check an area before a result is found (AreaCheck.tsx: the
+ * form and the state cards). How it works (#593), the Privacy notice (#605) and the 404 page (#608) have their own layouts, and #606
+ * removed the Accessibility statement. Its section styles (globals.css `.inner-page`) have no user now (#620).
  * the centred 720 px column, a "← Back to Vestagraph" link, the page title and a lead line. Each child `section` gets a
  * divider above its heading and the board's heading and body sizes from globals.css (`.inner-page`).
  */
