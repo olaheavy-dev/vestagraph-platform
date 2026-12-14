@@ -7,12 +7,17 @@ import { VestagraphLoader } from "./VestagraphLoader";
 const css = readFileSync(join(__dirname, "../styles/loader.css"), "utf8");
 
 describe("VestagraphLoader (#608)", () => {
-    it("is a polite status with the default words", () => {
-        render(<VestagraphLoader />);
+    it("is a polite status with the caller's words, route-sized by default", () => {
+        render(<VestagraphLoader label="Loading the page…" />);
         const status = screen.getByRole("status");
         expect(status).toHaveAttribute("aria-live", "polite");
-        expect(status).toHaveTextContent("Checking official records…");
+        expect(status).toHaveTextContent("Loading the page…");
         expect(status).toHaveAttribute("data-size", "route");
+    });
+
+    it("has no default words, so no caller can claim a check it is not doing", () => {
+        const source = readFileSync(join(__dirname, "VestagraphLoader.tsx"), "utf8");
+        expect(source).not.toMatch(/label\s*=\s*"/);
     });
 
     it("takes its own words and size, and the roofline drawing is hidden from screen readers", () => {

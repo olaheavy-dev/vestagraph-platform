@@ -6,7 +6,8 @@ describe("the route loading state (#608)", () => {
     it("announces one polite status and hides its skeletons from screen readers", () => {
         const { container } = render(<Loading />);
         const status = screen.getByRole("status");
-        expect(status).toHaveTextContent("Checking official records…");
+        expect(status).toHaveTextContent("Loading the page…");
+        expect(status).not.toHaveTextContent("Checking official records");
         expect(container.querySelector("[data-loading-head]")).not.toBeNull();
         const skeletons = container.querySelector("[data-loading-skeletons]")!;
         expect(skeletons).toHaveAttribute("aria-hidden", "true");

@@ -46,6 +46,10 @@ describe("the 404 page", () => {
             ["/energy-certificate", "Energy certificate"],
             ["/how-it-works", "How it works"],
         ]);
+        // The energy card promises only what the page can do while the register is not connected (FE-114).
+        expect(links[1]!.closest("li")).toHaveTextContent(
+            "Only the sample certificates can be shown while the register is not connected.",
+        );
         expect(within(main).queryByRole("link", { name: /Back to Vestagraph/ })).toBeNull();
         // One h1 only.
         expect(within(main).getAllByRole("heading", { level: 1 })).toHaveLength(1);

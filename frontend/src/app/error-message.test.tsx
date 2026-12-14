@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
-import { ErrorMessage } from "./error-message";
+import { COPIED_RESET_MS, ErrorMessage } from "./error-message";
 
 describe("the error page", () => {
     afterEach(() => {
@@ -86,6 +86,36 @@ describe("the error page", () => {
         expect(screen.getByRole("status")).toHaveTextContent("Reference copied");
     });
 
+    it("goes back to 'Copy reference' after a moment, and announces a second copy again (#608)", async () => {
+        vi.useFakeTimers();
+        try {
+            const writeText = vi.fn().mockResolvedValue(undefined);
+            vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+            render(
+                <ErrorMessage
+                    error={Object.assign(new Error("x"), { digest: "1234567" })}
+                    retry={() => {}}
+                />,
+            );
+            await act(async () => {
+                fireEvent.click(screen.getByRole("button", { name: "Copy reference" }));
+            });
+            expect(screen.getByRole("status")).toHaveTextContent("Reference copied");
+            await act(async () => {
+                vi.advanceTimersByTime(COPIED_RESET_MS);
+            });
+            expect(screen.getByRole("button", { name: "Copy reference" })).toBeInTheDocument();
+            expect(screen.getByRole("status")).toBeEmptyDOMElement();
+            await act(async () => {
+                fireEvent.click(screen.getByRole("button", { name: "Copy reference" }));
+            });
+            expect(writeText).toHaveBeenCalledTimes(2);
+            expect(screen.getByRole("status")).toHaveTextContent("Reference copied");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it("says how to copy by hand when the clipboard refuses (#608)", async () => {
         const writeText = vi.fn().mockRejectedValue(new Error("denied"));
         vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
@@ -111,6 +141,7 @@ describe("the error page", () => {
             imports.some((path) => /shell\/(SiteShell|SiteHeader|DisplayChoices)/.test(path!)),
         ).toBe(false);
         expect(imports).not.toContain("next/link");
+        expect(imports).not.toContain("next/navigation");
         expect(source).not.toMatch(/\buseContext\b/);
     });
 });

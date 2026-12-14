@@ -156,6 +156,26 @@
 }
 
 /* ---- The route loading state ---- */
+
+/* The shared rail (as recovery.css's .rec-wrap): 20 px sides on a phone, 32 px from 768 px, 40 px from 1024 px inside 1200 px. */
+.vg-wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .vg-wrap {
+        padding-inline: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .vg-wrap {
+        padding-inline: 2.5rem;
+    }
+}
 .vg-loading {
     background-color: var(--color-land-paper);
 }

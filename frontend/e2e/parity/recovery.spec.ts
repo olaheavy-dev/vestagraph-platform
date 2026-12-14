@@ -84,3 +84,18 @@ test("nothing scrolls the page sideways", async ({ page }) => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
 });
+
+// No parity project runs at 768 px, so the 32 px tablet gutter (#608: "20 / 32 / 160 px") is measured here at 768 directly.
+test("at 768 px the h1 sits 32 px from the left, with nothing scrolling sideways", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const h1 = (await page
+        .getByRole("heading", { level: 1, name: "Page not found" })
+        .boundingBox())!;
+    expect(h1.x).toBe(32);
+    const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+});

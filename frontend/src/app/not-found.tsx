@@ -6,8 +6,9 @@ import "@/styles/recovery.css";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-// Three ways on for a lost visitor (#608). Each sentence is one the site already says about that page: the How it works rail card, the
-// landing's energy certificate strip and the How it works lead (no new claims, rule 1).
+// Three ways on for a lost visitor (#608). Each sentence is built from what the site already says about that page: the How it works rail
+// card; the landing strip's question with the energy page's own "samples only" line (FE-114: the register is not connected, so the card
+// must not promise any certificate); the How it works lead. No new claims (rule 1); the energy sentence is new wording for the copy review.
 const WAYS: readonly { href: string; title: string; text: string; icon: IconName }[] = [
     {
         href: "/area",
@@ -18,7 +19,7 @@ const WAYS: readonly { href: string; title: string; text: string; icon: IconName
     {
         href: "/energy-certificate",
         title: "Energy certificate",
-        text: "Have a certificate number? See what that home’s energy certificate says.",
+        text: "Have a certificate number? Only the sample certificates can be shown while the register is not connected.",
         icon: "document",
     },
     {

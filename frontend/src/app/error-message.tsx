@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/art/BrandMark";
 import { SkipLink } from "@/components/shell/SkipLink";
 import "@/styles/recovery.css";
@@ -75,10 +75,23 @@ export function ErrorMessage({ error, retry }: { error: unknown; retry: () => vo
     );
 }
 
-/** The server's reference in a mono box, with a button that copies it. The result is said in a polite status line. */
+/** How long the button says "Copied ✓" before it goes back to "Copy reference". */
+export const COPIED_RESET_MS = 2500;
+
+/**
+ * The server's reference in a mono box, with a button that copies it. The result is said in a polite status line. The line is emptied
+ * before each try, so a second copy is announced again, and the button goes back to "Copy reference" after a moment, so its name is
+ * never a stale "Copied".
+ */
 function Reference({ digest }: { digest: string }) {
     const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
+    useEffect(() => {
+        if (copy !== "copied") return;
+        const timer = setTimeout(() => setCopy("idle"), COPIED_RESET_MS);
+        return () => clearTimeout(timer);
+    }, [copy]);
     const onCopy = async () => {
+        setCopy("idle");
         try {
             await navigator.clipboard.writeText(digest);
             setCopy("copied");
