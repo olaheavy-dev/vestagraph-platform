@@ -5,7 +5,7 @@ import { TOPIC_ICONS } from "@/lib/area/topic-icons";
 import type { TopicRowView } from "@/lib/area/view";
 import { CheckThisRow } from "./CheckThisRow";
 import { OutboundLink } from "./OutboundLink";
-import { StampList } from "./SourceStampLink";
+import { StampGroup } from "./ShowSources";
 
 /**
  * The right-aligned headline figure (v3 review, "Factual Right-Aligned Metrics"): one figure the row's summary already quotes, with its
@@ -54,8 +54,9 @@ function Metric({ headline }: { headline: Headline }) {
 /**
  * One topic's summary row (v3 ledger): an icon tile, its name, the summary lines quoted from the records, the area each fact covers, any
  * gap under it (an amber cue), the sentence that says what the figure does not show, its links, the slate "Check this" rows and its source
- * stamps, with the headline figure on the right. The name is the row's heading. With `onOpen` (the topic details, B3) the name is a
- * button whose hit area covers the whole row, and the row draws its chevron; without it the row is not a button and draws none.
+ * stamps (two or more fold behind "Show sources", FE-122), with the headline figure on the right. The name is the row's heading. With `onOpen` (the
+ * topic details, B3) the name is a button whose hit area covers the whole row, and the row draws its chevron; without it the row is not
+ * a button and draws none.
  */
 export function TopicRow({
     row,
@@ -126,9 +127,12 @@ export function TopicRow({
                         <CheckThisRow item={item} />
                     </div>
                 ))}
-                <div className="relative z-10 self-start">
-                    <StampList stamps={row.stamps} />
-                </div>
+                {row.stamps.length === 0 ? null : (
+                    // Two or more stamps fold behind "Show sources"; one stays in view (FE-122). Folded stamps stay in the page.
+                    <div className="relative z-10 self-start">
+                        <StampGroup stamps={row.stamps} subject={`for ${row.name}`} />
+                    </div>
+                )}
             </div>
             {row.headline === null ? null : <Metric headline={row.headline} />}
             {onOpen ? (
@@ -142,17 +146,15 @@ export function TopicRow({
 
 /**
  * The topics in the review's four chapters (chapters.ts). The region keeps its name "Topics"; each chapter is a section with its own
- * h2, which the Chapters bar moves focus to, and the topic names stay the rows' h3s.
+ * h2, which the Chapters bar moves focus to, and the topic names stay the rows' h3s. The per-topic links under each chapter heading
+ * ("Topics in <chapter>") were removed on 14 Dec 2026 (FE-122; founder: "Remove them"), as the approved render draws.
  */
 export function TopicList({
     chapters,
     onOpen,
-    onJump,
 }: {
     chapters: Chapter[];
     onOpen?: (key: string, opener: HTMLElement) => void;
-    /** Moves to a part of the page and focuses its heading (AreaResult's jump). With it, each chapter lists links to its topics. */
-    onJump?: (target: string) => void;
 }) {
     return (
         <section id="topics" aria-label="Topics" className="flex flex-col gap-8">
@@ -171,31 +173,6 @@ export function TopicList({
                     >
                         {chapter.title}
                     </h2>
-                    {onJump ? (
-                        // The per-topic links of the old "Jump to" row (AREA-41), kept under their chapter (founder rule while away:
-                        // what the review does not remove stays). Each moves to its topic row and focuses the row's name.
-                        <ul
-                            role="list"
-                            data-topic-links=""
-                            aria-label={`Topics in ${chapter.title}`}
-                            className="m-0 flex list-none flex-wrap gap-x-4 p-0"
-                        >
-                            {chapter.rows.map((row) => (
-                                <li key={row.key}>
-                                    <a
-                                        href={`#topic-${row.key}`}
-                                        className="text-link inline-flex min-h-11 min-w-11 items-center text-sm font-medium"
-                                        onClick={(event) => {
-                                            event.preventDefault();
-                                            onJump(`topic-${row.key}`);
-                                        }}
-                                    >
-                                        {row.name}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : null}
                     <ul role="list" className="m-0 list-none border-b border-(--color-divider) p-0">
                         {chapter.rows.map((row) => (
                             <TopicRow key={row.key} row={row} onOpen={onOpen} />

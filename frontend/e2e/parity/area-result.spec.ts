@@ -164,6 +164,9 @@ test.describe("the area result (v3)", () => {
     });
 
     test("a source stamp: 12 px at 500, a target at least 44 px tall", async ({ page }) => {
+        // FE-122: a row with two or more stamps folds them; open the first row's fold, if it has one, to measure a stamp.
+        const fold = page.locator("#topic-getting-around summary");
+        if ((await fold.count()) > 0) await fold.click();
         const stamp = "#topic-getting-around [data-stamp]";
         expect(await px(page, stamp, "font-size")).toBe(12);
         expect(await style(page, stamp, "font-weight")).toBe("500");
@@ -224,6 +227,124 @@ test.describe("the area result (v3)", () => {
             );
             expect(overflow, `${size} px`).toBeLessThanOrEqual(0);
         }
+    });
+});
+
+// FE-122 (founder, 14 Dec 2026: "Fold the long lists", nothing removed; then "Only rows with 2+ stamps (Recommended)", "All stamps" and
+// "'Show sources' (Recommended)"): How we got this's line per topic and every group of two or more source stamps sit behind "Show
+// sources" folds (ShowSources.tsx, a native <details>); a single stamp stays in view. The per-topic "Topics in <chapter>" links are gone
+// ("Remove them").
+// A row with two or more stamps, found from the page so the test follows the sample data.
+const foldedRow = (page: Page) =>
+    page
+        .locator("#topics li[id^='topic-']")
+        .filter({ has: page.locator("details[data-sources-fold]") })
+        .first();
+
+test.describe("the long lists fold behind Show sources (FE-122)", () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto("/area#sample");
+        await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
+    });
+
+    test("every fold is closed at first, with its content still in the page; a single stamp is not folded", async ({
+        page,
+    }) => {
+        const folds = page.locator("[data-area-found] details[data-sources-fold]");
+        expect(await folds.count()).toBeGreaterThan(1);
+        expect(
+            await folds.evaluateAll((all) => all.filter((d) => d.hasAttribute("open")).length),
+        ).toBe(0);
+        // The folded stamps are in the document, each with its label, and hidden until opened.
+        const folded = foldedRow(page).locator("[data-stamp]");
+        expect(await folded.count()).toBeGreaterThanOrEqual(2);
+        await expect(folded.first()).toBeHidden();
+        expect(((await folded.first().textContent()) ?? "").trim()).toMatch(
+            /^Synthetic sample, shaped like /,
+        );
+        // A row with one stamp shows it, with no fold.
+        const single = page
+            .locator("#topics li[id^='topic-']")
+            .filter({ hasNot: page.locator("details") })
+            .filter({ has: page.locator("[data-stamp]") })
+            .first();
+        await expect(single.locator("[data-stamp]")).toBeVisible();
+        // At a glance and the Places list: one stamp per item, never folded.
+        await expect(page.locator("[data-area-found] [data-stamp]").first()).toBeVisible();
+        expect(
+            await page
+                .locator("[data-area-found] [data-stamp]")
+                .evaluateAll(
+                    (all) =>
+                        all.filter(
+                            (el) =>
+                                !el.closest("#topics") &&
+                                !el.closest("#how-we-got-this") &&
+                                el.closest("details"),
+                        ).length,
+                ),
+        ).toBe(0);
+        const how = page.getByRole("region", { name: "How we got this", exact: true });
+        await expect(how).toContainText("Departure times do not establish that a bus runs on time");
+        // The note and the About the data link stay outside the fold.
+        await expect(how.getByText(/Distances are straight-line/)).toBeVisible();
+        await expect(how.getByRole("link", { name: /About the data →/ })).toBeVisible();
+    });
+
+    test("a fold opens and closes by keyboard, says Hide sources while open, and its toggle is at least 44 px", async ({
+        page,
+    }) => {
+        const how = page.getByRole("region", { name: "How we got this", exact: true });
+        const toggle = how.locator("summary");
+        await expect(toggle).toHaveAccessibleName("Show sources and limits for each topic");
+        await expect(toggle).toHaveText("Show sources");
+        const box = (await toggle.boundingBox())!;
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        const line = how.getByText("Getting around", { exact: true });
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        await expect(line).toBeVisible();
+        await expect(how.locator("details")).toHaveAttribute("open", "");
+        await expect(toggle).toHaveAccessibleName("Hide sources and limits for each topic");
+        await expect(toggle).toHaveText("Hide sources");
+        await page.keyboard.press("Space");
+        await expect(line).toBeHidden();
+        await expect(toggle).toHaveAccessibleName("Show sources and limits for each topic");
+        // A row's fold works the same way, and its stamps sit above the row's own open-the-topic area.
+        const row = foldedRow(page);
+        const name = (await row.getByRole("heading", { level: 3 }).textContent()) ?? "";
+        const rowToggle = row.locator("summary");
+        await expect(rowToggle).toHaveAccessibleName(`Show sources for ${name}`);
+        await rowToggle.focus();
+        await page.keyboard.press("Enter");
+        await expect(row.locator("[data-stamp]").first()).toBeVisible();
+        await expect(page.locator("[data-topic-detail]")).toHaveCount(0);
+    });
+
+    test("in print every folded list shows although the folds are closed, and the toggles do not", async ({
+        page,
+    }) => {
+        // Emulated print media fires no beforeprint event, so this proves the print rule in atlas.css on its own.
+        await page.emulateMedia({ media: "print" });
+        await expect(foldedRow(page).locator("[data-stamp]").first()).toBeVisible();
+        const how = page.getByRole("region", { name: "How we got this", exact: true });
+        await expect(how.getByText("Getting around", { exact: true })).toBeVisible();
+        await expect(
+            page.locator("[data-area-found] details[data-sources-fold] > summary").first(),
+        ).toBeHidden();
+        expect(
+            await page
+                .locator("[data-area-found] details[data-sources-fold]")
+                .evaluateAll((all) => all.filter((d) => d.hasAttribute("open")).length),
+        ).toBe(0);
+    });
+
+    test("no chapter lists links to its topics (Topics in <chapter>, removed)", async ({
+        page,
+    }) => {
+        await expect(page.getByRole("list", { name: /^Topics in / })).toHaveCount(0);
+        await expect(page.locator("[data-topic-links]")).toHaveCount(0);
     });
 });
 

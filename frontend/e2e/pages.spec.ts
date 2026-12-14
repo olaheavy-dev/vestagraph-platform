@@ -89,8 +89,8 @@ test("/area with Report a problem's choices open passes axe and the 44 px target
     await checkDetail(page, "the choices");
 });
 
-// S-2: the landing's content is on the 1200 px rail (FE-120, 14 Dec 2026; it was 1152 px); an inner page is a centred 720 px
-// column, so its h1 starts 48 px inside it (x = 408 at 1440) and 16 px from the edge on a phone. The header's brand link is
+// S-2: the landing's content is on the 1200 px rail (FE-120, 14 Dec 2026; it was 1152 px); an inner page was a centred 720 px
+// column (h1 at x = 408 at 1440, 16 px on a phone), and since FE-122 (14 Dec 2026) no page uses it. The header's brand link is
 // named "Vestagraph home" (founder, 30 Nov 2026).
 test("the brand link is named Vestagraph home on every page", async ({ page }) => {
     for (const { path } of PAGES) {
@@ -140,13 +140,20 @@ const OWN_RAIL: Record<string, { phone: number; desktop: number }> = {
     "/": { phone: 20, desktop: 160 },
     // The 404 page (#608): the Forest Atlas header on the shared 1200 px rail.
     "/a-page-that-does-not-exist": { phone: 20, desktop: 160 },
+    // Check an area's form view and state cards moved from the 720 px column to the rail on 14 Dec 2026 (FE-122).
+    "/area": { phone: 20, desktop: 160 },
 };
 // A found area result (#585) draws its postcode h1 on the full-width Forest Atlas header, on the shared 1200 px rail (20 px on a phone,
-// 160 px at 1440), not in the 720 px column; the form and the state cards of /area keep the column. The page first draws the form's
+// 160 px at 1440), and the form and the state cards of /area are on the same rail since FE-122 (14 Dec 2026). The page first draws the form's
 // "Check an area" h1 for a moment and swaps it for the postcode h1 when the answer is in, so a measurement waits for the postcode heading.
 const isResultPath = (path: string) => path.startsWith("/area#");
-const ownRail = (path: string) =>
-    isResultPath(path) ? { phone: 20, desktop: 160 } : OWN_RAIL[path];
+// Every page measured here is on a rail since FE-122 (14 Dec 2026): a page with no entry fails, rather than being checked against the
+// retired 720 px column.
+const ownRail = (path: string) => {
+    const rail = isResultPath(path) ? { phone: 20, desktop: 160 } : OWN_RAIL[path];
+    if (!rail) throw new Error(`${path} has no rail entry in OWN_RAIL (pages.spec.ts)`);
+    return rail;
+};
 const pageHeading = async (page: Page, path: string) => {
     const heading = page.getByRole("heading", {
         level: 1,
@@ -160,14 +167,11 @@ const pageHeading = async (page: Page, path: string) => {
 // The chat is a full-width workspace with a visually hidden h1, checked in parity/chat.spec.ts (#600).
 const COLUMN_PAGES = PAGES.filter((p) => p.path !== "/how-it-works" && p.path !== "/chat");
 for (const { path } of COLUMN_PAGES.filter((p) => p.path !== "/")) {
-    test(`${path} sits in the centred ${ownRail(path) ? "1200" : "720"} px column`, async ({
-        page,
-        width,
-    }) => {
+    test(`${path} sits on the centred 1200 px rail`, async ({ page, width }) => {
         await page.goto(path);
         const heading = await pageHeading(page, path);
         const own = ownRail(path);
-        expect(heading?.x).toBe(width === 1440 ? (own?.desktop ?? 408) : (own?.phone ?? 16));
+        expect(heading?.x).toBe(width === 1440 ? own.desktop : own.phone);
     });
 }
 
@@ -178,12 +182,10 @@ test.describe("at 390 px", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
     for (const { path } of COLUMN_PAGES) {
-        test(`${path} keeps the ${ownRail(path)?.phone ?? 16} px phone gutter`, async ({
-            page,
-        }) => {
+        test(`${path} keeps the ${ownRail(path).phone} px phone gutter`, async ({ page }) => {
             await page.goto(path);
             const heading = await pageHeading(page, path);
-            expect(heading?.x).toBe(ownRail(path)?.phone ?? 16);
+            expect(heading?.x).toBe(ownRail(path).phone);
         });
     }
 

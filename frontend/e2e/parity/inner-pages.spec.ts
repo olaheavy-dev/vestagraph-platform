@@ -28,7 +28,8 @@ async function chooseLarger(page: Page) {
 
 // How it works (Editorial Field Guide, #593), the Privacy notice (Layered Privacy Notice, #605) and the 404 page (Recovery design, #608)
 // have their own layouts and checks (how-it-works.spec.ts, privacy.spec.ts, recovery.spec.ts), and #606 removed the Accessibility
-// statement. The frame's checks run on the one InnerPage page left: Check an area before a result (/area, the form view).
+// statement. The frame's checks run on Check an area before a result (/area, the form view), which left InnerPage for the 1200 px rail on
+// 14 Dec 2026 (FE-122) and keeps its back link, h1 and the state cards' type styles (the `inner-page` class), so HW-3 and HW-4 still apply.
 // 14 Dec 2026 (#608): no InnerPage page has a direct-child section (HW-2's divider) or a lead any more, so those checks were removed, not
 // skipped. The state cards (StateNotice) sit inside the frame and their h2 and paragraphs take the `.inner-page h2` and `p` styles, so
 // HW-4's h2 and body sizes and S-4's body colour are pinned on a state card below, until #620 decides on those styles. The stand-alone
@@ -39,20 +40,36 @@ test.describe("/area (the form view)", () => {
         await expect(page.getByRole("heading", { level: 1, name: "Check an area" })).toBeVisible();
     });
 
-    test("HW-1: the main column is 720 px wide and centred (the viewport's width, less nothing, on a phone)", async ({
+    // 14 Dec 2026 (FE-122; founder: "Move it to the rail (Recommended)"): HW-1's centred 720 px column is retired for this page; the form
+    // view sits on the 1200 px rail of the header and footer (FE-120), so its h1 lines up with the logo. The column's reading width stays
+    // for the form and the state cards (624 px). InnerPage now has no page; #620 decides on its styles and checks.
+    test("FE-122: the form view is on the 1200 px rail, its h1 and back link at the logo's x, the form 624 px at most", async ({
         page,
     }) => {
-        const box = (await page.locator("main .inner-page").first().boundingBox())!;
         const w = width(page);
-        if (w >= 768) {
-            expect(box.width).toBe(720);
-            expect(box.x).toBe((w - 720) / 2);
-        } else {
-            expect(box.x).toBe(0);
-            expect(box.width).toBe(w);
-            // 16 px sides on a phone.
-            expect(await px(page, "main .inner-page", "padding-left")).toBe(16);
-        }
+        const railX = Math.max(0, (w - 1200) / 2) + (w >= 1024 ? 40 : w >= 768 ? 32 : 20);
+        const frame = await page.locator("main [data-area-form]").evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return {
+                left: r.left + parseFloat(cs.paddingLeft),
+                right: r.right - parseFloat(cs.paddingRight),
+            };
+        });
+        expect(frame.left).toBe(railX);
+        expect(frame.right).toBe(w - railX);
+        const h1 = (await page
+            .getByRole("heading", { level: 1, name: "Check an area" })
+            .boundingBox())!;
+        const logo = (await page.locator("header .brand-link").boundingBox())!;
+        expect(h1.x).toBe(railX);
+        expect(Math.abs(h1.x - logo.x)).toBeLessThanOrEqual(1);
+        expect(
+            (await page.getByRole("link", { name: "← Back to Vestagraph" }).boundingBox())!.x,
+        ).toBe(railX);
+        const form = (await page.getByRole("search").boundingBox())!;
+        expect(form.x).toBe(railX);
+        expect(form.width).toBeLessThanOrEqual(624);
     });
 
     test("HW-3: the back link has no underline and is at least 44 px tall", async ({ page }) => {
@@ -89,6 +106,21 @@ test.describe("the state cards inside the frame (/area, a postcode not in the li
         await expect(
             page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
         ).toBeVisible();
+    });
+
+    test("FE-122: a state card sits on the 1200 px rail, at the h1's x", async ({ page }) => {
+        const w = width(page);
+        const railX = Math.max(0, (w - 1200) / 2) + (w >= 1024 ? 40 : w >= 768 ? 32 : 20);
+        const card = page.locator("main section").filter({
+            has: page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
+        });
+        const box = (await card.boundingBox())!;
+        const h1 = (await page
+            .getByRole("heading", { level: 1, name: "Check an area" })
+            .boundingBox())!;
+        expect(box.x).toBe(railX);
+        expect(box.x).toBe(h1.x);
+        expect(box.width).toBeLessThanOrEqual(624);
     });
 
     test("HW-4 and S-4: the card's h2 is 26 px from 768 px (22 on a phone), its body text 17/16 px in the secondary grey", async ({

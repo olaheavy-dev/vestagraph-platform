@@ -304,7 +304,9 @@
         }
     }
 
-    /* An inner page: a centred 720 px column, 32 px between parts, a divider above every section (board HW-1 to HW-4). */
+    /* An inner page: a centred 720 px column, 32 px between parts, a divider above every section (board HW-1 to HW-4).
+       14 Dec 2026 (FE-122): the class is kept only on Check an area's form view frame, on the 1200 px rail (its width comes from
+       `.container-landing`), for the state cards' h2 and paragraph styles; #620 decides. */
     .inner-page > section {
         display: flex;
         flex-direction: column;
