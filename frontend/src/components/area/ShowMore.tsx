@@ -53,10 +53,11 @@ export function ShowMore({
         >
             <summary
                 aria-controls={contentId}
+                // The visible words begin the name (WCAG 2.5.3), and what the fold holds follows, so no two folds share a name.
+                aria-label={`${open ? "Show less" : "Show more"}: ${about}`}
                 className="text-link inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center gap-1 text-sm font-medium [&::-webkit-details-marker]:hidden"
             >
                 <span>{open ? "Show less" : "Show more"}</span>
-                <span className="sr-only">: {about}</span>
                 <span aria-hidden="true" className="area-more-chevron inline-flex">
                     <Icon name="chevron" size={14} />
                 </span>

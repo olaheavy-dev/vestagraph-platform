@@ -11,7 +11,8 @@ function joined(items: string[]): string {
 
 /**
  * "How we got this" (AREA-27, FE-34): a short note on what is specific to this search, then one line per topic with its source stamps
- * and, for the topics we only link to, their official link (the lines fold behind "Show more", FE-122). The sentences are fixed words; the names and the postcode are the result's.
+ * and, for the topics we only link to, their official link (the lines fold behind "Show more", FE-122). The sentences are fixed words;
+ * the names and the postcode are the result's.
  */
 export function HowWeGotThis({ view }: { view: ResultView }) {
     const { widerAreas, lines } = view.howWeGotThis;

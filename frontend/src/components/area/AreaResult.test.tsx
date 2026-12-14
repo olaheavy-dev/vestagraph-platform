@@ -262,7 +262,7 @@ describe("AreaResult: the long lists fold behind Show more (FE-122)", () => {
         const fold = row.querySelector<HTMLDetailsElement>("details[data-show-more]")!;
         expect(fold.open).toBe(false);
         expect(fold.querySelectorAll("[data-stamp]").length).toBeGreaterThan(0);
-        expect(fold.querySelector("summary")).toHaveTextContent(
+        expect(fold.querySelector("summary")).toHaveAccessibleName(
             "Show more: sources for Getting around",
         );
         // Every stamp in a topic row sits in its row's fold; no row has more than one fold.
@@ -278,7 +278,7 @@ describe("AreaResult: the long lists fold behind Show more (FE-122)", () => {
         const how = screen.getByRole("region", { name: "How we got this" });
         const fold = how.querySelector<HTMLDetailsElement>("details[data-show-more]")!;
         expect(fold.open).toBe(false);
-        expect(fold.querySelector("summary")).toHaveTextContent(
+        expect(fold.querySelector("summary")).toHaveAccessibleName(
             "Show more: each topic's sources and limits",
         );
         expect(fold.querySelectorAll("li").length).toBeGreaterThanOrEqual(registry.topics.length);

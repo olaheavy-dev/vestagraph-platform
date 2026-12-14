@@ -55,8 +55,9 @@ function Metric({ headline }: { headline: Headline }) {
 /**
  * One topic's summary row (v3 ledger): an icon tile, its name, the summary lines quoted from the records, the area each fact covers, any
  * gap under it (an amber cue), the sentence that says what the figure does not show, its links, the slate "Check this" rows and its source
- * stamps (folded behind "Show more", FE-122), with the headline figure on the right. The name is the row's heading. With `onOpen` (the topic details, B3) the name is a
- * button whose hit area covers the whole row, and the row draws its chevron; without it the row is not a button and draws none.
+ * stamps (folded behind "Show more", FE-122), with the headline figure on the right. The name is the row's heading. With `onOpen` (the
+ * topic details, B3) the name is a button whose hit area covers the whole row, and the row draws its chevron; without it the row is not
+ * a button and draws none.
  */
 export function TopicRow({
     row,

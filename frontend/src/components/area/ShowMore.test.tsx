@@ -23,7 +23,7 @@ describe("ShowMore (FE-122: the long lists fold, nothing removed)", () => {
 
     it("says Show more with what it holds, and points at its content", () => {
         const { summary } = draw();
-        expect(summary).toHaveTextContent("Show more: sources for Schools");
+        expect(summary).toHaveAccessibleName("Show more: sources for Schools");
         const content = document.getElementById(summary.getAttribute("aria-controls")!);
         expect(content).toContainElement(screen.getByText("Synthetic sample, shaped like GIAS"));
     });
@@ -34,12 +34,12 @@ describe("ShowMore (FE-122: the long lists fold, nothing removed)", () => {
             details.open = true;
             details.dispatchEvent(new Event("toggle"));
         });
-        expect(summary).toHaveTextContent("Show less: sources for Schools");
+        expect(summary).toHaveAccessibleName("Show less: sources for Schools");
         act(() => {
             details.open = false;
             details.dispatchEvent(new Event("toggle"));
         });
-        expect(summary).toHaveTextContent("Show more: sources for Schools");
+        expect(summary).toHaveAccessibleName("Show more: sources for Schools");
         // The summary is the control: a click on it opens the fold (the browser's own behaviour; keyboard in the browser tests).
         fireEvent.click(summary);
         expect(details.open).toBe(true);
