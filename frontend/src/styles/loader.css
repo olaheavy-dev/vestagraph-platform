@@ -1,6 +1,7 @@
 /*
- * The loading signal (#608; docs/reviews/2026-12-13-recovery-screens-review.md, Screen 3): VestagraphLoader's roofline trace. The review's
- * route loading state (`(site)/loading.tsx`, its progress hairline and skeletons) is not built: see VestagraphLoader.tsx. Every rule starts with `.vg-`, so no other page is
+ * The loading signals (#608; docs/reviews/2026-12-13-recovery-screens-review.md, Screen 3): VestagraphLoader's roofline trace, and
+ * PageProgress's progress hairline for moves between pages (FE-121 (2)). The review's `(site)/loading.tsx` and its skeletons are not
+ * built: they hid every page from visitors without JavaScript (see PageProgress.tsx). Every rule starts with `.vg-`, so no other page is
  * touched. Forest, paper, linen, mint and clay are the landing's `--color-land-*` tokens (tokens.css), so they follow both themes; only
  * the values the review adds are set here, in a light block and both dark blocks (the pattern of tokens.css).
  *
@@ -143,9 +144,49 @@
     background-color: var(--color-land-clay);
 }
 
+/* ---- PageProgress: the hairline while a link moves to another page ----
+ * Fixed to the top of the window and out of the page's flow, so nothing moves when it comes and goes (no layout shift), and clicks
+ * pass through it. Forest (dark: mint) to terracotta, the roofline loader's colours. It grows quickly at first, then ever more slowly, and never
+ * reaches the end: Next.js gives no real progress figure, so the bar does not pretend to know how far the move has got. */
+.vg-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    pointer-events: none;
+}
+
+.vg-progress-bar {
+    height: 100%;
+    transform-origin: left center;
+    background-image: linear-gradient(90deg, var(--vg-trace), var(--vg-window));
+    animation: vg-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+/* The chat page's top bar is forest in both themes, and the light theme's forest start would vanish on it (1.19:1). There the bar starts
+ * in mint, as on the dark theme (the roofline loader's mint-on-forest pair). */
+body:has(.chat-topbar) .vg-progress-bar {
+    --vg-trace: var(--color-land-mint);
+}
+
+@keyframes vg-progress {
+    from {
+        transform: scaleX(0.08);
+    }
+    to {
+        transform: scaleX(0.92);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .vg-loader-trace {
         stroke-dashoffset: 0;
+        animation: none;
+    }
+
+    /* A still hairline across the window: it says "loading" without moving. */
+    .vg-progress-bar {
+        transform: none;
         animation: none;
     }
 }
