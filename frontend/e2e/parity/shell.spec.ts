@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { radioBox } from "../support/radio";
 
@@ -10,16 +11,9 @@ const width = (page: Page) => page.viewportSize()!.width;
 // the footer links sit on the 1200 px rail on every page (20 px sides on a phone, 32 from md, 40 from lg).
 const railX = (w: number) => Math.max(0, (w - 1200) / 2) + (w >= 1024 ? 40 : w >= 768 ? 32 : 20);
 
-// Chooses the Larger text size through the real control: the Menu on the landing at phone width, else the Display button.
+// Chooses the Larger text size through the real control, the Display button (on every page at every width since FE-123).
 async function chooseLarger(page: Page) {
-    const path = new URL(page.url()).pathname;
-    const useMenu = path === "/" && width(page) < 768;
-    await page
-        .getByRole(
-            "button",
-            useMenu ? { name: "Menu", exact: true } : { name: "Display: theme and text size" },
-        )
-        .click();
+    await page.getByRole("button", { name: "Display: theme and text size" }).click();
     await radioBox(page, "Larger").click();
     await expect(page.locator("html")).toHaveAttribute("data-text-size", "larger");
     await page.keyboard.press("Escape");
@@ -189,26 +183,42 @@ test("H-1: the mark is hidden from screen readers and the link is named Vestagra
     await expect(page.locator("header .brand-mark")).toHaveAttribute("aria-hidden", "true");
 });
 
-// 14 Dec 2026 (#609): the Main nav is on every page from md (the landing v2 renders), not only on the landing.
-for (const path of ["/", "/how-it-works", "/area"]) {
-    test(`H-3: on ${path} the Main nav has How it works and About the data, each at least 44 px tall (from md)`, async ({
+// 14 Dec 2026 (#609): the Main nav is on every page from md (the landing v2 renders), not only on the landing. FE-123 (14 Dec
+// 2026): "Check an area" comes first, and the current page's link is bold with aria-current="page" (none on the landing).
+const MAIN_NAV = ["Check an area", "How it works", "About the data"];
+const MAIN_HREFS = ["/area", "/how-it-works", "/about-the-data"];
+for (const [path, current] of [
+    ["/", null],
+    ["/area", "Check an area"],
+    ["/how-it-works", "How it works"],
+    ["/about-the-data", "About the data"],
+    ["/privacy", null],
+] as const) {
+    test(`H-3, FE-123: on ${path} the Main nav reads Check an area, How it works and About the data, each at least 44 px tall, ${current ?? "none"} current (from md)`, async ({
         page,
     }) => {
         await page.goto(path);
-        const nav = page.getByRole("navigation", { name: "Main" });
+        const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
         if (width(page) < 768) {
             await expect(nav).toBeHidden();
             return;
         }
         const links = nav.getByRole("link");
-        await expect(links).toHaveText(["How it works", "About the data"]);
-        await expect(links.nth(0)).toHaveAttribute("href", "/how-it-works");
-        await expect(links.nth(1)).toHaveAttribute("href", "/about-the-data");
+        await expect(links).toHaveText(MAIN_NAV);
+        for (const [i, href] of MAIN_HREFS.entries()) {
+            await expect(links.nth(i)).toHaveAttribute("href", href);
+        }
         for (const link of await links.all()) {
             expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
             expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe(
                 "none",
             );
+            const isCurrent = (await link.textContent()) === current;
+            if (isCurrent) await expect(link).toHaveAttribute("aria-current", "page");
+            else await expect(link).not.toHaveAttribute("aria-current");
+            const weight = Number(await link.evaluate((el) => getComputedStyle(el).fontWeight));
+            if (isCurrent) expect(weight).toBeGreaterThanOrEqual(700);
+            else expect(weight).toBeLessThan(600);
         }
     });
 }
@@ -253,30 +263,88 @@ for (const [path, ready] of [
     });
 }
 
-test("H-4: on a phone the landing has one round 44 px Menu button holding the links and Display; inner pages keep Display", async ({
+// FE-123 (founder, 14 Dec 2026: "Yes, on every page"): on a phone every page has the round Menu beside the Display button; the
+// sheet lists the Main nav's links (the current page's marked) and keeps the Display choices.
+for (const [path, current] of [
+    ["/", null],
+    ["/area", "Check an area"],
+    ["/how-it-works", "How it works"],
+    ["/about-the-data", "About the data"],
+    ["/use-in-chatgpt-or-claude", null],
+] as const) {
+    test(`H-4, FE-123: on a phone ${path} has the round 44 px Menu beside Display, and its sheet lists the Main nav`, async ({
+        page,
+    }) => {
+        test.skip(width(page) >= 768, "phone only");
+        await page.goto(path);
+        const header = page.getByRole("banner");
+        const menu = header.getByRole("button", { name: "Menu", exact: true });
+        const display = header.getByRole("button", { name: "Display: theme and text size" });
+        await expect(display).toBeVisible();
+        const box = (await menu.boundingBox())!;
+        expect([box.width, box.height]).toEqual([44, 44]);
+        expect(
+            await menu.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)),
+        ).toBeGreaterThanOrEqual(22);
+        // Beside it: on the same row, Display first, the Menu at the end of the bar.
+        const displayBox = (await display.boundingBox())!;
+        expect(displayBox.x + displayBox.width).toBeLessThanOrEqual(box.x);
+        expect(
+            Math.abs(displayBox.y + displayBox.height / 2 - (box.y + box.height / 2)),
+        ).toBeLessThanOrEqual(1);
+        await menu.focus();
+        await page.keyboard.press("Enter");
+        const dialog = page.getByRole("dialog", { name: "Menu" });
+        const links = dialog.getByRole("navigation", { name: "Main" }).getByRole("link");
+        await expect(links).toHaveText(MAIN_NAV);
+        for (const link of await links.all()) {
+            expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+            if ((await link.textContent()) === current) {
+                await expect(link).toHaveAttribute("aria-current", "page");
+            } else {
+                await expect(link).not.toHaveAttribute("aria-current");
+            }
+        }
+        await expect(dialog.getByRole("radiogroup", { name: "Theme" })).toBeVisible();
+        const { violations } = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+            .analyze();
+        expect(violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
+        await expect(menu).toBeFocused();
+    });
+}
+
+// The before/after inventory of the header (FE-123): at each width, on the landing and four inner pages, what the header shows.
+// Nothing from before is dropped: the brand link, the Display button and (from md) the Main nav stay; the Menu is added below md.
+test("FE-123 inventory: the header at 320, 390, 768 and 1440 px on the landing and four inner pages", async ({
     page,
 }) => {
-    test.skip(width(page) >= 768, "phone only");
-    await page.goto("/");
-    const menu = page.getByRole("button", { name: "Menu", exact: true });
-    const box = (await menu.boundingBox())!;
-    expect([box.width, box.height]).toEqual([44, 44]);
-    expect(
-        await menu.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius)),
-    ).toBeGreaterThanOrEqual(22);
-    await expect(page.getByRole("button", { name: "Display: theme and text size" })).toBeHidden();
-    await menu.focus();
-    await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog", { name: "Menu" });
-    await expect(dialog.getByRole("link", { name: "How it works" })).toBeVisible();
-    await expect(dialog.getByRole("link", { name: "About the data" })).toBeVisible();
-    await expect(dialog.getByRole("radiogroup", { name: "Theme" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(menu).toBeFocused();
-    await page.goto("/how-it-works");
-    await expect(page.getByRole("button", { name: "Display: theme and text size" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeHidden();
+    test.skip(width(page) !== 390, "sets its own widths; run once per theme");
+    for (const path of ["/", "/area", "/how-it-works", "/about-the-data", "/privacy"]) {
+        await page.goto(path);
+        const header = page.getByRole("banner");
+        for (const w of [320, 390, 768, 1440]) {
+            await page.setViewportSize({ width: w, height: 900 });
+            const at = `${path} at ${w} px`;
+            await expect(header.getByRole("link", { name: "Vestagraph home" }), at).toBeVisible();
+            await expect(
+                header.getByRole("button", { name: "Display: theme and text size" }),
+                at,
+            ).toBeVisible();
+            const nav = header.getByRole("navigation", { name: "Main" });
+            const menu = header.getByRole("button", { name: "Menu", exact: true });
+            if (w >= 768) {
+                await expect(nav.getByRole("link"), at).toHaveText(MAIN_NAV);
+                await expect(menu, at).toBeHidden();
+            } else {
+                await expect(nav, at).toBeHidden();
+                await expect(menu, at).toBeVisible();
+            }
+        }
+        await page.setViewportSize({ width: 390, height: 900 });
+    }
 });
 
 test("H-4: the Menu and its sheet do not scroll sideways at 320 px, at the Larger text size", async ({
@@ -342,10 +410,11 @@ for (const viewport of [320, 768]) {
     }
 }
 
-// #609 visual review (14 Dec 2026): at 320 px and the Larger text size an inner page's header stays one row; the Display button
-// shows its icon only there, keeps its name and stays a 44 px target. The landing keeps its Menu.
-for (const path of ["/", "/how-it-works", "/privacy"]) {
-    test(`at 320 px and Larger text on ${path} the header is one row and its control keeps its name`, async ({
+// #609 visual review (14 Dec 2026): at 320 px and the Large and Larger text sizes the header stays one row; the Display button
+// shows its icon only there, keeps its name and stays a 44 px target. FE-123: the Menu sits beside it on every page, also on the
+// one row, also 44 px.
+for (const path of ["/", "/area", "/how-it-works", "/about-the-data", "/privacy"]) {
+    test(`at 320 px and Larger text on ${path} the header is one row holding Display and the Menu, each 44 px`, async ({
         page,
     }) => {
         test.skip(width(page) >= 768, "phone only");
@@ -353,24 +422,31 @@ for (const path of ["/", "/how-it-works", "/privacy"]) {
         await page.goto(path);
         await chooseLarger(page);
         const brand = (await page.locator("header .brand-link").boundingBox())!;
-        const control = page.getByRole(
-            "button",
-            path === "/" ? { name: "Menu", exact: true } : { name: "Display: theme and text size" },
+        for (const name of [
+            { name: "Display: theme and text size" },
+            { name: "Menu", exact: true },
+        ]) {
+            const control = page.getByRole("banner").getByRole("button", name);
+            await expect(control).toBeVisible();
+            const box = (await control.boundingBox())!;
+            expect(box.height).toBeGreaterThanOrEqual(44);
+            expect(box.width).toBeGreaterThanOrEqual(44);
+            // One row: the control starts above the brand link's bottom edge, and right of it.
+            expect(box.y).toBeLessThan(brand.y + brand.height);
+            expect(box.x).toBeGreaterThanOrEqual(brand.x + brand.width);
+            expect(box.x + box.width).toBeLessThanOrEqual(320);
+        }
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
-        await expect(control).toBeVisible();
-        const box = (await control.boundingBox())!;
-        expect(box.height).toBeGreaterThanOrEqual(44);
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        // One row: the control starts above the brand link's bottom edge.
-        expect(box.y).toBeLessThan(brand.y + brand.height);
-        expect(box.x + box.width).toBeLessThanOrEqual(320);
+        expect(overflow).toBeLessThanOrEqual(0);
     });
 }
 
 test("H-5: the Display button reads Display, with an icon, and the selected segment has a visible border (R25)", async ({
     page,
 }) => {
-    test.skip(width(page) < 768, "the Display button is in the phone Menu on the landing");
+    test.skip(width(page) < 768, "the desktop popover's segments");
     await page.goto("/how-it-works");
     const button = page.getByRole("button", { name: "Display: theme and text size" });
     await expect(button).toHaveText("Display");

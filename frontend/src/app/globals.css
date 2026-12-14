@@ -457,14 +457,13 @@
     /* ── The shell's header and footer (board H-1 to H-6, F-3) ───────────────────────────────────────────────────────
        14 Dec 2026 (#609): every page has the landing's shell, as the approved landing v2 renders draw it: the bar sits on
        the 1200 px rail (FE-120, with `.container-landing` above), with the landing's brand sizes, the 76 px bar and the Main
-       nav from `md`. The only difference left is on a phone: the landing shows the round Menu, and an inner page keeps its
-       Display button (FE-104). */
+       nav from `md`. On a phone every page shows the Display button (FE-104) and the round Menu beside it (FE-123). */
     .site-header > .shell-bar {
         display: flex;
-        flex-wrap: wrap; /* at Larger text on a phone, Display drops below the brand rather than squeezing it */
+        flex-wrap: wrap; /* a last resort: at Larger text the actions drop below the brand rather than squeezing it */
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem 1rem; /* 16 px: at 320 px the brand and Display still share a line on the rail's 20 px sides (FE-120) */
+        gap: 0.5rem 1rem; /* 16 px: at 320 px the brand, Display and Menu still share a line on the rail's 20 px sides (FE-120, FE-123) */
         padding-block: var(--space-5) var(--space-2);
     }
 
@@ -525,8 +524,9 @@
         white-space: nowrap;
     }
 
-    /* The Main nav shows from `md` on every page. Below `md` the landing shows the phone Menu (which holds the links and
-       the Display choices) in place of the Display button; an inner page keeps the Display button and has no Menu. */
+    /* The Main nav shows from `md` on every page. Below `md` every page shows the Display button (FE-104) and, beside it,
+       the round Menu (FE-123, founder, 14 Dec 2026: "Yes, on every page"), whose sheet holds the same links; the two buttons
+       sit 8 px apart so they stay on the brand's row (the actions' 32 px gap is for the nav from `md`). */
     .landing-nav,
     .menu-slot {
         display: none;
@@ -541,18 +541,18 @@
     }
 
     @media (max-width: 767.98px) {
-        .site-header[data-variant="landing"] .menu-slot {
+        .site-header .menu-slot {
             display: block;
         }
 
-        .site-header[data-variant="landing"] .display-slot {
-            display: none;
+        .site-header .header-actions {
+            column-gap: 8px;
         }
     }
 
-    /* Below 375 px at the Large and Larger text sizes, an inner page's Display button shows its icon only, so it stays on the
-       brand's row (the bar would otherwise wrap to two rows). Its name, "Display: theme and text size", is unchanged and it
-       stays a 44 px target (#609 visual review, 14 Dec 2026). */
+    /* Below 375 px at the Large and Larger text sizes, the Display button shows its icon only, so it and the Menu stay on
+       the brand's row (the bar would otherwise wrap to two rows). Its name, "Display: theme and text size", is unchanged and
+       it stays a 44 px target (#609 visual review, 14 Dec 2026; FE-123 keeps the rule with the Menu beside it). */
     @media (max-width: 374.98px) {
         html[data-text-size="large"] .site-header .display-label,
         html[data-text-size="larger"] .site-header .display-label {
