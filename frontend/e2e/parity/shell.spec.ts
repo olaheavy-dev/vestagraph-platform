@@ -410,9 +410,29 @@ for (const viewport of [320, 768]) {
     }
 }
 
-// #609 visual review (14 Dec 2026): at 320 px and the Large and Larger text sizes the header stays one row; the Display button
-// shows its icon only there, keeps its name and stays a 44 px target. FE-123: the Menu sits beside it on every page, also on the
-// one row, also 44 px.
+// Measures the header's row: the brand, then each phone control on the brand's row, right of it, inside the window, 44 px or more.
+async function expectOneRow(page: Page, at: string) {
+    const viewport = width(page);
+    const brand = (await page.locator("header .brand-link").boundingBox())!;
+    for (const name of [{ name: "Display: theme and text size" }, { name: "Menu", exact: true }]) {
+        const control = page.getByRole("banner").getByRole("button", name);
+        await expect(control, at).toBeVisible();
+        const box = (await control.boundingBox())!;
+        const seen = `${at}: ${name.name} at x ${box.x}, y ${box.y}, ${box.width} x ${box.height}; brand ends at x ${brand.x + brand.width}, y ${brand.y + brand.height}`;
+        expect(box.height, seen).toBeGreaterThanOrEqual(44);
+        expect(box.width, seen).toBeGreaterThanOrEqual(44);
+        expect(box.y, seen).toBeLessThan(brand.y + brand.height);
+        expect(box.x, seen).toBeGreaterThanOrEqual(brand.x + brand.width);
+        expect(box.x + box.width, seen).toBeLessThanOrEqual(viewport);
+    }
+    const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, at).toBeLessThanOrEqual(0);
+}
+
+// #609 visual review (14 Dec 2026): at 320 px and the Larger text size the header stays one row, the Display button showing
+// its icon only and keeping its name. FE-123: the Menu sits beside it on every page, on the same row, each at least 44 px.
 for (const path of ["/", "/area", "/how-it-works", "/about-the-data", "/privacy"]) {
     test(`at 320 px and Larger text on ${path} the header is one row holding Display and the Menu, each 44 px`, async ({
         page,
@@ -421,27 +441,34 @@ for (const path of ["/", "/area", "/how-it-works", "/about-the-data", "/privacy"
         await page.setViewportSize({ width: 320, height: 800 });
         await page.goto(path);
         await chooseLarger(page);
-        const brand = (await page.locator("header .brand-link").boundingBox())!;
-        for (const name of [
-            { name: "Display: theme and text size" },
-            { name: "Menu", exact: true },
-        ]) {
-            const control = page.getByRole("banner").getByRole("button", name);
-            await expect(control).toBeVisible();
-            const box = (await control.boundingBox())!;
-            expect(box.height).toBeGreaterThanOrEqual(44);
-            expect(box.width).toBeGreaterThanOrEqual(44);
-            // One row: the control starts above the brand link's bottom edge, and right of it.
-            expect(box.y).toBeLessThan(brand.y + brand.height);
-            expect(box.x).toBeGreaterThanOrEqual(brand.x + brand.width);
-            expect(box.x + box.width).toBeLessThanOrEqual(320);
-        }
-        const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow).toBeLessThanOrEqual(0);
+        await expectOneRow(page, `${path} at 320 px, Larger`);
     });
 }
+
+// FE-123: the same one row at each phone width and text size (the header is the same on every page, so one page is enough).
+test("FE-123: at 320, 375, 390 and 479 px, in each text size, the header is one row with Display and the Menu", async ({
+    page,
+}) => {
+    test.skip(width(page) !== 390, "sets its own widths; run once per theme");
+    for (const size of ["Standard", "Large", "Larger"] as const) {
+        await page.setViewportSize({ width: 390, height: 800 });
+        await page.goto("/how-it-works");
+        if (size !== "Standard") {
+            await page.getByRole("button", { name: "Display: theme and text size" }).click();
+            await radioBox(page, size).click();
+            await expect(page.locator("html")).toHaveAttribute(
+                "data-text-size",
+                size.toLowerCase(),
+            );
+            await page.keyboard.press("Escape");
+            await expect(page.getByRole("dialog")).toBeHidden();
+        }
+        for (const w of [320, 375, 390, 479]) {
+            await page.setViewportSize({ width: w, height: 800 });
+            await expectOneRow(page, `${w} px, ${size}`);
+        }
+    }
+});
 
 test("H-5: the Display button reads Display, with an icon, and the selected segment has a visible border (R25)", async ({
     page,
