@@ -13,7 +13,8 @@ import "@/styles/loader.css";
  * Not built: the review's route loading state (`(site)/loading.tsx`). A `loading.tsx` wraps each page in a Suspense boundary, and with
  * it Next.js sent every (site) page's HTML as the loader with the page itself in a hidden block that only JavaScript swaps in, so with
  * JavaScript off a visitor saw only the loader (ENERGY-58's no-JavaScript lookup and LAND-22 failed, 14 Dec 2026). Content without
- * JavaScript wins over a route loader; recovery.spec.ts checks that the pages show their content with JavaScript off.
+ * JavaScript wins over a route loader; recovery.spec.ts checks that the pages show their content with JavaScript off. Moves between
+ * pages show the review's progress hairline instead (PageProgress, FE-121 (2)), which never touches the server HTML.
  */
 export type LoaderSize = "route" | "sm" | "xs";
 

@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 // The 404 page in the approved Recovery design (#608; docs/reviews/2026-12-13-recovery-screens-review.md, Screen 1): computed values
 // measured in the browser. Run once per parity project: light and dark at 390 and 1440 px, and light at 1280. The error page and the
-// route loading state have no address that shows them on purpose, so their unit tests (error-message.test.tsx, loading.test.tsx,
-// VestagraphLoader.test.tsx) cover them.
+// roofline loader have no address that shows them on purpose, so their unit tests (error-message.test.tsx, VestagraphLoader.test.tsx)
+// cover them. The page loader (PageProgress, FE-121 (2)) has its own checks in page-progress.spec.ts.
 //
 // The 404 page left InnerPage here: it is no longer the inner column (720 px, back link, arrow link) that the earlier checks measured.
 // Those checks now run on Check an area's form view and state cards (inner-pages.spec.ts, shell.spec.ts); #620 is about InnerPage's
