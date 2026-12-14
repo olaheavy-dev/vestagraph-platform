@@ -6,7 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
 // VestagraphLoader.test.tsx) cover them.
 //
 // The 404 page left InnerPage here: it is no longer the inner column (720 px, back link, arrow link) that the earlier checks measured.
-// Whichever of #605 (Privacy, which moves the InnerPage checks onto the 404 page) and #608 merges second re-homes those checks (#620).
+// Those checks now run on Check an area's form view and state cards (inner-pages.spec.ts, shell.spec.ts); #620 is about InnerPage's
+// leftover styles only.
 
 const width = (page: Page) => page.viewportSize()!.width;
 const isDark = (page: Page) =>

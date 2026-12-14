@@ -29,9 +29,10 @@ async function chooseLarger(page: Page) {
 // How it works (Editorial Field Guide, #593), the Privacy notice (Layered Privacy Notice, #605) and the 404 page (Recovery design, #608)
 // have their own layouts and checks (how-it-works.spec.ts, privacy.spec.ts, recovery.spec.ts), and #606 removed the Accessibility
 // statement. The frame's checks run on the one InnerPage page left: Check an area before a result (/area, the form view).
-// 14 Dec 2026 (#608): that view has no h2 sections, no lead, no body paragraph and no stand-alone arrow link, so HW-2 (section borders),
-// the lead, h2 and body sizes of HW-4 and HW-5 (arrow links) were removed, not skipped: no page has those parts in InnerPage any more.
-// They return with a page that does, or go with InnerPage's section styles (#620).
+// 14 Dec 2026 (#608): no InnerPage page has a direct-child section (HW-2's divider) or a lead any more, so those checks were removed, not
+// skipped. The state cards (StateNotice) sit inside the frame and their h2 and paragraphs take the `.inner-page h2` and `p` styles, so
+// HW-4's h2 and body sizes and S-4's body colour are pinned on a state card below, until #620 decides on those styles. The stand-alone
+// arrow link (HW-5, PR-6) is a site-wide style, checked on the Privacy notice below.
 test.describe("/area (the form view)", () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("/area");
@@ -64,6 +65,7 @@ test.describe("/area (the form view)", () => {
         expect(await px(page, "main h1", "font-size")).toBe(width(page) >= 768 ? 44 : 28);
     });
 
+    // The form view has an h1 and no h2; the state card test below repeats this for a card's longer h2.
     test("at the Larger text size no heading scrolls the page sideways or splits a word", async ({
         page,
     }) => {
@@ -78,6 +80,64 @@ test.describe("/area (the form view)", () => {
             expect(fits).toBe(true);
         }
     });
+});
+
+test.describe("the state cards inside the frame (/area, a postcode not in the list)", () => {
+    test.beforeEach(async ({ page }) => {
+        // NB9 9ZZ is the sample unknown postcode (postcode-area.json), so the "We don't know this postcode yet" card shows with no request.
+        await page.goto("/area#postcode=NB9%209ZZ");
+        await expect(
+            page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
+        ).toBeVisible();
+    });
+
+    test("HW-4 and S-4: the card's h2 is 26 px from 768 px (22 on a phone), its body text 17/16 px in the secondary grey", async ({
+        page,
+    }) => {
+        const wide = width(page) >= 768;
+        const card = page.locator("main .inner-page section").filter({
+            has: page.getByRole("heading", { level: 2, name: "We don't know this postcode yet" }),
+        });
+        expect(await px(page, "main .inner-page section h2", "font-size")).toBe(wide ? 26 : 22);
+        const body = card.locator("p").first();
+        expect(await body.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBe(
+            wide ? 17 : 16,
+        );
+        expect(await body.evaluate((el) => getComputedStyle(el).color)).toBe(
+            (await isDark(page)) ? "rgb(177, 183, 189)" : "rgb(74, 90, 83)",
+        );
+    });
+
+    test("at the Larger text size the card's heading neither scrolls the page sideways nor splits a word", async ({
+        page,
+    }) => {
+        await chooseLarger(page);
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+        for (const item of await page.locator("main h1, main h2").all()) {
+            const fits = await item.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+            expect(fits).toBe(true);
+        }
+    });
+});
+
+test("HW-5 and PR-6: a stand-alone arrow link is at least 44 px tall, 17 px (16 on a phone) at weight 500, underline offset 3 (Privacy, Links to other sites)", async ({
+    page,
+}) => {
+    await page.goto("/privacy");
+    await openSection(page, "Links to other sites");
+    const link = page
+        .getByRole("region", { name: "Links to other sites", exact: true })
+        .getByRole("link", { name: "About the data" });
+    await expect(link).toHaveClass(/arrow-link/);
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const css = await link.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return [cs.fontSize, cs.fontWeight, cs.textUnderlineOffset];
+    });
+    expect(css).toEqual([width(page) >= 768 ? "17px" : "16px", "500", "3px"]);
 });
 
 test('HW-6: How it works splits the "Not yet covered" paragraph into its own paragraphs', async ({

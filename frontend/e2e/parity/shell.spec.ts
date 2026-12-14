@@ -113,9 +113,9 @@ test("S-2: the landing's content box is 1152 px and centred at 1280 and 1440, wi
 
 // How it works left InnerPage in #593, the Privacy notice in #605, #606 removed the Accessibility statement and #608 redesigned the 404
 // page, so these run on the one InnerPage page left: Check an area before a result (/area, the form view).
-// 14 Dec 2026 (#608): that view has no h2 sections, no lead and no body paragraph, so the h2 divider and lead checks of S-2 and S-3, all
-// of S-4 (inner body text grey) and the h2 part of S-5 were removed, not skipped: no page has those parts in InnerPage any more. They
-// return with a page that does, or go with InnerPage's section styles (#620).
+// 14 Dec 2026 (#608): no InnerPage page has a direct-child h2 section (divider) or a lead any more, so those parts of S-2 and S-3 were
+// removed, not skipped. The state cards' h2 and body text still take `.inner-page h2` and `p` styles: S-4's body colour and the h2 size
+// are pinned on a state card in inner-pages.spec.ts ("the state cards inside the frame"), until #620 decides on those styles.
 test("S-2: an inner h1 is 44 px at x = 408 at 1440 (28 px at 16 on a phone)", async ({ page }) => {
     await page.goto("/area");
     const w = width(page);
