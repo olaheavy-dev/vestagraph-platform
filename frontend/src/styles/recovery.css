@@ -1,0 +1,598 @@
+/*
+ * The recovery screens (#608; docs/reviews/2026-12-13-recovery-screens-review.md): the 404 page's Forest Atlas header and wayfinding
+ * cards, the error page's brand bar and Recovery Stage, and the shared rail the route loading state uses. Every rule starts with `.rec-`,
+ * so no other page is touched. Forest, paper, linen, clay, mint and the cream title are the landing's `--color-land-*` tokens (tokens.css,
+ * light and both dark values), so these screens share the landing's colours; only the card and stage values the review adds are set here,
+ * in a light block and both dark blocks.
+ *
+ * Contrast (WCAG 2.2, worked from the hex values): the cream CTA's forest text #103229 on #F9F6EC 12.86:1 (dark #0C211C on #F5F6F7
+ * 15.53:1); the lead #C8D8CE on forest 9.38:1 (dark #C5D0CB on #0C211C 10.61:1); the 404 pill's mint #A6E3C7 on its 8 % cream tint over
+ * forest above 8:1; Try again's cream on forest 12.86:1 (dark: #0A1A15 on mint #9FD3BA 10.67:1); body #4A5A53 on white 7.1:1.
+ */
+:root {
+    --rec-card: #ffffff;
+    --rec-card-edge: #e3dccb;
+    --rec-ref-bg: #f1ede3;
+    --rec-ref-edge: #ddd6c5;
+    --rec-ink: var(--color-land-ink);
+    --rec-muted: #4a5a53;
+    --rec-tile: #f1ede3;
+    --rec-action-bg: var(--color-land-forest);
+    --rec-action-text: var(--color-land-hero-title);
+    --rec-action-hover: #153f35;
+    --rec-link: #153f35;
+    --rec-accent: #c76d45;
+}
+
+:root[data-theme="dark"] {
+    --rec-card: #161d27;
+    --rec-card-edge: #2a3441;
+    --rec-ref-bg: #121922;
+    --rec-ref-edge: #26303c;
+    --rec-muted: #b1b7bd;
+    --rec-tile: #1b2430;
+    --rec-action-bg: var(--color-land-mint);
+    --rec-action-text: var(--color-land-on-mint);
+    --rec-action-hover: var(--color-land-mint-hover);
+    --rec-link: var(--color-land-mint);
+    --rec-accent: #e8a07a;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --rec-card: #161d27;
+        --rec-card-edge: #2a3441;
+        --rec-ref-bg: #121922;
+        --rec-ref-edge: #26303c;
+        --rec-muted: #b1b7bd;
+        --rec-tile: #1b2430;
+        --rec-action-bg: var(--color-land-mint);
+        --rec-action-text: var(--color-land-on-mint);
+        --rec-action-hover: var(--color-land-mint-hover);
+        --rec-link: var(--color-land-mint);
+        --rec-accent: #e8a07a;
+    }
+}
+
+/* The shared rail: 20 px sides on a phone, 32 px from 768 px, 40 px from 1024 px inside 1200 px (so 160 px at 1440). Inner blocks pad
+   only vertically (padding-block), so these sides are never zeroed. */
+.rec-wrap {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .rec-wrap {
+        padding-inline: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .rec-wrap {
+        padding-inline: 2.5rem;
+    }
+}
+
+.rec-page {
+    background-color: var(--color-land-paper);
+    color: var(--rec-ink);
+}
+
+/* The one h1: Bricolage, with the clay-hearth underline under its words. */
+.rec-h1 {
+    margin: 0;
+    font-family: var(--font-family-display);
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+    .rec-h1 {
+        font-size: 3rem;
+    }
+}
+
+.rec-hearth {
+    display: inline;
+    padding-bottom: 0.12em;
+    border-bottom: 3px solid var(--color-land-clay);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* ---- The 404 page: the Forest Atlas header ---- */
+.rec-hero {
+    background-color: var(--color-land-forest);
+    background-image: radial-gradient(
+        ellipse 60% 80% at 78% 45%,
+        rgb(166 227 199 / 0.08),
+        transparent 70%
+    );
+    color: var(--color-land-hero-text);
+    --color-border-focus: var(--color-land-mint);
+    --focus-halo: 0 0 0 2px var(--color-land-forest);
+}
+
+.rec-hero :focus-visible {
+    outline-color: var(--color-land-mint);
+}
+
+.rec-hero-inner {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 2rem 2.5rem;
+}
+
+@media (min-width: 1024px) {
+    .rec-hero-inner {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+        align-items: center;
+        gap: 3rem;
+        padding-block: 4rem 4.5rem;
+    }
+}
+
+.rec-hero-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.rec-hero .rec-h1 {
+    color: var(--color-land-hero-title);
+}
+
+.rec-code {
+    margin: 0;
+    border: 1px solid var(--color-land-hairline);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    background-color: rgb(249 246 236 / 0.08);
+    color: var(--color-land-mint);
+    font-family: var(--font-family-mono);
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.4;
+}
+
+.rec-lead {
+    margin: 0.5rem 0 0.75rem;
+    max-width: 34rem;
+    color: var(--color-land-hero-text);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+    .rec-lead {
+        font-size: 1.125rem;
+    }
+}
+
+/* The cream primary action: 48 px, full width on a phone. */
+.rec-cta {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 0.75rem;
+    padding: 0 1.375rem;
+    background-color: var(--color-land-hero-title);
+    color: var(--color-land-forest);
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.22);
+    transition: background-color var(--duration-fast, 150ms) var(--easing-default, ease);
+}
+
+.rec-cta:hover {
+    background-color: #ffffff;
+}
+
+@media (max-width: 767px) {
+    .rec-hero .rec-cta {
+        align-self: stretch;
+    }
+}
+
+.rec-hero-art {
+    min-width: 0;
+}
+
+.rec-hero-art img {
+    display: block;
+    width: 100%;
+    max-width: 30rem;
+    height: auto;
+    margin-inline: auto;
+    filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.3));
+}
+
+/* ---- The 404 page: three ways on, on Warm Paper ---- */
+.rec-ways {
+    padding-block: 2.5rem 3.5rem;
+}
+
+@media (min-width: 1024px) {
+    .rec-ways {
+        padding-block: 3.5rem 4rem;
+    }
+}
+
+.rec-ways-title {
+    margin: 0 0 1.25rem;
+    color: var(--rec-ink);
+    font-family: var(--font-family-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.rec-way-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 1024px) {
+    .rec-way-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+}
+
+/* A card: the whole card is the link's target (the link's ::after covers it), and the ring shows on the card. */
+.rec-way {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    border: 1px solid var(--rec-card-edge);
+    border-radius: 1rem;
+    padding: 1.375rem 1.375rem 1.5rem;
+    background-color: var(--rec-card);
+    transition: border-color var(--duration-fast, 150ms) var(--easing-default, ease);
+}
+
+.rec-way:hover {
+    border-color: var(--rec-link);
+}
+
+.rec-way-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    color: var(--rec-link);
+}
+
+.rec-way-icon {
+    display: inline-flex;
+    width: 2.375rem;
+    height: 2.375rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rec-card-edge);
+    border-radius: 0.625rem;
+    background-color: var(--rec-tile);
+}
+
+.rec-way-title {
+    margin: 0;
+    font-family: var(--font-family-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.rec-way-title a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--rec-ink);
+    text-decoration: none;
+}
+
+.rec-way-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+}
+
+.rec-way-title a:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.rec-way-title a:focus-visible::after {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+}
+
+.rec-way-text {
+    margin: 0;
+    color: var(--rec-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+/* ---- The error page: the brand bar ---- */
+.rec-bar {
+    background-color: var(--color-land-forest);
+    /* The mark and the wordmark read the accent colour; on the forest they are cream. */
+    --color-accent-primary: var(--color-land-hero-title);
+    --color-hearth: var(--color-land-clay);
+    --color-border-focus: var(--color-land-mint);
+}
+
+.rec-bar :focus-visible {
+    outline-color: var(--color-land-mint);
+}
+
+.rec-bar-inner {
+    display: flex;
+    min-height: 4.25rem;
+    align-items: center;
+}
+
+.rec-brand {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.rec-brand-mark {
+    display: block;
+    width: 26px;
+    height: 26px;
+}
+
+.rec-wordmark {
+    color: var(--color-land-hero-title);
+    font-family: var(--font-family-display);
+    font-size: 23px;
+    font-weight: var(--font-weight-wordmark, 700);
+    letter-spacing: var(--letter-spacing-section, -0.01em);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* ---- The error page: the Recovery Stage ---- */
+.rec-error-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding-block: 1.75rem 3rem;
+}
+
+@media (min-width: 768px) {
+    .rec-error-main {
+        padding-block: 5rem;
+    }
+}
+
+.rec-stage {
+    display: grid;
+    max-width: 60rem;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid var(--rec-card-edge);
+    border-top: 4px solid var(--rec-accent);
+    border-radius: 1.25rem;
+    background-color: var(--rec-card);
+}
+
+@media (min-width: 1024px) {
+    .rec-stage {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+}
+
+.rec-stage-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem 1.5rem 2rem;
+}
+
+@media (min-width: 768px) {
+    .rec-stage-copy {
+        padding: 2.5rem 2.5rem 2.75rem;
+    }
+}
+
+.rec-pill {
+    margin: 0;
+    border: 1px solid var(--rec-ref-edge);
+    border-radius: 999px;
+    padding: 0.1875rem 0.75rem;
+    background-color: var(--rec-ref-bg);
+    color: var(--rec-muted);
+    font-family: var(--font-family-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.rec-h1-ink {
+    color: var(--rec-ink);
+    font-size: 2rem;
+}
+
+@media (min-width: 768px) {
+    .rec-h1-ink {
+        font-size: 2.5rem;
+    }
+}
+
+.rec-stage-lead {
+    margin: 0.25rem 0 0;
+    color: var(--rec-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.rec-ref {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    border: 1px solid var(--rec-ref-edge);
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.75rem 0.75rem 1rem;
+    background-color: var(--rec-ref-bg);
+}
+
+.rec-ref-text {
+    margin: 0;
+    min-width: 0;
+    color: var(--rec-muted);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}
+
+.rec-ref-code {
+    margin-left: 0.25rem;
+    color: var(--rec-ink);
+    font-family: var(--font-family-mono);
+    font-weight: var(--font-weight-semibold);
+    user-select: all;
+}
+
+.rec-copy {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--rec-card-edge);
+    border-radius: 0.625rem;
+    padding: 0 0.875rem;
+    background-color: var(--rec-card);
+    color: var(--rec-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+}
+
+.rec-copy:hover {
+    border-color: var(--rec-link);
+}
+
+/* The status line takes no room until it has something to say. */
+.rec-ref-status {
+    margin: 0;
+    flex-basis: 100%;
+    color: var(--rec-muted);
+    font-size: 0.875rem;
+}
+
+.rec-ref-status:empty {
+    display: none;
+}
+
+.rec-actions {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 0.5rem;
+}
+
+.rec-retry {
+    display: inline-flex;
+    min-height: 3rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0.625rem;
+    padding: 0 1.375rem;
+    background-color: var(--rec-action-bg);
+    color: var(--rec-action-text);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.rec-retry:hover {
+    background-color: var(--rec-action-hover);
+}
+
+.rec-home-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--rec-link);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+}
+
+.rec-home-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+    .rec-retry {
+        width: 100%;
+    }
+
+    .rec-actions {
+        justify-content: center;
+    }
+}
+
+/* The Quiet Linen (dark: Slate) recess that holds the illustration. */
+.rec-stage-art {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--rec-card-edge);
+    padding: 1.5rem;
+    background-color: var(--color-land-linen);
+}
+
+@media (min-width: 1024px) {
+    .rec-stage-art {
+        border-top: 0;
+        border-left: 1px solid var(--rec-card-edge);
+    }
+}
+
+.rec-stage-art img {
+    display: block;
+    width: 100%;
+    max-width: 18.5rem;
+    height: auto;
+    filter: drop-shadow(0 14px 22px rgb(24 41 35 / 0.16));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rec-cta,
+    .rec-way {
+        transition: none;
+    }
+}
