@@ -33,4 +33,9 @@ describe("SiteFooter", () => {
         expect(footer).toHaveTextContent(FOOTER_NOTE);
         expect(footer).not.toHaveTextContent(/OpenStreetMap|AI-generated|Design frame/);
     });
+
+    it("is one footer for every page, with no landing or inner variant (#609)", () => {
+        render(<SiteFooter />);
+        expect(screen.getByRole("contentinfo")).not.toHaveAttribute("data-variant");
+    });
 });

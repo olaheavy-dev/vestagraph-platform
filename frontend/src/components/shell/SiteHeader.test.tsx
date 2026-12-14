@@ -48,4 +48,20 @@ describe("SiteHeader", () => {
         ]);
         expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
     });
+
+    it("gives an inner page the same Main nav and the Display button (#609, the landing v2 header on every page)", () => {
+        path.current = "/privacy";
+        render(<SiteHeader />);
+        const nav = screen.getByRole("navigation", { name: "Main" });
+        expect(
+            within(nav)
+                .getAllByRole("link")
+                .map((a) => a.getAttribute("href")),
+        ).toEqual(["/how-it-works", "/about-the-data"]);
+        expect(
+            screen.getByRole("button", { name: "Display: theme and text size" }),
+        ).toBeInTheDocument();
+        // Rule 1: the header links only to pages that exist; no "City Explorer" until it has a page (HOWTO-36 waits).
+        expect(screen.queryByRole("link", { name: /City Explorer/ })).toBeNull();
+    });
 });

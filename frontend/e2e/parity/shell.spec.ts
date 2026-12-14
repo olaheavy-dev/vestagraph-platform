@@ -171,7 +171,9 @@ test("H-1 and H-2: the mark is 34, 30 or 26 px, the wordmark 26 or 23 px in the 
     // 14 Dec 2026 (#609): every page has the landing's header (the landing v2 renders), so an inner page's brand is the
     // landing's size too (it was 26 px and 23 px).
     await page.goto("/how-it-works");
-    expect((await page.locator("header .brand-mark").boundingBox())!.height).toBe(w >= 768 ? 34 : 30);
+    expect((await page.locator("header .brand-mark").boundingBox())!.height).toBe(
+        w >= 768 ? 34 : 30,
+    );
     expect(await px(page, "header .wordmark", "font-size")).toBe(w >= 768 ? 26 : 23);
 });
 
@@ -200,7 +202,9 @@ for (const path of ["/", "/how-it-works", "/area"]) {
         await expect(links.nth(1)).toHaveAttribute("href", "/about-the-data");
         for (const link of await links.all()) {
             expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-            expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("none");
+            expect(await link.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe(
+                "none",
+            );
         }
     });
 }

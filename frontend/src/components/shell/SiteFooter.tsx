@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { FOOTER_LINKS, FOOTER_NOTE } from "./footer-links";
-import { FooterVariant } from "./HeaderVariant";
 
 // The footer sits on the page colour with a hairline on top (board F-3), not in a band. Its links are 14 px secondary text
-// with no underline; they are a labelled `nav`, so dropping the underline is acceptable under WCAG 1.4.1.
+// with no underline; they are a labelled `nav`, so dropping the underline is acceptable under WCAG 1.4.1. Every page has the same
+// footer, the landing v2 renders' (14 Dec 2026, #609): it sits in the 1152 px container with 8 px above the small print.
 export function SiteFooter() {
     return (
-        <FooterVariant>
+        <footer className="site-footer">
             <div className="shell-bar flex flex-col">
                 <nav aria-label="Footer" className="flex min-w-0 flex-wrap gap-x-6">
                     {FOOTER_LINKS.map(({ href, label }) => (
@@ -21,6 +21,6 @@ export function SiteFooter() {
                 </nav>
                 <p className="text-xs leading-normal text-(--color-text-tertiary)">{FOOTER_NOTE}</p>
             </div>
-        </FooterVariant>
+        </footer>
     );
 }

@@ -451,32 +451,25 @@
     }
 
     /* ── The shell's header and footer (board H-1 to H-6, F-3) ───────────────────────────────────────────────────────
-       The landing's bar sits in the 1152 px container; an inner page's bar spans the page with 48 px sides, as the boards draw. */
+       14 Dec 2026 (#609): every page has the landing's shell, as the approved landing v2 renders draw it: the bar sits in
+       the 1152 px container, with the landing's brand sizes, the 76 px bar and the Main nav from `md`. The only difference
+       left is on a phone: the landing shows the round Menu, and an inner page keeps its Display button (FE-104). */
     .shell-bar {
         width: 100%;
+        max-width: calc(var(--max-width-wide) + 2 * var(--space-6));
+        margin-inline: auto;
         padding-inline: var(--space-6);
     }
 
     @media (min-width: 768px) {
         .shell-bar {
-            padding-inline: var(--space-9);
-        }
-    }
-
-    [data-variant="landing"] > .shell-bar {
-        max-width: calc(var(--max-width-wide) + 2 * var(--space-6));
-        margin-inline: auto;
-    }
-
-    @media (min-width: 768px) {
-        [data-variant="landing"] > .shell-bar {
             max-width: calc(var(--max-width-wide) + 2 * var(--space-8));
             padding-inline: var(--space-8);
         }
     }
 
     @media (min-width: 1024px) {
-        [data-variant="landing"] > .shell-bar {
+        .shell-bar {
             max-width: calc(var(--max-width-wide) + 2 * var(--space-10));
             padding-inline: var(--space-10);
         }
@@ -488,15 +481,11 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem 1.5rem;
-        padding-block: var(--space-4);
-    }
-
-    .site-header[data-variant="landing"] > .shell-bar {
         padding-block: var(--space-5) var(--space-2);
     }
 
     @media (min-width: 768px) {
-        .site-header[data-variant="landing"] > .shell-bar {
+        .site-header > .shell-bar {
             min-height: 4.75rem; /* 76 px */
             padding-block: 0;
         }
@@ -507,8 +496,8 @@
     }
 
     .brand-mark {
-        width: 26px;
-        height: 26px;
+        width: 30px;
+        height: 30px;
     }
 
     .wordmark {
@@ -522,18 +511,13 @@
         overflow-wrap: normal;
     }
 
-    .site-header[data-variant="landing"] .brand-mark {
-        width: 30px;
-        height: 30px;
-    }
-
     @media (min-width: 768px) {
-        .site-header[data-variant="landing"] .brand-mark {
+        .brand-mark {
             width: 34px;
             height: 34px;
         }
 
-        .site-header[data-variant="landing"] .wordmark {
+        .wordmark {
             font-size: 26px;
         }
     }
@@ -550,15 +534,15 @@
         white-space: nowrap;
     }
 
-    /* The main nav is the landing's, from `md`; the phone Menu is the landing's below `md`; the Display button is everywhere
-       except the landing on a phone, where the Menu holds it. */
+    /* The Main nav shows from `md` on every page. Below `md` the landing shows the phone Menu (which holds the links and
+       the Display choices) in place of the Display button; an inner page keeps the Display button and has no Menu. */
     .landing-nav,
     .menu-slot {
         display: none;
     }
 
     @media (min-width: 768px) {
-        .site-header[data-variant="landing"] .landing-nav {
+        .site-header .landing-nav {
             display: flex;
             align-items: center;
             gap: 2rem;
@@ -579,24 +563,13 @@
         border-top: 1px solid var(--color-hairline);
     }
 
-    .site-footer[data-variant="inner"] {
-        margin-top: var(--space-4);
-    }
-
     .site-footer > .shell-bar {
-        row-gap: var(--space-2); /* 4 px between the links and the small print */
-        padding-block: var(--space-5) 1.25rem; /* 12 and 20 */
-    }
-
-    .site-footer[data-variant="landing"] > .shell-bar {
         padding-block: var(--space-6) 1.25rem; /* 16 and 20 on a phone */
-        row-gap: var(
-            --space-4
-        ); /* the landing board: 8 px between the links and the small print (inner pages keep 4 px) */
+        row-gap: var(--space-4); /* the landing board: 8 px between the links and the small print */
     }
 
     @media (min-width: 768px) {
-        .site-footer[data-variant="landing"] > .shell-bar {
+        .site-footer > .shell-bar {
             padding-block: var(--space-7) 2.5rem; /* 24 and 40 */
         }
     }
