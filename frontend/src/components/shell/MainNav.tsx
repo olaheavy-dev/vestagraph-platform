@@ -55,7 +55,9 @@ export function MainNavLinks({
                         }}
                         className={`${className} aria-[current=page]:font-bold`}
                     >
-                        {label}
+                        <span className="nav-label" data-label={label}>
+                            {label}
+                        </span>
                     </Link>
                 );
             })}

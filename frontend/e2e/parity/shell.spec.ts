@@ -338,48 +338,81 @@ test("FE-123: Check an area in the Menu, chosen on a result, opens the form with
     await expect(page.locator(":focus")).toHaveAttribute("href", "#main");
 });
 
-// FE-123 review P1-1: from md the bar with the three-link Main nav stays one row (76 px in Standard text) at 768, 900, 1023 and
-// 1024 px, and at Large and Larger too, except 768 px at Larger (logged; the last resort, FE-120).
-test("FE-123: from md the header bar is one row at 768, 900, 1023 and 1024 px", async ({
-    page,
-}) => {
-    test.skip(width(page) !== 390, "sets its own widths; run once per theme");
-    const bar = page.locator("header > .shell-bar");
-    for (const size of ["Standard", "Large", "Larger"] as const) {
-        await page.setViewportSize({ width: 1023, height: 900 });
-        await page.goto("/how-it-works");
-        if (size !== "Standard") {
-            await page.getByRole("button", { name: "Display: theme and text size" }).click();
-            await radioBox(page, size).click();
-            await expect(page.locator("html")).toHaveAttribute(
-                "data-text-size",
-                size.toLowerCase(),
-            );
-            await page.keyboard.press("Escape");
-            await expect(page.getByRole("dialog")).toBeHidden();
-        }
-        for (const w of [768, 900, 1023, 1024]) {
-            await page.setViewportSize({ width: w, height: 900 });
-            const height = (await bar.boundingBox())!.height;
-            const spare = await page.evaluate(() => {
-                const el = document.querySelector("header > .shell-bar")!;
-                const style = getComputedStyle(el);
-                const inner =
-                    el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-                const brand = document.querySelector("header .brand-link")!.getBoundingClientRect();
-                const actions = document
-                    .querySelector("header .header-actions")!
-                    .getBoundingClientRect();
-                return Math.round(inner - brand.width - actions.width);
-            });
-            console.log(`FE-123 header bar: ${w} px, ${size}: ${height} px (spare ${spare} px)`);
-            // One row is the bar's own minimum height, 4.75rem: 76, 90.25 and 104.5 px. At 768 px and Larger the actions
-            // drop below the brand (the last resort), so that case is only logged.
-            const oneRow = { Standard: 76, Large: 90.25, Larger: 104.5 }[size];
-            if (!(size === "Larger" && w === 768)) {
-                expect.soft(height, `${w} px, ${size}`).toBe(oneRow);
+// FE-123 review P1-1 and visual review P2-1: from md the bar with the three-link Main nav stays one row on every page, whichever
+// link is current (bold), at 768, 900, 1023 and 1024 px in each text size, except 768 px at Larger (logged; the last resort,
+// FE-120, which main's two-link bar also hits there).
+for (const path of ["/", "/privacy", "/how-it-works", "/about-the-data", "/area", "/area#sample"]) {
+    test(`FE-123: from md the header bar on ${path} is one row at 768, 900, 1023 and 1024 px`, async ({
+        page,
+    }) => {
+        test.skip(width(page) !== 390, "sets its own widths; run once per theme");
+        const bar = page.locator("header > .shell-bar");
+        for (const size of ["Standard", "Large", "Larger"] as const) {
+            // A fresh document each time: the text size is kept only until the page is reloaded, and a second visit to a
+            // URL with a fragment would not reload it.
+            await page.goto("about:blank");
+            await page.setViewportSize({ width: 1023, height: 900 });
+            await page.goto(path);
+            if (size !== "Standard") {
+                await page.getByRole("button", { name: "Display: theme and text size" }).click();
+                await radioBox(page, size).click();
+                await expect(page.locator("html")).toHaveAttribute(
+                    "data-text-size",
+                    size.toLowerCase(),
+                );
+                await page.keyboard.press("Escape");
+                await expect(page.getByRole("dialog")).toBeHidden();
+            }
+            await page.evaluate(() => document.fonts.ready);
+            for (const w of [768, 900, 1023, 1024]) {
+                await page.setViewportSize({ width: w, height: 900 });
+                const height = (await bar.boundingBox())!.height;
+                const spare = await page.evaluate(() => {
+                    const el = document.querySelector("header > .shell-bar")!;
+                    const style = getComputedStyle(el);
+                    const inner =
+                        el.clientWidth -
+                        parseFloat(style.paddingLeft) -
+                        parseFloat(style.paddingRight);
+                    const brand = document
+                        .querySelector("header .brand-link")!
+                        .getBoundingClientRect();
+                    const actions = document
+                        .querySelector("header .header-actions")!
+                        .getBoundingClientRect();
+                    return Math.round(inner - brand.width - actions.width);
+                });
+                console.log(
+                    `FE-123 header bar: ${path}, ${w} px, ${size}: ${height} px (spare ${spare} px)`,
+                );
+                // One row is the bar's own minimum height, 4.75rem: 76, 90.25 and 104.5 px.
+                const oneRow = { Standard: 76, Large: 90.25, Larger: 104.5 }[size];
+                if (!(size === "Larger" && w === 768)) {
+                    expect.soft(height, `${path}, ${w} px, ${size}`).toBe(oneRow);
+                }
             }
         }
+    });
+}
+
+// The current page's bold never changes a link's width (visual review P2-1): each label reserves its bold width.
+test("FE-123: a Main nav link is as wide on its own page (bold) as on another page", async ({
+    page,
+}) => {
+    test.skip(width(page) !== 390, "sets its own width; run once per theme");
+    await page.setViewportSize({ width: 1023, height: 900 });
+    const widths = async (path: string) => {
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        return page
+            .getByRole("banner")
+            .getByRole("navigation", { name: "Main" })
+            .getByRole("link")
+            .evaluateAll((links) => links.map((a) => a.getBoundingClientRect().width));
+    };
+    const onPrivacy = await widths("/privacy");
+    for (const path of ["/area", "/how-it-works", "/about-the-data"]) {
+        expect(await widths(path), path).toEqual(onPrivacy);
     }
 });
 
