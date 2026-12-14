@@ -266,7 +266,7 @@ def test_main_draft_found_returns_1(
     assert "Nothing was released." in err
 
 
-def test_main_default_paths_are_the_four_pages(
+def test_main_default_paths_are_the_three_pages(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls: list[str] = []
