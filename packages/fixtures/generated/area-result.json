@@ -520,6 +520,72 @@
         ],
         "moreNearby": 4
       },
+      "heldPlaces": {
+        "count": 14,
+        "farthestMetres": 1300,
+        "bars": [
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-1",
+            "percent": 31
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-10",
+            "percent": 50
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-2",
+            "percent": 42
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-3",
+            "percent": 19
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-4",
+            "percent": 54
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-5",
+            "percent": 85
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-7",
+            "percent": 46
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-8",
+            "percent": 73
+          },
+          {
+            "recordId": "NB1-4XY-AREA-AMENITY-9",
+            "percent": 100
+          },
+          {
+            "recordId": "NB1-4XY-AREA-SCHOOL-1",
+            "percent": 35
+          },
+          {
+            "recordId": "NB1-4XY-AREA-SCHOOL-2",
+            "percent": 85
+          },
+          {
+            "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-1",
+            "percent": 9
+          },
+          {
+            "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-2",
+            "percent": 69
+          },
+          {
+            "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-3",
+            "percent": 27
+          }
+        ]
+      },
+      "greenSpaceBar": {
+        "recordId": "NB1-4XY-AREA-GREEN-SPACE-1",
+        "percent": 94
+      },
       "searchDistances": [
         {
           "recordId": "NB1-4XY-AREA-AMENITY-6",
@@ -952,6 +1018,25 @@
         ],
         "moreNearby": 0
       },
+      "heldPlaces": {
+        "count": 3,
+        "farthestMetres": 4600,
+        "bars": [
+          {
+            "recordId": "NB7-1RR-AREA-AMENITY-1",
+            "percent": 67
+          },
+          {
+            "recordId": "NB7-1RR-AREA-SCHOOL-1",
+            "percent": 100
+          },
+          {
+            "recordId": "NB7-1RR-AREA-TRANSPORT-STOP-1",
+            "percent": 52
+          }
+        ]
+      },
+      "greenSpaceBar": null,
       "searchDistances": [
         {
           "recordId": "NB7-1RR-AREA-AMENITY-2",

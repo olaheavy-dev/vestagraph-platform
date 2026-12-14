@@ -139,3 +139,32 @@ def test_council_rent_stale_with_unknown_code_is_a_gap_not_known() -> None:
     councils = read_council_area(fixtures_directory() / "data" / "council-area.json")
     rent = _council_rent([record], councils, council_code_of([record]))
     assert rent["values"]["reason"] == "not-known"
+
+
+def test_postcode_result_held_places_in_answer_shape() -> None:
+    """The answer carries DA-48's held-places count, farthest distance and bars.
+
+    Working (area-held-places.json): NB7 1RR holds three places, the transport stop at 2,400 m,
+    the school at 4,600 m (the farthest, 100) and the place of worship at 3,100 m
+    (3100 x 100 / 4600 = 67.39, so 67); 2400 x 100 / 4600 = 52.17, so 52. A whole number of
+    metres is an integer in the answer, never a float.
+    """
+    assert _answer("NB7 1RR")["heldPlaces"] == {
+        "count": 3,
+        "farthestMetres": 4600,
+        "bars": [
+            {"recordId": "NB7-1RR-AREA-AMENITY-1", "percent": 67},
+            {"recordId": "NB7-1RR-AREA-SCHOOL-1", "percent": 100},
+            {"recordId": "NB7-1RR-AREA-TRANSPORT-STOP-1", "percent": 52},
+        ],
+    }
+    assert _answer("NB1 4XY")["heldPlaces"]["count"] == 14
+
+
+def test_postcode_result_green_space_bar_in_answer_shape() -> None:
+    """NB1 4XY holds the published 94%; NB7 1RR's green-space record is a gap, so null (rule 7)."""
+    assert _answer("NB1 4XY")["greenSpaceBar"] == {
+        "recordId": "NB1-4XY-AREA-GREEN-SPACE-1",
+        "percent": 94,
+    }
+    assert _answer("NB7 1RR")["greenSpaceBar"] is None

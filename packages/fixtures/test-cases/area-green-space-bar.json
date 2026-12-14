@@ -1,0 +1,78 @@
+{
+  "$schema": "../schema/area-test-case.schema.json",
+  "formatVersion": 1,
+  "cases": [
+    {
+      "id": "sample-nb1-ninety-four-percent",
+      "description": "NB1 4XY: the green-space bar is the published share of homes within 300 metres of an accessible green space.",
+      "rule": {
+        "source": "DA-48 (founder, 14 Dec 2026) and the approved render (docs/reviews/2026-12-12-area-page-review.md, after-desktop.webp: Green space '94%', 'coverage', a bar about 94% full). Input: the green-space record's homesWithinPercent, the figure in its publishedFigure (DA-16). Bar percent = that figure rounded to a whole number, halves away from zero (decision 0034).",
+        "url": "docs/superpowers/plans/2026-12-14-batch-5-design-follow-ups.md"
+      },
+      "inputs": { "dataPostcode": "NB1 4XY" },
+      "steps": [
+        { "n": 1, "description": "NB1-4XY-AREA-GREEN-SPACE-1 is recorded; publishedFigure '94% of homes in the area within 300 metres...'; homesWithinPercent '94'", "value": "94" },
+        { "n": 2, "description": "94 is whole, so the bar is 94", "value": 94 }
+      ],
+      "expected": { "bar": { "recordId": "NB1-4XY-AREA-GREEN-SPACE-1", "percent": 94 } }
+    },
+    {
+      "id": "sample-nb7-gap-has-no-bar",
+      "description": "NB7 1RR: the green-space record is a gap, so there is no bar (null, never 0).",
+      "rule": { "source": "AGENTS.md rule 7", "url": "AGENTS.md" },
+      "inputs": { "dataPostcode": "NB7 1RR" },
+      "steps": [
+        { "n": 1, "description": "NB7-1RR's green-space record is not-covered: no figure, so no bar" }
+      ],
+      "expected": { "bar": null }
+    },
+    {
+      "id": "recorded-without-a-percent-has-no-bar",
+      "description": "A recorded green-space record whose source gives no share (no homesWithinPercent) has no bar.",
+      "rule": { "source": "AGENTS.md rules 1 and 7", "url": "AGENTS.md" },
+      "inputs": { "records": [ { "id": "g", "status": "recorded" } ] },
+      "steps": [ { "n": 1, "description": "No figure to draw: null" } ],
+      "expected": { "bar": null }
+    },
+    {
+      "id": "just-below-half",
+      "description": "Decision 0034: 94.4999 rounds to 94.",
+      "rule": { "source": "Decision 0034", "url": "docs/decisions/0034-rounding-boundary-cases.md" },
+      "inputs": { "records": [ { "id": "g", "status": "recorded", "homesWithinPercent": "94.4999" } ] },
+      "steps": [ { "n": 1, "description": "94.4999 is below the half", "value": "94.4999", "rounding": "94" } ],
+      "expected": { "bar": { "recordId": "g", "percent": 94 } }
+    },
+    {
+      "id": "exactly-half",
+      "description": "Decision 0034: 94.5 rounds away from zero to 95.",
+      "rule": { "source": "Decision 0034", "url": "docs/decisions/0034-rounding-boundary-cases.md" },
+      "inputs": { "records": [ { "id": "g", "status": "recorded", "homesWithinPercent": "94.5" } ] },
+      "steps": [ { "n": 1, "description": "94.5 is exactly a half", "value": "94.5", "rounding": "95" } ],
+      "expected": { "bar": { "recordId": "g", "percent": 95 } }
+    },
+    {
+      "id": "just-above-half",
+      "description": "Decision 0034: 94.5001 rounds to 95.",
+      "rule": { "source": "Decision 0034", "url": "docs/decisions/0034-rounding-boundary-cases.md" },
+      "inputs": { "records": [ { "id": "g", "status": "recorded", "homesWithinPercent": "94.5001" } ] },
+      "steps": [ { "n": 1, "description": "94.5001 is above the half", "value": "94.5001", "rounding": "95" } ],
+      "expected": { "bar": { "recordId": "g", "percent": 95 } }
+    },
+    {
+      "id": "zero-percent-is-a-real-figure",
+      "description": "A published 0% is a figure, drawn as a bar of 0 (it is held, not missing).",
+      "rule": { "source": "DA-48; AGENTS.md rule 7 applies to missing data only", "url": "AGENTS.md" },
+      "inputs": { "records": [ { "id": "g", "status": "recorded", "homesWithinPercent": "0" } ] },
+      "steps": [ { "n": 1, "description": "0", "value": 0 } ],
+      "expected": { "bar": { "recordId": "g", "percent": 0 } }
+    },
+    {
+      "id": "one-hundred-percent",
+      "description": "A published 100% is a full bar.",
+      "rule": { "source": "DA-48", "url": "docs/superpowers/plans/2026-12-14-batch-5-design-follow-ups.md" },
+      "inputs": { "records": [ { "id": "g", "status": "stale", "homesWithinPercent": "100" } ] },
+      "steps": [ { "n": 1, "description": "100 (a stale record still holds its figure, FE-33)", "value": 100 } ],
+      "expected": { "bar": { "recordId": "g", "percent": 100 } }
+    }
+  ]
+}

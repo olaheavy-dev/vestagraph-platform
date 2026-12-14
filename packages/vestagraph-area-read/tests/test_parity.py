@@ -6,7 +6,8 @@ with a topic module (the batch 2 sources): crime, council tax, affordability, co
 deprivation, flood risk and transport connectivity. Every other topic reads `source-failed` on the
 database path until batch 4 gives it a module, so it cannot match, and so the answer's figures
 that come from those topics (`glance`, `distances`, `busesPerHour`, `priorities`, `nearbyPlaces`,
-`searchDistances`) are not compared either.
+`searchDistances`, and DA-48's `heldPlaces` and `greenSpaceBar`, worked out from the place and
+green-space records) are not compared either.
 
 What is left out of the field-by-field comparison, and why the brief allows it:
 - `source`, `coverage`, `doesNotEstablish`, `distanceMethod`: the brief names them (the wording file

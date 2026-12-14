@@ -1,0 +1,210 @@
+{
+  "$schema": "../schema/area-test-case.schema.json",
+  "formatVersion": 1,
+  "cases": [
+    {
+      "id": "sample-nb1-fourteen-places-farthest-1300",
+      "description": "NB1 4XY: the places the answer holds, the farthest held distance and each place's distance bar.",
+      "rule": {
+        "source": "DA-48 (founder, 14 Dec 2026: 'Yes, a small engine task (Recommended)') and the approved Check an area render (docs/reviews/2026-12-12-area-page-review.md, after-desktop.webp: '14 nearby places held'; Places ledger 'bar shows relative distance', the 1,300 m place drawn full width). A place is a recorded or stale record of topic transport-stop, amenity or school (the Places ledger's records). Bar percent = the place's distance x 100 / the farthest held distance, rounded to a whole number, halves away from zero (decision 0034).",
+        "url": "docs/superpowers/plans/2026-12-14-batch-5-design-follow-ups.md"
+      },
+      "inputs": { "dataPostcode": "NB1 4XY" },
+      "steps": [
+        { "n": 1, "description": "Place records in data/postcode-area.json for NB1 4XY: TRANSPORT-STOP-1 to 3, SCHOOL-1 and 2, AMENITY-1 to 10. AMENITY-6 (childcare) is no-record-in-source, so it is not held.", "value": 14 },
+        { "n": 2, "description": "All 14 held places have a distance. The farthest is AMENITY-9 (place of worship) at 1,300 m.", "value": 1300 },
+        { "n": 3, "description": "AMENITY-1 400 x 100 / 1300 = 30.769...", "value": "30.769", "rounding": "whole number, halves away from zero: 31" },
+        { "n": 4, "description": "AMENITY-10 650 x 100 / 1300 = 50 exactly", "value": 50 },
+        { "n": 5, "description": "AMENITY-2 550 x 100 / 1300 = 42.307...", "value": "42.307", "rounding": "42" },
+        { "n": 6, "description": "AMENITY-3 250 x 100 / 1300 = 19.230...", "value": "19.230", "rounding": "19" },
+        { "n": 7, "description": "AMENITY-4 700 x 100 / 1300 = 53.846...", "value": "53.846", "rounding": "54" },
+        { "n": 8, "description": "AMENITY-5 and SCHOOL-2 1100 x 100 / 1300 = 84.615...", "value": "84.615", "rounding": "85" },
+        { "n": 9, "description": "AMENITY-7 600 x 100 / 1300 = 46.153...", "value": "46.153", "rounding": "46" },
+        { "n": 10, "description": "AMENITY-8 950 x 100 / 1300 = 73.076...", "value": "73.076", "rounding": "73" },
+        { "n": 11, "description": "AMENITY-9 1300 x 100 / 1300 = 100 (the farthest is always full length)", "value": 100 },
+        { "n": 12, "description": "SCHOOL-1 450 x 100 / 1300 = 34.615...", "value": "34.615", "rounding": "35" },
+        { "n": 13, "description": "TRANSPORT-STOP-1 120 x 100 / 1300 = 9.230...", "value": "9.230", "rounding": "9" },
+        { "n": 14, "description": "TRANSPORT-STOP-2 900 x 100 / 1300 = 69.230...", "value": "69.230", "rounding": "69" },
+        { "n": 15, "description": "TRANSPORT-STOP-3 350 x 100 / 1300 = 26.923...", "value": "26.923", "rounding": "27" },
+        { "n": 16, "description": "Bars are listed in record id order (plain text order), as distances are." }
+      ],
+      "expected": {
+        "count": 14,
+        "farthestMetres": "1300",
+        "bars": [
+          { "recordId": "NB1-4XY-AREA-AMENITY-1", "percent": 31 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-10", "percent": 50 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-2", "percent": 42 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-3", "percent": 19 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-4", "percent": 54 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-5", "percent": 85 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-7", "percent": 46 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-8", "percent": 73 },
+          { "recordId": "NB1-4XY-AREA-AMENITY-9", "percent": 100 },
+          { "recordId": "NB1-4XY-AREA-SCHOOL-1", "percent": 35 },
+          { "recordId": "NB1-4XY-AREA-SCHOOL-2", "percent": 85 },
+          { "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-1", "percent": 9 },
+          { "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-2", "percent": 69 },
+          { "recordId": "NB1-4XY-AREA-TRANSPORT-STOP-3", "percent": 27 }
+        ]
+      }
+    },
+    {
+      "id": "sample-nb7-three-places-farthest-4600",
+      "description": "NB7 1RR (sparse): three held places; the supermarket gap is not held and has no bar.",
+      "rule": {
+        "source": "DA-48 and the approved render, as in the first case; decision 0034 rounding",
+        "url": "docs/superpowers/plans/2026-12-14-batch-5-design-follow-ups.md"
+      },
+      "inputs": { "dataPostcode": "NB7 1RR" },
+      "steps": [
+        { "n": 1, "description": "Held places: TRANSPORT-STOP-1 2,400 m, SCHOOL-1 4,600 m, AMENITY-1 3,100 m. AMENITY-2 (supermarket) is no-record-in-source.", "value": 3 },
+        { "n": 2, "description": "Farthest: SCHOOL-1 at 4,600 m", "value": 4600 },
+        { "n": 3, "description": "AMENITY-1 3100 x 100 / 4600 = 67.391...", "value": "67.391", "rounding": "67" },
+        { "n": 4, "description": "SCHOOL-1 4600 x 100 / 4600 = 100", "value": 100 },
+        { "n": 5, "description": "TRANSPORT-STOP-1 2400 x 100 / 4600 = 52.173...", "value": "52.173", "rounding": "52" }
+      ],
+      "expected": {
+        "count": 3,
+        "farthestMetres": "4600",
+        "bars": [
+          { "recordId": "NB7-1RR-AREA-AMENITY-1", "percent": 67 },
+          { "recordId": "NB7-1RR-AREA-SCHOOL-1", "percent": 100 },
+          { "recordId": "NB7-1RR-AREA-TRANSPORT-STOP-1", "percent": 52 }
+        ]
+      }
+    },
+    {
+      "id": "zero-metres-missing-distance-gap-and-other-topic",
+      "description": "Boundary cases: a place at 0 m has a bar of 0 (a real distance, not missing); a held place with no distance is counted but has no bar (never 0, rule 7); a gap record is neither counted nor barred; a record of another topic (planning) is not a place; a stale place is held.",
+      "rule": {
+        "source": "DA-48; AGENTS.md rule 7 (missing data is never shown as zero); FE-33 (a stale record holds a fact); the Places ledger's records are transport-stop, amenity and school facts",
+        "url": "AGENTS.md"
+      },
+      "inputs": {
+        "records": [
+          { "id": "a", "topic": "transport-stop", "subtype": null, "status": "recorded", "distanceMetres": "0" },
+          { "id": "b", "topic": "school", "subtype": null, "status": "recorded", "distanceMetres": "800" },
+          { "id": "c", "topic": "amenity", "subtype": "gp-surgery", "status": "recorded" },
+          { "id": "d", "topic": "amenity", "subtype": "childcare", "status": "no-record-in-source" },
+          { "id": "e", "topic": "planning", "subtype": null, "status": "recorded", "distanceMetres": "5000" },
+          { "id": "f", "topic": "amenity", "subtype": "police-station", "status": "stale", "distanceMetres": "400" }
+        ]
+      },
+      "steps": [
+        { "n": 1, "description": "Held places: a, b, c, f (d is a gap; e is planning, not a place)", "value": 4 },
+        { "n": 2, "description": "Farthest held distance: b at 800 m (c has none; e is not a place)", "value": 800 },
+        { "n": 3, "description": "a: 0 x 100 / 800 = 0", "value": 0 },
+        { "n": 4, "description": "b: 800 x 100 / 800 = 100", "value": 100 },
+        { "n": 5, "description": "c: no distance, so no bar entry" },
+        { "n": 6, "description": "f: 400 x 100 / 800 = 50", "value": 50 }
+      ],
+      "expected": {
+        "count": 4,
+        "farthestMetres": "800",
+        "bars": [
+          { "recordId": "a", "percent": 0 },
+          { "recordId": "b", "percent": 100 },
+          { "recordId": "f", "percent": 50 }
+        ]
+      }
+    },
+    {
+      "id": "rounding-boundaries-at-the-half",
+      "description": "Decision 0034's positive boundary cases on the percent: just below a half rounds down, exactly a half and just above round up. (Distances are never negative: a negative distance is refused, see the unit test.)",
+      "rule": {
+        "source": "Decision 0034: halves away from zero",
+        "url": "docs/decisions/0034-rounding-boundary-cases.md"
+      },
+      "inputs": {
+        "records": [
+          { "id": "far", "topic": "amenity", "subtype": "park", "status": "recorded", "distanceMetres": "10000" },
+          { "id": "just-below", "topic": "amenity", "subtype": "park", "status": "recorded", "distanceMetres": "449.99" },
+          { "id": "half", "topic": "amenity", "subtype": "park", "status": "recorded", "distanceMetres": "450" },
+          { "id": "just-above", "topic": "amenity", "subtype": "park", "status": "recorded", "distanceMetres": "450.01" }
+        ]
+      },
+      "steps": [
+        { "n": 1, "description": "Farthest: far at 10,000 m", "value": 10000 },
+        { "n": 2, "description": "far: 100", "value": 100 },
+        { "n": 3, "description": "half: 450 x 100 / 10000 = 4.5", "value": "4.5", "rounding": "exactly a half rounds away from zero: 5" },
+        { "n": 4, "description": "just-above: 450.01 x 100 / 10000 = 4.5001", "value": "4.5001", "rounding": "5" },
+        { "n": 5, "description": "just-below: 449.99 x 100 / 10000 = 4.4999", "value": "4.4999", "rounding": "4" }
+      ],
+      "expected": {
+        "count": 4,
+        "farthestMetres": "10000",
+        "bars": [
+          { "recordId": "far", "percent": 100 },
+          { "recordId": "half", "percent": 5 },
+          { "recordId": "just-above", "percent": 5 },
+          { "recordId": "just-below", "percent": 4 }
+        ]
+      }
+    },
+    {
+      "id": "no-places-held",
+      "description": "Only gap records: nothing is held, there is no farthest distance (null, not 0) and no bars.",
+      "rule": {
+        "source": "DA-48; AGENTS.md rule 7",
+        "url": "AGENTS.md"
+      },
+      "inputs": {
+        "records": [
+          { "id": "g1", "topic": "amenity", "subtype": "supermarket", "status": "no-record-in-source" },
+          { "id": "g2", "topic": "transport-stop", "subtype": null, "status": "source-failed" }
+        ]
+      },
+      "steps": [
+        { "n": 1, "description": "No recorded or stale place: count 0 (a count of what is held, not a missing figure)", "value": 0 },
+        { "n": 2, "description": "No held distance: farthest is null and there are no bars" }
+      ],
+      "expected": { "count": 0, "farthestMetres": null, "bars": [] }
+    },
+    {
+      "id": "held-places-without-any-distance",
+      "description": "Places are held but none has a distance: they are counted, the farthest is null and no bar is drawn (never a bar of 0).",
+      "rule": {
+        "source": "DA-48; AGENTS.md rule 7",
+        "url": "AGENTS.md"
+      },
+      "inputs": {
+        "records": [
+          { "id": "n1", "topic": "school", "subtype": null, "status": "recorded" },
+          { "id": "n2", "topic": "amenity", "subtype": "park", "status": "recorded" }
+        ]
+      },
+      "steps": [
+        { "n": 1, "description": "Two held places", "value": 2 },
+        { "n": 2, "description": "Neither has a distance: no farthest, no bars" }
+      ],
+      "expected": { "count": 2, "farthestMetres": null, "bars": [] }
+    },
+    {
+      "id": "every-held-distance-is-zero",
+      "description": "Every held place is at 0 m: the farthest is 0 and each bar is 0 (no place is any distance away; no division by zero).",
+      "rule": {
+        "source": "DA-48: a bar shows the place's distance relative to the farthest; with no distance to show, the bar has no length",
+        "url": "docs/superpowers/plans/2026-12-14-batch-5-design-follow-ups.md"
+      },
+      "inputs": {
+        "records": [
+          { "id": "z1", "topic": "transport-stop", "subtype": null, "status": "recorded", "distanceMetres": "0" },
+          { "id": "z2", "topic": "amenity", "subtype": "pharmacy", "status": "recorded", "distanceMetres": "0" }
+        ]
+      },
+      "steps": [
+        { "n": 1, "description": "Two held places, farthest 0 m", "value": 0 },
+        { "n": 2, "description": "Each bar is 0: the rule gives the bar no length when the farthest is 0" }
+      ],
+      "expected": {
+        "count": 2,
+        "farthestMetres": "0",
+        "bars": [
+          { "recordId": "z1", "percent": 0 },
+          { "recordId": "z2", "percent": 0 }
+        ]
+      }
+    }
+  ]
+}
