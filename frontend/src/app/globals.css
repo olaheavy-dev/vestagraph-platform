@@ -457,14 +457,13 @@
     /* ── The shell's header and footer (board H-1 to H-6, F-3) ───────────────────────────────────────────────────────
        14 Dec 2026 (#609): every page has the landing's shell, as the approved landing v2 renders draw it: the bar sits on
        the 1200 px rail (FE-120, with `.container-landing` above), with the landing's brand sizes, the 76 px bar and the Main
-       nav from `md`. The only difference left is on a phone: the landing shows the round Menu, and an inner page keeps its
-       Display button (FE-104). */
+       nav from `md`. On a phone every page shows the Display button (FE-104) and the round Menu beside it (FE-123). */
     .site-header > .shell-bar {
         display: flex;
-        flex-wrap: wrap; /* at Larger text on a phone, Display drops below the brand rather than squeezing it */
+        flex-wrap: wrap; /* a last resort: at Larger text the actions drop below the brand rather than squeezing it */
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem 1rem; /* 16 px: at 320 px the brand and Display still share a line on the rail's 20 px sides (FE-120) */
+        gap: 0.5rem 1rem; /* 16 px: at 320 px the brand, Display and Menu still share a line on the rail's 20 px sides (FE-120, FE-123) */
         padding-block: var(--space-5) var(--space-2);
     }
 
@@ -525,8 +524,28 @@
         white-space: nowrap;
     }
 
-    /* The Main nav shows from `md` on every page. Below `md` the landing shows the phone Menu (which holds the links and
-       the Display choices) in place of the Display button; an inner page keeps the Display button and has no Menu. */
+    /* FE-123 visual review P2-1: marking the current page never changes a link's width. Each label also holds an invisible
+       bold copy of itself (no height, hidden from the accessibility tree), so every link is as wide as its bold form and the
+       bar does not reflow, or wrap, when a different page is current. */
+    .nav-label {
+        display: inline-flex;
+        flex-direction: column;
+    }
+
+    .nav-label::after {
+        content: attr(data-label);
+        content: attr(data-label) / "";
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+        font-weight: var(--font-weight-bold);
+        pointer-events: none;
+        user-select: none;
+    }
+
+    /* The Main nav shows from `md` on every page. Below `md` every page shows the Display button (FE-104) and, beside it,
+       the round Menu (FE-123, founder, 14 Dec 2026: "Yes, on every page"), whose sheet holds the same links; the two buttons
+       sit 8 px apart so they stay on the brand's row (the actions' 32 px gap is for the nav from `md`). */
     .landing-nav,
     .menu-slot {
         display: none;
@@ -540,20 +559,57 @@
         }
     }
 
-    @media (max-width: 767.98px) {
-        .site-header[data-variant="landing"] .menu-slot {
-            display: block;
+    /* FE-123 review P1-1: with three nav links the bar wrapped to two rows at 768 px in Standard text (96 px, measured
+       14 Dec 2026). Between md and lg the nav links and the actions sit 16 px apart, not 32 (in px, so they do not grow with
+       the text size), and the brand 12 px from them, so the bar stays one row;
+       at Large and Larger the Display button also shows its icon only there (its name is kept). At 768 px and Larger the
+       actions still drop below the brand, the documented last resort (FE-120). */
+    @media (min-width: 768px) and (max-width: 1023.98px) {
+        .site-header .landing-nav {
+            gap: 16px;
         }
 
-        .site-header[data-variant="landing"] .display-slot {
+        .site-header .header-actions {
+            column-gap: 16px;
+        }
+
+        .site-header > .shell-bar {
+            column-gap: 12px;
+        }
+
+        html[data-text-size="large"] .site-header .display-label,
+        html[data-text-size="larger"] .site-header .display-label {
             display: none;
         }
     }
 
-    /* Below 375 px at the Large and Larger text sizes, an inner page's Display button shows its icon only, so it stays on the
-       brand's row (the bar would otherwise wrap to two rows). Its name, "Display: theme and text size", is unchanged and it
-       stays a 44 px target (#609 visual review, 14 Dec 2026). */
+    @media (max-width: 767.98px) {
+        .site-header .menu-slot {
+            display: block;
+        }
+
+        .site-header .header-actions {
+            column-gap: 8px;
+        }
+    }
+
+    /* FE-123 keeps the header one row with the Menu beside Display (#609's rule, extended; nothing is hidden from a screen
+       reader: the button's name, "Display: theme and text size", is unchanged). The Display button shows its icon only below
+       375 px at every text size, and below 480 px at the Large and Larger sizes. Below 375 px at Large and Larger, the
+       Display and Menu buttons are 44 px squares (their rem sizes would grow to 52 and 60 px there and push the row to two
+       lines), the brand sits 12 px from them and its mark 8 px from the wordmark; 44 px is still the brief's touch target. */
     @media (max-width: 374.98px) {
+        .site-header .display-label {
+            display: none;
+        }
+
+        html[data-text-size="large"] .site-header > .shell-bar,
+        html[data-text-size="larger"] .site-header > .shell-bar {
+            column-gap: 12px;
+        }
+    }
+
+    @media (max-width: 479.98px) {
         html[data-text-size="large"] .site-header .display-label,
         html[data-text-size="larger"] .site-header .display-label {
             display: none;
@@ -573,5 +629,26 @@
         .site-footer > .shell-bar {
             padding-block: var(--space-7) 2.5rem; /* 24 and 40 */
         }
+    }
+}
+
+/* FE-123: below 375 px at the Large and Larger text sizes, the header's Display and Menu buttons are 44 px squares (see the
+   header notes in the components layer). Outside any layer on purpose: the buttons' sizes come from Tailwind utilities
+   (min-h-11, min-w-11, size-11), and the utilities layer would beat a rule in the components layer. */
+@media (max-width: 374.98px) {
+    html[data-text-size="large"] .site-header .display-slot .btn-quiet,
+    html[data-text-size="larger"] .site-header .display-slot .btn-quiet,
+    html[data-text-size="large"] .site-header .phone-menu-button,
+    html[data-text-size="larger"] .site-header .phone-menu-button {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    html[data-text-size="large"] .site-header .brand-link,
+    html[data-text-size="larger"] .site-header .brand-link {
+        column-gap: 8px;
     }
 }
