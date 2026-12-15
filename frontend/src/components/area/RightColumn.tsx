@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { PlaceView } from "@/lib/area/view";
+import { DistanceBar } from "@/components/DistanceBar";
 import { categoryOf, PinBadge, type PinCategory } from "./PinBadge";
 import { SourceStampLink } from "./SourceStampLink";
 
@@ -13,30 +14,6 @@ const FILLS: { [category in PinCategory]: string } = {
     police: "bg-(--color-map-marker-police)",
     worship: "bg-(--color-map-marker-worship)",
 };
-
-/**
- * A place's distance bar (DA-48): a track with a fill whose width is the answer's percent (its distance against the farthest held
- * place, worked out by the area package; nothing is worked out here). A real 0% keeps a small minimum mark (founder, DA-48 note), so it
- * never looks like a place with no bar. The distance beside it says the same in words, so the bar is hidden from screen readers.
- * It prints with its colours (print-color-adjust: exact): a default print would otherwise drop background fills.
- */
-function DistanceBar({ percent, category }: { percent: number; category: PinCategory }) {
-    return (
-        <span
-            aria-hidden="true"
-            data-distance-bar={percent}
-            className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-(--atlas-linen-edge) [print-color-adjust:exact]"
-        >
-            <span
-                data-bar-fill=""
-                data-pin={category}
-                data-minimum-mark={percent === 0 ? "" : undefined}
-                className={`block h-full min-w-1 rounded-full [print-color-adjust:exact] ${FILLS[category]}`}
-                style={{ width: `${percent}%` }}
-            />
-        </span>
-    );
-}
 
 /**
  * The Places ledger (v3 review): "Places near <postcode>" on Quiet Linen/Slate, nearest first, each with its category pin, its name, its
@@ -91,7 +68,10 @@ export function RightColumn({
                                 {place.bar === null ? null : (
                                     <DistanceBar
                                         percent={place.bar}
-                                        category={categoryOf(place.icon)}
+                                        trackClass="bg-(--atlas-linen-edge)"
+                                        fillClass={FILLS[categoryOf(place.icon)]}
+                                        pin={categoryOf(place.icon)}
+                                        className="mt-1.5"
                                     />
                                 )}
                                 <SourceStampLink stamp={place.stamp} />

@@ -297,6 +297,12 @@ Then(
     },
 );
 
+Then('the loader beside the skeleton says "Checking official records…"', async ({ page }) => {
+    await expect(page.locator(".vg-loader")).toHaveText("Checking official records…");
+    // Announced once, by the persistent polite region (not by the loader).
+    await expect(page.locator("[data-epc-announcer]")).toHaveText("Checking official records…");
+});
+
 Then(
     /^the button's label changes to "Checking" and it can't be pressed twice$/,
     async ({ page }) => {

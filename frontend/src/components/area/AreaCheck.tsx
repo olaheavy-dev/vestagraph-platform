@@ -301,12 +301,14 @@ function renderState(
                         >
                             Checking {state.postcode}…
                         </p>
-                        {/* Silent: the status line above is the one polite announcement (AREA-04). */}
-                        <VestagraphLoader
-                            size="sm"
-                            label="Checking official records…"
-                            announce={false}
-                        />
+                        {/* Silent: the page's one status line (statusLine, "Checking <postcode>…") is the one polite announcement. */}
+                        <div className="flex self-start">
+                            <VestagraphLoader
+                                size="sm"
+                                label="Checking official records…"
+                                announce={false}
+                            />
+                        </div>
                         <p className="type-body">
                             Getting each topic from our stored copies of the sources.
                         </p>

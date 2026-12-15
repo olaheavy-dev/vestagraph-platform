@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Icon } from "@/components/art/Icon";
+import { DistanceBar } from "@/components/DistanceBar";
 import { VestagraphLoader } from "@/components/VestagraphLoader";
 import { COPY } from "@/lib/chat/copy";
 import {
@@ -81,7 +82,9 @@ export function Thread({
                             <p className="chat-answer m-0">{turn.sentences.join(" ")}</p>
                         ) : turn.streaming ? (
                             // Silent: the composer's polite region announces "Writing…" once (WCHAT-62).
-                            <VestagraphLoader size="xs" label={COPY.writing} announce={false} />
+                            <div className="flex self-start">
+                                <VestagraphLoader size="xs" label={COPY.writing} announce={false} />
+                            </div>
                         ) : null}
                         {turn.widgets.map((widget, place) =>
                             isNearby(widget) ? (
@@ -133,24 +136,6 @@ function WidgetSkeleton() {
     );
 }
 
-/** A place's distance bar: the server's percent as a fill width. Hidden from screen readers; the distance says it in words. */
-function DistanceBar({ percent }: { percent: number }) {
-    return (
-        <span
-            aria-hidden="true"
-            data-distance-bar={percent}
-            className="block h-1 w-full basis-full overflow-hidden rounded-full bg-(--atlas-linen-edge) [print-color-adjust:exact]"
-        >
-            <span
-                data-bar-fill=""
-                data-minimum-mark={percent === 0 ? "" : undefined}
-                className="block h-full min-w-1 rounded-full bg-(--color-accent-primary) [print-color-adjust:exact]"
-                style={{ width: `${percent}%` }}
-            />
-        </span>
-    );
-}
-
 /**
  * The Nearby widget, drawn from the tool result only (WCHAT-12, WCHAT-13): each place's name, its distance and walking time as the
  * server wrote them, "Not known" where one is missing (rule 7). The proportional bar is the server's percent for the place (DA-48,
@@ -192,7 +177,12 @@ function NearbyWidget({
                             )}
                         </span>
                         {place.bar === null || place.bar === undefined ? null : (
-                            <DistanceBar percent={place.bar} />
+                            <DistanceBar
+                                percent={place.bar}
+                                trackClass="bg-(--color-land-sheet-divider)"
+                                fillClass="bg-(--color-accent-primary)"
+                                className="basis-full"
+                            />
                         )}
                     </li>
                 ))}

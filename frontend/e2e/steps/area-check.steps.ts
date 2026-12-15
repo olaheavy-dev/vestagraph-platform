@@ -94,6 +94,10 @@ Then("each topic shows a loading skeleton, and no topic shows as empty", async (
     await expect(page.getByRole("heading", { level: 1, name: NON_SAMPLE_POSTCODE })).toHaveCount(0);
 });
 
+Then('the page loader says "Checking official records…"', async ({ page }) => {
+    await expect(page.locator(".vg-loader")).toHaveText("Checking official records…");
+});
+
 // AREA-08. The WALES-1 home's postcode is not complete under FE-90 (design, agent's call 1), so the answer is a typed "not covered"
 // for a complete synthetic postcode, as the plan fixes.
 When(

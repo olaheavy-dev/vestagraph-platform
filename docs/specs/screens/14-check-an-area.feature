@@ -97,11 +97,13 @@ Feature: Check an area
     When the user checks a well-formed postcode that the sample data doesn't know
     Then "We couldn't find that postcode" is shown, and no topic is shown
 
+  # 15 Dec 2026 (#625, FE-119): the loading state also shows the page loader with "Checking official records…" (wording for the founder's copy review). It is silent: the page's one status line ("Checking <postcode>…") is the announcement.
   @ui
   Scenario: AREA-06 topics load as skeletons, never as empty rows
     Given the user is on Check an area
     When the user checks a complete postcode and the results are still loading
     Then each topic shows a loading skeleton, and no topic shows as empty
+    And the page loader says "Checking official records…"
 
   @ui
   # Changed 14 Nov 2026 (FE-33, DA-12): the row says "Not known right now" in its own text; About the data shows no status word, only "We hold no current copy" in place of a date.

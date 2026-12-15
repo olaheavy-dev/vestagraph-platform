@@ -97,11 +97,13 @@ Feature: Check an energy certificate (one home's certificate, looked up by its n
   # ---- State 3: checking ----
 
   @ui
+  # 15 Dec 2026 (#625, FE-119): the page loader with "Checking official records…" shows beside the skeleton (not a spinner); a polite live region announces it once (wording for the founder's copy review).
   Scenario: ENERGY-09 while the register answers the page shows a skeleton and no spinner
     Given the visitor has pressed "Search" with a sample number and the register has not answered yet
     When the visitor looks at the page
     Then a skeleton in the shape of the result is shown, with no spinner (FE-64)
     And the button's label changes to "Checking" and it can't be pressed twice
+    And the loader beside the skeleton says "Checking official records…"
     And with reduced motion the skeleton does not animate
 
   # ---- State 4: a current certificate (sample 0001) ----

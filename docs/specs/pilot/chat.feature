@@ -359,12 +359,12 @@ Feature: The chat (the pilot's anonymous chat: its own page, one tap of consent,
     When the user sends a question, uses Stop and opens and closes the side panel using only the keyboard
     Then each step works, Stop is reachable, and focus returns to the control that opened the panel when it closes
 
-  # Replaces CHAT-29 and CHAT-30.
+  # Replaces CHAT-29 and CHAT-30. 15 Dec 2026 (#625): the indicator is the xs VestagraphLoader ("Writing…"), not the earlier dot (FE-64, FE-119); the loader itself is silent, so the polite live region still announces once.
   @ui
   Scenario: WCHAT-62 "Writing…" is announced once and the full answer once, never word by word
     Given a visitor has sent a question
     When the answer streams and then finishes
-    Then a polite live region announces "Writing…" once and the complete answer once when done, the indicator is a still dot under reduced motion, and no empty answer is shown
+    Then a polite live region announces "Writing…" once and the complete answer once when done, the indicator is the small roofline loader with the word "Writing…" (it holds still under reduced motion), and no empty answer is shown
 
   @ui
   Scenario: WCHAT-63 the kept words are deleted after 14 days
@@ -545,12 +545,12 @@ Feature: The chat (the pilot's anonymous chat: its own page, one tap of consent,
     When the visitor chooses Print
     Then the printed page holds the result with its source stamps and the "Sample data: a made-up town" line, and not the header controls, the composer or other messages
 
-  # Task 4b, FE-64: no generic spinners.
+  # Task 4b, FE-64: no generic spinners. 15 Dec 2026 (#625): the "Writing…" indicator is the xs roofline loader, which is not a spinner (FE-64's 14 Dec amendment).
   @ui
   Scenario: WCHAT-90 loading shows skeletons shaped like the widget and no spinner
     Given a visitor has asked a question and the tool result has not yet arrived
     When the page is waiting
-    Then a skeleton shaped like the widget that will arrive is shown, no spinner is shown, and under reduced motion the skeleton and the "Writing…" dot are still
+    Then a skeleton shaped like the widget that will arrive is shown, no spinner is shown, and under reduced motion the skeleton and the "Writing…" loader are still
 
   # Task 4b, FE-64, register line B22.
   @ui

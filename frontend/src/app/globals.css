@@ -304,7 +304,7 @@
         }
     }
 
-    /* The state cards' text styles on Check an area (the \`inner-page\` class on AreaCheck's frame): h2 and body sizes and the grey body
+    /* The state cards' text styles on Check an area (the `inner-page` class on AreaCheck's frame): h2 and body sizes and the grey body
        colour. The InnerPage component and its section divider were removed in #620 (no page used them). */
     .inner-page h2 {
         font-family: var(--font-family-display);

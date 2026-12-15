@@ -829,6 +829,9 @@ describe("ChatWorkspace: answers (WCHAT-09 to WCHAT-13, WCHAT-15, WCHAT-62, WCHA
         // The server's percent, drawn as sent; a real 0 keeps the minimum mark; null or no field draws no bar (rule 7).
         expect(bars.map((bar) => bar.getAttribute("data-distance-bar"))).toEqual(["100", "0"]);
         expect(bars[0]).toHaveAttribute("aria-hidden", "true");
+        // The track uses a token the chat page loads (chat.css uses it for the widget rows), not the area page's atlas token (P2-1).
+        expect(bars[0]).toHaveClass("bg-(--color-land-sheet-divider)");
+        expect(bars[0]).not.toHaveClass("bg-(--atlas-linen-edge)");
         expect(bars[0]?.querySelector("[data-bar-fill]")).toHaveStyle({ width: "100%" });
         expect(bars[1]?.querySelector("[data-bar-fill]")).toHaveAttribute("data-minimum-mark");
     });

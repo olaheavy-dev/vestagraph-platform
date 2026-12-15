@@ -276,11 +276,16 @@ describe("EnergyLookup", () => {
         expect(button).toHaveAttribute("aria-disabled", "true");
         expect(container.querySelector("[data-epc-result='checking']")).not.toBeNull();
         expect(container.querySelector("[role='progressbar'], .spinner")).toBeNull();
-        // The page loader, with its label for a real lookup, beside the skeleton (#625).
-        const loader = screen.getByRole("status");
-        expect(loader).toHaveClass("vg-loader");
+        // The page loader, with its label for a real lookup, beside the skeleton (#625). It is silent; one persistent polite region,
+        // outside the aria-busy block, carries the announcement.
+        const loader = container.querySelector(".vg-loader")!;
         expect(loader).toHaveAttribute("data-size", "sm");
         expect(loader).toHaveTextContent("Checking official records…");
+        expect(loader).not.toHaveAttribute("role");
+        const announcer = container.querySelector("[data-epc-announcer]")!;
+        expect(announcer).toHaveAttribute("aria-live", "polite");
+        expect(announcer.closest("[aria-busy]")).toBeNull();
+        expect(announcer).toHaveTextContent("Checking official records…");
         await act(async () => {
             fireEvent.click(button);
         });

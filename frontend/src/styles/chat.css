@@ -218,15 +218,6 @@
         line-height: 1.6;
     }
 
-    .chat-writing-dot {
-        display: inline-block;
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 9999px;
-        background-color: var(--color-text-secondary);
-        animation: chat-pulse 1.2s ease-in-out infinite;
-    }
-
     .chat-steps li {
         padding-block: 0.125rem;
     }
@@ -469,7 +460,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .chat-writing-dot,
         .chat-skeleton span,
         .chat-sheet {
             animation: none;

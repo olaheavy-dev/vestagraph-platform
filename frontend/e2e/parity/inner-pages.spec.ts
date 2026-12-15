@@ -32,7 +32,7 @@ async function chooseLarger(page: Page) {
 // 14 Dec 2026 (FE-122) and keeps its back link, h1 and the state cards' type styles (the `inner-page` class), so HW-3 and HW-4 still apply.
 // 14 Dec 2026 (#608): no InnerPage page has a direct-child section (HW-2's divider) or a lead any more, so those checks were removed, not
 // skipped. The state cards (StateNotice) sit inside the frame and their h2 and paragraphs take the `.inner-page h2` and `p` styles, so
-// HW-4's h2 and body sizes and S-4's body colour are pinned on a state card below, until #620 decides on those styles. The stand-alone
+// HW-4's h2 and body sizes and S-4's body colour are pinned on a state card below (kept on purpose in #620). The stand-alone
 // arrow link (HW-5, PR-6) is a site-wide style, checked on the Privacy notice below.
 test.describe("/area (the form view)", () => {
     test.beforeEach(async ({ page }) => {
