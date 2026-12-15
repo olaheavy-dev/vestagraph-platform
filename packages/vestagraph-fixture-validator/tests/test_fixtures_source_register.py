@@ -495,8 +495,8 @@ def test_source_register_da50_cleared_records_have_licence_and_the_founders_cond
     # founderWords holds the founder's words only (no agent sentence).
     for source_id in CLEARED_BY_DA50 | BLOCKED_BY_DA50:
         words = records[source_id]["statusDecision"]["founderWords"]
-        assert "was read" not in words, source_id
-        assert "were read" not in words, source_id
+        # Only the founder's quoted answers: no framing, dates or context (those go in notes).
+        assert re.fullmatch(r'"[^"]+"(; "[^"]+")*', words), source_id
 
 
 def test_source_register_attribution_ruling_default_only_where_a_reading_supports_it() -> None:
