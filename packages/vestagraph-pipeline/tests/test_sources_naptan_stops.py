@@ -48,6 +48,13 @@ NOW = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
 Conn = psycopg.Connection[Any]
 
 
+def auto_point(code: str, kind: str) -> tuple[int, int]:
+    if kind == "BCT":
+        return 359953, 172314
+    number = sum(ord(c) * (i + 1) for i, c in enumerate(code))
+    return 200000 + (number % 400) * 1000, 100000 + (number % 397) * 1000
+
+
 def point(
     code: str,
     kind: str,
@@ -56,18 +63,27 @@ def point(
     status: str = "active",
     areas: tuple[str, ...] = (),
     area_status: str = "active",
-    easting: str | None = "359953",
-    northing: str | None = "172314",
+    easting: str | None = "auto",
+    northing: str | None = "auto",
     bus_type: str | None = None,
+    locality: str = "N0000001",
     modified: str | None = "2026-08-11T15:51:27",
 ) -> str:
-    """One `StopPoint` in the publisher's layout; `None` leaves the element out."""
+    """One `StopPoint` in the publisher's layout; `None` leaves the element out.
+
+    "auto" puts an on-street stop at (359953, 172314) and every other stop on its own spot,
+    1,000 m or more from any other, so that the distance rule never merges them by accident.
+    """
+    if easting == "auto":
+        easting = str(auto_point(code, kind)[0])
+    if northing == "auto":
+        northing = str(auto_point(code, kind)[1])
     attrs = f' Status="{status}"'
     if modified is not None:
         attrs += f' ModificationDateTime="{modified}"'
     place = ""
     if easting is not None or northing is not None:
-        place = "<Place><NptgLocalityRef>N0000001</NptgLocalityRef><Location><Translation>"
+        place = f"<Place><NptgLocalityRef>{locality}</NptgLocalityRef><Location><Translation>"
         place += "<GridType>UKOS</GridType>"
         if easting is not None:
             place += f"<Easting>{easting}</Easting>"
@@ -237,7 +253,7 @@ def test_tidy_station_whose_smallest_code_has_no_point_uses_another_members_poin
     tmp_path: Path,
 ) -> None:
     row = by_code(tidy_rows(write_xml(tmp_path / "raw")))["9100CJ1"]
-    assert row[4:6] == ("359953", "172314")
+    assert row[4:6] == tuple(str(v) for v in auto_point("9100CJ1", "RLY"))
 
 
 def test_tidy_station_where_no_member_has_a_point_still_appears_without_one(
@@ -298,6 +314,110 @@ def test_tidy_inactive_stop_area_does_not_group(tmp_path: Path) -> None:
 def test_tidy_same_area_code_in_different_modes_is_not_merged(tmp_path: Path) -> None:
     codes = {r[0] for r in tidy_rows(write_xml(tmp_path / "raw"))}
     assert {"0100MIXB", "9100MIXR"} <= codes
+
+
+# -- the distance rule (the agent's ruling, 15 Dec 2026): 200 m from the group's first point ----
+# Worked by hand: a point at (x, y) is 150 m from one at (x + 150, y), by Pythagoras on a line.
+
+
+def bay(code: str, east: int, locality: str = "L1", name: str = "Bus Station") -> str:
+    return point(code, "BCS", name, easting=str(east), northing="100000", locality=locality)
+
+
+def codes(rows: list[tuple[str | None, ...]]) -> list[str]:
+    return sorted(str(r[0]) for r in rows)
+
+
+def test_tidy_two_bays_150_m_apart_in_one_locality_are_one_row(tmp_path: Path) -> None:
+    points = [bay("0100B2", 300150), bay("0100B1", 300000)]
+    rows = tidy_rows(write_xml(tmp_path / "raw", points))
+    assert codes(rows) == ["0100B1"]
+    assert rows[0][4] == "300000"  # the first (smallest code) point stays, not a midpoint
+
+
+def test_tidy_two_bays_150_m_apart_in_different_localities_are_two_rows(tmp_path: Path) -> None:
+    points = [bay("0100B1", 300000, "L1"), bay("0100B2", 300150, "L2")]
+    assert len(tidy_rows(write_xml(tmp_path / "raw", points))) == 2
+
+
+def test_tidy_line_of_bays_150_m_apart_over_450_m_makes_two_groups_not_one(
+    tmp_path: Path,
+) -> None:
+    # A at 0, B at 150 (joins A), C at 300 (300 m from A: new group), D at 450 (150 m from C).
+    points = [bay(f"0100B{i}", 300000 + 150 * i) for i in range(4)]
+    assert codes(tidy_rows(write_xml(tmp_path / "raw", points))) == ["0100B0", "0100B2"]
+
+
+def test_tidy_bays_exactly_200_m_apart_merge_and_201_m_apart_do_not(tmp_path: Path) -> None:
+    merged = [bay("0100B1", 300000), bay("0100B2", 300200)]
+    assert len(tidy_rows(write_xml(tmp_path / "a", merged))) == 1
+    apart = [bay("0100B1", 300000), bay("0100B2", 300201)]
+    assert len(tidy_rows(write_xml(tmp_path / "b", apart))) == 2
+
+
+def test_tidy_ordinary_bus_stop_50_m_from_a_bus_station_is_not_merged(tmp_path: Path) -> None:
+    points = [
+        bay("0100B1", 300000),
+        point("0100STOP", "BCT", easting="300050", northing="100000", locality="L1"),
+        point("0100HAR", "BCT", bus_type="HAR", easting="300060", northing="100000", locality="L1"),
+    ]
+    assert codes(tidy_rows(write_xml(tmp_path / "raw", points))) == [
+        "0100B1",
+        "0100HAR",
+        "0100STOP",
+    ]
+
+
+def test_tidy_bus_station_points_with_different_stop_areas_still_merge_when_near(
+    tmp_path: Path,
+) -> None:
+    points = [
+        point("0100B1", "BCS", areas=("A1",), easting="300000", northing="100000", locality="L1"),
+        point("0100B2", "BCS", areas=("A2",), easting="300100", northing="100000", locality="L1"),
+    ]
+    assert codes(tidy_rows(write_xml(tmp_path / "raw", points))) == ["0100B1"]
+
+
+def rail(code: str, name: str, east: int, mode: str = "RLY") -> str:
+    return point(code, mode, name, areas=(f"AREA{code}",), easting=str(east), northing="175000")
+
+
+def test_tidy_same_name_rail_access_areas_120_m_apart_are_one_row(tmp_path: Path) -> None:
+    points = [
+        rail("9100CJ2", "CLAPHAM  JUNCTION rail station", 500120),
+        rail("9100CJ1", "Clapham Junction Rail Station", 500000),
+    ]
+    assert codes(tidy_rows(write_xml(tmp_path / "raw", points))) == ["9100CJ1"]
+
+
+def test_tidy_different_name_rail_stations_150_m_apart_are_two_rows(tmp_path: Path) -> None:
+    points = [
+        rail("9100AAA", "Alpha Rail Station", 500000),
+        rail("9100BBB", "Beta Rail Station", 500150),
+    ]
+    assert len(tidy_rows(write_xml(tmp_path / "raw", points))) == 2
+
+
+def test_tidy_same_name_rail_stations_far_apart_are_two_rows(tmp_path: Path) -> None:
+    points = [rail("9100AAA", "Newport", 500000), rail("9100BBB", "Newport", 510000)]
+    assert len(tidy_rows(write_xml(tmp_path / "raw", points))) == 2
+
+
+def test_tidy_suffix_is_only_stripped_from_the_same_mode(tmp_path: Path) -> None:
+    # A metro and a rail station of the same name 100 m apart are two stations.
+    points = [
+        rail("9100AAA", "Chigwell Station", 500000),
+        rail("1500BBB", "Chigwell Underground Station", 500100, mode="MET"),
+    ]
+    assert len(tidy_rows(write_xml(tmp_path / "raw", points))) == 2
+
+
+def test_tidy_station_row_without_a_point_is_never_merged(tmp_path: Path) -> None:
+    points = [
+        bay("0100B1", 300000),
+        point("0100B2", "BCS", "Bus Station", locality="L1", easting=None, northing=None),
+    ]
+    assert codes(tidy_rows(write_xml(tmp_path / "raw", points))) == ["0100B1", "0100B2"]
 
 
 def test_tidy_missing_point_is_none_never_zero(tmp_path: Path) -> None:

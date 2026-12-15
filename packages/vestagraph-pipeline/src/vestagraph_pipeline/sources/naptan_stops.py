@@ -59,11 +59,23 @@ are read like this (their meaning is the schema's own text):
   are linked by two areas are one station (union of areas). The row is the member with the
   smallest ATCO code that has a point (if none has a point, the smallest code, with no point),
   with its own name and point: nothing is averaged (rule 2). A point with no active
-  `StopAreaRef` is one row on its own. On 14 Dec 2026, 4,031 bus and coach station points were
-  1,389 rows (about 1,000 of them points without a stop area: bays the publisher has not
-  grouped), 2,670 `RLY` points were 2,665 and 954 `MET` points 943. 22 rail stations still
-  have more than one row (for example Clapham Junction's five access areas are five stop
-  areas); no distance rule is invented to merge them.
+  `StopAreaRef` is one row on its own.
+* **The distance rule (the agent's ruling, 15 Dec 2026, batch 6; not a publisher rule).** The
+  publisher's stop areas leave gaps: on 14 Dec 2026 about 1,000 of 4,031 bus and coach station
+  points had none, and Clapham Junction's five rail access areas were five stop areas. After the
+  grouping above, station rows are merged when they are within `_NEAR_METRES` (200 m,
+  Euclidean on easting and northing) of a group's anchor: bus and coach station types
+  (`BCS BCE BCQ BST`, never `BCT`, hail and ride or flexible zones) when they share the
+  `NptgLocalityCode`; `RLY`, `MET` and `FER` when they have the same normalised `CommonName`
+  (case and white space folded, one trailing "rail station", "underground station", "metro
+  station", "tram station" or "station" removed, in the same mode only). Rows are taken in ATCO
+  code order and each joins the first group whose anchor (its first, smallest-code row) is
+  within 200 m, so a group is never wider than 200 m from its anchor (no chaining). The anchor
+  stays, with its name and point. A row without a point, locality or name stands alone.
+  Result on 14 Dec 2026: 4,031 bus and coach station points became 571 rows (1,389 after stop
+  areas alone), 2,670 `RLY` points 2,641 rows, 954 `MET` points 943 and 498 `FER` points 497;
+  no kept station row is within 200 m of another in its locality (bus) or of one with its
+  name (rail, metro, ferry).
 * Dropped as station parts that `RLY`, `MET` and `FER` already stand for: `RSE` (rail
   entrance), `RPL` (rail platform), `TMU` (tram or metro entrance), `PLT` (metro platform), `FTD`
   (ferry terminal entrance) and `FBT` (ferry berth). Measured on 14 Dec 2026 (active rows, within
@@ -86,9 +98,10 @@ known nation sorts before every unknown one, so a station row (smallest code) ne
 known nation to a national-block member.
 
 Memory measurement (15 Dec 2026, the real file, `ru_maxrss` of one process that ran `tidy` and
-read every row; about a minute): 262 MB peak. It kept 377,261 of 437,132 stop points: 371,767
-`BCT`, 2,665 `RLY`, 943 `MET`, 497 `FER` and 1,389 bus or coach stations. Rows come out of one
-streamed pass; only the kept rows are held, never the XML tree.
+read every row; about a minute): 248 MB peak after `tidy`, 264 MB with every row read. It kept
+376,419 of 437,132 stop points: 371,767 `BCT`, 2,641 `RLY`, 943 `MET`, 497 `FER` and 571 bus
+or coach stations. The file is read in one streamed pass; only the kept rows are held, never
+the XML tree.
 
 Assumptions (the points a contract test must keep watching):
 
@@ -171,6 +184,22 @@ _NATION_BY_FIRST_DIGIT = {
 }
 
 Row = tuple[str | None, ...]
+# (mode, locality, row, stop area codes) of a station point.
+_Member = tuple[str, str | None, Row, list[str]]
+
+# Station rows the publisher did not group are merged when this close (metres, Euclidean on
+# easting and northing; bus and coach station types in one locality, rail, metro and ferry with
+# the same normalised name). This is the agent's ruling (15 Dec 2026, batch 6), not a
+# publisher rule: the publisher's stop areas leave gaps (about 1,000 bus station points have
+# none, and Clapham Junction's five rail access areas are five stop areas).
+_NEAR_METRES = 200
+_NAME_SUFFIXES = (
+    "underground station",
+    "rail station",
+    "metro station",
+    "tram station",
+    "station",
+)
 
 
 class NaptanStopsAdapter:
@@ -270,33 +299,74 @@ def _areas(point: ET.Element) -> list[str]:
     return found
 
 
-def _stations(members: list[tuple[str, Row, list[str]]]) -> Iterator[Row]:
+def _stations(members: list[_Member]) -> Iterator[tuple[str, str | None, Row]]:
     """One row per station: the members that share (or chain through) a stop area."""
     union = _Station()
-    ungrouped: list[Row] = []
-    placed: list[tuple[tuple[str, str], Row]] = []
-    for mode, row, areas in members:
+    ungrouped: list[tuple[str, str | None, Row]] = []
+    placed: list[tuple[tuple[str, str], str | None, Row]] = []
+    for mode, locality, row, areas in members:
         if not areas:
-            ungrouped.append(row)
+            ungrouped.append((mode, locality, row))
             continue
         keys = [(mode, area) for area in areas]
         for other in keys[1:]:
             union.join(keys[0], other)
-        placed.append((keys[0], row))
-    groups: dict[tuple[str, str], list[Row]] = {}
-    for key, row in placed:
-        groups.setdefault(union.find(key), []).append(row)
+        placed.append((keys[0], locality, row))
+    groups: dict[tuple[str, str], list[tuple[str | None, Row]]] = {}
+    for key, locality, row in placed:
+        groups.setdefault(union.find(key), []).append((locality, row))
     yield from ungrouped
-    for rows in groups.values():
+    for key, found in groups.items():
         # The smallest code that has a point (both co-ordinates), else the smallest code.
-        with_point = [r for r in rows if r[4] is not None and r[5] is not None]
-        yield min(with_point or rows, key=lambda r: str(r[0]))
+        with_point = [f for f in found if f[1][4] is not None and f[1][5] is not None]
+        locality, row = min(with_point or found, key=lambda f: str(f[1][0]))
+        yield key[0], locality, row
+
+
+def _normal_name(name: str | None) -> str | None:
+    """Case and white space folded, one trailing station suffix removed (same mode only)."""
+    if name is None:
+        return None
+    folded = " ".join(name.casefold().split())
+    for suffix in _NAME_SUFFIXES:
+        if folded.endswith(" " + suffix):
+            folded = folded[: -len(suffix) - 1].strip()
+            break
+    return folded or None
+
+
+def _merge_near(rows: list[tuple[str, str | None, Row]]) -> list[Row]:
+    """Merge station rows that the publisher did not group (the ruling above `_NEAR_METRES`).
+
+    Rows go in ATCO code order. A row joins the first group of its kind whose anchor (the
+    group's first row) is within `_NEAR_METRES` of it, so a group is never wider than that from
+    its anchor (no chaining). Bus and coach station types match on the locality, rail, metro and
+    ferry on the normalised name; a row without a point, or without a locality or name, stands
+    alone.
+    """
+    anchors: dict[tuple[str, str], list[tuple[int, int]]] = {}
+    kept: list[Row] = []
+    for mode, locality, row in sorted(rows, key=lambda r: str(r[2][0])):
+        if row[4] is None or row[5] is None:
+            kept.append(row)
+            continue
+        matched = locality if mode == "bus" else _normal_name(row[1])
+        if matched is None:
+            kept.append(row)
+            continue
+        east, north = int(row[4]), int(row[5])
+        near = anchors.setdefault((mode, matched), [])
+        if any((east - e) ** 2 + (north - n) ** 2 <= _NEAR_METRES**2 for e, n in near):
+            continue
+        near.append((east, north))
+        kept.append(row)
+    return kept
 
 
 def _read(raw: Path) -> tuple[list[Row], date | None]:
     today = datetime.now(UTC).date()
     singles: list[Row] = []
-    members: list[tuple[str, Row, list[str]]] = []
+    members: list[_Member] = []
     newest: date | None = None
     container: ET.Element | None = None
     first = True
@@ -329,7 +399,14 @@ def _read(raw: Path) -> tuple[list[Row], date | None]:
                     if kind in _ONE_EACH:
                         singles.append(row)
                     else:
-                        members.append((_MODE[kind], row, _areas(element)))
+                        members.append(
+                            (
+                                _MODE[kind],
+                                _text(element, f"{_NS}Place/{_NS}NptgLocalityRef"),
+                                row,
+                                _areas(element),
+                            )
+                        )
                 element.clear()
                 if container is not None:
                     container.clear()
@@ -339,7 +416,7 @@ def _read(raw: Path) -> tuple[list[Row], date | None]:
         raise TidyError("the file could not be read as UTF-8") from None
     if first:
         raise TidyError("the file is empty")
-    rows = singles + list(_stations(members))
+    rows = singles + _merge_near(list(_stations(members)))
     if not rows:
         raise TidyError("the file holds no active stop of a kept type")
     if all(row[4] is None or row[5] is None for row in rows):
