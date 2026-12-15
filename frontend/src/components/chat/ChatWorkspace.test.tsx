@@ -801,6 +801,38 @@ describe("ChatWorkspace: answers (WCHAT-09 to WCHAT-13, WCHAT-15, WCHAT-62, WCHA
         expect(document.querySelector('[data-chat-turn="assistant"]')).toBeNull();
     });
 
+    it("test_nearbyWidget_drawsEachPlacesBarFromTheServer_andNoneWhereItSendsNone (DA-48, #638)", async () => {
+        const user = userEvent.setup();
+        const withBars: ChatEvent[] = NEARBY.map((event) =>
+            event.type === "widget" && "places" in event.widget
+                ? {
+                      type: "widget",
+                      widget: {
+                          ...event.widget,
+                          places: [
+                              { name: "Far stop", display: "400 m", walking: null, bar: 100 },
+                              { name: "Here stop", display: "0 m", walking: null, bar: 0 },
+                              { name: "No distance", display: null, walking: null, bar: null },
+                              { name: "Old payload", display: "50 m", walking: null },
+                          ],
+                      },
+                  }
+                : event,
+        );
+        render(
+            <ChatWorkspace service={fakeService({ replies: [withBars] })} initialHandover={null} />,
+        );
+        await agree(user);
+        await user.type(screen.getByRole("textbox", { name: COPY.message }), "Hi{Enter}");
+        await screen.findByRole("region", { name: "Nearby places, NB1 4XY" });
+        const bars = [...document.querySelectorAll("[data-chat-widget] [data-distance-bar]")];
+        // The server's percent, drawn as sent; a real 0 keeps the minimum mark; null or no field draws no bar (rule 7).
+        expect(bars.map((bar) => bar.getAttribute("data-distance-bar"))).toEqual(["100", "0"]);
+        expect(bars[0]).toHaveAttribute("aria-hidden", "true");
+        expect(bars[0]?.querySelector("[data-bar-fill]")).toHaveStyle({ width: "100%" });
+        expect(bars[1]?.querySelector("[data-bar-fill]")).toHaveAttribute("data-minimum-mark");
+    });
+
     it("test_twoNearbyWidgetsForOnePostcode_haveTheirOwnHeadingIds (review P2-6)", async () => {
         const user = userEvent.setup();
         render(

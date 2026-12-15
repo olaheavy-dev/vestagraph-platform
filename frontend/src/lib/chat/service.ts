@@ -16,8 +16,17 @@ export function makeReceipt(now: Date): ConsentReceipt {
 export type CheckCause = "timeout" | "no-crypto" | "unavailable";
 export type CheckOutcome = { ok: true } | { ok: false; cause: CheckCause };
 
-/** One place in a Nearby widget, quoted from the tool result (WCHAT-13). `display` and `walking` are null when not recorded (rule 7). */
-export type WidgetPlace = { name: string; display: string | null; walking: string | null };
+/**
+ * One place in a Nearby widget, quoted from the tool result (WCHAT-13). `display` and `walking` are null when not recorded (rule 7).
+ * `bar` (DA-48, #638) is the place's distance as a whole percent of the farthest held place, worked out by the server with
+ * `vestagraph_area` (the same rule as the Check an area page); the page only draws it. Null, or absent, means no bar: never 0.
+ */
+export type WidgetPlace = {
+    name: string;
+    display: string | null;
+    walking: string | null;
+    bar?: number | null;
+};
 export type NearbyWidget = {
     kind: "nearby";
     postcode: string;

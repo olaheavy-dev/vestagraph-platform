@@ -133,10 +133,28 @@ function WidgetSkeleton() {
     );
 }
 
+/** A place's distance bar: the server's percent as a fill width. Hidden from screen readers; the distance says it in words. */
+function DistanceBar({ percent }: { percent: number }) {
+    return (
+        <span
+            aria-hidden="true"
+            data-distance-bar={percent}
+            className="block h-1 w-full basis-full overflow-hidden rounded-full bg-(--atlas-linen-edge) [print-color-adjust:exact]"
+        >
+            <span
+                data-bar-fill=""
+                data-minimum-mark={percent === 0 ? "" : undefined}
+                className="block h-full min-w-1 rounded-full bg-(--color-accent-primary) [print-color-adjust:exact]"
+                style={{ width: `${percent}%` }}
+            />
+        </span>
+    );
+}
+
 /**
  * The Nearby widget, drawn from the tool result only (WCHAT-12, WCHAT-13): each place's name, its distance and walking time as the
- * server wrote them, "Not known" where one is missing (rule 7). The render's proportional bars are left out: the tool result carries
- * no ratio, and the page calculates nothing (rule 2).
+ * server wrote them, "Not known" where one is missing (rule 7). The proportional bar is the server's percent for the place (DA-48,
+ * #638): drawn as sent, none where the server sends none, and a real 0% keeps a minimum mark. The page calculates nothing (rule 2).
  */
 function NearbyWidget({
     widget,
@@ -173,6 +191,9 @@ function NearbyWidget({
                                 <span className="text-secondary text-sm">({place.walking})</span>
                             )}
                         </span>
+                        {place.bar === null || place.bar === undefined ? null : (
+                            <DistanceBar percent={place.bar} />
+                        )}
                     </li>
                 ))}
             </ul>
