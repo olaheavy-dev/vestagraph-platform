@@ -65,10 +65,23 @@ export function subjectName(registry: TopicRegistry, subtype: string): string {
     return capital(registry.subtypeNames[subtype] ?? subtype);
 }
 
+/**
+ * A real place record's own kind in words (6C: the answer's `kindLabel`, from the wording file), or null for a record that has none
+ * (the sample data), which keeps the page's own words below.
+ */
+export function kindLabelOf(record: AreaRecord): string | null {
+    const label = valuesOf(record).kindLabel;
+    return typeof label === "string" && label.trim() !== "" ? label : null;
+}
+
+// The kinds the "Getting around" line names, nearest of each. The words are the sample's own; a real record's own `kindLabel` wins.
 const STOP_TYPES: [string, string][] = [
     ["bus-stop", "Bus stop"],
+    ["street-stop", "Bus, coach or tram stop"],
     ["rail-station", "Railway station"],
     ["tram-stop", "Tram stop"],
+    ["tram-metro-stop", "Tram stop"],
+    ["ferry-terminal", "Ferry terminal"],
 ];
 
 function gettingAround(facts: AreaRecord[], distances: Distances): string[] {
@@ -78,7 +91,9 @@ function gettingAround(facts: AreaRecord[], distances: Distances): string[] {
             stops.filter((record) => valuesOf(record).stopType === type),
             distances,
         );
-        return nearestOfType ? [`${name} ${distanceOf(nearestOfType, distances)}`] : [];
+        return nearestOfType
+            ? [`${kindLabelOf(nearestOfType) ?? name} ${distanceOf(nearestOfType, distances)}`]
+            : [];
     });
     return parts.length > 0 ? [parts.join(" · ")] : [];
 }
@@ -117,6 +132,16 @@ function placesOfWorship(facts: AreaRecord[], distances: Distances): string[] {
     ];
 }
 
+// How a phase reads in the "Schools" line. Primary and secondary are the sample's own words; the rest follow the wording file's phase labels.
+const PHASE_WORDS: { [phase: string]: string } = {
+    nursery: "Nursery",
+    "middle-deemed-primary": "Middle (deemed primary)",
+    "middle-deemed-secondary": "Middle (deemed secondary)",
+    "16-plus": "Ages 16 and over",
+    "all-through": "All-through",
+    "not-applicable": "Phase not stated",
+};
+
 function schools(facts: AreaRecord[], distances: Distances): string[] {
     const list = facts.filter((record) => record.topic === "school");
     const phases = [
@@ -131,7 +156,9 @@ function schools(facts: AreaRecord[], distances: Distances): string[] {
             list.filter((record) => (text(valuesOf(record).phase) ?? NOT_KNOWN) === phase),
             distances,
         );
-        return best ? [`${capital(phase)} ${distanceOf(best, distances)}`] : [];
+        return best
+            ? [`${PHASE_WORDS[phase] ?? capital(phase)} ${distanceOf(best, distances)}`]
+            : [];
     });
     return parts.length > 0 ? [parts.join(" · ")] : [];
 }

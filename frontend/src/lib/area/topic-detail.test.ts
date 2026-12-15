@@ -53,6 +53,20 @@ describe("topicDetail: Schools (TOPIC-04, TOPIC-13, TOPIC-23, TOPIC-46)", () => 
         ]);
     });
 
+    it("says a real school's kind from the answer once, never as a raw code (6D)", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        const record = answer.records.find((entry) => entry.id === "NB1-4XY-AREA-SCHOOL-1");
+        if (!record) throw new Error("no record");
+        Object.assign(record.value as Record<string, unknown>, {
+            schoolType: "welsh-establishment",
+            phase: "not-applicable",
+            kindLabel: "School, Welsh establishment",
+        });
+        expect(fact(detailOf(answer, "schools"), "NB1-4XY-AREA-SCHOOL-1").lines).toEqual([
+            "School, Welsh establishment · 450 m · 7 min walk",
+        ]);
+    });
+
     it("quotes a school's phase, type, distance and walking time", () => {
         const school = fact(nb1("schools"), "NB1-4XY-AREA-SCHOOL-1");
         expect(school.title).toBe("Millbrook Primary School");

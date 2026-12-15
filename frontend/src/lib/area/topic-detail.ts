@@ -10,7 +10,15 @@ import {
     tidy,
 } from "./format";
 import { sourceStamp, type SourceStamp } from "./sources";
-import { crimeNotes, isFact, namedRecords, POLLUTANTS, valuesOf, type Distance } from "./summaries";
+import {
+    crimeNotes,
+    isFact,
+    kindLabelOf,
+    namedRecords,
+    POLLUTANTS,
+    valuesOf,
+    type Distance,
+} from "./summaries";
 import type { AreaRecord, Found, TopicRegistry } from "./types";
 import { recordsFor, type CouncilRef, type GapLine, type Link, type ResultView } from "./view";
 
@@ -218,7 +226,13 @@ export function topicDetail(
             const own: FactView[] = [
                 base(school, {
                     title: name,
-                    lines: [placeLine(school), capital(orNotKnown(text(values.schoolType)))],
+                    // A real record's kind line already says its phase and type (6C), so the type is not said twice or as a raw code.
+                    lines: [
+                        placeLine(school),
+                        ...(kindLabelOf(school) === null
+                            ? [capital(orNotKnown(text(values.schoolType)))]
+                            : []),
+                    ],
                 }),
             ];
             for (const record of inspections) {
