@@ -174,3 +174,21 @@ def test_found_places_real_register_until_attribution_recorded(
     assert isinstance(answer, Found)
     for topic in ("transport-stop", "school"):
         assert {r["status"] for r in _topic(answer, topic)} == {"source-failed"}
+
+
+def test_found_places_nearest_station_counted_in_held_places(loaded: Conn, tmp_path: Path) -> None:
+    """Ten bus stops at 50 m to 500 m and a railway station at 600 m: 11 stop records (founder,
+    15 Dec 2026, "10 each, plus nearest station"), so the places-held count (D1) is 11, the
+    farthest held distance 600 m and the station's bar 600 x 100 / 600 = 100; the bus stop at
+    300 m: 300 x 100 / 600 = 50."""
+    rows = [stop_row(f"4900002{n:02d}A", 50 * (n + 1), 0) for n in range(10)]
+    rows.append(stop_row("9100NBRIDGE", 0, 600, stop_type="RLY", bus_stop_type=None))
+    load_places(loaded, tmp_path, "naptan-stops", rows, NAPTAN_DATE)
+    answer = _check(loaded)
+    assert len(_topic(answer, "transport-stop")) == 11
+    held = answer.result["heldPlaces"]
+    assert held["count"] == 11
+    assert held["farthestMetres"] == 600
+    bars = {b["recordId"]: b["percent"] for b in held["bars"]}
+    assert bars["NB1-4XY-AREA-TRANSPORT-STOP-11"] == 100
+    assert bars["NB1-4XY-AREA-TRANSPORT-STOP-6"] == 50

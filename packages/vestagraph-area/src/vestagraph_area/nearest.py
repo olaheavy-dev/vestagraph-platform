@@ -12,6 +12,11 @@ Rule (worked cases: ``tests/test_area_nearest_places.py``):
   real-data design ("nearest 10 per category for the places a card shows";
   ``docs/superpowers/specs/2026-12-08-area-check-real-data-design.md``). FE-19 is provisional
   (revisit with real data).
+- Plus the nearest station (founder, 15 Dec 2026, prompt window: "10 each, plus nearest station
+  (Recommended)", amending FE-19): when ``also_nearest_of`` names candidates (the caller's
+  railway, tram and metro stations), the nearest of them inside the limit is kept even when it
+  is not among the ``count`` nearest, so the list can hold ``count + 1``. It is never repeated,
+  and the list stays in the order above (it comes last: it is no nearer than the others).
 
 There is no ``float`` anywhere; the caller's database query only selects candidates in a box.
 """
@@ -39,8 +44,10 @@ def nearest_places(
     candidates: Sequence[tuple[str, GridPoint]],
     limit_metres: Fraction,
     count: int = PLACES_PER_CATEGORY,
+    also_nearest_of: frozenset[str] = frozenset(),
 ) -> tuple[NearPlace, ...]:
-    """The nearest ``count`` candidates within ``limit_metres`` of ``centre``, nearest first."""
+    """The nearest ``count`` candidates within ``limit_metres`` of ``centre``, nearest first,
+    plus the nearest of ``also_nearest_of`` within the limit when it is not already kept."""
     if count < 0:
         message = f"a count of places cannot be negative: {count}"
         raise ValueError(message)
@@ -55,4 +62,8 @@ def nearest_places(
         if within(centre, point, limit_metres):
             inside.append(NearPlace(identifier, straight_line_metres(centre, point)))
     inside.sort(key=lambda place: (place.metres, place.identifier))
-    return tuple(inside[:count])
+    kept = inside[:count]
+    station = next((p for p in inside if p.identifier in also_nearest_of), None)
+    if station is not None and station not in kept:
+        kept.append(station)
+    return tuple(kept)

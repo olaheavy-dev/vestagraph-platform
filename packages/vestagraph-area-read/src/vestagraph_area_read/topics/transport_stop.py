@@ -19,6 +19,10 @@ loader's docstring cites them):
 
 Any other type or bus stop type is not guessed: the topic reads `source-failed` (rule 7). The
 words for each kind are in the wording file (`kindLabels`).
+
+Besides the 10 nearest stops, the nearest station (`RLY` railway, `MET` tram, metro and
+underground) inside the limit is always kept (founder, 15 Dec 2026, prompt window: "10 each,
+plus nearest station (Recommended)", amending FE-19), so the category can hold 11.
 """
 
 from __future__ import annotations
@@ -61,6 +65,8 @@ _STATION_KINDS = {
     "BCE": "bus-station",
     "BST": "bus-station",
 }
+# The stop types that count as a station for the "plus nearest station" rule.
+STATION_STOP_TYPES = ("RLY", "MET")
 _ON_STREET_KINDS = {
     "MKD": "bus-stop",
     "CUS": "bus-stop",
@@ -100,9 +106,10 @@ def area_name(place: Place, rows: Sequence[Any]) -> str | None:
 
 
 def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
+    stations = frozenset(row[0] for row in rows if row[2] in STATION_STOP_TYPES)
     found = []
     for near, (code, name, stop_type, bus_stop_type, _, _) in places.nearest(
-        place, rows, LIMIT_METRES
+        place, rows, LIMIT_METRES, stations
     ):
         stop_name = places.name_of(name)
         kind = stop_kind(stop_type, bus_stop_type)

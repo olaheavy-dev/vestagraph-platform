@@ -7,7 +7,10 @@ point lies in a square of whole metres around it, as wide as the topic's search 
 SQL only selects: it returns the published code, words and grid point, never a distance.
 `vestagraph_area.nearest.nearest_places` then decides which are inside the limit (exactly, the
 limit counts), works out each distance, orders them and keeps the nearest
-`PLACES_PER_CATEGORY` (FE-19), so every shown figure comes from the tested package (rule 2).
+`PLACES_PER_CATEGORY` (FE-19), plus, for stops, the nearest railway, tram or metro station inside
+the limit when it is not among them (founder, 15 Dec 2026, amending FE-19). The query has no
+LIMIT: it returns every place in the box, so that station is always among the candidates. Every
+shown figure comes from the tested package (rule 2).
 
 A place is found by its distance from the postcode, whatever its own nation (controller ruling,
 batch 6): a Welsh school or a station whose NaPTAN block names no nation is a real nearby place.
@@ -52,10 +55,14 @@ def coverage(place: Place) -> Coverage:
 
 
 def nearest(
-    place: Place, rows: Sequence[Sequence[Any]], limit_metres: Fraction
+    place: Place,
+    rows: Sequence[Sequence[Any]],
+    limit_metres: Fraction,
+    also_nearest_of: frozenset[str] = frozenset(),
 ) -> list[tuple[NearPlace, Sequence[Any]]]:
     """The nearest rows, each with its distance; every row starts with the publisher's code and
-    ends with its easting and northing (whole metres)."""
+    ends with its easting and northing (whole metres). `also_nearest_of`: codes whose nearest is
+    kept even beyond the count (`nearest_places`)."""
     by_code: dict[str, Sequence[Any]] = {}
     candidates: list[tuple[str, GridPoint]] = []
     for row in rows:
@@ -67,7 +74,9 @@ def nearest(
         by_code[code] = row
         candidates.append((code, GridPoint(east, north)))
     try:
-        found = nearest_places(place.point, candidates, limit_metres)
+        found = nearest_places(
+            place.point, candidates, limit_metres, also_nearest_of=also_nearest_of
+        )
     except ValueError:
         # Only a repeated code reaches here (the loaders' unique index prevents it).
         raise InvalidAreaDataError("a place code is repeated") from None

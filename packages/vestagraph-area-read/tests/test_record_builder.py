@@ -311,3 +311,41 @@ def test_deprivation_rank_broken_edition_missing_rank_source_failed() -> None:
         (("Northbridge Central 003", None, None, 4, 3, 3),),
     )
     assert _one(rows, EDITIONS)["status"] == "source-failed"
+
+
+@pytest.mark.parametrize("late", [(), ("naptan-stops",)])
+def test_build_records_place_not_covered_stays_not_covered(late: tuple[str, ...]) -> None:
+    """6C review P3-2: the attribution and late overrides apply only to recorded and
+    none-recorded outcomes; a not-covered place topic stays not-covered (it shows no data)."""
+    rows = [TopicRows("transport-stop", "naptan-stops", "not-covered")]
+    edition = Edition("naptan-stops", 1, date(2026, 12, 14), FETCHED_ON, 1)
+    for register in (REGISTER, with_attribution(REGISTER, None)):
+        (record,) = build_records(
+            HERE,
+            rows,
+            register,
+            {"naptan-stops": edition},
+            {
+                **WORDING,
+                "transport-stop": {
+                    **WORDING["transport-stop"],
+                    "gapLabels": {
+                        **WORDING["transport-stop"]["gapLabels"],
+                        "not-covered": {"label": "Not covered", "doesNotEstablish": "Not covered."},
+                    },
+                },
+            },
+            checked_on=FETCHED_ON,
+            late_sources=late,
+        )
+        assert record["status"] == "not-covered"
+
+
+@pytest.mark.parametrize("topic", PLACE_TOPICS)
+def test_wording_place_topic_failed_label_claims_no_failure(topic: str) -> None:
+    """6C review P2-1: a place topic's not-known label covers a late source and a missing
+    attribution line, where no lookup failed, so it never says "failed"."""
+    gap = WORDING[topic]["gapLabels"]["source-failed"]
+    assert "fail" not in gap["label"].lower()
+    assert "fail" not in gap["doesNotEstablish"].lower()
+    assert gap["label"].endswith("not known right now")

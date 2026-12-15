@@ -26,8 +26,8 @@
           "doesNotEstablish": "No matching record in this source does not mean there is no stop nearby."
         },
         "source-failed": {
-          "label": "Transport stop lookup failed; not known right now",
-          "doesNotEstablish": "A failed lookup does not mean there is no stop nearby."
+          "label": "Transport stops not known right now",
+          "doesNotEstablish": "Not knowing the stops right now does not mean there is no stop nearby."
         }
       }
     },
@@ -81,8 +81,8 @@
           "doesNotEstablish": "No matching record in this source does not mean there is no school nearby."
         },
         "source-failed": {
-          "label": "School lookup failed; not known right now",
-          "doesNotEstablish": "A failed lookup does not mean there is no school nearby."
+          "label": "Schools not known right now",
+          "doesNotEstablish": "Not knowing the schools right now does not mean there is no school nearby."
         }
       }
     },

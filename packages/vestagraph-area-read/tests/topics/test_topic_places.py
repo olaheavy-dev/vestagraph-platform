@@ -135,6 +135,24 @@ def test_transport_stop_exactly_at_limit_included(loaded: Conn, tmp_path: Path) 
     assert record["value"]["distanceMetres"] == 5000
 
 
+def test_transport_stop_on_box_edge_at_limit_included(loaded: Conn, tmp_path: Path) -> None:
+    """5,000 east (d = 5,000 m) and 5,000 south (d = 5,000 m) lie on the search box's own edges
+    (west, east, south, north = postcode point -/+ 5,000), so SQL's BETWEEN must include its
+    ends for the limit to count (FE-40). 490000008A before 490000008B (equal metres)."""
+    load_places(
+        loaded,
+        tmp_path,
+        "naptan-stops",
+        [stop_row("490000008B", 5000, 0), stop_row("490000008A", 0, -5000)],
+        NAPTAN_DATE,
+    )
+    records, _ = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)
+    assert [(r["sourceRecordId"], r["value"]["distanceMetres"]) for r in records] == [
+        ("490000008A", 5000),
+        ("490000008B", 5000),
+    ]
+
+
 def test_transport_stop_equal_distance_ordered_by_atco_code(loaded: Conn, tmp_path: Path) -> None:
     """490000005B at 200 east and 490000005A at 200 north are both 200 m: the lower ATCO code
     first, whatever order the rows were loaded in."""
@@ -304,3 +322,41 @@ def test_place_topics_read_postcode_point_only(loaded: Conn, tmp_path: Path) -> 
     )
     (record,) = check_topic(loaded, transport_stop, there, register=ATTRIBUTED)[0]
     assert record["value"]["distanceMetres"] == 880
+
+
+def _ten_bus_stops() -> list[tuple[Any, ...]]:
+    """Ten bus stops 490000200A to 490000209A at 50 m to 500 m (50 m apart along the easting)."""
+    return [stop_row(f"4900002{n:02d}A", 50 * (n + 1), 0) for n in range(10)]
+
+
+def test_transport_stop_nearest_station_added_as_eleventh(loaded: Conn, tmp_path: Path) -> None:
+    """Founder, 15 Dec 2026 ("10 each, plus nearest station"): ten bus stops at 50 m to 500 m and
+    a railway station 600 m north. The station is not among the ten nearest, so it is added:
+    11 records, the station last at 600 m."""
+    rail = stop_row("9100NBRIDGE", 0, 600, stop_type="RLY", bus_stop_type=None, nation=None)
+    load_places(loaded, tmp_path, "naptan-stops", [rail, *_ten_bus_stops()], NAPTAN_DATE)
+    records, _ = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)
+    assert [r["value"]["distanceMetres"] for r in records] == [50 * n for n in range(1, 11)] + [600]
+    assert records[-1]["sourceRecordId"] == "9100NBRIDGE"
+    assert records[-1]["id"] == "NB1-4XY-AREA-TRANSPORT-STOP-11"
+
+
+def test_transport_stop_station_in_ten_not_repeated(loaded: Conn, tmp_path: Path) -> None:
+    """A tram or metro station (MET) 120 m east is already among the ten nearest: 10 records,
+    the station once; the bus stop at 500 m is left out."""
+    tram = stop_row("9400ZZNBT", 120, 0, stop_type="MET", bus_stop_type=None, nation=None)
+    load_places(loaded, tmp_path, "naptan-stops", [tram, *_ten_bus_stops()], NAPTAN_DATE)
+    records, _ = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)
+    codes = [r["sourceRecordId"] for r in records]
+    assert len(records) == 10
+    assert codes.count("9400ZZNBT") == 1
+    assert 500 not in [r["value"]["distanceMetres"] for r in records]
+
+
+def test_transport_stop_no_station_within_limit_ten(loaded: Conn, tmp_path: Path) -> None:
+    """The only railway station is 6,000 m east, beyond the limit: 10 records, no station."""
+    rail = stop_row("9100FAR", 6000, 0, stop_type="RLY", bus_stop_type=None, nation=None)
+    load_places(loaded, tmp_path, "naptan-stops", [rail, *_ten_bus_stops()], NAPTAN_DATE)
+    records, _ = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)
+    assert len(records) == 10
+    assert "9100FAR" not in {r["sourceRecordId"] for r in records}

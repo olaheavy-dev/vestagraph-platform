@@ -1282,7 +1282,7 @@
                               "non-maintained-special",
                               "welsh-establishment"
                             ],
-                            "description": "Real records (6C) map GIAS's TypeOfEstablishment code: types 10 and 11 (GIAS group 'Independent schools') are independent; 08 is non-maintained-special; 30 is welsh-establishment (GIAS holds no funding type for it); every other kept type (local authority maintained, academies, free schools, pupil referral units, city technology colleges, university technical colleges, studio schools) is state-funded."
+                            "description": "Real records (6C) map GIAS's TypeOfEstablishment code: types 10 and 11 are independent; 08 is non-maintained-special; 30 is welsh-establishment (GIAS holds no funding type for it); every other kept type (local authority maintained, academies, free schools, pupil referral units, city technology colleges, university technical colleges, studio schools) is state-funded."
                           },
                           "kindLabel": {
                             "type": "string",

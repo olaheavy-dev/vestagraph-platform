@@ -126,3 +126,64 @@ def test_nearest_places_repeated_identifier_refused() -> None:
 def test_nearest_places_negative_count_refused() -> None:
     with pytest.raises(ValueError, match="count"):
         nearest_places(CENTRE, [], FIVE_KM, count=-1)
+
+
+# Founder, 15 Dec 2026 (prompt window, "10 each, plus nearest station (Recommended)", amending
+# FE-19): the nearest station is always kept when it is within the limit, even beyond the ten.
+
+TEN_BUS_STOPS = [(f"B{n:02d}", _at(50 * n, 0)) for n in range(1, 11)]  # 50 m to 500 m
+
+
+def test_nearest_places_station_beyond_ten_added_last() -> None:
+    """Ten bus stops B01 to B10 at 50 m to 500 m, and rail station R at 600 north (600 m). The ten
+    nearest are the bus stops; R is the nearest station, within 5,000 m, so it is added: 11
+    places, R last at 600 m."""
+    found = nearest_places(
+        CENTRE, [*TEN_BUS_STOPS, ("R", _at(0, 600))], FIVE_KM, also_nearest_of=frozenset({"R"})
+    )
+    assert len(found) == 11
+    assert found[:10] == tuple(NearPlace(f"B{n:02d}", 50 * n) for n in range(1, 11))
+    assert found[10] == NearPlace("R", 600)
+
+
+def test_nearest_places_station_already_in_ten_not_repeated() -> None:
+    """Rail station R at 120 east (120 m) is among the ten nearest of R and B01 to B10 (the ten
+    are B01, B02 (50, 100 m), R (120 m), B03 to B09 (150 to 450 m)); B10 (500 m) is left out and
+    nothing is added: 10 places, R once."""
+    found = nearest_places(
+        CENTRE, [*TEN_BUS_STOPS, ("R", _at(120, 0))], FIVE_KM, also_nearest_of=frozenset({"R"})
+    )
+    assert len(found) == 10
+    assert [p.identifier for p in found].count("R") == 1
+    assert found[2] == NearPlace("R", 120)
+    assert "B10" not in {p.identifier for p in found}
+
+
+def test_nearest_places_no_station_within_limit_ten() -> None:
+    """Rail station R at 6,000 east is beyond 5,000 m: not added, 10 places."""
+    found = nearest_places(
+        CENTRE, [*TEN_BUS_STOPS, ("R", _at(6000, 0))], FIVE_KM, also_nearest_of=frozenset({"R"})
+    )
+    assert found == tuple(NearPlace(f"B{n:02d}", 50 * n) for n in range(1, 11))
+
+
+def test_nearest_places_only_nearest_station_added() -> None:
+    """Two stations beyond the ten: S2 at 900 m and S1 at 700 m (both due north). Only the nearer,
+    S1 at 700 m, is added: 11 places."""
+    found = nearest_places(
+        CENTRE,
+        [*TEN_BUS_STOPS, ("S2", _at(0, 900)), ("S1", _at(0, 700))],
+        FIVE_KM,
+        also_nearest_of=frozenset({"S1", "S2"}),
+    )
+    assert len(found) == 11
+    assert found[10] == NearPlace("S1", 700)
+
+
+def test_nearest_places_station_at_cut_tie_added_after_tenth() -> None:
+    """Station "Z" at 500 north (500 m) ties B10 (500 m); equal metres go by identifier, so B10
+    is tenth and Z is left out of the ten, then added as the nearest station: 11, Z last."""
+    found = nearest_places(
+        CENTRE, [*TEN_BUS_STOPS, ("Z", _at(0, 500))], FIVE_KM, also_nearest_of=frozenset({"Z"})
+    )
+    assert found[9:] == (NearPlace("B10", 500), NearPlace("Z", 500))

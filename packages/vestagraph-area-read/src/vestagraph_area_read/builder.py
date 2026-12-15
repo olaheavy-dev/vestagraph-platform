@@ -213,7 +213,7 @@ def build_records(
         words = wording[read.topic]
         edition = editions.get(read.source_id)
         status, found = _outcome(module, read, place, edition)
-        if read.topic in PLACE_TOPICS and status != "source-failed":
+        if read.topic in PLACE_TOPICS and status in ("recorded", "no-record-in-source"):
             attributed = register[read.source_id].attribution is not None
             if not attributed or read.source_id in late_sources:
                 status, found = "source-failed", []
