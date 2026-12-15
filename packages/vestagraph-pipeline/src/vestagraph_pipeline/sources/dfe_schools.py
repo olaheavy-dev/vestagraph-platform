@@ -66,6 +66,13 @@ Privacy (decision-level): the file holds person-named columns: `HeadTitle (name)
 and a school website. The adapter reads only the columns listed in `HEADERS` (an allow-list), so
 none of those is read, stored or logged. A test proves no person-named column reaches the table.
 
+The stored raw copy is the publisher's file reduced to the allow-listed columns, in the
+publisher's header order and encoding, because the full file names people and decision 0061 says
+Cloudflare R2 and GitHub Actions handle no personal data: `fetch` streams the download into that
+reduced copy, deletes the download and leaves only the copy at `dest`, so the run stores the
+reduced file, never the original. A missing allow-listed column fails `fetch` (naming the column,
+never a value), and so does any decode or CSV error, with no file left behind.
+
 Assumptions a contract test must watch: the file's name pattern and host; the cp1252 encoding;
 the 135-column header spelling (a renamed kept column fails the tidy); `GOR` codes (a new
 letter reads as no nation); the `dd-mm-yyyy` date; the type code list above.
@@ -75,6 +82,7 @@ Tidy keeps each fact as published (rule 2): it never counts or fills in a value.
 
 import csv
 import re
+import tempfile
 from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -163,6 +171,9 @@ HEADERS: tuple[tuple[str, str], ...] = (
     ("GOR (name)", "region_name"),
     ("OpenDate", "open_date"),
 )
+# The publisher's headers that `fetch` keeps in the stored raw copy and `tidy` reads: one list for
+# both, so the raw store and the table hold the same allow-list and nothing else.
+ALLOW_LIST: tuple[str, ...] = tuple(theirs for theirs, _ in HEADERS)
 COLUMNS: tuple[str, ...] = (
     "urn",
     "name",
@@ -206,22 +217,63 @@ def _nation(region: str) -> str | None:
 
 class DfeSchoolsAdapter:
     def fetch(self, dest: Path) -> None:
-        """Download the newest daily file (last `FETCH_DAYS` days). Failure is a `FetchError`."""
+        """Download the newest daily file (last `FETCH_DAYS` days), keep only the allow-listed
+        columns in `dest` and delete the download. Failure is a `FetchError`, with no file left."""
         today = _today()
-        for back in range(FETCH_DAYS):
-            day = (today - timedelta(days=back)).strftime("%Y%m%d")
+        with tempfile.TemporaryDirectory(prefix="vestagraph-gias-") as directory:
+            download = Path(directory) / "download"
             try:
-                download_https(
-                    _URL_TEMPLATE.format(day=day),
-                    dest,
-                    max_bytes=_MAX_DOWNLOAD_BYTES,
-                    timeout=_TIMEOUT_SECONDS,
-                )
-            except FetchNotFound:
-                continue
-            self._check_is_the_csv(dest)
-            return
-        raise FetchError("no daily file was found")
+                for back in range(FETCH_DAYS):
+                    day = (today - timedelta(days=back)).strftime("%Y%m%d")
+                    try:
+                        download_https(
+                            _URL_TEMPLATE.format(day=day),
+                            download,
+                            max_bytes=_MAX_DOWNLOAD_BYTES,
+                            timeout=_TIMEOUT_SECONDS,
+                        )
+                    except FetchNotFound:
+                        continue
+                    self._check_is_the_csv(download)
+                    self._reduce(download, dest)
+                    return
+                raise FetchError("no daily file was found")
+            except BaseException:
+                dest.unlink(missing_ok=True)
+                raise
+            finally:
+                # The full file names people: it never outlives this call.
+                download.unlink(missing_ok=True)
+
+    @staticmethod
+    def _reduce(download: Path, dest: Path) -> None:
+        """Write `dest`: the allow-listed columns only, in the publisher's order and encoding."""
+        try:
+            with (
+                download.open(encoding=_ENCODING, newline="") as source_text,
+                dest.open("w", encoding=_ENCODING, newline="") as out,
+            ):
+                reader = csv.reader(source_text)
+                header = next(reader, None)
+                if header is None:
+                    raise FetchError("the download is empty")
+                names = [name.strip() for name in header]
+                missing = [name for name in ALLOW_LIST if name not in names]
+                if missing:
+                    raise FetchError("column missing from the download: " + ", ".join(missing))
+                if len(set(names)) != len(names):
+                    raise FetchError("the download header repeats a column name")
+                keep = [index for index, name in enumerate(names) if name in ALLOW_LIST]
+                writer = csv.writer(out, quoting=csv.QUOTE_ALL, lineterminator="\r\n")
+                writer.writerow([names[index] for index in keep])
+                width = max(keep)
+                for line in reader:
+                    if len(line) <= width:
+                        # A short row cannot be reduced safely; the cells are not named.
+                        raise FetchError("a row of the download has too few cells")
+                    writer.writerow([line[index] for index in keep])
+        except OSError, UnicodeDecodeError, csv.Error:
+            raise FetchError("the download could not be read") from None
 
     @staticmethod
     def _check_is_the_csv(dest: Path) -> None:

@@ -22,16 +22,24 @@ So 7 rows are kept: 900001, 900002, 900003, 900006, 900007, 900008, 900010.
 
 import csv
 import datetime as dt
+import io
 import re
 import urllib.error
 import urllib.request
+from datetime import UTC, datetime
 from email.message import Message
 from pathlib import Path
+from typing import Any
 
+import psycopg
 import pytest
+from edition_support import conn as conn
+from edition_support import psycopg_url as psycopg_url
+from edition_support import record
 from vestagraph_pipeline.column_types import check_value
 from vestagraph_pipeline.download import FetchNotFound
-from vestagraph_pipeline.run import FetchError, TidyError
+from vestagraph_pipeline.raw_store import LocalRawStore
+from vestagraph_pipeline.run import FetchError, TidyError, run_source
 from vestagraph_pipeline.sources import dfe_schools as source
 
 PERSON_HEADERS = ["HeadTitle (name)", "HeadFirstName", "HeadLastName", "HeadPreferredJobTitle"]
@@ -464,7 +472,17 @@ def fake_download(
     return seen
 
 
-GOOD = b'"URN","LA (code)"\r\n"1","2"\r\n'
+def sample_bytes(headers: list[str] | None = None) -> bytes:
+    names = headers if headers is not None else HEADERS
+    out = io.StringIO()
+    writer = csv.writer(out, quoting=csv.QUOTE_ALL, lineterminator="\r\n")
+    writer.writerow(names)
+    for row in sample_rows():
+        writer.writerow([row.get(name, "") for name in names])
+    return out.getvalue().encode("cp1252")
+
+
+GOOD = sample_bytes()
 
 
 def test_fetch_downloads_todays_file_by_plain_https(
@@ -477,7 +495,8 @@ def test_fetch_downloads_todays_file_by_plain_https(
         "https://ea-edubase-api-prod.azurewebsites.net/edubase/downloads/public/"
         "edubasealldata20261214.csv"
     ]
-    assert dest.read_bytes() == GOOD
+    header = dest.read_bytes().decode("cp1252").splitlines()[0]
+    assert header == ",".join(f'"{name}"' for name in HEADERS if name in source.ALLOW_LIST)
 
 
 def test_fetch_falls_back_day_by_day_when_a_file_is_not_there_yet(
@@ -539,3 +558,120 @@ def test_fetch_throttled_or_refused_fails_at_once_with_one_request(
     assert not isinstance(raised.value, FetchNotFound)
     assert len(calls) == 1
     assert calls[0].endswith("edubasealldata20261214.csv")
+
+
+def test_fetch_stored_copy_has_no_person_column_and_no_person_value(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Response(io.BytesIO):
+        def geturl(self) -> str:
+            return source.DOWNLOAD_URL
+
+        def __enter__(self) -> Response:
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            self.close()
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(GOOD))
+    monkeypatch.setattr(source, "_today", lambda: TODAY)
+    dest = tmp_path / "raw"
+    source.ADAPTER.fetch(dest)
+    stored = dest.read_bytes()
+    header = stored.decode("cp1252").splitlines()[0]
+    for name in PERSON_HEADERS:
+        assert name not in header
+    for value in SYNTHETIC_PEOPLE.values():
+        assert value.encode() not in stored
+    assert b"example.invalid" not in stored  # the website column is not allow-listed either
+    assert b"Testville School 900001" in stored
+    # The stored copy still tidies to the same schools.
+    assert [r["urn"] for r in tidy_rows(dest)[1]][:2] == ["900001", "900002"]
+
+
+def test_fetch_deletes_the_original_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    downloads: list[Path] = []
+
+    def download(url: str, dest: Path, *, max_bytes: int, timeout: float) -> None:
+        downloads.append(dest)
+        dest.write_bytes(GOOD)
+
+    monkeypatch.setattr(source, "download_https", download)
+    monkeypatch.setattr(source, "_today", lambda: TODAY)
+    source.ADAPTER.fetch(tmp_path / "raw")
+    assert downloads
+    assert not downloads[0].exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["raw"]
+
+
+@pytest.mark.parametrize("missing", ["EstablishmentName", "Easting"])
+def test_fetch_missing_required_column_fails_naming_it_and_leaves_no_file(
+    missing: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    body = sample_bytes([h for h in HEADERS if h != missing])
+    downloads: list[Path] = []
+
+    def download(url: str, dest: Path, *, max_bytes: int, timeout: float) -> None:
+        downloads.append(dest)
+        dest.write_bytes(body)
+
+    monkeypatch.setattr(source, "download_https", download)
+    monkeypatch.setattr(source, "_today", lambda: TODAY)
+    dest = tmp_path / "raw"
+    with pytest.raises(FetchError) as raised:
+        source.ADAPTER.fetch(dest)
+    assert missing in str(raised.value)
+    assert "Testville" not in str(raised.value)
+    assert not dest.exists()
+    assert not downloads[0].exists()
+
+
+def test_fetch_undecodable_bytes_fail_closed_and_leave_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    body = GOOD.replace(b"Testville", b"Test\x81ville", 1)
+
+    def download(url: str, dest: Path, *, max_bytes: int, timeout: float) -> None:
+        dest.write_bytes(body)
+
+    monkeypatch.setattr(source, "download_https", download)
+    monkeypatch.setattr(source, "_today", lambda: TODAY)
+    dest = tmp_path / "raw"
+    with pytest.raises(FetchError):
+        source.ADAPTER.fetch(dest)
+    assert not dest.exists()
+
+
+class RecordingStore(LocalRawStore):
+    """A local raw store that keeps a copy of every byte string it is asked to store."""
+
+    def __init__(self, root: Path) -> None:
+        super().__init__(root)
+        self.stored: list[bytes] = []
+
+    def put_file(self, source: str, path: Path) -> str:
+        self.stored.append(path.read_bytes())
+        return super().put_file(source, path)
+
+
+def test_run_source_raw_store_never_receives_a_person_named_column(
+    conn: psycopg.Connection[Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Decision 0061: R2 holds no personal data. `run_source` stores the file `fetch` wrote."""
+
+    def download(url: str, dest: Path, *, max_bytes: int, timeout: float) -> None:
+        dest.write_bytes(GOOD)
+
+    monkeypatch.setattr(source, "download_https", download)
+    monkeypatch.setattr(source, "_today", lambda: TODAY)
+    store = RecordingStore(tmp_path / "store")
+    run_source(conn, store, record(), source.ADAPTER, datetime(2026, 12, 14, tzinfo=UTC))
+    assert store.stored, "the run never reached the raw store"
+    for stored in store.stored:
+        header = stored.decode("cp1252").splitlines()[0]
+        for name in PERSON_HEADERS:
+            assert name not in header
+        for value in SYNTHETIC_PEOPLE.values():
+            assert value.encode() not in stored
