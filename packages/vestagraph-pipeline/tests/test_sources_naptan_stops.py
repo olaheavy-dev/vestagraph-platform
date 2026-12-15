@@ -1,21 +1,31 @@
 """The NaPTAN stops adapter (batch 6, 6A, issue #128).
 
-The CSVs are made here by hand (synthetic: made-up codes, names and points, with the publisher's
-real 43-column header). No real content is stored.
+The XML files are made here by hand (synthetic: made-up codes, names, areas and points, in the
+publisher's element layout and namespace). No real content is stored.
 
-Worked by hand from `ROWS` below (each row's stop type, status and code decide the outcome):
+Worked by hand from `POINTS` below (each point's type, status, areas and code decide the outcome):
 
-* kept as published: `0100BUS1` (BCT, Bristol, England), `9100RAIL1` (RLY, a national code, so
-  nation unknown), `1500MET1` (MET, England), `9300FERRY1` (FER, national), `5110WALES1` (BCT,
-  Denbighshire, Wales), `6200SCOT1` (BCT, Edinburgh, Scotland);
-* a bus station with three bays (BCS) and an entrance (BCE) in the same locality with the same
-  name is one stop: the one with the smallest code, `0100BAY1`;
-* dropped: the inactive stop `0100OLD1`, the taxi rank `0100TAXI1` (TXR), the rail entrance
-  `0100ENTR1` (RSE) and platform `9100PLAT1` (RPL), the airport `0100AIR1` (AIR);
-* `0100NOPT1` (BCT) has no point: kept, with `None` for both co-ordinates (never 0).
+* one row each: `0100BUS1` (BCT, marked, Bristol, England), `0100HAR1` (BCT, hail and ride, kept
+  and labelled), `5110WALES1` (BCT, Wales), `6200SCOT1` (BCT, Scotland), `0100NOPT1` (BCT, no
+  point), `0100NSA1` (a bus station bay with no stop area), `9300FERRY1` (FER, national block);
+* a rail station: `9100CJ1`, `9100CJ2` and `9100CJ3` (RLY) all in stop area `RS1`, so one row,
+  `9100CJ1` (the smallest code with a point; `9100CJ0` has no point, so it is passed over);
+* a second rail station, `9100RAIL2` (RLY, area `RS2`), and a metro station where `1500MET1`
+  (MET, England) and `9400MET1` (MET, national) share area `MS1`: one row, `1500MET1`;
+* a bus station: bays `0100BAY1`, `0100BAY2` (BCS, area `BS1`), the entrance `0100BSE1` (BCE,
+  area `BS1`) and `0100BAY9` (BCS, areas `BS1` and `BS2`) are one station with `BS2`'s other
+  point `0100BQ1` (BCQ): one row, `0100BAY1`; a bus access area `0100BST1` (BST, area `BS3`)
+  is another row; a bay `0100BAY5` whose area `BS9` has status `inactive` has no active area,
+  so it is its own row;
+* a bus bay and a rail access area that share the area code `MIX1` are not merged (different
+  modes): `0100MIXB` and `9100MIXR` are two rows;
+* dropped: the inactive stop `0100OLD1`, the pending stop `0100PEND1`, the taxi rank
+  `0100TAXI1` (TXR), the rail entrance `0100ENTR1` (RSE), the platform `9100PLAT1` (RPL) and the
+  airport `0100AIR1` (AIR). `0100CAPS1` has the status `Active` and is kept (case).
 
-That is 6 + 1 + 1 = 8 rows. The newest modification time among all rows (inactive ones too) is
-2026-11-20, so `publisher_date` is 2026-11-20.
+That is 19 rows (`EXPECTED`; the stations `0100BQ2` and `0100BE2` show BCQ and BCE as rows).
+The newest modification time among all points (the inactive stop, 2026-11-20) gives
+`publisher_date`; a point dated 2099 is ignored.
 """
 
 import io
@@ -37,110 +47,116 @@ from vestagraph_pipeline.sources import naptan_stops as source
 NOW = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
 Conn = psycopg.Connection[Any]
 
-# The publisher's header as read on 14 Dec 2026.
-HEADER = [
-    "ATCOCode",
-    "NaptanCode",
-    "PlateCode",
-    "CleardownCode",
-    "CommonName",
-    "CommonNameLang",
-    "ShortCommonName",
-    "ShortCommonNameLang",
-    "Landmark",
-    "LandmarkLang",
-    "Street",
-    "StreetLang",
-    "Crossing",
-    "CrossingLang",
-    "Indicator",
-    "IndicatorLang",
-    "Bearing",
-    "NptgLocalityCode",
-    "LocalityName",
-    "ParentLocalityName",
-    "GrandParentLocalityName",
-    "Town",
-    "TownLang",
-    "Suburb",
-    "SuburbLang",
-    "LocalityCentre",
-    "GridType",
-    "Easting",
-    "Northing",
-    "Longitude",
-    "Latitude",
-    "StopType",
-    "BusStopType",
-    "TimingStatus",
-    "DefaultWaitTime",
-    "Notes",
-    "NotesLang",
-    "AdministrativeAreaCode",
-    "CreationDateTime",
-    "ModificationDateTime",
-    "RevisionNumber",
-    "Modification",
-    "Status",
+
+def point(
+    code: str,
+    kind: str,
+    name: str = "Some Stop",
+    *,
+    status: str = "active",
+    areas: tuple[str, ...] = (),
+    area_status: str = "active",
+    easting: str | None = "359953",
+    northing: str | None = "172314",
+    bus_type: str | None = None,
+    modified: str | None = "2026-08-11T15:51:27",
+) -> str:
+    """One `StopPoint` in the publisher's layout; `None` leaves the element out."""
+    attrs = f' Status="{status}"'
+    if modified is not None:
+        attrs += f' ModificationDateTime="{modified}"'
+    place = ""
+    if easting is not None or northing is not None:
+        place = "<Place><NptgLocalityRef>N0000001</NptgLocalityRef><Location><Translation>"
+        place += "<GridType>UKOS</GridType>"
+        if easting is not None:
+            place += f"<Easting>{easting}</Easting>"
+        if northing is not None:
+            place += f"<Northing>{northing}</Northing>"
+        place += "</Translation></Location></Place>"
+    cls = f"<StopClassification><StopType>{kind}</StopType>"
+    if bus_type is not None:
+        cls += f"<OnStreet><Bus><BusStopType>{bus_type}</BusStopType></Bus></OnStreet>"
+    cls += "</StopClassification>"
+    refs = "".join(f'<StopAreaRef Status="{area_status}">{a}</StopAreaRef>' for a in areas)
+    area_xml = f"<StopAreas>{refs}</StopAreas>" if refs else ""
+    return (
+        f"<StopPoint{attrs}><AtcoCode>{code}</AtcoCode><NaptanCode>abc</NaptanCode>"
+        f'<Descriptor><CommonName xml:lang="en">{name}</CommonName></Descriptor>'
+        f"{place}{cls}{area_xml}<AdministrativeAreaRef>009</AdministrativeAreaRef></StopPoint>"
+    )
+
+
+NS = "http://www.naptan.org.uk/"
+
+POINTS = [
+    point("0100BUS1", "BCT", "Temple Quarter Campus", bus_type="MKD"),
+    point("0100HAR1", "BCT", "Hail Section", bus_type="HAR"),
+    point("5110WALES1", "BCT", "Rhyl Road", easting="302000", northing="381000"),
+    point("6200SCOT1", "BCT", "Princes Street", easting="325000", northing="673000"),
+    point("0100NOPT1", "BCT", "No Point Stop", easting=None, northing=None),
+    point("0100NSA1", "BCS", "Bay With No Area"),
+    point("9300FERRY1", "FER", "Aberdeen Ferry Terminal", areas=("FS1",)),
+    point("9100CJ0", "RLY", "Clapham Junction", areas=("RS1",), easting=None, northing=None),
+    point("9100CJ1", "RLY", "Clapham Junction Rail Station", areas=("RS1",)),
+    point("9100CJ2", "RLY", "Clapham Junction (2)", areas=("RS1",)),
+    point("9100CJ3", "RLY", "Clapham Junction (3)", areas=("RS1",)),
+    point("9100RAIL2", "RLY", "Temple Meads Rail Station", areas=("RS2",)),
+    point("1500MET1", "MET", "Chigwell Underground", areas=("MS1",), easting="544000"),
+    point("9400MET1", "MET", "Chigwell Tube", areas=("MS1",), easting="544010"),
+    point("0100BAY1", "BCS", "Bus Station Stand A", areas=("BS1",), easting="360000"),
+    point("0100BAY2", "BCS", "Bus Station Stand B", areas=("BS1",)),
+    point("0100BSE1", "BCE", "Bus Station Entrance", areas=("BS1",)),
+    point("0100BAY9", "BCS", "Bus Station Stand Z", areas=("BS1", "BS2")),
+    point("0100BQ1", "BCQ", "Bus Station Variable Bay", areas=("BS2",)),
+    point("0100BST1", "BST", "Other Interchange", areas=("BS3",)),
+    point("0100BQ2", "BCQ", "Variable Bay Station", areas=("BS4",)),
+    point("0100BE2", "BCE", "Entrance Only Station", areas=("BS5",)),
+    point("0100BAY5", "BCS", "Lonely Bay", areas=("BS9",), area_status="inactive"),
+    point("0100MIXB", "BCS", "Mixed Bus", areas=("MIX1",)),
+    point("9100MIXR", "RLY", "Mixed Rail", areas=("MIX1",)),
+    point("0100CAPS1", "BCT", "Capital Status", status="Active"),
+    point("0100OLD1", "BCT", "Closed Stop", status="inactive", modified="2026-11-20T09:30:00.123"),
+    point("0100PEND1", "BCT", "Pending Stop", status="pending"),
+    point("0100TAXI1", "TXR", "Taxi Rank"),
+    point("0100ENTR1", "RSE", "Temple Meads Rail Station"),
+    point("9100PLAT1", "RPL", "Platform 1"),
+    point("0100AIR1", "AIR", "Bristol Airport"),
+    point("0100FUT1", "BCT", "Future Date", modified="2099-01-01T00:00:00"),
 ]
+EXPECTED = {
+    "0100BUS1",
+    "0100HAR1",
+    "5110WALES1",
+    "6200SCOT1",
+    "0100NOPT1",
+    "0100NSA1",
+    "9300FERRY1",
+    "9100CJ1",
+    "9100RAIL2",
+    "1500MET1",
+    "0100BAY1",
+    "0100BST1",
+    "0100BQ2",
+    "0100BE2",
+    "0100BAY5",
+    "0100MIXB",
+    "9100MIXR",
+    "0100CAPS1",
+    "0100FUT1",
+}
 
 
-def line(**given: str) -> str:
-    """One CSV line: every column empty except those given (the names are the header's)."""
-    unknown = set(given) - set(HEADER)
-    assert not unknown
-    cells = [given.get(name, "") for name in HEADER]
-    return ",".join(f'"{c}"' if "," in c else c for c in cells)
-
-
-def stop(code: str, kind: str, name: str = "Some Stop", **more: str) -> str:
-    fields = {
-        "ATCOCode": code,
-        "CommonName": name,
-        "NptgLocalityCode": "N0000001",
-        "Easting": "359953",
-        "Northing": "172314",
-        "StopType": kind,
-        "Status": "active",
-        "ModificationDateTime": "2026-08-11T15:51:27",
-    }
-    fields.update(more)
-    return line(**fields)
-
-
-ROWS = [
-    stop("0100BUS1", "BCT", "Temple Quarter Campus"),
-    stop(
-        "9100RAIL1", "RLY", "Temple Meads Rail Station", ModificationDateTime="2026-10-01T00:00:00"
-    ),
-    stop("1500MET1", "MET", "Chigwell Underground Station", Easting="544000", Northing="193000"),
-    stop("9300FERRY1", "FER", "Aberdeen Ferry Terminal", Easting="395000", Northing="805000"),
-    stop("5110WALES1", "BCT", "Rhyl Road", Easting="302000", Northing="381000"),
-    stop("6200SCOT1", "BCT", "Princes Street", Easting="325000", Northing="673000"),
-    stop("0100BAY3", "BCS", "Bus Station", NptgLocalityCode="N0000009"),
-    stop("0100BAY1", "BCS", "Bus Station", NptgLocalityCode="N0000009", Easting="360000"),
-    stop("0100BAY2", "BCS", "Bus Station", NptgLocalityCode="N0000009"),
-    stop("0100BSE1", "BCE", "Bus Station", NptgLocalityCode="N0000009"),
-    stop("0100OLD1", "BCT", "Closed Stop", Status="inactive"),
-    stop("0100TAXI1", "TXR", "Taxi Rank"),
-    stop("0100ENTR1", "RSE", "Temple Meads Rail Station"),
-    stop("9100PLAT1", "RPL", "Platform 1"),
-    stop("0100AIR1", "AIR", "Bristol Airport"),
-    stop("0100NOPT1", "BCT", "No Point Stop", Easting="", Northing=""),
-    stop(
-        "0100NEW1",
-        "BCT",
-        "Newest Edit",
-        Status="inactive",
-        ModificationDateTime="2026-11-20T09:30:00.123",
-    ),
-]
-
-
-def write_csv(path: Path, rows: list[str] | None = None, header: list[str] | None = None) -> Path:
-    head = ",".join(header or HEADER)
-    body = "\n".join(ROWS if rows is None else rows)
-    path.write_bytes(b"\xef\xbb\xbf" + (head + "\n" + body + "\n").encode("utf-8"))
+def write_xml(path: Path, points: list[str] | None = None, root: str = "NaPTAN") -> Path:
+    body = "".join(POINTS if points is None else points)
+    text = (
+        f'<?xml version="1.0" encoding="utf-8"?><{root} xmlns="{NS}" '
+        'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+        f"<StopPoints>{body}</StopPoints>"
+        "<StopAreas><StopArea><StopAreaCode>BS1</StopAreaCode><Name>Elsewhere</Name></StopArea>"
+        f"</StopAreas></{root}>"
+    )
+    path.write_bytes(b"\xef\xbb\xbf" + text.encode("utf-8"))
     return path
 
 
@@ -152,220 +168,302 @@ def by_code(rows: list[tuple[str | None, ...]]) -> dict[str | None, tuple[str | 
     return {r[0]: r for r in rows}
 
 
-def test_tidy_good_sample_keeps_the_expected_stops_with_their_fields(tmp_path: Path) -> None:
-    result = source.ADAPTER.tidy(write_csv(tmp_path / "raw"))
-    assert tuple(result.columns) == (
+def test_tidy_good_sample_keeps_exactly_the_expected_rows(tmp_path: Path) -> None:
+    result = source.ADAPTER.tidy(write_xml(tmp_path / "raw"))
+    assert tuple(result.columns) == source.COLUMNS
+    assert source.COLUMNS == (
         "atco_code",
         "common_name",
         "stop_type",
+        "bus_stop_type",
         "easting",
         "northing",
         "nation",
         "modified",
     )
-    rows = by_code(list(result.rows))
-    assert sorted(rows, key=str) == [
-        "0100BAY1",
-        "0100BUS1",
-        "0100NOPT1",
-        "1500MET1",
-        "5110WALES1",
-        "6200SCOT1",
-        "9100RAIL1",
-        "9300FERRY1",
-    ]
+    rows = list(result.rows)
+    assert len(rows) == len(EXPECTED)
+    assert {r[0] for r in rows} == EXPECTED
+
+
+def test_tidy_row_has_every_published_field(tmp_path: Path) -> None:
+    rows = by_code(tidy_rows(write_xml(tmp_path / "raw")))
     assert rows["0100BUS1"] == (
-        "0100BUS1", "Temple Quarter Campus", "BCT", "359953", "172314", "England", "2026-08-11",
-    )  # fmt: skip
-    assert rows["9100RAIL1"][2:] == ("RLY", "359953", "172314", None, "2026-10-01")
+        "0100BUS1",
+        "Temple Quarter Campus",
+        "BCT",
+        "MKD",
+        "359953",
+        "172314",
+        "England",
+        "2026-08-11",
+    )
 
 
-def test_tidy_every_kept_type_is_present_and_others_are_dropped(tmp_path: Path) -> None:
-    rows = tidy_rows(write_csv(tmp_path / "raw"))
-    assert {r[2] for r in rows} == {"BCT", "RLY", "MET", "FER", "BCS"}
-    assert set(source.KEPT_STOP_TYPES) == {"BCT", "RLY", "MET", "FER", "BCS", "BCQ", "BCE", "BST"}
+def test_tidy_every_kept_type_is_present(tmp_path: Path) -> None:
+    rows = tidy_rows(write_xml(tmp_path / "raw"))
+    assert {r[2] for r in rows} == set(source.KEPT_STOP_TYPES)
 
 
-def test_tidy_inactive_stop_is_dropped(tmp_path: Path) -> None:
-    codes = {r[0] for r in tidy_rows(write_csv(tmp_path / "raw"))}
-    assert "0100OLD1" not in codes
-    assert "0100NEW1" not in codes
+def test_tidy_hail_and_ride_is_kept_and_labelled(tmp_path: Path) -> None:
+    rows = by_code(tidy_rows(write_xml(tmp_path / "raw")))
+    assert rows["0100HAR1"][3] == "HAR"
+    assert rows["0100NSA1"][3] is None
+
+
+@pytest.mark.parametrize("code", ["0100OLD1", "0100PEND1"])
+def test_tidy_inactive_and_pending_stops_are_dropped(code: str, tmp_path: Path) -> None:
+    assert code not in {r[0] for r in tidy_rows(write_xml(tmp_path / "raw"))}
+
+
+def test_tidy_status_is_read_without_regard_to_case(tmp_path: Path) -> None:
+    assert "0100CAPS1" in {r[0] for r in tidy_rows(write_xml(tmp_path / "raw"))}
 
 
 @pytest.mark.parametrize("code", ["0100TAXI1", "0100ENTR1", "9100PLAT1", "0100AIR1"])
 def test_tidy_excluded_types_are_dropped(code: str, tmp_path: Path) -> None:
-    codes = {r[0] for r in tidy_rows(write_csv(tmp_path / "raw"))}
-    assert code not in codes
+    assert code not in {r[0] for r in tidy_rows(write_xml(tmp_path / "raw"))}
 
 
-def test_tidy_station_with_several_bays_and_an_entrance_is_one_stop(tmp_path: Path) -> None:
-    rows = tidy_rows(write_csv(tmp_path / "raw"))
-    station = [r for r in rows if r[1] == "Bus Station"]
-    assert len(station) == 1
-    # The smallest code stands for the station, with its own point (nothing is averaged).
-    assert station[0][0] == "0100BAY1"
-    assert station[0][3] == "360000"
+def test_tidy_rail_station_with_several_access_areas_in_one_stop_area_is_one_row(
+    tmp_path: Path,
+) -> None:
+    rows = tidy_rows(write_xml(tmp_path / "raw"))
+    clapham = [r for r in rows if r[0] in {"9100CJ0", "9100CJ1", "9100CJ2", "9100CJ3"}]
+    assert [r[0] for r in clapham] == ["9100CJ1"]
 
 
-def test_tidy_same_name_in_another_locality_is_another_station(tmp_path: Path) -> None:
-    rows = [
-        stop("0100A1", "BCS", "Bus Station", NptgLocalityCode="N1"),
-        stop("0100B1", "BCS", "Bus Station", NptgLocalityCode="N2"),
+def test_tidy_station_whose_smallest_code_has_no_point_uses_another_members_point(
+    tmp_path: Path,
+) -> None:
+    row = by_code(tidy_rows(write_xml(tmp_path / "raw")))["9100CJ1"]
+    assert row[4:6] == ("359953", "172314")
+
+
+def test_tidy_station_where_no_member_has_a_point_still_appears_without_one(
+    tmp_path: Path,
+) -> None:
+    points = [
+        point("9100A2", "RLY", areas=("Z",), easting=None, northing=None),
+        point("9100A1", "RLY", areas=("Z",), easting=None, northing=None),
+        point("0100OK1", "BCT"),
     ]
-    assert len(tidy_rows(write_csv(tmp_path / "raw", rows))) == 2
+    rows = by_code(tidy_rows(write_xml(tmp_path / "raw", points)))
+    assert rows["9100A1"][4:6] == (None, None)
+    assert "9100A2" not in rows
+
+
+def test_tidy_metro_station_in_two_blocks_is_one_row_with_the_known_nation(
+    tmp_path: Path,
+) -> None:
+    rows = tidy_rows(write_xml(tmp_path / "raw"))
+    metro = [r for r in rows if r[2] == "MET"]
+    assert len(metro) == 1
+    assert metro[0][0] == "1500MET1"
+    assert metro[0][6] == "England"
+    assert metro[0][4] == "544000"
+
+
+def test_tidy_bus_station_bays_with_different_names_in_one_stop_area_are_one_row(
+    tmp_path: Path,
+) -> None:
+    rows = tidy_rows(write_xml(tmp_path / "raw"))
+    station = [r for r in rows if r[0] in {"0100BAY1", "0100BAY2", "0100BSE1", "0100BAY9"}]
+    assert [r[0] for r in station] == ["0100BAY1"]
+    assert station[0][1] == "Bus Station Stand A"
+    assert station[0][4] == "360000"
+
+
+def test_tidy_point_joined_to_two_areas_chains_them_into_one_station(tmp_path: Path) -> None:
+    rows = tidy_rows(write_xml(tmp_path / "raw"))
+    assert "0100BQ1" not in {r[0] for r in rows}
+
+
+def test_tidy_other_stop_area_is_another_station(tmp_path: Path) -> None:
+    assert "0100BST1" in {r[0] for r in tidy_rows(write_xml(tmp_path / "raw"))}
+
+
+def test_tidy_point_with_no_stop_area_is_one_row_on_its_own(tmp_path: Path) -> None:
+    assert "0100NSA1" in {r[0] for r in tidy_rows(write_xml(tmp_path / "raw"))}
+
+
+def test_tidy_inactive_stop_area_does_not_group(tmp_path: Path) -> None:
+    points = [
+        point("0100A1", "BCS", areas=("Q",), area_status="inactive"),
+        point("0100A2", "BCS", areas=("Q",), area_status="inactive"),
+    ]
+    assert len(tidy_rows(write_xml(tmp_path / "raw", points))) == 2
+
+
+def test_tidy_same_area_code_in_different_modes_is_not_merged(tmp_path: Path) -> None:
+    codes = {r[0] for r in tidy_rows(write_xml(tmp_path / "raw"))}
+    assert {"0100MIXB", "9100MIXR"} <= codes
 
 
 def test_tidy_missing_point_is_none_never_zero(tmp_path: Path) -> None:
-    row = by_code(tidy_rows(write_csv(tmp_path / "raw")))["0100NOPT1"]
-    assert row[3] is None
+    row = by_code(tidy_rows(write_xml(tmp_path / "raw")))["0100NOPT1"]
     assert row[4] is None
+    assert row[5] is None
 
 
 def test_tidy_only_one_co_ordinate_missing_is_none_for_that_one(tmp_path: Path) -> None:
-    rows = tidy_rows(write_csv(tmp_path / "raw", [stop("0100X1", "BCT", Northing="")]))
-    assert rows[0][3:5] == ("359953", None)
+    points = [point("0100X1", "BCT", northing=None), point("0100X2", "BCT")]
+    rows = by_code(tidy_rows(write_xml(tmp_path / "raw", points)))
+    assert rows["0100X1"][4:6] == ("359953", None)
 
 
 @pytest.mark.parametrize("bad", ["35.5", "abc", "-1", "1e5"])
 def test_tidy_co_ordinate_that_is_not_a_whole_number_fails(bad: str, tmp_path: Path) -> None:
-    raw = write_csv(tmp_path / "raw", [stop("0100X1", "BCT", Easting=bad)])
+    raw = write_xml(tmp_path / "raw", [point("0100X1", "BCT", easting=bad)])
     with pytest.raises(TidyError) as raised:
         tidy_rows(raw)
     assert "easting" in str(raised.value)
     assert bad not in str(raised.value)
 
 
+def test_tidy_co_ordinate_outside_the_grid_is_kept_as_published(tmp_path: Path) -> None:
+    # One real stop has an easting of 759596 (a publisher typing error): kept; the read path bounds.
+    rows = tidy_rows(write_xml(tmp_path / "raw", [point("5710X1", "BCT", easting="759596")]))
+    assert rows[0][4] == "759596"
+
+
 def test_tidy_nation_comes_from_the_atco_area_code(tmp_path: Path) -> None:
-    rows = by_code(tidy_rows(write_csv(tmp_path / "raw")))
-    assert rows["0100BUS1"][5] == "England"
-    assert rows["1500MET1"][5] == "England"
-    assert rows["5110WALES1"][5] == "Wales"
-    assert rows["6200SCOT1"][5] == "Scotland"
+    rows = by_code(tidy_rows(write_xml(tmp_path / "raw")))
+    assert rows["0100BUS1"][6] == "England"
+    assert rows["5110WALES1"][6] == "Wales"
+    assert rows["6200SCOT1"][6] == "Scotland"
     # National blocks (910 to 945) say nothing about the nation: unknown, not England.
-    assert rows["9100RAIL1"][5] is None
-    assert rows["9300FERRY1"][5] is None
+    assert rows["9300FERRY1"][6] is None
+    assert rows["9100RAIL2"][6] is None
 
 
 def test_tidy_northern_ireland_code_is_kept_with_its_nation(tmp_path: Path) -> None:
-    rows = tidy_rows(write_csv(tmp_path / "raw", [stop("7000NI1", "BCT")]))
-    assert rows[0][5] == "Northern Ireland"
+    rows = tidy_rows(write_xml(tmp_path / "raw", [point("7000NI1", "BCT")]))
+    assert rows[0][6] == "Northern Ireland"
 
 
 def test_tidy_unknown_code_block_has_no_nation(tmp_path: Path) -> None:
-    rows = tidy_rows(write_csv(tmp_path / "raw", [stop("8000X1", "BCT")]))
-    assert rows[0][5] is None
+    rows = tidy_rows(write_xml(tmp_path / "raw", [point("8000X1", "BCT")]))
+    assert rows[0][6] is None
 
 
 def test_tidy_atco_code_without_a_three_digit_area_fails(tmp_path: Path) -> None:
     with pytest.raises(TidyError) as raised:
-        tidy_rows(write_csv(tmp_path / "raw", [stop("AB", "BCT")]))
-    assert "atco_code" in str(raised.value)
+        tidy_rows(write_xml(tmp_path / "raw", [point("AB", "BCT")]))
+    assert "ATCO" in str(raised.value)
 
 
-def test_tidy_empty_atco_code_fails(tmp_path: Path) -> None:
+def test_tidy_stop_point_without_atco_code_fails(tmp_path: Path) -> None:
+    broken = point("0100X1", "BCT").replace("<AtcoCode>0100X1</AtcoCode>", "")
     with pytest.raises(TidyError):
-        tidy_rows(write_csv(tmp_path / "raw", [stop("", "BCT")]))
+        tidy_rows(write_xml(tmp_path / "raw", [broken]))
 
 
-def test_tidy_publisher_date_is_the_newest_modification_date(tmp_path: Path) -> None:
-    result = source.ADAPTER.tidy(write_csv(tmp_path / "raw"))
+def test_tidy_stop_point_without_status_fails(tmp_path: Path) -> None:
+    broken = point("0100X1", "BCT").replace(' Status="active"', "")
+    with pytest.raises(TidyError):
+        tidy_rows(write_xml(tmp_path / "raw", [broken]))
+
+
+def test_tidy_stop_point_with_renamed_stop_type_fails(tmp_path: Path) -> None:
+    broken = point("0100X1", "BCT").replace("StopType", "StopKind")
+    with pytest.raises(TidyError):
+        tidy_rows(write_xml(tmp_path / "raw", [broken]))
+
+
+def test_tidy_renamed_easting_element_fails_closed(tmp_path: Path) -> None:
+    points = [p.replace("Easting", "East") for p in POINTS]
+    with pytest.raises(TidyError) as raised:
+        tidy_rows(write_xml(tmp_path / "raw", points))
+    assert "point" in str(raised.value)
+
+
+def test_tidy_other_root_element_fails(tmp_path: Path) -> None:
+    with pytest.raises(TidyError):
+        tidy_rows(write_xml(tmp_path / "raw", root="Other"))
+
+
+def test_tidy_other_namespace_fails(tmp_path: Path) -> None:
+    raw = write_xml(tmp_path / "raw")
+    raw.write_bytes(raw.read_bytes().replace(NS.encode(), b"http://example.org/"))
+    with pytest.raises(TidyError):
+        tidy_rows(raw)
+
+
+def test_tidy_publisher_date_is_the_newest_date_that_is_not_in_the_future(tmp_path: Path) -> None:
+    result = source.ADAPTER.tidy(write_xml(tmp_path / "raw"))
     assert result.publisher_date == date(2026, 11, 20)
 
 
 def test_tidy_modification_with_fraction_and_missing_modification(tmp_path: Path) -> None:
     rows = tidy_rows(
-        write_csv(
+        write_xml(
             tmp_path / "raw",
             [
-                stop("0100A1", "BCT", ModificationDateTime="2026-11-20T09:30:00.123"),
-                stop("0100A2", "BCT", ModificationDateTime=""),
+                point("0100A1", "BCT", modified="2026-11-20T09:30:00.123"),
+                point("0100A2", "BCT", modified=None),
             ],
         )
     )
-    assert [r[6] for r in rows] == ["2026-11-20", None]
+    assert [r[7] for r in rows] == ["2026-11-20", None]
 
 
 def test_tidy_unreadable_modification_fails(tmp_path: Path) -> None:
-    raw = write_csv(tmp_path / "raw", [stop("0100A1", "BCT", ModificationDateTime="yesterday")])
+    raw = write_xml(tmp_path / "raw", [point("0100A1", "BCT", modified="yesterday")])
     with pytest.raises(TidyError) as raised:
         source.ADAPTER.tidy(raw)
     assert "yesterday" not in str(raised.value)
 
 
 def test_tidy_no_modification_at_all_gives_no_publisher_date(tmp_path: Path) -> None:
-    raw = write_csv(tmp_path / "raw", [stop("0100A1", "BCT", ModificationDateTime="")])
+    raw = write_xml(tmp_path / "raw", [point("0100A1", "BCT", modified=None)])
     assert source.ADAPTER.tidy(raw).publisher_date is None
-
-
-@pytest.mark.parametrize(
-    "missing",
-    [
-        "ATCOCode",
-        "CommonName",
-        "StopType",
-        "Status",
-        "Easting",
-        "Northing",
-        "ModificationDateTime",
-        "NptgLocalityCode",
-    ],
-)
-def test_tidy_renamed_header_fails_closed(missing: str, tmp_path: Path) -> None:
-    header = [("Renamed" if name == missing else name) for name in HEADER]
-    raw = write_csv(tmp_path / "raw", header=header)
-    with pytest.raises(TidyError) as raised:
-        source.ADAPTER.tidy(raw)
-    assert missing in str(raised.value)
-
-
-def test_tidy_header_that_repeats_a_needed_column_fails(tmp_path: Path) -> None:
-    raw = write_csv(tmp_path / "raw", header=[*HEADER, "StopType"])
-    with pytest.raises(TidyError):
-        source.ADAPTER.tidy(raw)
 
 
 def test_tidy_empty_file_fails(tmp_path: Path) -> None:
     raw = tmp_path / "raw"
     raw.write_bytes(b"")
     with pytest.raises(TidyError):
-        source.ADAPTER.tidy(raw)
+        tidy_rows(raw)
 
 
-def test_tidy_line_with_too_few_cells_fails(tmp_path: Path) -> None:
-    raw = write_csv(tmp_path / "raw", ["0100A1,x"])
+def test_tidy_file_that_is_not_xml_fails(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.write_bytes(b"ATCOCode,CommonName\n0100X1,Some stop\n")
+    with pytest.raises(TidyError):
+        tidy_rows(raw)
+
+
+def test_tidy_truncated_file_fails(tmp_path: Path) -> None:
+    raw = write_xml(tmp_path / "raw")
+    raw.write_bytes(raw.read_bytes()[:-200])
     with pytest.raises(TidyError):
         tidy_rows(raw)
 
 
 def test_tidy_file_with_no_kept_stop_fails(tmp_path: Path) -> None:
     # A file in which nothing is kept is a broken file, not "no stops anywhere".
-    raw = write_csv(tmp_path / "raw", [stop("0100X1", "TXR")])
+    raw = write_xml(tmp_path / "raw", [point("0100X1", "TXR")])
     with pytest.raises(TidyError):
         tidy_rows(raw)
-
-
-def test_tidy_not_utf8_fails(tmp_path: Path) -> None:
-    raw = tmp_path / "raw"
-    raw.write_bytes(b"ATCOCode\n\xff\xfe\n")
-    with pytest.raises(TidyError):
-        tidy_rows(raw)
-
-
-def test_tidy_without_a_byte_order_mark_still_reads(tmp_path: Path) -> None:
-    raw = tmp_path / "raw"
-    raw.write_text(",".join(HEADER) + "\n" + stop("0100A1", "BCT") + "\n", encoding="utf-8")
-    assert len(tidy_rows(raw)) == 1
 
 
 def test_tidy_cells_are_trimmed_and_blank_name_is_none(tmp_path: Path) -> None:
-    rows = tidy_rows(write_csv(tmp_path / "raw", [stop("0100A1", "BCT", " ")]))
+    rows = tidy_rows(write_xml(tmp_path / "raw", [point("0100A1", "BCT", " ")]))
     assert rows[0][1] is None
 
 
-def test_tidy_person_or_contact_columns_do_not_reach_the_table(tmp_path: Path) -> None:
+def test_tidy_person_or_contact_columns_do_not_reach_the_table() -> None:
     assert set(source.COLUMNS) == {
-        "atco_code", "common_name", "stop_type", "easting", "northing", "nation", "modified",
-    }  # fmt: skip
+        "atco_code",
+        "common_name",
+        "stop_type",
+        "bus_stop_type",
+        "easting",
+        "northing",
+        "nation",
+        "modified",
+    }
 
 
 # -- fetch --------------------------------------------------------------------------------------
@@ -391,13 +489,13 @@ class Response(io.BytesIO):
 def test_fetch_writes_the_response_to_the_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(b"csv bytes"))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(b"xml bytes"))
     dest = tmp_path / "raw"
     source.ADAPTER.fetch(dest)
-    assert dest.read_bytes() == b"csv bytes"
+    assert dest.read_bytes() == b"xml bytes"
 
 
-def test_fetch_asks_the_publishers_documented_national_csv_address(
+def test_fetch_asks_the_publishers_documented_national_xml_address(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     asked: list[str] = []
@@ -408,12 +506,12 @@ def test_fetch_asks_the_publishers_documented_national_csv_address(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake)
     source.ADAPTER.fetch(tmp_path / "raw")
-    assert asked == ["https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv"]
+    assert asked == ["https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=xml"]
 
 
 def test_fetch_larger_than_allowed_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(source, "_MAX_DOWNLOAD_BYTES", 4)
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(b"csv bytes"))
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: Response(b"xml bytes"))
     with pytest.raises(FetchError) as raised:
         source.ADAPTER.fetch(tmp_path / "raw")
     assert "larger" in str(raised.value)
@@ -431,8 +529,9 @@ def sample_record() -> SourceRecord:
             FieldSpec("atco_code", "string", required=True),
             FieldSpec("common_name", "string"),
             FieldSpec("stop_type", "string", required=True, enum=tuple(source.KEPT_STOP_TYPES)),
-            FieldSpec("easting", "integer", minimum=0, maximum=700000),
-            FieldSpec("northing", "integer", minimum=0, maximum=1300000),
+            FieldSpec("bus_stop_type", "string"),
+            FieldSpec("easting", "integer", minimum=0),
+            FieldSpec("northing", "integer", minimum=0),
             FieldSpec("nation", "string", enum=nations),
             FieldSpec("modified", "string"),
         ),
@@ -443,7 +542,7 @@ def sample_record() -> SourceRecord:
 def test_run_source_sample_goes_live_and_stores_typed_columns(conn: Conn, tmp_path: Path) -> None:
     class SampleAdapter:
         def fetch(self, dest: Path) -> None:
-            write_csv(dest)
+            write_xml(dest)
 
         tidy = source.ADAPTER.tidy
 
@@ -455,7 +554,7 @@ def test_run_source_sample_goes_live_and_stores_typed_columns(conn: Conn, tmp_pa
         "SELECT atco_code, easting, northing, nation, modified FROM area.naptan_stops_current "
         "ORDER BY atco_code"
     ).fetchall()
-    assert len(rows) == 8
+    assert len(rows) == len(EXPECTED)
     by = {r[0]: r for r in rows}
     assert by["0100BUS1"][1:3] == (359953, 172314)
     assert by["0100NOPT1"][1:3] == (None, None)
