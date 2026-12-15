@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Hand-made test data for tools/osm_places (7J). Invented positions, not real places. -->
+<osm version="0.6" generator="vestagraph-test">
+  <!-- way 100: square park, lon -1.00..-0.99, lat 52.00..52.01 -->
+  <node id="11" version="1" lat="52.0000000" lon="-1.0000000"/>
+  <node id="12" version="1" lat="52.0000000" lon="-0.9900000"/>
+  <node id="13" version="1" lat="52.0100000" lon="-0.9900000"/>
+  <node id="14" version="1" lat="52.0100000" lon="-1.0000000"/>
+  <!-- way 101: square pharmacy building, lon -0.98..-0.97, lat 52.00..52.01 -->
+  <node id="21" version="1" lat="52.0000000" lon="-0.9800000"/>
+  <node id="22" version="1" lat="52.0000000" lon="-0.9700000"/>
+  <node id="23" version="1" lat="52.0100000" lon="-0.9700000"/>
+  <node id="24" version="1" lat="52.0100000" lon="-0.9800000"/>
+  <!-- pharmacy node inside way 101: dropped. Pharmacy node outside it: kept. -->
+  <node id="30" version="1" lat="52.0050000" lon="-0.9750000">
+    <tag k="amenity" v="pharmacy"/><tag k="name" v="Inside Pharmacy"/>
+  </node>
+  <node id="31" version="1" lat="52.0050000" lon="-0.9500000">
+    <tag k="amenity" v="pharmacy"/><tag k="name" v="Outside Pharmacy"/>
+  </node>
+  <!-- a pharmacy inside the PARK: different subtype, so kept -->
+  <node id="32" version="1" lat="52.0050000" lon="-0.9950000">
+    <tag k="amenity" v="pharmacy"/><tag k="name" v="Park Kiosk Pharmacy"/>
+  </node>
+  <!-- ways 102 (outer, lon -0.90..-0.80, lat 52.00..52.10) and 103 (hole, lon -0.87..-0.83, lat 52.04..52.06) -->
+  <node id="41" version="1" lat="52.0000000" lon="-0.9000000"/>
+  <node id="42" version="1" lat="52.0000000" lon="-0.8000000"/>
+  <node id="43" version="1" lat="52.1000000" lon="-0.8000000"/>
+  <node id="44" version="1" lat="52.1000000" lon="-0.9000000"/>
+  <node id="51" version="1" lat="52.0400000" lon="-0.8700000"/>
+  <node id="52" version="1" lat="52.0400000" lon="-0.8300000"/>
+  <node id="53" version="1" lat="52.0600000" lon="-0.8300000"/>
+  <node id="54" version="1" lat="52.0600000" lon="-0.8700000"/>
+  <!-- way 104: an unnamed park, lon -0.70..-0.69, lat 52.00..52.01 -->
+  <node id="61" version="1" lat="52.0000000" lon="-0.7000000"/>
+  <node id="62" version="1" lat="52.0000000" lon="-0.6900000"/>
+  <node id="63" version="1" lat="52.0100000" lon="-0.6900000"/>
+  <node id="64" version="1" lat="52.0100000" lon="-0.7000000"/>
+  <way id="100" version="1">
+    <nd ref="11"/><nd ref="12"/><nd ref="13"/><nd ref="14"/><nd ref="11"/>
+    <tag k="leisure" v="park"/><tag k="name" v="Square Park"/>
+  </way>
+  <way id="101" version="1">
+    <nd ref="21"/><nd ref="22"/><nd ref="23"/><nd ref="24"/><nd ref="21"/>
+    <tag k="amenity" v="pharmacy"/><tag k="name" v="Pharmacy Building"/>
+  </way>
+  <!-- old-style double tagging: the outer way carries the park tags too -->
+  <way id="102" version="1">
+    <nd ref="41"/><nd ref="42"/><nd ref="43"/><nd ref="44"/><nd ref="41"/>
+    <tag k="leisure" v="park"/><tag k="name" v="Lake Park"/>
+  </way>
+  <way id="103" version="1">
+    <nd ref="51"/><nd ref="52"/><nd ref="53"/><nd ref="54"/><nd ref="51"/>
+  </way>
+  <way id="104" version="1">
+    <nd ref="61"/><nd ref="62"/><nd ref="63"/><nd ref="64"/><nd ref="61"/>
+    <tag k="leisure" v="park"/>
+  </way>
+  <relation id="300" version="1">
+    <member type="way" ref="102" role="outer"/>
+    <member type="way" ref="103" role="inner"/>
+    <tag k="type" v="multipolygon"/><tag k="leisure" v="park"/><tag k="name" v="Lake Park"/>
+  </relation>
+</osm>

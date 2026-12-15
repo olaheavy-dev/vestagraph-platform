@@ -1,0 +1,219 @@
+"""Tests for tools/osm_places (batch 7, task 7J). No test touches the network.
+
+The `.osm` files in tools/tests/data/osm/ are small and hand-made with invented positions.
+The extract header's date only exists in a PBF file, so the tests copy each `.osm` file into a
+`.osm.pbf` with a header date first (`_pbf`). Expected values are worked out by hand in the
+comments, never taken from the code under test.
+"""
+
+import csv
+import gzip
+import hashlib
+import io
+import json
+import re
+from pathlib import Path
+
+import osm_places.extract as extract_module
+import osmium
+import pytest
+from osm_places.download import ChecksumMismatchError, download_verified
+from osm_places.extract import MissingExtractDateError, extract
+from osm_places.tags import display_name, subtype_of
+
+DATA = Path(__file__).parent / "data" / "osm"
+DATE = "2026-11-30"  # the header stamp below is 2026-11-30T21:00:00Z
+
+
+def _pbf(tmp_path: Path, name: str, *, stamp: str | None = f"{DATE}T21:00:00Z") -> Path:
+    header = osmium.io.Header()
+    if stamp:
+        header.set("osmosis_replication_timestamp", stamp)
+    out = tmp_path / f"{name}.osm.pbf"
+    writer = osmium.SimpleWriter(str(out), 0, header)
+    for obj in osmium.FileProcessor(str(DATA / f"{name}.osm")):
+        writer.add(obj)
+    writer.close()
+    return out
+
+
+def _run(tmp_path: Path, name: str) -> tuple[list[dict[str, str]], Path, extract_module.Manifest]:
+    out_csv = tmp_path / "osm-places.csv.gz"
+    manifest = extract(_pbf(tmp_path, name), out_csv, tmp_path / "manifest.json")
+    with gzip.open(out_csv, "rt", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    return rows, out_csv, manifest
+
+
+def _by_ref(rows: list[dict[str, str]]) -> dict[str, dict[str, str]]:
+    return {row["osm_ref"]: row for row in rows}
+
+
+def test_extract_subtype_first_rule_wins(tmp_path: Path) -> None:
+    # Node 1 has shop=supermarket and amenity=pharmacy: the supermarket rule comes first.
+    rows, _, _ = _run(tmp_path, "basic")
+    assert _by_ref(rows)["node/1"]["subtype"] == "supermarket"
+    assert subtype_of({"shop": "supermarket"}) == "supermarket"  # never "shop"
+
+
+def test_extract_childcare_not_emitted(tmp_path: Path) -> None:
+    rows, _, _ = _run(tmp_path, "basic")
+    refs = set(_by_ref(rows))
+    assert "node/2" not in refs  # amenity=childcare
+    assert "node/3" not in refs  # amenity=kindergarten
+    assert "node/7" not in refs  # shop=clothes is not an everyday shop
+
+
+def test_extract_place_of_worship_keeps_no_religion(tmp_path: Path) -> None:
+    rows, out_csv, _ = _run(tmp_path, "basic")
+    worship = _by_ref(rows)["node/4"]
+    assert worship["subtype"] == "place-of-worship"
+    assert worship["name"] == "St Mary"
+    text = gzip.decompress(out_csv.read_bytes()).decode("utf-8").lower()
+    assert "christian" not in text
+    assert "anglican" not in text
+    assert "religion" not in text
+    assert "denomination" not in text
+
+
+def test_extract_display_name_brand_then_label(tmp_path: Path) -> None:
+    rows, _, _ = _run(tmp_path, "basic")
+    by_ref = _by_ref(rows)
+    assert (by_ref["node/5"]["name"], by_ref["node/5"]["name_source"]) == ("Co-op", "brand")
+    assert (by_ref["node/8"]["name"], by_ref["node/8"]["name_source"]) == (
+        "Smith Practice",
+        "operator",
+    )
+    assert display_name({"official_name": "Town Hospital"}, "hospital") == (
+        "Town Hospital",
+        "official_name",
+    )
+    assert display_name({}, "park") == ("Park (no name recorded)", "label")
+    # The unnamed park in areas.osm (way 104) is shown with the label, never refused.
+    area_rows, _, _ = _run(tmp_path, "areas")
+    unnamed = _by_ref(area_rows)["way/104"]
+    assert (unnamed["name"], unnamed["name_source"]) == ("Park (no name recorded)", "label")
+
+
+def test_extract_node_inside_same_subtype_area_dropped(tmp_path: Path) -> None:
+    rows, _, _ = _run(tmp_path, "areas")
+    by_ref = _by_ref(rows)
+    # Node 30 (-0.975, 52.005) lies inside pharmacy way 101 (lon -0.98..-0.97, lat 52.00..52.01).
+    assert "node/30" not in by_ref
+    assert "way/101" in by_ref
+    # Node 31 (lon -0.95) is outside it; node 32 is inside a park, a different subtype.
+    assert "node/31" in by_ref
+    assert "node/32" in by_ref
+    # The pharmacy building's point is its centroid: lon (-0.98 + -0.97)/2, lat (52.00 + 52.01)/2.
+    assert by_ref["way/101"]["lon"] == "-0.9750000"
+    assert by_ref["way/101"]["lat"] == "52.0050000"
+
+
+def test_extract_park_relation_member_way_not_duplicated(tmp_path: Path) -> None:
+    rows, _, _ = _run(tmp_path, "areas")
+    refs = set(_by_ref(rows))
+    # Way 102 is the outer member of park relation 300 and also tagged leisure=park itself.
+    assert "relation/300" in refs
+    assert "way/102" not in refs
+    parks = sorted(r["osm_ref"] for r in rows if r["subtype"] == "park")
+    assert parks == ["relation/300", "way/100", "way/104"]
+
+
+def test_extract_park_outline_kept_with_hole(tmp_path: Path) -> None:
+    rows, _, _ = _run(tmp_path, "areas")
+    by_ref = _by_ref(rows)
+    wkt = by_ref["relation/300"]["outline_wkt"]
+    # One polygon with two rings (outer, then hole): exactly one "), (" separator between rings.
+    assert wkt.startswith("MULTIPOLYGON(((")
+    assert wkt.count("), (") == 1
+    assert "-0.8700000 52.0400000" in wkt  # a hole corner (way 103)
+    assert "-0.9000000 52.0000000" in wkt  # an outer corner (way 102)
+    # The outer ring's centroid (-0.85, 52.05) is inside the hole, so the point falls back to a
+    # vertex of the outer ring: one of its four corners.
+    corners = {(-0.9, 52.0), (-0.8, 52.0), (-0.8, 52.1), (-0.9, 52.1)}
+    point = (float(by_ref["relation/300"]["lon"]), float(by_ref["relation/300"]["lat"]))
+    assert point in corners
+    # A park that is a plain way has a one-ring outline; a non-park area has none.
+    assert by_ref["way/100"]["outline_wkt"].count("(") == 3
+    assert by_ref["way/101"]["outline_wkt"] == ""
+
+
+def test_extract_manifest_counts_and_hash(tmp_path: Path) -> None:
+    rows, out_csv, manifest = _run(tmp_path, "basic")
+    # basic.osm keeps: node 1 supermarket, node 5 shop (brand), node 6 pharmacy,
+    # node 4 place-of-worship, node 8 gp-surgery (operator). Nodes 2, 3, 7 are not kept.
+    expected_rows = dict.fromkeys(extract_module.SUBTYPES, 0)
+    expected_rows.update({"supermarket": 1, "shop": 1, "pharmacy": 1, "place-of-worship": 1})
+    expected_rows["gp-surgery"] = 1
+    expected_unnamed = dict.fromkeys(extract_module.SUBTYPES, 0)
+    expected_unnamed.update({"shop": 1, "gp-surgery": 1})  # brand, operator
+    assert manifest.rows_by_subtype == expected_rows
+    assert manifest.unnamed_by_subtype == expected_unnamed
+    assert manifest.osm_date == DATE
+    assert len(rows) == 5
+    assert {r["osm_date"] for r in rows} == {DATE}
+    assert manifest.csv_sha256 == hashlib.sha256(out_csv.read_bytes()).hexdigest()
+    written = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert written["csv_sha256"] == manifest.csv_sha256
+    assert set(written) == {
+        "osm_date",
+        "extract_url",
+        "extract_md5",
+        "csv_sha256",
+        "rows_by_subtype",
+        "unnamed_by_subtype",
+    }
+
+
+def test_extract_columns_and_seven_decimals(tmp_path: Path) -> None:
+    rows, out_csv, _ = _run(tmp_path, "basic")
+    with gzip.open(out_csv, "rt", encoding="utf-8", newline="") as handle:
+        header = next(csv.reader(handle))
+    assert header == [
+        "osm_ref",
+        "subtype",
+        "name",
+        "name_source",
+        "lon",
+        "lat",
+        "outline_wkt",
+        "osm_date",
+    ]
+    assert all(re.fullmatch(r"-?\d+\.\d{7}", r["lon"]) for r in rows)
+    assert _by_ref(rows)["node/1"]["lon"] == "-1.0000000"
+    assert _by_ref(rows)["node/1"]["lat"] == "52.0000000"
+
+
+def test_extract_without_header_date_refused(tmp_path: Path) -> None:
+    pbf = _pbf(tmp_path, "basic", stamp=None)
+    with pytest.raises(MissingExtractDateError):
+        extract(pbf, tmp_path / "osm-places.csv.gz", tmp_path / "manifest.json")
+
+
+def test_extract_md5_mismatch_refused(tmp_path: Path) -> None:
+    payload = b"not really a pbf"
+
+    def opener(url: str) -> io.BytesIO:
+        if url.endswith(".md5"):
+            return io.BytesIO(b"0" * 32 + b"  england-latest.osm.pbf\n")
+        return io.BytesIO(payload)
+
+    dest = tmp_path / "x.osm.pbf"
+    with pytest.raises(ChecksumMismatchError):
+        download_verified("https://example.invalid/x.osm.pbf", dest, opener)
+    assert not dest.exists()
+
+
+def test_extract_md5_match_accepted(tmp_path: Path) -> None:
+    payload = b"not really a pbf"
+    # MD5 of the 16 bytes above, from `printf 'not really a pbf' | md5sum`.
+    published = "15d539ad24a7e0d6ae8025ac40e1b583"
+
+    def opener(url: str) -> io.BytesIO:
+        if url.endswith(".md5"):
+            return io.BytesIO(f"{published}  x.osm.pbf\n".encode())
+        return io.BytesIO(payload)
+
+    dest = tmp_path / "x.osm.pbf"
+    assert download_verified("https://example.invalid/x.osm.pbf", dest, opener) == published
+    assert dest.read_bytes() == payload

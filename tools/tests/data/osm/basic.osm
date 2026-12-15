@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Hand-made test data for tools/osm_places (7J). Invented positions, not real places. -->
+<osm version="0.6" generator="vestagraph-test">
+  <!-- supermarket and pharmacy tags together: the first rule (supermarket) wins -->
+  <node id="1" version="1" lat="52.0000000" lon="-1.0000000">
+    <tag k="shop" v="supermarket"/><tag k="amenity" v="pharmacy"/><tag k="name" v="Big Mart"/>
+  </node>
+  <node id="2" version="1" lat="52.0010000" lon="-1.0000000">
+    <tag k="amenity" v="childcare"/><tag k="name" v="Tiny Tots"/>
+  </node>
+  <node id="3" version="1" lat="52.0020000" lon="-1.0000000">
+    <tag k="amenity" v="kindergarten"/><tag k="name" v="Little Acorns"/>
+  </node>
+  <node id="4" version="1" lat="52.0030000" lon="-1.0000000">
+    <tag k="amenity" v="place_of_worship"/><tag k="name" v="St Mary"/>
+    <tag k="religion" v="christian"/><tag k="denomination" v="anglican"/>
+  </node>
+  <!-- brand only: shown as the brand -->
+  <node id="5" version="1" lat="52.0040000" lon="-1.0000000">
+    <tag k="shop" v="convenience"/><tag k="brand" v="Co-op"/>
+  </node>
+  <node id="6" version="1" lat="52.0050000" lon="-1.0000000">
+    <tag k="amenity" v="pharmacy"/><tag k="name" v="Pill Corner"/>
+  </node>
+  <!-- not an everyday shop: not extracted -->
+  <node id="7" version="1" lat="52.0060000" lon="-1.0000000">
+    <tag k="shop" v="clothes"/><tag k="name" v="Frocks"/>
+  </node>
+  <!-- operator only -->
+  <node id="8" version="1" lat="52.0070000" lon="-1.0000000">
+    <tag k="amenity" v="doctors"/><tag k="operator" v="Smith Practice"/>
+  </node>
+</osm>
