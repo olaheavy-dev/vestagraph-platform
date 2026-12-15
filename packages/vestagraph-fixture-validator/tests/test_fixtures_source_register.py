@@ -90,8 +90,9 @@ CONDITIONAL_0070 = {"natural-england-green-space"}
 STILL_TO_DECIDE: set[str] = set()
 # City Explorer and energy certificate sources found in the repository's research
 # (docs/references/data-sources.md and docs/reviews/2026-11-16-city-explorer-sources.md);
-# 0070 did not ask about them, so they stay open with no decision.
-# Only the Open Parliament Licence page (403 to the agent sandbox) is still to be checked.
+# 0070 did not ask about them; DA-50 (14 Dec 2026) answered "Read, clear if confirmed" for the
+# MSOA names, but the Open Parliament Licence page (403 to the agent sandbox) is still to be
+# checked by the founder, so it stays open with no decision.
 OPEN_EXTRAS = {"commons-library-msoa-names"}
 
 # Update rate and allowed age (DA-40; founder, 8 Dec 2026: "Tighter, by real update rate"). Each
@@ -488,6 +489,58 @@ def test_source_register_da50_cleared_records_have_licence_and_the_founders_cond
     assert "incomplete and is not yet ready for use" in records["planning-data"]["restrictions"]
     assert "Royal Mail" in records["ons-open-geography"]["attribution"]
     assert records["os-open-names"]["attribution"].count("Contains") == 3
+    boe = records["boe-bank-rate-and-mortgage-rates"]
+    assert boe["restrictions"].startswith("Bank Rate only. The quoted household (mortgage) rates")
+    assert "Bank Rate only; hold mortgages (Recommended)" in boe["statusDecision"]["founderWords"]
+    # founderWords holds the founder's words only (no agent sentence).
+    for source_id in CLEARED_BY_DA50 | BLOCKED_BY_DA50:
+        words = records[source_id]["statusDecision"]["founderWords"]
+        assert "was read" not in words, source_id
+        assert "were read" not in words, source_id
+
+
+def test_source_register_attribution_ruling_default_only_where_a_reading_supports_it() -> None:
+    # Controller ruling, 15 Dec 2026 (DA-50 row): the OGL default statement only where a reading
+    # shows the publisher gives no wording; the others wait for the publisher's page.
+    records = _records()
+    default_line = {
+        "naptan-stops",
+        "dfe-schools",
+        "ea-surface-water",
+        "ofsted-inspections",
+        "ofsted-childcare-register",
+        "epc-register",
+        "boe-bank-rate-and-mortgage-rates",
+        "police-uk-crime",
+        "police-uk-changelog",
+        "indices-of-deprivation-2025",
+    }
+    unread = {
+        "bods-timetables",
+        "ons-private-rents",
+        "census-2021-tenure",
+        "ons-mid-year-population",
+        "ea-flood-risk-postcode",
+        "dfe-school-applications",
+        "mhclg-council-tax",
+        "dft-connectivity",
+    }
+    for source_id in default_line:
+        assert records[source_id]["attribution"] == OGL_DEFAULT_LINE, source_id
+    for source_id in unread:
+        assert records[source_id]["attribution"] is None, source_id
+        assert "publisher's own wording is to be read" in records[source_id]["notes"], source_id
+    assert records["defra-noise-round-4"]["attribution"].startswith("© Department for Environment")
+
+
+def test_source_register_places_source_urls_are_pages_a_visitor_can_open() -> None:
+    # sourceUrl is shown to visitors as the citation link: a page, never a file download.
+    records = _records()
+    assert records["naptan-stops"]["sourceUrl"] == "https://beta-naptan.dft.gov.uk/download"
+    assert (
+        records["dfe-schools"]["sourceUrl"]
+        == "https://get-information-schools.service.gov.uk/Downloads"
+    )
 
 
 def test_source_register_air_quality_is_blocked_with_the_laqm_reason() -> None:

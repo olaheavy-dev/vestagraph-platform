@@ -33,6 +33,9 @@ def test_register_dfe_schools_fields_are_the_adapters_columns(tmp_path: Path) ->
     for field in record.fields:
         assert field.type == TYPE.get(dfe_schools.COLUMN_TYPES.get(field.name, ""), "string")
         assert field.required == (field.name == "urn")
+    nation = next(f for f in record.fields if f.name == "nation")
+    returned = {dfe_schools._nation(r) for r in (*dfe_schools._ENGLISH_REGIONS, "W")}
+    assert set(nation.enum or ()) == returned  # what `dfe_schools._nation` can return (not None)
     assert set(dfe_schools.INDEX_COLUMNS) <= set(columns)
 
 
@@ -69,6 +72,10 @@ def test_register_naptan_stops_fields_are_the_adapters_columns() -> None:
         assert field.type == TYPE.get(naptan_stops.COLUMN_TYPES.get(field.name, ""), "string")
     assert set(naptan_stops.INDEX_COLUMNS) <= {f.name for f in record.fields}
     assert {f.name for f in record.fields if f.required} == {"atco_code", "stop_type"}
+    # The enums equal the adapter's own constants, so a later adapter change cannot drift silently.
+    fields = {f.name: f for f in record.fields}
+    assert fields["stop_type"].enum == tuple(naptan_stops.KEPT_STOP_TYPES)
+    assert set(fields["nation"].enum or ()) == set(naptan_stops._NATION_BY_FIRST_DIGIT.values())
     # The real file holds an easting of 759,596 and a northing of 1,214,595: no maximum (6A P1-3).
     assert {f.name for f in record.fields if f.maximum is not None} == set()
 
