@@ -784,3 +784,198 @@ describe("resultView: the area figures from the answer (DA-48)", () => {
         });
     });
 });
+
+// Real places (6C, 6D): a real record carries its own kind in words (`kindLabel`) and its source's attribution line. These tests change a
+// copy of the sample answer to look like one; the page's own words stay for a record with none, so the sample looks as it always did.
+describe("resultView: real places with their own kind words (6D)", () => {
+    const copy = () => structuredClone(found("NB1 4XY"));
+    const viewOf = (answer: Found) =>
+        resultView(answer, registry, { sample: true, placeName: null });
+    const OGL =
+        "Contains public sector information licensed under the Open Government Licence v3.0.";
+    type Loose = { value: Record<string, unknown>; source: { attribution?: string } };
+    const setTransport = (answer: Found, id: string, over: Record<string, unknown>) => {
+        const record = answer.records.find((r) => r.id === id) as unknown as Loose | undefined;
+        if (!record) throw new Error(`no record ${id}`);
+        Object.assign(record.value, over);
+        return record;
+    };
+    const place = (view: ReturnType<typeof viewOf>, id: string) => {
+        const found = view.places.find((p) => p.recordId === id);
+        if (!found) throw new Error(`no place ${id}`);
+        return found;
+    };
+    const BUS = "NB1-4XY-AREA-TRANSPORT-STOP-1";
+
+    it("shows the answer's kindLabel as the kind (hail-and-ride section, not 'Hail-and-ride')", () => {
+        const answer = copy();
+        setTransport(answer, BUS, {
+            stopType: "hail-and-ride",
+            kindLabel: "Hail-and-ride section",
+        });
+        expect(place(viewOf(answer), BUS).kind).toBe("Hail-and-ride section");
+    });
+
+    it("shows a school's kindLabel, not 'Not-applicable school'", () => {
+        const answer = copy();
+        const id = "NB1-4XY-AREA-SCHOOL-1";
+        setTransport(answer, id, { phase: "not-applicable", kindLabel: "School, academy" });
+        expect(place(viewOf(answer), id).kind).toBe("School, academy");
+    });
+
+    it("keeps the sample's own words where there is no kindLabel", () => {
+        expect(place(nb1(), BUS).kind).toBe("Bus stop");
+        expect(place(nb1(), "NB1-4XY-AREA-TRANSPORT-STOP-2").kind).toBe("Railway station");
+        expect(place(nb1(), "NB1-4XY-AREA-SCHOOL-1").kind).toMatch(/ school$/);
+    });
+
+    it("ignores an empty kindLabel", () => {
+        const answer = copy();
+        setTransport(answer, BUS, { kindLabel: "  " });
+        expect(place(viewOf(answer), BUS).kind).toBe("Bus stop");
+    });
+
+    it.each([
+        ["rail-station", "rail"],
+        ["tram-metro-stop", "rail"],
+        ["bus-stop", "bus"],
+        ["street-stop", "bus"],
+        ["hail-and-ride", "bus"],
+        ["flexible-zone", "bus"],
+        ["bus-station", "bus"],
+        ["ferry-terminal", "bus"],
+    ])("draws a %s stop with the %s icon (there is no ferry icon yet)", (stopType, icon) => {
+        const answer = copy();
+        setTransport(answer, BUS, { stopType });
+        expect(place(viewOf(answer), BUS).icon).toBe(icon);
+    });
+
+    it("gives no attribution for the sample, which carries none", () => {
+        expect(nb1().placesAttribution).toEqual([]);
+    });
+
+    it("quotes each place's attribution line once, from the answer", () => {
+        const answer = copy();
+        for (const id of [BUS, "NB1-4XY-AREA-TRANSPORT-STOP-2"]) {
+            setTransport(answer, id, {}).source.attribution = OGL;
+        }
+        expect(viewOf(answer).placesAttribution).toEqual([OGL]);
+    });
+
+    it("lists the line of a different source separately", () => {
+        const answer = copy();
+        setTransport(answer, BUS, {}).source.attribution = OGL;
+        setTransport(answer, "NB1-4XY-AREA-SCHOOL-1", {}).source.attribution = "Another line.";
+        expect(viewOf(answer).placesAttribution).toEqual([OGL, "Another line."]);
+    });
+
+    it("leaves out the line of a place that is not a fact (a gap shows no line)", () => {
+        const answer = copy();
+        const record = setTransport(answer, BUS, {});
+        record.source.attribution = OGL;
+        (record as unknown as { status: string }).status = "source-failed";
+        expect(viewOf(answer).placesAttribution).toEqual([]);
+    });
+
+    it("fills the Getting around line with a tram or metro stop, a street stop and a ferry, using their own words", () => {
+        const answer = copy();
+        setTransport(answer, BUS, {
+            stopType: "street-stop",
+            kindLabel: "Bus, coach or tram stop",
+        });
+        setTransport(answer, "NB1-4XY-AREA-TRANSPORT-STOP-2", {
+            stopType: "tram-metro-stop",
+            kindLabel: "Tram, metro or underground stop",
+        });
+        const text = viewOf(answer)
+            .topics.find((t) => t.key === "getting-around")
+            ?.lines.join(" ");
+        expect(text).toContain("Bus, coach or tram stop 120 m");
+        expect(text).toContain("Tram, metro or underground stop 900 m");
+    });
+});
+
+describe("resultView: real kinds in the summary lines (6D review fixes)", () => {
+    const answerOf = () => structuredClone(found("NB1 4XY"));
+    const lineOf = (answer: Found, key: string) =>
+        resultView(answer, registry, { sample: true, placeName: null })
+            .topics.find((t) => t.key === key)
+            ?.lines.join(" ");
+    const edit = (answer: Found, id: string, over: Record<string, unknown>) => {
+        const record = answer.records.find((r) => r.id === id);
+        if (!record) throw new Error(`no record ${id}`);
+        Object.assign(record.value as Record<string, unknown>, over);
+    };
+    const keepStops = (answer: Found, ...ids: string[]) => {
+        answer.records = answer.records.filter(
+            (r) => r.topic !== "transport-stop" || ids.includes(r.id),
+        );
+    };
+    const STOP_1 = "NB1-4XY-AREA-TRANSPORT-STOP-1";
+    const STOP_2 = "NB1-4XY-AREA-TRANSPORT-STOP-2";
+
+    it("a postcode served only by a hail-and-ride section says so, not 'Not known' (the Places list shows it too)", () => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1);
+        edit(answer, STOP_1, { stopType: "hail-and-ride", kindLabel: "Hail-and-ride section" });
+        expect(lineOf(answer, "getting-around")).toBe("Hail-and-ride section 120 m");
+    });
+
+    it.each([
+        ["hail-and-ride", "Hail-and-ride section"],
+        ["flexible-zone", "Flexible bus zone"],
+        ["bus-station", "Bus or coach station"],
+        ["tram-metro-stop", "Tram, metro or underground stop"],
+        ["street-stop", "Bus, coach or tram stop"],
+        ["ferry-terminal", "Ferry terminal"],
+    ])("a %s with no kindLabel falls back to the wording file's words (%s)", (stopType, words) => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1);
+        edit(answer, STOP_1, { stopType });
+        expect(lineOf(answer, "getting-around")).toBe(`${words} 120 m`);
+    });
+
+    it("lists the kinds nearest first, whatever their kind (ordering only)", () => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1, STOP_2);
+        edit(answer, STOP_1, { stopType: "rail-station" }); // 120 m
+        edit(answer, STOP_2, {
+            stopType: "tram-metro-stop",
+            kindLabel: "Tram, metro or underground stop",
+        }); // 900 m
+        expect(lineOf(answer, "getting-around")).toBe(
+            "Railway station 120 m · Tram, metro or underground stop 900 m",
+        );
+    });
+
+    it("keeps the glance's bus stop slot to bus stops: a street stop may be a tram stop", () => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1);
+        edit(answer, STOP_1, { stopType: "street-stop", kindLabel: "Bus, coach or tram stop" });
+        const slot = resultView(answer, registry, {
+            sample: true,
+            placeName: null,
+        }).glance.figures.find((f) => f.slot === "bus-stop");
+        expect(slot?.recordId).toBeNull();
+    });
+
+    it("the Schools line quotes each phase's own words from the answer, never a raw code or 'Phase not stated'", () => {
+        const answer = answerOf();
+        edit(answer, "NB1-4XY-AREA-SCHOOL-1", {
+            phase: "primary",
+            kindLabel: "Primary school, academy",
+        });
+        edit(answer, "NB1-4XY-AREA-SCHOOL-2", {
+            phase: "not-applicable",
+            kindLabel: "School, special academy",
+        });
+        const line = lineOf(answer, "schools") ?? "";
+        expect(line).toContain("Primary school, academy 450 m");
+        expect(line).toContain("School, special academy 1,100 m");
+        expect(line).not.toMatch(/not-applicable|Phase not stated/);
+    });
+
+    it("the Schools line keeps the sample's words where there is no kindLabel", () => {
+        expect(lineOf(answerOf(), "schools")).toContain("Primary 450 m");
+    });
+});

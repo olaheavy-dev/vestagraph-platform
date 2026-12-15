@@ -106,6 +106,7 @@ export function AreaResult({
         <RightColumn
             postcode={view.postcode}
             places={view.places}
+            attribution={view.placesAttribution}
             detail={panelOpen ? detail : undefined}
             after={panelOpen ? undefined : afterPlaces}
         />

@@ -24,11 +24,14 @@ const FILLS: { [category in PinCategory]: string } = {
 export function RightColumn({
     postcode,
     places,
+    attribution = [],
     detail,
     after,
 }: {
     postcode: string;
     places: PlaceView[];
+    /** The places' licence lines, quoted from the answer (DA-49); none for the sample. */
+    attribution?: string[];
     detail?: ReactNode;
     after?: ReactNode;
 }) {
@@ -82,6 +85,11 @@ export function RightColumn({
                         </li>
                     ))}
                 </ul>
+                {attribution.map((line) => (
+                    <p key={line} data-places-attribution="" className="text-secondary m-0 text-xs">
+                        {line}
+                    </p>
+                ))}
             </aside>
             {after}
         </div>

@@ -7,6 +7,7 @@ import { compareMetres, levelLine, NOT_KNOWN, plainName } from "./format";
 import { sourceStamp, type SourceStamp } from "./sources";
 import {
     isFact,
+    kindLabelOf,
     namedRecords,
     nearest,
     subjectName,
@@ -118,6 +119,11 @@ export type ResultView = {
      * then hidden, never shown as 0 (founder, DA-48 note: "Hide the count"). A real 0 (the sources answered and held no place) is 0.
      */
     placesHeld: number | null;
+    /**
+     * The licence attribution lines of the places listed, each once, quoted from the answer's source stamps (DA-49, 6C). Empty for the
+     * sample, whose records carry none: the page never types a licence line itself.
+     */
+    placesAttribution: string[];
 };
 
 // The area figures the answer carries (DA-48). The contract requires them, but an older answer may not hold them, so they are read as
@@ -402,6 +408,9 @@ const STOP_KINDS: { [type: string]: string } = {
 };
 
 function kindOf(record: AreaRecord, registry: TopicRegistry): string {
+    // A real record carries its own words (6C); the sample has none, so its words below stay as they were.
+    const own = kindLabelOf(record);
+    if (own !== null) return own;
     if (record.topic === "transport-stop") {
         const type = valuesOf(record).stopType;
         return typeof type === "string" ? (STOP_KINDS[type] ?? capital(type)) : "Stop";
@@ -431,8 +440,11 @@ const AMENITY_ICONS: { [subtype: string]: IconName } = {
 
 function iconOf(record: AreaRecord): IconName {
     if (record.topic === "school") return "school";
-    if (record.topic === "transport-stop")
-        return valuesOf(record).stopType === "rail-station" ? "rail" : "bus";
+    if (record.topic === "transport-stop") {
+        const type = valuesOf(record).stopType;
+        // Rail and tram or metro take the rail icon. There is no ferry icon yet (6D report), so a ferry takes the transport (bus) one.
+        return type === "rail-station" || type === "tram-metro-stop" ? "rail" : "bus";
+    }
     return (record.subtype && AMENITY_ICONS[record.subtype]) || "shop";
 }
 
@@ -468,6 +480,14 @@ function placesFor(
                 bar: bars.get(record.id) ?? null,
             };
         });
+}
+
+function placesAttributionOf(records: AreaRecord[]): string[] {
+    const lines = records
+        .filter((record) => isFact(record) && PLACE_TOPICS.includes(record.topic))
+        .map((record) => record.source.attribution)
+        .filter((line): line is string => typeof line === "string" && line.trim() !== "");
+    return [...new Set(lines)];
 }
 
 function widerAreas(records: AreaRecord[]): string[] {
@@ -614,5 +634,6 @@ export function resultView(
         council: councilOf(records),
         crossesBorder: result.crossesBorder,
         placesHeld: placesHeldOf(answer.records, figures),
+        placesAttribution: placesAttributionOf(records),
     };
 }

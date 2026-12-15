@@ -87,3 +87,31 @@ describe("RightColumn: the distance bars (DA-48)", () => {
         expect(ledger([place("A", null)])).not.toHaveTextContent("bar shows");
     });
 });
+
+describe("RightColumn: the licence line (DA-49, 6D)", () => {
+    const OGL =
+        "Contains public sector information licensed under the Open Government Licence v3.0.";
+    it("shows each attribution line under the list, quoted as given", () => {
+        render(<RightColumn postcode="NB1 4XY" places={[place("A", 9)]} attribution={[OGL]} />);
+        const column = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
+        const line = column.querySelector("[data-places-attribution]");
+        expect(line).toHaveTextContent(OGL);
+        expect(line?.compareDocumentPosition(within(column).getByRole("list"))).toBe(
+            Node.DOCUMENT_POSITION_PRECEDING,
+        );
+    });
+
+    it("shows no line when there is none (the sample)", () => {
+        const column = ledger([place("A", 9)]);
+        expect(column.querySelector("[data-places-attribution]")).toBeNull();
+    });
+
+    it("draws a kind from the answer in full, with 11 transport rows", () => {
+        const rows = Array.from({ length: 11 }, (_, i) =>
+            place(`T${i}`, i * 5, { kind: "Hail-and-ride section" }),
+        );
+        const column = ledger(rows);
+        expect(within(column).getAllByRole("listitem")).toHaveLength(11);
+        expect(within(column).getAllByText(/^Hail-and-ride section — /)).toHaveLength(11);
+    });
+});

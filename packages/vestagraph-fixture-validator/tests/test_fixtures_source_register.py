@@ -63,31 +63,37 @@ CLEARED_BY_0061 = {
 CLEARED_BY_DA45 = {"police-uk-changelog"}
 # Cleared on condition (0070) once the agent recorded licenceEvidence from the publisher's page.
 CLEARED_ON_CONDITION_MET = {"indices-of-deprivation-2025"}
-CONDITIONAL_0070 = {
-    "ofsted-inspections",
-    "planning-data",
-    "defra-air-quality",
-    "natural-england-green-space",
-}
-STILL_TO_DECIDE = {
-    "ea-surface-water",
+# Decided on 14 Dec 2026 under register line DA-50 (the 16 open licences; founder, prompt windows
+# and follow-ups). Cleared, some with conditions recorded in `restrictions` (the EPC lookup only,
+# the childcare filter, the surface-water map layer only).
+CLEARED_BY_DA50 = {
     "historic-england-listed-buildings",
     "planning-data-conservation-areas",
-    "ofsted-childcare-register",
-}
-# City Explorer and energy certificate sources found in the repository's research
-# (docs/references/data-sources.md and docs/reviews/2026-11-16-city-explorer-sources.md);
-# 0070 did not ask about them, so they stay open with no decision.
-OPEN_EXTRAS = {
-    "epc-register",
+    "ea-surface-water",
     "uk-house-price-index",
     "census-2021-tenure",
     "ons-mid-year-population",
-    "boe-bank-rate-and-mortgage-rates",
     "ons-open-geography",
     "os-open-names",
-    "commons-library-msoa-names",
+    "ofsted-inspections",
+    "planning-data",
+    "boe-bank-rate-and-mortgage-rates",
+    "epc-register",
+    "ofsted-childcare-register",
 }
+# Founder, DA-50: "Drop air quality for the MVP" (the data page says "specifically for LAQM
+# purposes only"). Blocked, with the decision.
+BLOCKED_BY_DA50 = {"defra-air-quality"}
+# Still open under 0070's condition: the downloads page states no licence per layer, so no layer
+# could be shown to be OGL alone (read 15 Dec 2026).
+CONDITIONAL_0070 = {"natural-england-green-space"}
+STILL_TO_DECIDE: set[str] = set()
+# City Explorer and energy certificate sources found in the repository's research
+# (docs/references/data-sources.md and docs/reviews/2026-11-16-city-explorer-sources.md);
+# 0070 did not ask about them; DA-50 (14 Dec 2026) answered "Read, clear if confirmed" for the
+# MSOA names, but the Open Parliament Licence page (403 to the agent sandbox) is still to be
+# checked by the founder, so it stays open with no decision.
+OPEN_EXTRAS = {"commons-library-msoa-names"}
 
 # Update rate and allowed age (DA-40; founder, 8 Dec 2026: "Tighter, by real update rate"). Each
 # cadence is the publisher's rate as the repository's research records it (named beside each
@@ -123,6 +129,9 @@ EXPECTED_CADENCE = {
     "ons-private-rents": "monthly",
     "uk-house-price-index": "monthly",
     "boe-bank-rate-and-mortgage-rates": "monthly",
+    # NaPTAN states no rate; monthly is our own choice (founder, 15 Dec 2026: "Monthly, stale
+    # after 45 days (Recommended)").
+    "naptan-stops": "monthly",
     # "daily public downloads" (GIAS).
     "dfe-schools": "daily",
     # "published twice a year" (Ofcom); "Twice a year, CSV" (Ofsted childcare register).
@@ -144,7 +153,6 @@ EXPECTED_CADENCE = {
 # Cadence unknown (the research records none). Most are read from the publisher's page at the
 # source's adapter ticket; the two in ADAPTER_READ had theirs checked (B2-8, 11 Dec 2026).
 UNKNOWN_RATE = {
-    "naptan-stops",
     "bgs-ukhsa-radon",
     "bods-timetables",
     "dft-connectivity",
@@ -164,6 +172,9 @@ UNKNOWN_RATE = {
 # Adapter built: its note says what was found; the cadence stays unknown (founder's call, DA-40).
 ADAPTER_READ = {"dft-connectivity", "indices-of-deprivation-2025"}
 
+OGL_DEFAULT_LINE = (
+    "Contains public sector information licensed under the Open Government Licence v3.0."
+)
 SCHEMA_NAME = "source-register.schema.json"
 
 
@@ -191,7 +202,7 @@ def _cleared_id() -> str:
 
 
 def _open_id() -> str:
-    return "ea-surface-water"
+    return "commons-library-msoa-names"
 
 
 # --- The schema ----------------------------------------------------------------------------
@@ -235,7 +246,7 @@ def test_source_register_conditional_cleared_without_evidence_rejected() -> None
     def clear_without_evidence(record: Json) -> None:
         record["status"] = "cleared"
 
-    assert _problems(_with_record("ofsted-inspections", clear_without_evidence))
+    assert _problems(_with_record("natural-england-green-space", clear_without_evidence))
 
 
 def test_source_register_conditional_cleared_with_evidence_accepted() -> None:
@@ -248,7 +259,7 @@ def test_source_register_conditional_cleared_with_evidence_accepted() -> None:
             "quotedLicenceLine": "Synthetic quoted line",
         }
 
-    assert _problems(_with_record("ofsted-inspections", clear_with_evidence)) == []
+    assert _problems(_with_record("natural-england-green-space", clear_with_evidence)) == []
 
 
 def test_source_register_unknown_status_rejected() -> None:
@@ -389,6 +400,8 @@ def test_source_register_sources_expected_set_matches() -> None:
         | CLEARED_BY_0061
         | CLEARED_BY_DA45
         | CLEARED_ON_CONDITION_MET
+        | CLEARED_BY_DA50
+        | BLOCKED_BY_DA50
         | CONDITIONAL_0070
         | STILL_TO_DECIDE
         | OPEN_EXTRAS
@@ -405,8 +418,9 @@ def test_source_register_status_follows_decisions_0061_and_0070() -> None:
         | CLEARED_BY_0061
         | CLEARED_BY_DA45
         | CLEARED_ON_CONDITION_MET
+        | CLEARED_BY_DA50
     )
-    assert not [i for i, r in records.items() if r["status"] == "blocked"]
+    assert {i for i, r in records.items() if r["status"] == "blocked"} == BLOCKED_BY_DA50
 
 
 def test_source_register_cleared_records_cite_their_decision() -> None:
@@ -417,6 +431,11 @@ def test_source_register_cleared_records_cite_their_decision() -> None:
         assert records[source_id]["statusDecision"]["decision"] == "DA-45", source_id
     for source_id in CLEARED_BY_0061:
         assert records[source_id]["statusDecision"]["decision"] == "0061", source_id
+    for source_id in CLEARED_BY_DA50 | BLOCKED_BY_DA50:  # prompt windows; no decision record
+        decision = records[source_id]["statusDecision"]
+        assert (decision["decision"], decision["register"]) == ("DA-50", "DA-50"), source_id
+        assert decision["date"] == "2026-12-14", source_id
+        assert "condition" not in decision, source_id
     for source_id in CLEARED_BY_DA45:
         decision = records[source_id]["statusDecision"]
         assert decision["register"] == "DA-45", source_id
@@ -433,6 +452,8 @@ def test_source_register_cleared_records_cite_their_decision() -> None:
         | CLEARED_BY_0061
         | CLEARED_BY_DA45
         | CLEARED_ON_CONDITION_MET
+        | CLEARED_BY_DA50
+        | BLOCKED_BY_DA50
     ):
         assert records[source_id]["statusDecision"]["founderWords"].strip(), source_id
 
@@ -446,6 +467,87 @@ def test_source_register_cleared_on_condition_records_carry_their_evidence() -> 
         assert evidence["dateRead"], source_id
         assert evidence["quotedLicenceLine"].strip(), source_id
         assert record["statusDecision"]["condition"].strip(), source_id
+
+
+def test_source_register_da50_cleared_records_have_licence_and_the_founders_conditions() -> None:
+    records = _records()
+    for source_id in CLEARED_BY_DA50:
+        assert records[source_id]["licence"]["name"], source_id
+        assert records[source_id]["licenceReadOn"], source_id
+    # The conditions the founder set are written into the record, not only the decision.
+    epc = records["epc-register"]["restrictions"]
+    assert "never stored, listed or exported" in epc
+    assert "building sale or rental markets" in epc
+    childcare = records["ofsted-childcare-register"]
+    assert "Childcare on non-domestic premises" in childcare["restrictions"]
+    assert "Registered person name" in childcare["restrictions"]
+    assert "Registered person URN" in childcare["restrictions"]
+    surface = records["ea-surface-water"]
+    assert "never shown as one home's flood risk" in surface["restrictions"]
+    assert surface["attribution"] == OGL_DEFAULT_LINE
+    assert records["ofsted-inspections"]["attribution"] == OGL_DEFAULT_LINE
+    assert "incomplete and is not yet ready for use" in records["planning-data"]["restrictions"]
+    assert "Royal Mail" in records["ons-open-geography"]["attribution"]
+    assert records["os-open-names"]["attribution"].count("Contains") == 3
+    boe = records["boe-bank-rate-and-mortgage-rates"]
+    assert boe["restrictions"].startswith("Bank Rate only. The quoted household (mortgage) rates")
+    assert "Bank Rate only; hold mortgages (Recommended)" in boe["statusDecision"]["founderWords"]
+    # founderWords holds the founder's words only (no agent sentence).
+    for source_id in CLEARED_BY_DA50 | BLOCKED_BY_DA50:
+        words = records[source_id]["statusDecision"]["founderWords"]
+        # Only the founder's quoted answers: no framing, dates or context (those go in notes).
+        assert re.fullmatch(r'"[^"]+"(; "[^"]+")*', words), source_id
+
+
+def test_source_register_attribution_ruling_default_only_where_a_reading_supports_it() -> None:
+    # Controller ruling, 15 Dec 2026 (DA-50 row): the OGL default statement only where a reading
+    # shows the publisher gives no wording; the others wait for the publisher's page.
+    records = _records()
+    default_line = {
+        "naptan-stops",
+        "dfe-schools",
+        "ea-surface-water",
+        "ofsted-inspections",
+        "ofsted-childcare-register",
+        "epc-register",
+        "boe-bank-rate-and-mortgage-rates",
+        "police-uk-crime",
+        "police-uk-changelog",
+        "indices-of-deprivation-2025",
+    }
+    unread = {
+        "bods-timetables",
+        "ons-private-rents",
+        "census-2021-tenure",
+        "ons-mid-year-population",
+        "ea-flood-risk-postcode",
+        "dfe-school-applications",
+        "mhclg-council-tax",
+        "dft-connectivity",
+    }
+    for source_id in default_line:
+        assert records[source_id]["attribution"] == OGL_DEFAULT_LINE, source_id
+    for source_id in unread:
+        assert records[source_id]["attribution"] is None, source_id
+        assert "publisher's own wording is to be read" in records[source_id]["notes"], source_id
+    assert records["defra-noise-round-4"]["attribution"].startswith("© Department for Environment")
+
+
+def test_source_register_places_source_urls_are_pages_a_visitor_can_open() -> None:
+    # sourceUrl is shown to visitors as the citation link: a page, never a file download.
+    records = _records()
+    assert records["naptan-stops"]["sourceUrl"] == "https://beta-naptan.dft.gov.uk/download"
+    assert (
+        records["dfe-schools"]["sourceUrl"]
+        == "https://get-information-schools.service.gov.uk/Downloads"
+    )
+
+
+def test_source_register_air_quality_is_blocked_with_the_laqm_reason() -> None:
+    record = _records()["defra-air-quality"]
+    assert record["status"] == "blocked"
+    assert "LAQM purposes only" in record["restrictions"]
+    assert "Drop air quality for the MVP" in record["statusDecision"]["founderWords"]
 
 
 def test_source_register_conditional_sources_are_open_with_condition_and_no_evidence() -> None:
@@ -581,3 +683,23 @@ def test_register_batch_2_sources_have_table_schemas() -> None:
         # R10a: no range, list or pattern is invented; only `required` is set, on key columns.
         for field in schema["fields"]:
             assert set(field.get("constraints", {})) <= {"required"}, (source_id, field["name"])
+
+
+def test_register_places_sources_carry_the_default_attribution_and_table_schemas() -> None:
+    records = _records()
+    for source_id in ("naptan-stops", "dfe-schools"):
+        assert records[source_id]["attribution"] == OGL_DEFAULT_LINE, source_id  # DA-49
+        names = [field["name"] for field in records[source_id]["tableSchema"]["fields"]]
+        assert len(names) == len(set(names)), source_id
+    naptan = records["naptan-stops"]
+    assert (naptan["cadence"], naptan["allowedAge"], naptan["bigSource"]) == (
+        "monthly",
+        "P45D",
+        True,
+    )
+    schools = {f["name"]: f for f in records["dfe-schools"]["tableSchema"]["fields"]}
+    # 6B: no person-named column; nation is england or wales, empty where the file gives none.
+    assert not [n for n in schools if "head" in n or "person" in n]
+    assert schools["nation"]["constraints"]["enum"] == ["england", "wales"]
+    quoted = records["dfe-schools"]["licenceEvidence"]["quotedLicenceLine"]
+    assert "scrape or harvest the GIAS website" in quoted

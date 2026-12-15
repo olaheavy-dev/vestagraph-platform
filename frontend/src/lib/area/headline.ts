@@ -4,6 +4,7 @@ import {
     subjectName,
     valuesOf,
     isFact,
+    kindLabelOf,
     type Distances,
     type RegistryTopic,
 } from "./summaries";
@@ -108,8 +109,10 @@ export function headlineFor(
         case "schools": {
             const school = nearestOf(facts, distances, (r) => r.topic === "school");
             const shown = display(school, distances);
+            // A real school's caption quotes the answer's own words (6C kindLabel); the sample keeps its phase word.
+            const own = school ? kindLabelOf(school) : null;
             const phase = school ? text(valuesOf(school).phase) : undefined;
-            return shown ? made(shown, phase ?? null) : null;
+            return shown ? made(shown, own ? lowerFirst(own) : (phase ?? null)) : null;
         }
         case "places-of-worship": {
             const place = nearestOf(facts, distances, (r) => r.subtype === "place-of-worship");

@@ -77,3 +77,31 @@ describe("the topic headline (NB7 1RR, gaps)", () => {
             if (entry) expect(entry.value).not.toMatch(/^(0|£0|0%|0 m)$/);
     });
 });
+
+describe("the Schools headline caption on real data (6D review)", () => {
+    const caption = (phase: string, kindLabel: string) => {
+        const answer = structuredClone(sampleAnswer("NB1 4XY") as Found);
+        const school = answer.records.find((r) => r.id === "NB1-4XY-AREA-SCHOOL-1")!;
+        Object.assign(school.value as Record<string, unknown>, { phase, kindLabel });
+        return resultView(answer, registry, { sample: true, placeName: null }).topics.find(
+            (t) => t.key === "schools",
+        )?.headline?.caption;
+    };
+    it.each([
+        ["not-applicable", "School, special academy", "school, special academy"],
+        ["16-plus", "School for ages 16 and over, academy", "school for ages 16 and over, academy"],
+        [
+            "middle-deemed-primary",
+            "Middle school (deemed primary), academy",
+            "middle school (deemed primary), academy",
+        ],
+    ])(
+        "a %s school's caption quotes the answer's words, not the code",
+        (phase, label, expected) => {
+            expect(caption(phase, label)).toBe(expected);
+        },
+    );
+    it("the sample keeps its phase word", () => {
+        expect(headlines("NB1 4XY").schools?.caption).toBe("primary");
+    });
+});

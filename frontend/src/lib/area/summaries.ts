@@ -65,20 +65,49 @@ export function subjectName(registry: TopicRegistry, subtype: string): string {
     return capital(registry.subtypeNames[subtype] ?? subtype);
 }
 
-const STOP_TYPES: [string, string][] = [
-    ["bus-stop", "Bus stop"],
-    ["rail-station", "Railway station"],
-    ["tram-stop", "Tram stop"],
-];
+/**
+ * A real place record's own kind in words (6C: the answer's `kindLabel`, from the wording file), or null for a record that has none
+ * (the sample data), which keeps the page's own words below.
+ */
+export function kindLabelOf(record: AreaRecord): string | null {
+    const label = valuesOf(record).kindLabel;
+    return typeof label === "string" && label.trim() !== "" ? label : null;
+}
 
+// What each stop kind is called in the "Getting around" line when a record has no `kindLabel` (the sample). A real record's own
+// `kindLabel` always wins; these copy the wording file's words (reference/area-record-wording.json, kindLabels) so a fallback never narrows a kind.
+const STOP_WORDS: { [type: string]: string } = {
+    "bus-stop": "Bus stop",
+    "rail-station": "Railway station",
+    "tram-stop": "Tram stop",
+    "hail-and-ride": "Hail-and-ride section",
+    "flexible-zone": "Flexible bus zone",
+    "street-stop": "Bus, coach or tram stop",
+    "tram-metro-stop": "Tram, metro or underground stop",
+    "ferry-terminal": "Ferry terminal",
+    "bus-station": "Bus or coach station",
+};
+
+/** The nearest stop of each kind held, nearest kind first (ordering only: the distances are the answer's). */
 function gettingAround(facts: AreaRecord[], distances: Distances): string[] {
     const stops = facts.filter((record) => record.topic === "transport-stop");
-    const parts = STOP_TYPES.flatMap(([type, name]) => {
+    const types = [...new Set(stops.map((record) => text(valuesOf(record).stopType)))];
+    const best = types.flatMap((type) => {
         const nearestOfType = nearest(
-            stops.filter((record) => valuesOf(record).stopType === type),
+            stops.filter((record) => text(valuesOf(record).stopType) === type),
             distances,
         );
-        return nearestOfType ? [`${name} ${distanceOf(nearestOfType, distances)}`] : [];
+        return nearestOfType ? [{ type, record: nearestOfType }] : [];
+    });
+    const metres = (record: AreaRecord) => distances.get(record.id)?.metres;
+    best.sort((a, b) => {
+        const [x, y] = [metres(a.record), metres(b.record)];
+        if (x !== undefined && y !== undefined) return compareMetres(x, y);
+        return x !== undefined ? -1 : y !== undefined ? 1 : 0;
+    });
+    const parts = best.map(({ type, record }) => {
+        const name = kindLabelOf(record) ?? (type ? STOP_WORDS[type] : undefined) ?? "Stop";
+        return `${name} ${distanceOf(record, distances)}`;
     });
     return parts.length > 0 ? [parts.join(" · ")] : [];
 }
@@ -131,7 +160,9 @@ function schools(facts: AreaRecord[], distances: Distances): string[] {
             list.filter((record) => (text(valuesOf(record).phase) ?? NOT_KNOWN) === phase),
             distances,
         );
-        return best ? [`${capital(phase)} ${distanceOf(best, distances)}`] : [];
+        return best
+            ? [`${kindLabelOf(best) ?? capital(phase)} ${distanceOf(best, distances)}`]
+            : [];
     });
     return parts.length > 0 ? [parts.join(" · ")] : [];
 }
