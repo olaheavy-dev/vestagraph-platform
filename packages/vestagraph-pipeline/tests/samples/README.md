@@ -15,6 +15,7 @@ The B2-8 tests (IoD 2025, council tax, ONS affordability, ONS private rents, DfT
 - `tests/sheet_support.py` writes small `.xlsx` and `.ods` files from rows of text and numbers (`write_xlsx`, `write_ods`). The council tax, ONS affordability and ONS private rents tests use it.
 - `tests/test_sources_dft_connectivity.py` has its own helpers (`write_book`, `make_ods`) that write the multi-sheet `.ods` the connectivity adapter reads.
 - `tests/test_sources_iod_2025.py` has `make_row` and `write_csv`, which write the IoD 2025 CSV.
+- `tests/test_sources_dfe_schools.py` has `make_row`, `sample_rows` and `write_csv`, which write a cp1252 GIAS establishment CSV with made-up URNs (900001 onwards), school names and person-column values.
 
 The sheet names, headers and cover wording in them follow what each adapter's module docstring records from the publisher's file; the values are made up.
 

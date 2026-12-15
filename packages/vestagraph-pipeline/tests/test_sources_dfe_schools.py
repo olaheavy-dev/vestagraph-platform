@@ -13,7 +13,7 @@ founder ruled on 14 Dec 2026; the module docstring lists them):
 * URN 900004, a closed community school (status 2): dropped.
 * URN 900005, a further education college (type 18): dropped.
 * URN 900006, an open academy converter (type 34) with no coordinates: kept, point None, never 0.
-* URN 900007, an open Welsh establishment (type 30, region `W`): kept, nation "Wales".
+* URN 900007, an open Welsh establishment (type 30, region `W`): kept, nation "wales".
 * URN 900008, "Open, but proposed to close" (status 3) free school (type 35): kept.
 * URN 900009, "Proposed to open" (status 4) community school: dropped.
 * URN 900010, open, coordinates `0` and `0`: kept, point None (zero is no place).
@@ -22,6 +22,10 @@ So 7 rows are kept: 900001, 900002, 900003, 900006, 900007, 900008, 900010.
 
 import csv
 import datetime as dt
+import re
+import urllib.error
+import urllib.request
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -282,7 +286,7 @@ def test_tidy_kept_columns_are_the_published_facts(tmp_path: Path) -> None:
         "la_name": "Testshire",
         "region_code": "J",
         "region_name": "South East",
-        "nation": "England",
+        "nation": "england",
         "open_date": "1950-09-01",
     }
 
@@ -295,7 +299,7 @@ def test_tidy_missing_open_date_is_none(tmp_path: Path) -> None:
 def test_tidy_welsh_establishment_keeps_its_nation(tmp_path: Path) -> None:
     _, rows = tidy_rows(write_csv(tmp_path / "raw", sample_rows()))
     welsh = by_urn(rows)["900007"]
-    assert welsh["nation"] == "Wales"
+    assert welsh["nation"] == "wales"
     assert welsh["region_name"] == "Wales (pseudo)"
 
 
@@ -376,6 +380,8 @@ def test_tidy_person_named_columns_never_reach_the_table(tmp_path: Path) -> None
 def test_tidy_every_kept_header_is_on_the_allow_list_not_a_person_column() -> None:
     published = {theirs for theirs, _ in source.HEADERS}
     assert not published & set(PERSON_HEADERS)
+    people_shaped = re.compile(r"head|propr|props|contact|email|tel|inspector", re.IGNORECASE)
+    assert not [name for name in published if people_shaped.search(name)]
 
 
 # -- fail closed on the file's shape ---------------------------------------------------------
@@ -514,3 +520,22 @@ def test_fetch_body_that_is_not_the_csv_fails(
 def test_fetch_address_is_https_on_the_published_downloads_host_only() -> None:
     assert source.DOWNLOAD_URL.startswith("https://ea-edubase-api-prod.azurewebsites.net/")
     assert "get-information-schools" not in source.DOWNLOAD_URL
+
+
+@pytest.mark.parametrize("status", [403, 429])
+def test_fetch_throttled_or_refused_fails_at_once_with_one_request(
+    status: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+
+    def refuse(request: urllib.request.Request, *_: object, **__: object) -> None:
+        calls.append(request.full_url)
+        raise urllib.error.HTTPError(request.full_url, status, "message", Message(), None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    monkeypatch.setattr(source, "_today", lambda: TODAY)
+    with pytest.raises(FetchError) as raised:
+        source.ADAPTER.fetch(tmp_path / "raw")
+    assert not isinstance(raised.value, FetchNotFound)
+    assert len(calls) == 1
+    assert calls[0].endswith("edubasealldata20261214.csv")

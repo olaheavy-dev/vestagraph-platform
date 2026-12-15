@@ -16,8 +16,9 @@ GET; a copy was kept only in a scratch folder, and no content is stored here):
   as `dd-mm-yyyy` (empty for about 30,000 rows).
 * `GOR (code)` is the region: `A B D E F G H J K` are the nine English regions, `W` is Wales
   ("Wales (pseudo)") and `Z` is "Not Applicable" (offshore and overseas). The adapter derives
-  `nation` from it: England, Wales, or `None` when GIAS gives no region (rule 6: a non-English
-  row is kept with its nation, never dropped silently, so the reader applies England first).
+  `nation` from it: `england`, `wales` (the area contract's spelling), or `None` when GIAS
+  gives no region (rule 6: a non-English row is kept with its nation, never dropped silently,
+  so the reader applies England first).
 
 How it is fetched (policy): the project's recorded reading of GIAS's acceptable use policy
 (docs/references/data-sources.md, checked 11 Nov 2026) is: "OGL; credit the source. Bulk data
@@ -197,9 +198,9 @@ def _today() -> date:
 
 def _nation(region: str) -> str | None:
     if region in _ENGLISH_REGIONS:
-        return "England"
+        return "england"
     if region == "W":
-        return "Wales"
+        return "wales"
     return None
 
 
@@ -277,7 +278,7 @@ class DfeSchoolsAdapter:
                     if row is not None:
                         kept += 1
                         yield row
-        except UnicodeDecodeError, csv.Error:
+        except OSError, UnicodeDecodeError, csv.Error:
             raise TidyError("the file could not be read") from None
         if kept == 0:
             raise TidyError("the file has no open school in it")
