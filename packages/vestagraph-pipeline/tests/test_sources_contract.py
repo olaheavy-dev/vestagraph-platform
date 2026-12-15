@@ -27,6 +27,7 @@ from vestagraph_pipeline.sources import (
     ea_flood_risk_postcode,
     iod_2025,
     mhclg_council_tax,
+    naptan_stops,
     ons_affordability,
     ons_postcode_directory,
     ons_private_rents,
@@ -50,6 +51,8 @@ SMALL: dict[str, Adapter] = {
 BIG: dict[str, Adapter] = {
     ons_postcode_directory.SOURCE_ID: ons_postcode_directory.ADAPTER,
     police_uk_crime.SOURCE_ID: police_uk_crime.ADAPTER,
+    # 579 MB of XML on 14 Dec 2026.
+    naptan_stops.SOURCE_ID: naptan_stops.ADAPTER,
 }
 
 
