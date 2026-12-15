@@ -9,7 +9,22 @@
       },
       "distanceMethod": "straight-line from the postcode centre",
       "walkingMethod": "routing over paths",
+      "kindLabels": {
+        "bus-stop": "Bus stop",
+        "rail-station": "Railway station",
+        "tram-stop": "Tram stop",
+        "hail-and-ride": "Hail-and-ride section",
+        "flexible-zone": "Flexible bus zone",
+        "street-stop": "Bus, coach or tram stop",
+        "tram-metro-stop": "Tram, metro or underground stop",
+        "ferry-terminal": "Ferry terminal",
+        "bus-station": "Bus or coach station"
+      },
       "gapLabels": {
+        "no-record-in-source": {
+          "label": "No stops recorded in this source",
+          "doesNotEstablish": "No matching record in this source does not mean there is no stop nearby."
+        },
         "source-failed": {
           "label": "Transport stop lookup failed; not known right now",
           "doesNotEstablish": "A failed lookup does not mean there is no stop nearby."
@@ -24,7 +39,47 @@
       },
       "distanceMethod": "straight-line from the postcode centre",
       "walkingMethod": "routing over paths",
+      "phaseLabels": {
+        "nursery": "Nursery school",
+        "primary": "Primary school",
+        "middle-deemed-primary": "Middle school (deemed primary)",
+        "secondary": "Secondary school",
+        "middle-deemed-secondary": "Middle school (deemed secondary)",
+        "16-plus": "School for ages 16 and over",
+        "all-through": "All-through school",
+        "not-applicable": "School"
+      },
+      "typeLabels": {
+        "01": "local authority maintained",
+        "02": "local authority maintained",
+        "03": "local authority maintained",
+        "05": "local authority maintained",
+        "06": "city technology college",
+        "07": "local authority maintained special",
+        "08": "non-maintained special",
+        "10": "independent special",
+        "11": "independent",
+        "12": "local authority maintained special",
+        "14": "pupil referral unit",
+        "15": "local authority maintained",
+        "28": "academy",
+        "33": "special academy",
+        "34": "academy",
+        "35": "free school",
+        "36": "special free school",
+        "38": "alternative provision free school",
+        "40": "university technical college",
+        "41": "studio school",
+        "42": "alternative provision academy",
+        "43": "alternative provision academy",
+        "44": "special academy",
+        "30": "Welsh establishment"
+      },
       "gapLabels": {
+        "no-record-in-source": {
+          "label": "No schools recorded in this source",
+          "doesNotEstablish": "No matching record in this source does not mean there is no school nearby."
+        },
         "source-failed": {
           "label": "School lookup failed; not known right now",
           "doesNotEstablish": "A failed lookup does not mean there is no school nearby."

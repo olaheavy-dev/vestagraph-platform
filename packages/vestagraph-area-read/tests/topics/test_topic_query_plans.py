@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from area_read_topics_support import Conn, load_source
+from area_read_topics_support import Conn, load_places, load_source, school_row, stop_row
 from vestagraph_area_read.topics import (
     affordability,
     council_rent,
@@ -22,7 +22,9 @@ from vestagraph_area_read.topics import (
     crime,
     deprivation_rank,
     flood_risk_postcode,
+    school,
     transport_connectivity,
+    transport_stop,
 )
 from vestagraph_pipeline.sources import (
     ea_flood_risk_postcode,
@@ -139,3 +141,20 @@ def test_keyed_topic_queries_use_index(name: str, conn: Conn, tmp_path: Path) ->
     queries = [module._ROWS] + ([module._KNOWN] if hasattr(module, "_KNOWN") else [])
     for query in queries:
         assert _uses_index(_plan(conn, query, (key,))), query
+
+
+@pytest.mark.parametrize(
+    ("source_id", "query", "row"),
+    [
+        ("naptan-stops", transport_stop._STOPS, stop_row("490000001A", 120, 0)),
+        ("dfe-schools", school._SCHOOLS, school_row("900001", 0, -450)),
+    ],
+)
+def test_place_topic_box_uses_index(
+    conn: Conn, tmp_path: Path, source_id: str, query: str, row: tuple[Any, ...]
+) -> None:
+    """6C: the stops and schools are selected by a box on easting and northing, which the
+    loaders' `easting` index serves (the box is bound as whole metres, so no cast stops it)."""
+    load_places(conn, tmp_path, source_id, [row])
+    box = {"west": 395_000, "east": 405_000, "south": 295_000, "north": 305_000}
+    assert _uses_index(_plan(conn, query, box))

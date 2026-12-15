@@ -1,0 +1,176 @@
+"""The database store's answer with real stops and schools (batch 6, 6C): both kinds present, one
+source missing, one source late, and the places-held count and distance bars that
+`vestagraph_area` works out from them (DA-48's D1 rules, unchanged).
+
+Run against the pipeline's PostGIS test database. NB1 4XY is at (400000, 300000). The amenity
+places (OpenStreetMap) have no module until batch 7, so their records stay source-failed and the
+page keeps the count hidden on a real postcode; the answer's count and bars are still the D1
+figures of the records it holds.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from contextlib import nullcontext
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+from area_read_topics_support import (
+    NOW,
+    OGL_LINE,
+    REGISTER,
+    Conn,
+    assert_valid_record,
+    live_states,
+    load_places,
+    school_row,
+    stop_row,
+    with_attribution,
+)
+from vestagraph_area_read.database_store import DatabaseAreaStore
+from vestagraph_area_read.reference import load_reference
+from vestagraph_area_read.store import Found
+
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
+REFERENCE = dataclasses.replace(
+    load_reference(FIXTURES), register=with_attribution(load_reference(FIXTURES).register)
+)
+NAPTAN_DATE = date(2026, 12, 14)
+
+
+def _check(conn: Conn, **options: Any) -> Found:
+    options.setdefault("states", lambda: live_states(conn))
+    options.setdefault("now", lambda: NOW)
+    store = DatabaseAreaStore(lambda: nullcontext(conn), reference=REFERENCE, **options)
+    answer = store.check("NB1 4XY")
+    assert isinstance(answer, Found)
+    for record in answer.records:
+        assert_valid_record(record)
+    return answer
+
+
+def _topic(answer: Found, topic: str) -> list[dict[str, Any]]:
+    return [r for r in answer.records if r["topic"] == topic]
+
+
+def _source(answer: Found, source_id: str) -> dict[str, Any]:
+    (entry,) = [s for s in answer.sources if s["sourceId"] == source_id]
+    return entry
+
+
+def _load_both(conn: Conn, tmp_path: Path) -> None:
+    """Stops: 490000001A 120 east (120 m); 9100NBRIDGE (rail) 600 east, 800 north (d^2 =
+    360,000 + 640,000 = 1,000,000, 1,000 m). Schools: 900001 450 south (450 m)."""
+    load_places(
+        conn,
+        tmp_path,
+        "naptan-stops",
+        [
+            stop_row("490000001A", 120, 0),
+            stop_row("9100NBRIDGE", 600, 800, stop_type="RLY", bus_stop_type=None, nation=None),
+        ],
+        NAPTAN_DATE,
+    )
+    load_places(conn, tmp_path, "dfe-schools", [school_row("900001", 0, -450)])
+
+
+def test_found_places_both_kinds_held_count_and_bars(loaded: Conn, tmp_path: Path) -> None:
+    """Both kinds present. Held places (D1): the 3 recorded stop and school records. Farthest
+    held distance 1,000 m. Bars, a whole percent of 1,000 m, halves away from zero:
+    120 x 100 / 1,000 = 12; 1,000 gives 100; 450 x 100 / 1,000 = 45. Bars are listed by record
+    id: SCHOOL-1, TRANSPORT-STOP-1, TRANSPORT-STOP-2."""
+    _load_both(loaded, tmp_path)
+    answer = _check(loaded)
+    stops, schools = _topic(answer, "transport-stop"), _topic(answer, "school")
+    assert [(r["id"], r["value"]["distanceMetres"]) for r in stops] == [
+        ("NB1-4XY-AREA-TRANSPORT-STOP-1", 120),
+        ("NB1-4XY-AREA-TRANSPORT-STOP-2", 1000),
+    ]
+    assert [(r["id"], r["value"]["distanceMetres"]) for r in schools] == [
+        ("NB1-4XY-AREA-SCHOOL-1", 450)
+    ]
+    for record in [*stops, *schools]:
+        assert record["source"]["attribution"] == OGL_LINE
+        assert record["sourceRecordId"]
+    assert answer.result["heldPlaces"] == {
+        "count": 3,
+        "farthestMetres": 1000,
+        "bars": [
+            {"recordId": "NB1-4XY-AREA-SCHOOL-1", "percent": 45},
+            {"recordId": "NB1-4XY-AREA-TRANSPORT-STOP-1", "percent": 12},
+            {"recordId": "NB1-4XY-AREA-TRANSPORT-STOP-2", "percent": 100},
+        ],
+    }
+    assert _source(answer, "naptan-stops")["provenance"] == "cached"
+    assert _source(answer, "naptan-stops")["editionDate"] == "2026-12-14"
+    assert _source(answer, "dfe-schools")["provenance"] == "cached"
+
+
+def test_found_places_one_source_missing_category_not_known(loaded: Conn, tmp_path: Path) -> None:
+    """Only the stops are loaded: the school category is source-failed (not known right now,
+    never "none" or 0) and its source unavailable. The count's input (D1) holds only the two
+    stops; the page hides the count because a place record failed (DA-48 "Hide the count")."""
+    load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000001A", 120, 0)], NAPTAN_DATE)
+    answer = _check(loaded)
+    (school,) = _topic(answer, "school")
+    assert school["status"] == "source-failed"
+    assert "value" not in school
+    assert _source(answer, "dfe-schools")["provenance"] == "unavailable"
+    assert [r["status"] for r in _topic(answer, "transport-stop")] == ["recorded"]
+
+
+def test_found_places_not_in_state_file_not_shown(loaded: Conn, tmp_path: Path) -> None:
+    """A loaded school edition that the state file does not list (not confirmed live) is not
+    shown: source-failed."""
+    _load_both(loaded, tmp_path)
+    answer = _check(loaded, states=lambda: live_states(loaded, dfe_schools=None))
+    assert [r["status"] for r in _topic(answer, "school")] == ["source-failed"]
+
+
+def test_found_places_late_source_left_out(loaded: Conn, tmp_path: Path) -> None:
+    """GIAS's allowed age is 3 days (P3D). Last confirmed 4 days before the check, it is late:
+    the school category reads not known right now (left out, count hidden), never stale schools.
+    The stops, confirmed now, still show."""
+    _load_both(loaded, tmp_path)
+    four_days = NOW - timedelta(days=4)
+    answer = _check(loaded, states=lambda: live_states(loaded, dfe_schools__confirmed=four_days))
+    assert [r["status"] for r in _topic(answer, "school")] == ["source-failed"]
+    assert [r["status"] for r in _topic(answer, "transport-stop")] == ["recorded", "recorded"]
+
+
+def test_found_places_none_within_limit_none_recorded(loaded: Conn, tmp_path: Path) -> None:
+    """Stops and schools loaded, none within 5,000 m (6,000 m east): each category says none
+    recorded in this source, with the search distance the answer quotes beside it (TOPIC-09)."""
+    load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000009Z", 6000, 0)], NAPTAN_DATE)
+    load_places(loaded, tmp_path, "dfe-schools", [school_row("900009", 6000, 0)])
+    answer = _check(loaded)
+    labels = {
+        r["topic"]: r["label"] for r in answer.records if r["topic"] in ("transport-stop", "school")
+    }
+    assert labels == {
+        "transport-stop": "No stops recorded in this source",
+        "school": "No schools recorded in this source",
+    }
+    searched = {d["recordId"]: d for d in answer.result["searchDistances"]}
+    assert searched["NB1-4XY-AREA-TRANSPORT-STOP-1"]["metres"] == 5000
+    assert searched["NB1-4XY-AREA-SCHOOL-1"]["metres"] == 5000
+
+
+def test_found_places_real_register_until_attribution_recorded(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """With the register as it stands in this branch (no attribution for NaPTAN or GIAS until
+    6R), loaded places are never shown without their licence line: source-failed."""
+    _load_both(loaded, tmp_path)
+    reference = dataclasses.replace(REFERENCE, register=with_attribution(REGISTER, None))
+    store = DatabaseAreaStore(
+        lambda: nullcontext(loaded),
+        reference=reference,
+        states=lambda: live_states(loaded),
+        now=lambda: NOW,
+    )
+    answer = store.check("NB1 4XY")
+    assert isinstance(answer, Found)
+    for topic in ("transport-stop", "school"):
+        assert {r["status"] for r in _topic(answer, topic)} == {"source-failed"}

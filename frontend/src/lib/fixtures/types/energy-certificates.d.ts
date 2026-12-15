@@ -43,6 +43,10 @@ export type Source = {
   synthetic: boolean;
   citationUrl?: string;
   citedText?: string;
+  /**
+   * The licence's attribution line exactly as the source register records it (its `attribution`), shown with the source's name and date (DA-49: for NaPTAN and GIAS, OGL's own line). Carried by real place records (6C); absent where none is required or none is recorded.
+   */
+  attribution?: string;
 } & {
   /**
    * 'plan' marks a value set by the stage 2 plan itself (for example 'not calculated in this version'), not taken from a data source.
@@ -75,6 +79,10 @@ export type Source = {
   synthetic: boolean;
   citationUrl?: string;
   citedText?: string;
+  /**
+   * The licence's attribution line exactly as the source register records it (its `attribution`), shown with the source's name and date (DA-49: for NaPTAN and GIAS, OGL's own line). Carried by real place records (6C); absent where none is required or none is recorded.
+   */
+  attribution?: string;
 } & {
   /**
    * 'plan' marks a value set by the stage 2 plan itself (for example 'not calculated in this version'), not taken from a data source.
@@ -107,6 +115,10 @@ export type Source = {
   synthetic: boolean;
   citationUrl?: string;
   citedText?: string;
+  /**
+   * The licence's attribution line exactly as the source register records it (its `attribution`), shown with the source's name and date (DA-49: for NaPTAN and GIAS, OGL's own line). Carried by real place records (6C); absent where none is required or none is recorded.
+   */
+  attribution?: string;
 } & {
   /**
    * 'plan' marks a value set by the stage 2 plan itself (for example 'not calculated in this version'), not taken from a data source.
@@ -139,6 +151,10 @@ export type Source = {
   synthetic: boolean;
   citationUrl?: string;
   citedText?: string;
+  /**
+   * The licence's attribution line exactly as the source register records it (its `attribution`), shown with the source's name and date (DA-49: for NaPTAN and GIAS, OGL's own line). Carried by real place records (6C); absent where none is required or none is recorded.
+   */
+  attribution?: string;
 } & {
   /**
    * 'plan' marks a value set by the stage 2 plan itself (for example 'not calculated in this version'), not taken from a data source.
@@ -171,6 +187,10 @@ export type Source = {
   synthetic: boolean;
   citationUrl?: string;
   citedText?: string;
+  /**
+   * The licence's attribution line exactly as the source register records it (its `attribution`), shown with the source's name and date (DA-49: for NaPTAN and GIAS, OGL's own line). Carried by real place records (6C); absent where none is required or none is recorded.
+   */
+  attribution?: string;
 } & {
   /**
    * 'plan' marks a value set by the stage 2 plan itself (for example 'not calculated in this version'), not taken from a data source.
@@ -203,6 +223,10 @@ export type Source = {
   synthetic: boolean;
   citationUrl?: string;
   citedText?: string;
+  /**
+   * The licence's attribution line exactly as the source register records it (its `attribution`), shown with the source's name and date (DA-49: for NaPTAN and GIAS, OGL's own line). Carried by real place records (6C); absent where none is required or none is recorded.
+   */
+  attribution?: string;
 };
 export type CodeFact =
   | Missing

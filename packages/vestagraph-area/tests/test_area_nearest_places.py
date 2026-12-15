@@ -1,0 +1,128 @@
+"""The nearest places of one category (batch 6, 6C; FE-19 and the real-data design's "nearest 10
+per category"; AGENTS rule 2).
+
+Every expected value is worked by hand in the test's docstring from Pythagoras on the grid
+differences, d = sqrt(dx^2 + dy^2), rounded to the nearest metre, halves away from zero (the grid
+rule, decision 0034). Whether a place is inside the search limit is decided exactly (d^2 against
+limit^2, FE-40: the limit itself counts), never from the rounded metres. The places are ordered by
+their stored (rounded) metres, nearest first, and equal metres by identifier in plain text order,
+so the same data always gives the same list (FE-95 orders equal stored distances by id too).
+"""
+
+from fractions import Fraction
+
+import pytest
+from vestagraph_area.grid import GridPoint
+from vestagraph_area.nearest import PLACES_PER_CATEGORY, NearPlace, nearest_places
+
+CENTRE = GridPoint(400_000, 300_000)
+FIVE_KM = Fraction(5000)
+
+
+def _at(east: int, north: int) -> GridPoint:
+    return GridPoint(CENTRE.easting + east, CENTRE.northing + north)
+
+
+def test_places_per_category_is_ten_fe19() -> None:
+    """FE-19 (founder, 13 Nov 2026, "Up to 10 (Recommended)") and the real-data design ("nearest 10
+    per category for the places a card shows")."""
+    assert PLACES_PER_CATEGORY == 10
+
+
+def test_nearest_places_within_limit_nearest_first() -> None:
+    """A: 120 east, d = 120 m. B: 300 east, 400 north, d^2 = 90,000 + 160,000 = 250,000, d = 500 m.
+    C: 50 north, d = 50 m. Nearest first: C 50, A 120, B 500."""
+    found = nearest_places(
+        CENTRE, [("A", _at(120, 0)), ("B", _at(300, 400)), ("C", _at(0, 50))], FIVE_KM
+    )
+    assert found == (NearPlace("C", 50), NearPlace("A", 120), NearPlace("B", 500))
+
+
+def test_nearest_places_equal_distance_ordered_by_identifier() -> None:
+    """B2 at 120 east and A1 at 120 north are both 120 m. Equal metres: A1 before B2 (plain text
+    order), whichever order they were given in."""
+    given = [("B2", _at(120, 0)), ("A1", _at(0, 120))]
+    expected = (NearPlace("A1", 120), NearPlace("B2", 120))
+    assert nearest_places(CENTRE, given, FIVE_KM) == expected
+    assert nearest_places(CENTRE, list(reversed(given)), FIVE_KM) == expected
+
+
+def test_nearest_places_equal_rounded_metres_ordered_by_identifier() -> None:
+    """Z at 120 east: d = 120 m exactly. A at 119 east, 17 north: d^2 = 14,161 + 289 = 14,450;
+    120^2 = 14,400 <= 14,450 < 120.5^2 = 14,520.25, so d = 120.2 m, stored as 120 m. Both store
+    120 m, so they tie and A comes first, although its exact distance is a little longer: the
+    order follows the stored metres the answer shows."""
+    found = nearest_places(CENTRE, [("Z", _at(120, 0)), ("A", _at(119, 17))], FIVE_KM)
+    assert found == (NearPlace("A", 120), NearPlace("Z", 120))
+
+
+def test_nearest_places_exactly_at_limit_included() -> None:
+    """3,000 east and 4,000 north: d^2 = 9,000,000 + 16,000,000 = 25,000,000 = 5,000^2, so the
+    place is exactly 5,000 m away, at the limit, and the limit itself counts (FE-40)."""
+    assert nearest_places(CENTRE, [("EDGE", _at(3000, 4000))], FIVE_KM) == (
+        NearPlace("EDGE", 5000),
+    )
+
+
+def test_nearest_places_just_beyond_limit_left_out() -> None:
+    """3,000 east and 4,001 north: d^2 = 9,000,000 + 16,008,001 = 25,008,001 > 25,000,000, so the
+    place is beyond 5,000 m (d = 5,000.8 m) and is left out. 4,999 east: d = 4,999 m, kept."""
+    found = nearest_places(CENTRE, [("OUT", _at(3000, 4001)), ("IN", _at(4999, 0))], FIVE_KM)
+    assert found == (NearPlace("IN", 4999),)
+
+
+def test_nearest_places_rounds_to_limit_but_beyond_left_out() -> None:
+    """5,000 east and 1 north: d^2 = 25,000,000 + 1 = 25,000,001 > 5,000^2, so it is beyond the
+    limit although d = 5,000.0001 m would be stored as 5,000 m. Inside is decided exactly."""
+    assert nearest_places(CENTRE, [("JUST-OUT", _at(5000, 1))], FIVE_KM) == ()
+
+
+def test_nearest_places_none_within_limit_empty() -> None:
+    """6,000 east: d = 6,000 m > 5,000 m. Nothing within the limit gives no places (the caller
+    says none recorded in this source, never zero)."""
+    assert nearest_places(CENTRE, [("FAR", _at(6000, 0))], FIVE_KM) == ()
+    assert nearest_places(CENTRE, [], FIVE_KM) == ()
+
+
+def test_nearest_places_at_centre_zero_metres() -> None:
+    """A place on the postcode's own point is 0 m away: a real distance, kept as 0 (D1)."""
+    assert nearest_places(CENTRE, [("HERE", CENTRE)], FIVE_KM) == (NearPlace("HERE", 0),)
+
+
+def test_nearest_places_keeps_ten_nearest() -> None:
+    """Twelve places 100 m apart along the easting: P01 at 100 m up to P12 at 1,200 m. The ten
+    nearest are P01 (100 m) to P10 (1,000 m); P11 and P12 are left out."""
+    given = [(f"P{n:02d}", _at(100 * n, 0)) for n in range(12, 0, -1)]
+    found = nearest_places(CENTRE, given, FIVE_KM)
+    assert found == tuple(NearPlace(f"P{n:02d}", 100 * n) for n in range(1, 11))
+
+
+def test_nearest_places_tie_at_cut_keeps_lower_identifier() -> None:
+    """Nine places at 100 m to 900 m (P1 to P9 along the easting), then "K" and "J" both at
+    1,000 m (one east, one north). Ten are kept: the nine, then J (J before K). K is left out."""
+    given = [(f"P{n}", _at(100 * n, 0)) for n in range(1, 10)]
+    given += [("K", _at(1000, 0)), ("J", _at(0, 1000))]
+    found = nearest_places(CENTRE, given, FIVE_KM)
+    assert len(found) == 10
+    assert found[-1] == NearPlace("J", 1000)
+    assert "K" not in {place.identifier for place in found}
+
+
+def test_nearest_places_count_given_smaller() -> None:
+    """With a count of 2: the two nearest of A (50 m), B (120 m) and C (500 m)."""
+    given = [("A", _at(50, 0)), ("B", _at(120, 0)), ("C", _at(500, 0))]
+    assert nearest_places(CENTRE, given, FIVE_KM, count=2) == (
+        NearPlace("A", 50),
+        NearPlace("B", 120),
+    )
+
+
+def test_nearest_places_repeated_identifier_refused() -> None:
+    """One identifier is one place: two points under the same code are a broken input."""
+    with pytest.raises(ValueError, match="more than once"):
+        nearest_places(CENTRE, [("A", _at(1, 0)), ("A", _at(2, 0))], FIVE_KM)
+
+
+def test_nearest_places_negative_count_refused() -> None:
+    with pytest.raises(ValueError, match="count"):
+        nearest_places(CENTRE, [], FIVE_KM, count=-1)

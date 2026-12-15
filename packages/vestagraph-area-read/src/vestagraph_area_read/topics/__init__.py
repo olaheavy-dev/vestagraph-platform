@@ -124,6 +124,12 @@ class Entry:
     value: dict[str, Any]
     label_suffix: str | None = None
     source_record_id: str | None = None
+    # A place's own name: the whole label, in place of the wording's recorded label (6C).
+    label: str | None = None
+    # The wording keys of a place's kind, joined with ", " into its `kindLabel`: pairs of (the
+    # topic's word list, the key in it), for example (("phaseLabels", "primary"),
+    # ("typeLabels", "34")) for "Primary school, academy" (6C).
+    kind_words: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

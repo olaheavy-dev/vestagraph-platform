@@ -738,6 +738,11 @@
           "citedText": {
             "type": "string",
             "minLength": 1
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The licence's attribution line exactly as the source register records it (its `attribution`), shown with the source's name and date (DA-49: for NaPTAN and GIAS, OGL's own line). Carried by real place records (6C); absent where none is required or none is recorded."
           }
         },
         "dependentRequired": {
@@ -837,16 +842,28 @@
                   "minLength": 1
                 },
                 "stopType": {
+                  "description": "The kind of stop. The sample uses bus-stop, rail-station and tram-stop. Real records (batch 6, 6C) map NaPTAN's StopType and BusStopType: BCT with MKD or CUS is bus-stop, with HAR hail-and-ride, with FLX flexible-zone and with none street-stop (the schema's 'on street bus, coach, tram stop'); RLY is rail-station; MET tram-metro-stop; FER ferry-terminal; BCS, BCQ, BCE and BST bus-station.",
                   "enum": [
                     "bus-stop",
                     "rail-station",
-                    "tram-stop"
+                    "tram-stop",
+                    "hail-and-ride",
+                    "flexible-zone",
+                    "street-stop",
+                    "tram-metro-stop",
+                    "ferry-terminal",
+                    "bus-station"
                   ]
+                },
+                "kindLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The stop's kind in words (for example 'Bus stop', 'Hail-and-ride section'), from the wording file (reference/area-record-wording.json, kindLabels). Real records only; the sample has none."
                 },
                 "distanceMetres": {
                   "type": "integer",
-                  "minimum": 1,
-                  "description": "Metres. A synthetic INPUT, never calculated by code (AGENTS.md rule 2)."
+                  "minimum": 0,
+                  "description": "Metres. In the sample a synthetic INPUT. In a real record (6C) the straight-line distance from the postcode's point, worked out by vestagraph_area (grid.straight_line_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point)."
                 },
                 "distanceMethod": {
                   "type": "string",
@@ -906,22 +923,36 @@
                   "minLength": 1
                 },
                 "phase": {
+                  "description": "The phase of education. Real records (6C) map GIAS's PhaseOfEducation name as published: Nursery, Primary, Middle deemed primary, Secondary, Middle deemed secondary, 16 plus, All-through, Not applicable.",
                   "enum": [
                     "primary",
                     "secondary",
-                    "all-through"
+                    "all-through",
+                    "nursery",
+                    "middle-deemed-primary",
+                    "middle-deemed-secondary",
+                    "16-plus",
+                    "not-applicable"
                   ]
                 },
                 "schoolType": {
+                  "description": "Real records (6C) map GIAS's TypeOfEstablishment code: types 10 and 11 (GIAS group 'Independent schools') are independent; 08 is non-maintained-special; 30 is welsh-establishment (GIAS holds no funding type for it); every other kept type (local authority maintained, academies, free schools, pupil referral units, city technology colleges, university technical colleges, studio schools) is state-funded.",
                   "enum": [
                     "state-funded",
-                    "independent"
+                    "independent",
+                    "non-maintained-special",
+                    "welsh-establishment"
                   ]
+                },
+                "kindLabel": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The school's phase and type in words (for example 'Primary school, academy'), from the wording file (reference/area-record-wording.json, phaseLabels and typeLabels). Real records only; the sample has none."
                 },
                 "distanceMetres": {
                   "type": "integer",
-                  "minimum": 1,
-                  "description": "Metres. A synthetic INPUT, never calculated by code (AGENTS.md rule 2)."
+                  "minimum": 0,
+                  "description": "Metres. In the sample a synthetic INPUT. In a real record (6C) the straight-line distance from the postcode's point, worked out by vestagraph_area (grid.straight_line_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point)."
                 },
                 "distanceMethod": {
                   "type": "string",

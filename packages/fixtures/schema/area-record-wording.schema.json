@@ -83,6 +83,39 @@
           "$ref": "#/$defs/words",
           "description": "Crime only. DA-42 (#552): a draft for the founder's copy review, not approved wording."
         },
+        "kindLabels": {
+          "description": "Transport stops only (6C): each stop kind in words, keyed by the value's stopType. New lines are drafts for the founder's wording review.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "area.schema.json#/$defs/transportStopValue/properties/stopType"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        },
+        "phaseLabels": {
+          "description": "Schools only (6C): each phase in words, keyed by the value's phase; the first half of a school's kind label. Drafts for the founder's wording review.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "area.schema.json#/$defs/schoolValue/properties/phase"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        },
+        "typeLabels": {
+          "description": "Schools only (6C): each kept GIAS TypeOfEstablishment code in words; the second half of a school's kind label ('Primary school, academy'). Drafts for the founder's wording review.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[0-9]{2}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        },
         "gapLabels": {
           "type": "object",
           "minProperties": 1,

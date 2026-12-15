@@ -9,19 +9,31 @@ from typing import Any
 import pytest
 from area_read_topics_support import (
     FETCHED_ON,
+    OGL_LINE,
     REFERENCE,
     REGISTER,
     WORDING,
     assert_valid_record,
     place,
+    with_attribution,
 )
 from vestagraph_area.crime import CRIME_CATEGORIES
 from vestagraph_area.grid import GridPoint
+from vestagraph_area_read import builder
 from vestagraph_area_read.builder import TOPIC_MODULES, build_records
 from vestagraph_area_read.postcodes import PostcodeResult
 from vestagraph_area_read.reference import read_police_force_areas
-from vestagraph_area_read.topics import ENGLAND, Edition, Place, TopicRows
+from vestagraph_area_read.topics import (
+    ENGLAND,
+    Edition,
+    Entry,
+    Place,
+    TopicRows,
+    school,
+    transport_stop,
+)
 from vestagraph_area_read.topics import crime as crime_topic
+from vestagraph_area_read.topics.places import PLACE_TOPICS
 
 HERE = place()
 EDITIONS = {
@@ -86,13 +98,99 @@ def test_build_records_gap_never_carries_value_or_record_id() -> None:
             assert "sourceRecordId" not in record
 
 
-@pytest.mark.parametrize("module", TOPIC_MODULES, ids=lambda m: m.RECORD_TOPIC)
+@pytest.mark.parametrize(
+    "module",
+    [m for m in TOPIC_MODULES if m.RECORD_TOPIC not in PLACE_TOPICS],
+    ids=lambda m: m.RECORD_TOPIC,
+)
 def test_wording_has_every_label_the_topic_can_need(module: Any) -> None:
     """Each R6 topic's wording has a recorded label and a gap label for every gap it can give:
     not-covered and source-failed always; no-record-in-source for all seven."""
     words = WORDING[module.RECORD_TOPIC]
     assert words["recordedLabel"]
     assert set(words["gapLabels"]) == {"no-record-in-source", "not-covered", "source-failed"}
+
+
+@pytest.mark.parametrize("topic", PLACE_TOPICS)
+def test_wording_place_topic_has_gaps_it_can_give(topic: str) -> None:
+    """6C: a place's recorded label is its own name, so a place topic has no recorded label. A
+    found postcode is in England, inside both sources' coverage, so its gaps are none recorded
+    and failed; each has a label, and "none recorded" never says "nearby" (rule 7)."""
+    words = WORDING[topic]
+    assert "recordedLabel" not in words
+    assert words["distanceMethod"]
+    assert set(words["gapLabels"]) == {"no-record-in-source", "source-failed"}
+    assert "nearby" not in words["gapLabels"]["no-record-in-source"]["label"]
+    assert words["gapLabels"]["no-record-in-source"]["label"].endswith(" in this source")
+
+
+def test_wording_every_stop_kind_has_words() -> None:
+    """Every stopType the module can give has its words, and the founder's two (15 Dec 2026)."""
+    labels = WORDING["transport-stop"]["kindLabels"]
+    kinds = {transport_stop.stop_kind("BCT", b) for b in ("MKD", "CUS", "HAR", "FLX", None)}
+    kinds |= {transport_stop.stop_kind(t, None) for t in ("RLY", "MET", "FER", "BCS", "BCQ")}
+    assert kinds <= set(labels)
+    assert labels["hail-and-ride"] == "Hail-and-ride section"
+    assert labels["flexible-zone"] == "Flexible bus zone"
+
+
+def test_school_types_every_code_the_loader_keeps() -> None:
+    """The school module names a funding type and the wording a type's words for exactly the
+    GIAS codes the 6B loader keeps, and every phase has words."""
+    from vestagraph_pipeline.sources.dfe_schools import KEPT_TYPE_CODES
+
+    assert set(school.SCHOOL_TYPES) == set(KEPT_TYPE_CODES)
+    assert set(WORDING["school"]["typeLabels"]) == set(KEPT_TYPE_CODES)
+    assert set(WORDING["school"]["phaseLabels"]) == set(school.PHASES.values())
+
+
+def test_build_records_place_label_value_and_attribution() -> None:
+    """A place entry's record: its own name as the label, the distance method and kind words
+    added to the value, and the register's attribution line on the source."""
+    edition = Edition("naptan-stops", 1, date(2026, 12, 14), FETCHED_ON, 1)
+    rows = [TopicRows("transport-stop", "naptan-stops", "covered", (("490000001A",),))]
+    entry = Entry(
+        value={"stopName": "Mill Lane", "stopType": "bus-stop", "distanceMetres": 120},
+        source_record_id="490000001A",
+        label="Mill Lane",
+        kind_words=(("kindLabels", "bus-stop"),),
+    )
+    register = with_attribution(REGISTER)
+
+    class _Module:
+        RECORD_TOPIC = "transport-stop"
+
+        @staticmethod
+        def entries(*_: Any) -> list[Entry]:
+            return [entry]
+
+        @staticmethod
+        def area_name(*_: Any) -> None:
+            return None
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(builder._BY_TOPIC, "transport-stop", _Module)
+        (record,) = build_records(
+            HERE, rows, register, {"naptan-stops": edition}, WORDING, checked_on=FETCHED_ON
+        )
+    assert record["label"] == "Mill Lane"
+    assert record["value"] == {
+        "stopName": "Mill Lane",
+        "stopType": "bus-stop",
+        "distanceMetres": 120,
+        "distanceMethod": "straight-line from the postcode centre",
+        "kindLabel": "Bus stop",
+    }
+    assert record["source"]["attribution"] == OGL_LINE
+    assert record["sourceRecordId"] == "490000001A"
+    assert_valid_record(record)
+
+
+def test_build_records_other_topics_carry_no_attribution() -> None:
+    """Only the place topics carry the attribution line (6C's scope); affordability, whose
+    register record has one, is unchanged."""
+    records = build_records(HERE, _rows(), REGISTER, EDITIONS, WORDING, checked_on=FETCHED_ON)
+    assert all("attribution" not in record["source"] for record in records)
 
 
 @pytest.mark.parametrize("topic", ["bus-departures", "school-demand", "amenity"])

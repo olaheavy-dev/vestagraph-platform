@@ -14,6 +14,12 @@ What a record is made of (design, "What a real record is made of"):
 - `source`: the register record's `name` and `sourceUrl`; `date` the edition's publisher date,
   else the day the edition was fetched (a source whose file carries no date), else, for a topic
   whose source has no live edition, the day of the check.
+- Place topics (`transport-stop`, `school`; 6C): a recorded label is the place's own name; the
+  value adds the wording's `distanceMethod` and the kind's words (`kindLabel`, from the wording
+  file's lists the module names); the source carries the register's `attribution` line (DA-49).
+  A place topic whose register record holds no attribution line, or whose source is late, is
+  `source-failed`: never shown without its licence line, and never as stale places (6C: a late
+  source leaves its category out, so the page hides it and the places-held count).
 - `id`: `POSTCODE-AREA-TOPIC-N`, numbered from 1 within each topic, topics in the record schema's
   order: the same postcode and editions always give the same ids.
 
@@ -41,10 +47,15 @@ from vestagraph_area_read.topics import (
     crime,
     deprivation_rank,
     flood_risk_postcode,
+    school,
     transport_connectivity,
+    transport_stop,
 )
+from vestagraph_area_read.topics.places import PLACE_TOPICS
 
-# The record schema's topic order (postcode-area.schema.json), for the topics with a module.
+# The record schema's topic order (postcode-area.schema.json), for the topics with a module;
+# the place topics (6C) come last so the earlier modules keep their places (records are sorted
+# into the schema's order when they are built).
 TOPIC_MODULES: tuple[TopicModule, ...] = (
     crime,
     deprivation_rank,
@@ -53,14 +64,14 @@ TOPIC_MODULES: tuple[TopicModule, ...] = (
     affordability,
     flood_risk_postcode,
     council_rent,
+    transport_stop,
+    school,
 )
 _BY_TOPIC: dict[str, TopicModule] = {module.RECORD_TOPIC: module for module in TOPIC_MODULES}
 
 # The record topics that have no module yet (batch 4 adds them, R12): each reads `source-failed`,
 # never a gap that looks clean (rule 7), with its register source.
 PENDING_SOURCES: dict[str, str] = {
-    "transport-stop": "naptan-stops",
-    "school": "dfe-schools",
     "school-inspection": "ofsted-inspections",
     "sold-price": "hmlr-price-paid",
     "amenity": "openstreetmap-england",
@@ -141,15 +152,28 @@ def _level(words: Mapping[str, Any], area_name: str | None) -> dict[str, Any]:
     return level
 
 
-def _source(register: RegisterEntry, edition: Edition | None, checked_on: date) -> dict[str, Any]:
+def _source(
+    register: RegisterEntry, edition: Edition | None, checked_on: date, topic: str
+) -> dict[str, Any]:
     on = checked_on if edition is None else edition.publisher_date or edition.fetched_on
-    return {
+    source = {
         "origin": "official-dataset",
         "label": register.name,
         "date": on.isoformat(),
         "synthetic": False,
         "citationUrl": register.source_url,
     }
+    if topic in PLACE_TOPICS and register.attribution is not None:
+        source["attribution"] = register.attribution
+    return source
+
+
+def _place_value(entry: Entry, words: Mapping[str, Any]) -> dict[str, Any]:
+    """A place's value with the wording's distance method and its kind's words."""
+    value = {**entry.value, "distanceMethod": words["distanceMethod"]}
+    if entry.kind_words:
+        value["kindLabel"] = ", ".join(words[group][key] for group, key in entry.kind_words)
+    return value
 
 
 def _outcome(
@@ -189,6 +213,10 @@ def build_records(
         words = wording[read.topic]
         edition = editions.get(read.source_id)
         status, found = _outcome(module, read, place, edition)
+        if read.topic in PLACE_TOPICS and status != "source-failed":
+            attributed = register[read.source_id].attribution is not None
+            if not attributed or read.source_id in late_sources:
+                status, found = "source-failed", []
         if status == "recorded" and read.source_id in late_sources:
             status = "stale"
         # A topic with no module yet has no rows to name an area from. The record schema needs a
@@ -200,7 +228,7 @@ def build_records(
             if module is None
             else module.area_name(place, read.rows)
         )
-        source = _source(register[read.source_id], edition, checked_on)
+        source = _source(register[read.source_id], edition, checked_on, read.topic)
         note = None
         crime_found = read.topic == crime.RECORD_TOPIC and status in _FOUND
         if crime_found and crime.shows_note(read.rows):
@@ -209,10 +237,13 @@ def build_records(
         if status in ("recorded", "stale"):
             shaped = [
                 {
-                    "label": words["recordedLabel"]
+                    "label": entry.label
+                    or words["recordedLabel"]
                     + (f", {entry.label_suffix}" if entry.label_suffix else ""),
                     "doesNotEstablish": words["doesNotEstablish"],
-                    "value": entry.value,
+                    "value": _place_value(entry, words)
+                    if read.topic in PLACE_TOPICS
+                    else entry.value,
                     "sourceRecordId": entry.source_record_id,
                 }
                 for entry in found

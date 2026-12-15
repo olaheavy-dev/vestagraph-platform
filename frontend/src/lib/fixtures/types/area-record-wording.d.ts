@@ -51,6 +51,24 @@ export interface Entry {
    * Crime only. DA-42 (#552): a draft for the founder's copy review, not approved wording.
    */
   unlocatedNote?: string;
+  /**
+   * Transport stops only (6C): each stop kind in words, keyed by the value's stopType. New lines are drafts for the founder's wording review.
+   */
+  kindLabels?: {
+    [k: string]: Words;
+  };
+  /**
+   * Schools only (6C): each phase in words, keyed by the value's phase; the first half of a school's kind label. Drafts for the founder's wording review.
+   */
+  phaseLabels?: {
+    [k: string]: Words;
+  };
+  /**
+   * Schools only (6C): each kept GIAS TypeOfEstablishment code in words; the second half of a school's kind label ('Primary school, academy'). Drafts for the founder's wording review.
+   */
+  typeLabels?: {
+    [k: string]: Words;
+  };
   gapLabels?: {
     [k: string]: {
       label: Words;

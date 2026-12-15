@@ -1,8 +1,8 @@
 """The bundled reference files the record builder reads (batch 3, R6), each checked by its schema
 in `packages/fixtures/schema/` (`make validate`):
 
-- `source-register.json`: a record's `source.label` (the register's `name`) and `citationUrl`
-  (`sourceUrl`);
+- `source-register.json`: a record's `source.label` (the register's `name`), `citationUrl`
+  (`sourceUrl`) and, for the place topics, `attribution` (the register's own line, 6C);
 - `area-record-wording.json`: every fixed word a record carries (never typed in code);
 - `police-force-areas.json`: ONS police force area codes to police.uk force ids, built from the
   two publishers' own lists. A code in its `unmatched` list, or in neither, is unknown.
@@ -29,6 +29,9 @@ class RegisterEntry:
     # How long a confirmation stays good (the register's `allowedAge`); None when it cannot be
     # read, which makes the source late (R8), never fresh.
     allowed_age: timedelta | None = None
+    # The licence's attribution line exactly as the register records it; None when it records
+    # none (a place topic is then never shown, 6C).
+    attribution: str | None = None
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -43,6 +46,7 @@ def read_register(path: Path) -> dict[str, RegisterEntry]:
             source["name"],
             source["sourceUrl"],
             parse_allowed_age(source["allowedAge"]),
+            source["attribution"],
         )
         for source in _read(path)["sources"]
     }

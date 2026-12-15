@@ -7,6 +7,7 @@ The read package never imports the pipeline in its source (import-linter); only 
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 from collections.abc import Iterator, Mapping, Sequence
 from datetime import UTC, date, datetime
@@ -20,7 +21,7 @@ from vestagraph_api.contract_schemas import RECORD_SCHEMA
 from vestagraph_area.grid import GridPoint
 from vestagraph_area_read.builder import build_records
 from vestagraph_area_read.editions import read_live_editions
-from vestagraph_area_read.reference import read_register, read_wording
+from vestagraph_area_read.reference import RegisterEntry, read_register, read_wording
 from vestagraph_area_read.state import SourceState
 from vestagraph_area_read.topics import (
     ENGLAND,
@@ -32,13 +33,15 @@ from vestagraph_area_read.topics import (
     read_topic,
 )
 from vestagraph_pipeline.raw_store import LocalRawStore
-from vestagraph_pipeline.register import load_register
+from vestagraph_pipeline.register import FieldSpec, load_register
 from vestagraph_pipeline.run import TidyResult, run_source
 from vestagraph_pipeline.sources import (
+    dfe_schools,
     dft_connectivity,
     ea_flood_risk_postcode,
     iod_2025,
     mhclg_council_tax,
+    naptan_stops,
     ons_affordability,
     ons_private_rents,
     police_uk_crime,
@@ -208,13 +211,21 @@ def check_topic(
     module: TopicModule,
     where: Place,
     context: TopicContext = NO_FORCES,
+    register: Mapping[str, RegisterEntry] | None = None,
+    late_sources: Sequence[str] = (),
 ) -> tuple[list[dict[str, Any]], RecordingCounter]:
     """Read one topic for `where` and build its records, as the database store will (R7). Every
     record is checked against the API's record schema."""
     counter = RecordingCounter()
     rows = read_topic(conn, module, where, context, counter)
     records = build_records(
-        where, [rows], REGISTER, read_live_editions(conn), WORDING, checked_on=FETCHED_ON
+        where,
+        [rows],
+        REGISTER if register is None else register,
+        read_live_editions(conn),
+        WORDING,
+        checked_on=FETCHED_ON,
+        late_sources=late_sources,
     )
     for record in records:
         assert_valid_record(record)
@@ -340,3 +351,102 @@ def live_states(
         assert moment is None or isinstance(moment, datetime)
         states[source_id] = SourceState(word, edition.number, edition.publisher_date, moment)
     return states
+
+
+# DA-49 (founder, 14 Dec 2026, "OGL's default line (Recommended)"): the licence's own statement.
+OGL_LINE = "Contains public sector information licensed under the Open Government Licence v3.0."
+PLACE_ADAPTERS: dict[str, Any] = {"naptan-stops": naptan_stops, "dfe-schools": dfe_schools}
+
+
+def with_attribution(
+    register: Mapping[str, RegisterEntry], line: str | None = OGL_LINE
+) -> dict[str, RegisterEntry]:
+    """The register with the stop and school records' attribution set to `line` (6R records the
+    OGL line in the register itself; until it merges the register holds none)."""
+    changed = dict(register)
+    for source_id in PLACE_ADAPTERS:
+        changed[source_id] = dataclasses.replace(register[source_id], attribution=line)
+    return changed
+
+
+def stop_row(
+    code: str,
+    east: int,
+    north: int,
+    *,
+    stop_type: str = "BCT",
+    bus_stop_type: str | None = "MKD",
+    name: str | None = None,
+    nation: str | None = "England",
+    centre: GridPoint = NB1_POINT,
+) -> tuple[Any, ...]:
+    """A NaPTAN row (the loader's columns) `east` and `north` metres from `centre`."""
+    values = {
+        "atco_code": code,
+        "common_name": name if name is not None else f"Stop {code}",
+        "stop_type": stop_type,
+        "bus_stop_type": bus_stop_type,
+        "easting": str(centre.easting + east),
+        "northing": str(centre.northing + north),
+        "nation": nation,
+        "modified": "2026-11-30",
+    }
+    return tuple(values[column] for column in naptan_stops.COLUMNS)
+
+
+def school_row(
+    urn: str,
+    east: int,
+    north: int,
+    *,
+    type_code: str = "34",
+    phase_name: str = "Primary",
+    name: str | None = None,
+    nation: str | None = "england",
+    centre: GridPoint = NB1_POINT,
+) -> tuple[Any, ...]:
+    """A GIAS row (the loader's columns) `east` and `north` metres from `centre`."""
+    values = {
+        "urn": urn,
+        "name": name if name is not None else f"School {urn}",
+        "type_code": type_code,
+        "type_name": dfe_schools.KEPT_TYPE_CODES[type_code],
+        "type_group_code": "10",
+        "type_group_name": "Academies",
+        "status_code": "1",
+        "status_name": "Open",
+        "phase_code": None,
+        "phase_name": phase_name,
+        "easting": str(centre.easting + east),
+        "northing": str(centre.northing + north),
+        "la_code": "999",
+        "la_name": "Northbridge",
+        "region_code": "W" if nation == "wales" else "A",
+        "region_name": "Wales (pseudo)" if nation == "wales" else "North East",
+        "nation": nation,
+        "open_date": "2010-09-01",
+    }
+    return tuple(values[column] for column in dfe_schools.COLUMNS)
+
+
+def load_places(
+    conn: Conn,
+    tmp_path: Path,
+    source_id: str,
+    rows: Sequence[tuple[Any, ...]],
+    publisher_date: date | None = None,
+) -> Edition:
+    """Load stop or school rows (the loader's own columns, types and index) as the live edition.
+    Until 6R records the Table Schema, the register record gets one plain field per column."""
+    adapter = PLACE_ADAPTERS[source_id]
+    record = load_register(REGISTER_FILE)[source_id]
+    if record.fields is None:
+        fields = tuple(FieldSpec(column, "string") for column in adapter.COLUMNS)
+        record = dataclasses.replace(record, fields=fields)
+    rows_adapter = RowsAdapter(
+        adapter.COLUMNS, rows, adapter.COLUMN_TYPES, publisher_date, adapter.INDEX_COLUMNS
+    )
+    store = LocalRawStore(tmp_path / "raw" / source_id)
+    outcome = run_source(conn, store, record, rows_adapter, NOW)
+    assert outcome == "live", outcome
+    return read_live_editions(conn)[source_id]
