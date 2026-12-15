@@ -1,6 +1,6 @@
 # Batch 7: OpenStreetMap places, with four tidy-ups
 
-> **For agentic workers:** this batch plan records the founder's answers, the order and each pull request's acceptance criteria, with the tests that prove them. Work the WW-38 way: build the batch start to finish, one review per pull request, Codex, then merge where the merge rules allow. Builders read `AGENTS.md`, the builder rules in `.superpowers/sdd/2026-12-14-batch-5/builder-rules.md` (still current), the batch 2 loader plan [`2026-12-11-b2-8-small-sources.md`](2026-12-11-b2-8-small-sources.md) for the loader pattern, and the batch 6 code for the place pattern (`sources/naptan_stops.py`, `topics/places.py`, `vestagraph_area.nearest`). Use superpowers:subagent-driven-development; steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** this batch plan records the founder's answers, the order and each pull request's acceptance criteria, with the tests that prove them. Work the WW-38 way (the builder rules file is git-ignored, so copy it into each worktree): build the batch start to finish, one review per pull request, Codex, then merge where the merge rules allow. Builders read `AGENTS.md`, the builder rules in `.superpowers/sdd/2026-12-14-batch-5/builder-rules.md` (still current), the batch 2 loader plan [`2026-12-11-b2-8-small-sources.md`](2026-12-11-b2-8-small-sources.md) for the loader pattern, and the batch 6 code for the place pattern (`sources/naptan_stops.py`, `topics/places.py`, `vestagraph_area.nearest`). Use superpowers:subagent-driven-development; steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** a real postcode's Places panel lists the nearest shops, supermarkets, health locations, parks, places of worship and police stations from OpenStreetMap, with exact distances (parks to the nearest edge), the OpenStreetMap credit and the ODbL statement; and air quality is gone, Check an area is shorter, #653 and #654 are closed.
 
@@ -23,7 +23,7 @@
 ## Global Constraints
 
 - Rule 2: SQL selects candidates only; every distance, limit check, count and bar comes from `vestagraph_area`. Test expectations are hand-worked examples that show their working.
-- Rule 7: a category with no place inside the limit reads "No <subtype> recorded in this source" with the search distance; a source not loaded, not live or stale hides its categories and the places-held count (DA-48 note). Never "0" or "none nearby".
+- Rule 7: a category with no place inside the limit reads "No <subtype> recorded in this source" with the search distance; a source not loaded, not live or failed hides its categories and the places-held count (DA-48 note). A stale source still shows its places, with the stale wording, and they count as held (DA-48: "the recorded or stale" records), as stops and schools do. Never "0" or "none nearby".
 - Exactness: the limit check uses exact squared distances (FE-40: the limit itself counts); shown metres round as `vestagraph_area.grid.straight_line_metres` does.
 - Search limit: `PLACE_SEARCH_LIMITS["amenity"]` (5,000 m); places per subtype: `PLACES_PER_CATEGORY` (FE-19).
 - Subtypes and tags (first matching rule wins, one subtype per place): `supermarket` `shop=supermarket`; `shop` (values pinned in 7J, cited from the OSM wiki); `park` `leisure=park`; `pharmacy` `amenity=pharmacy`; `gp-surgery` `amenity=doctors`; `hospital` `amenity=hospital`; `clinic` `amenity=clinic`; `dentist` `amenity=dentist`; `police-station` `amenity=police`; `place-of-worship` `amenity=place_of_worship`. Childcare is not extracted.
@@ -31,7 +31,8 @@
 - Display name: `name`, else `brand`, else `operator`, else `official_name`, else the plain label "<Subtype> (no name recorded)" (wording review).
 - Credit: "© OpenStreetMap contributors", the statement that the data is available under the Open Database Licence, and a link to https://www.openstreetmap.org/copyright.
 - Nation: `unknown` on every OSM row; places are found by distance whatever their nation.
-- New packages (each a founder merge, a `docs/references/third-party.md` entry, its licence read on its own page, the 7-day rule): pyosmium (7J), githubkit (7L), Shapely (7G).
+- New packages (each a founder merge, a `docs/references/third-party.md` entry, its licence read on its own page, the 7-day rule): pyosmium (7J), Shapely (7G). githubkit is already approved (BE-41); 7L adds it to the pipeline package with its `third-party.md` entry.
+- Who starts the job: `workflow_dispatch` only (0061: schedules run on the server, not on GitHub); the agent dispatches it by hand until the server's scheduler exists.
 - Founder-only files: `.github/workflows/osm-places.yml`, `.github/workflows/publish-odbl.yml`, the register record.
 - No 1.6 GB extract in the sandbox or on the server; tests use small hand-made `.osm` files and the throwaway PostGIS database.
 - At most two builders at once (sandbox memory). `make check-fast` before each push.
@@ -53,12 +54,12 @@
 | 7P | This plan, register lines WW-45, DA-51, DA-52, the status note | `docs/` | Agent (documentation only) |
 | 7J | The extraction job and its script, pyosmium | `.github/workflows/osm-places.yml`, `tools/osm_places/`, `tools/tests/` | **Founder** (data-build workflow, new package) |
 | 7G | Shapely and the edge measurement | `packages/vestagraph-area/src/vestagraph_area/edges.py` and tests | **Founder** (new package) |
-| 7L | The fetch and loader, githubkit | `packages/vestagraph-pipeline/src/vestagraph_pipeline/sources/openstreetmap_england.py` and tests | **Founder** (new package) |
+| 7L | The fetch and loader (githubkit, approved in BE-41) | `packages/vestagraph-pipeline/src/vestagraph_pipeline/sources/openstreetmap_england.py` and tests | Agent |
 | 7R | Register record: Table Schema, attribution | `packages/fixtures/reference/source-register.json` | **Founder** (licence register) |
 | 7C | The reader | `packages/vestagraph-area-read/src/vestagraph_area_read/topics/amenity.py`, `builder.py` | Agent |
 | 7D | The page: new subtypes, credit, no-name label, no childcare row | `frontend/src/components/area/`, `frontend/src/lib/area/`, fixtures and schema, specs | Agent |
 | 7O | ODbL publishing | `.github/workflows/publish-odbl.yml`, `tools/publish_odbl/` | **Founder** (data-publish workflow) |
-| 7A | Air quality removed everywhere (#648) | fixtures, specs, `frontend/`, `builder.py`, `report_problem.py`, boards | Agent |
+| 7A | Air quality removed everywhere (#648) | fixtures, the source register, specs, `frontend/`, `builder.py`, `report_problem.py`, boards | **Founder** (source register) |
 | 7S | Sources inline (#636): board, founder approval, build | `.design/area-sources-inline/`, `frontend/src/components/area/` | Agent (after the board is approved) |
 | 7T | #653 (focus box, wording to review) and #654 | `frontend/`, `docs/specs/pilot/public-pages.feature` | Agent |
 
@@ -74,8 +75,9 @@ Founder-only pull requests end with one "merge #N" question each.
 ## Acceptance criteria
 
 ### 7P: plan and register
-- [ ] Register lines in `docs/decisions/README.md`: WW-45 (batch 7 scope, #636 in it), DA-51 (OSM places: subtypes, park edge with Shapely, childcare left out, display-name rule, nation `unknown`, quarterly), DA-52 (air quality removed everywhere; DA-50 and PD-23 get dated notes pointing to it). Founder words verbatim.
-- [ ] `docs/planning/status.md`: "Next" names batch 7 and its plan; infra#220 recorded as merged (R10 now waits on the founder's Neon steps and infra applying Phase 36).
+- [ ] Register lines in `docs/decisions/README.md`: WW-45 (batch 7 scope, #636 in it), DA-51 (OSM places: subtypes, park edge with Shapely, childcare left out, display-name rule, nation `unknown`, quarterly), DA-52 (air quality removed everywhere; the dated notes on PD-23, PD-16, DA-50 and 0070 come with 7A). Founder words verbatim.
+- [ ] `docs/planning/status.md`: "Next" names batch 7 and its plan; infra#220 recorded as merged everywhere it is mentioned (R10 now waits on the founder's Neon steps and infra applying Phase 36); founder to-dos gain the #636 board, the read-only GitHub token request and the five merges.
+- [ ] Dated notes: `docs/references/data-sources.md` (the OSM row no longer lists childcare for real postcodes, DA-51) and the group B plan's Tasks 8 and 8b (places extracted by their own job `osm-places.yml`; publishing dispatched by the agent until the server can, still the automatic target the founder chose on 20 Nov 2026).
 
 ### 7J: extraction job
 **Files:** create `tools/osm_places/extract.py` (`extract(osm_path: Path, out_csv: Path, manifest: Path) -> Manifest`), `tools/osm_places/tags.py` (`SUBTYPE_RULES: tuple[tuple[str, Callable[[TagList], bool]], ...]`, `subtype_of(tags) -> str | None`, `display_name(tags, subtype) -> tuple[str, NameSource]` with `NameSource = Literal["name", "brand", "operator", "official_name", "label"]`), `.github/workflows/osm-places.yml`; test `tools/tests/test_tools_osm_places.py` with small hand-made `.osm` XML files in `tools/tests/data/osm/`.
@@ -83,7 +85,7 @@ Founder-only pull requests end with one "merge #N" question each.
 - Manifest (`manifest.json`): `osm_date`, `extract_url`, `extract_md5`, `csv_sha256`, `rows_by_subtype`, `unnamed_by_subtype` (name sources other than `name`, per subtype).
 - Non-park areas: one point inside the area (pyosmium's area handler; Shapely's `representative_point` is not used in the job; the builder uses the area's centroid when it lies inside, else the first vertex, and states it in the docstring).
 - Duplicates: a node of subtype S inside an area of subtype S is dropped; a way that is an outer member of a `leisure=park` relation is not emitted on its own.
-- Workflow: `workflow_dispatch` and `schedule` (`cron: "17 3 1 1,4,7,10 *"`); `permissions: contents: read`; actions pinned by commit; `timeout-minutes: 120`; downloads `https://download.geofabrik.de/europe/united-kingdom/england-latest.osm.pbf` and its `.md5`, refuses a mismatch; uploads the CSV and manifest with `retention-days: 90`; no secret. The builder confirms Geofabrik's file and checksum addresses on Geofabrik's own page before building.
+- Workflow: `workflow_dispatch` only, no `schedule` (0061); `permissions: contents: read`; actions pinned by commit; `timeout-minutes: 120`; downloads `https://download.geofabrik.de/europe/united-kingdom/england-latest.osm.pbf` and its `.md5`, refuses a mismatch; uploads the CSV and manifest with `retention-days: 90`; no secret. The builder confirms Geofabrik's file and checksum addresses on Geofabrik's own page before building.
 - [ ] Test `test_extract_subtype_first_rule_wins` (a `shop=supermarket` node is `supermarket`, never `shop`).
 - [ ] Test `test_extract_childcare_not_emitted` (`amenity=childcare`, `amenity=kindergarten`).
 - [ ] Test `test_extract_place_of_worship_keeps_no_religion` (no `religion` value appears anywhere in the CSV).
@@ -99,16 +101,16 @@ Founder-only pull requests end with one "merge #N" question each.
 **Files:** create `packages/vestagraph-area/src/vestagraph_area/edges.py`; modify `packages/vestagraph-area/pyproject.toml` (Shapely), `uv.lock`, `docs/references/third-party.md`; test `packages/vestagraph-area/tests/test_edges.py`.
 **Produces:** `Outline` (frozen dataclass: `parts: tuple[tuple[tuple[GridPoint, ...], tuple[tuple[GridPoint, ...], ...]], ...]`, exterior ring and holes per part, integer grid metres); `edge_squared_metres(point: GridPoint, outline: Outline) -> Fraction` (0 when inside or on the edge); `edge_metres(point, outline) -> int` (rounded as `straight_line_metres`); `within_edge(point, outline, limit_metres: Fraction) -> bool`.
 - Shapely decides inside (`covers`) and picks the nearest segment candidates; the returned figure is the exact squared distance from the point to the nearest segment, worked out with `Fraction` from the integer ends. Where floating point could pick the wrong segment, the function checks every segment within a small tolerance of Shapely's distance exactly and takes the minimum (the builder states the tolerance in the docstring).
-- [ ] Hand-worked tests, each showing its working in a comment: `test_edge_metres_point_inside_park_zero`, `test_edge_metres_point_on_edge_zero`, `test_edge_metres_square_park_perpendicular` (square 0..100, point (150, 50) → 50), `test_edge_metres_corner_is_nearest` (point (130, 140) → √(30²+40²) = 50), `test_edge_metres_half_metre_rounds_up` (a case at exactly n + ½), `test_edge_metres_point_in_hole_measures_to_hole_edge`, `test_edge_metres_two_parts_nearest_part_used`, `test_edge_metres_long_thin_park`, `test_within_edge_limit_exactly_counts` (squared distance equal to 5,000², FE-40).
+- [ ] Hand-worked tests, each showing its working in a comment: `test_edge_metres_point_inside_park_zero`, `test_edge_metres_point_on_edge_zero`, `test_edge_metres_square_park_perpendicular` (square 0..100, point (150, 50) → 50), `test_edge_metres_corner_is_nearest` (point (130, 140) → √(30²+40²) = 50), `test_edge_metres_just_below_half_rounds_down` and `test_edge_metres_just_above_half_rounds_up` (integer coordinates cannot give exactly n + ½; pick a perpendicular case just under and just over, worked by hand), `test_edge_metres_point_in_hole_measures_to_hole_edge`, `test_edge_metres_two_parts_nearest_part_used`, `test_edge_metres_long_thin_park`, `test_within_edge_limit_exactly_counts` (squared distance equal to 5,000², FE-40).
 - [ ] Mutation run on `vestagraph_area` is not required (#256 still open); note the module in #256.
 - [ ] Commit `feat: measure to the nearest edge of a park (DA-51)`.
 
 ### 7L: fetch and loader
 **Files:** create `packages/vestagraph-pipeline/src/vestagraph_pipeline/sources/openstreetmap_england.py`; modify `packages/vestagraph-pipeline/pyproject.toml` (githubkit), `uv.lock`, `docs/references/third-party.md`; test `packages/vestagraph-pipeline/tests/test_sources_openstreetmap_england.py`.
-- Fetch: newest run of `.github/workflows/osm-places.yml` with `head_branch == "main"`, `conclusion == "success"`, `event in {"workflow_dispatch", "schedule"}`; downloads its artifact with the token from `GITHUB_ACTIONS_READ_TOKEN` (read from a secret file, as the other secrets); checks `csv_sha256`; stores `run_ref` (run id and head commit).
+- Fetch: newest run of `.github/workflows/osm-places.yml` with `head_branch == "main"`, `conclusion == "success"`, `event == "workflow_dispatch"` (0061); downloads its artifact with the token from `GITHUB_ACTIONS_READ_TOKEN` (read from a secret file, as the other secrets); checks `csv_sha256`; stores `run_ref` (run id and head commit).
 - Tidy: loads the CSV, converts each point and outline vertex to whole BNG metres with PostGIS (`ST_Transform` to EPSG:27700, rounded), stores `nation = 'unknown'`, the display name and its source, the outline (BNG `MULTIPOLYGON`) and its bounding box columns (`min_easting`, `max_easting`, `min_northing`, `max_northing`), and declares indexes on `easting` and on the bounding box columns.
 - Checks: `rowChangeLimit` 0.2 and non-empty from the register; every subtype in the manifest present.
-- [ ] Tests: `test_openstreetmap_fetch_run_on_other_branch_refused`, `test_openstreetmap_fetch_run_from_other_workflow_refused`, `test_openstreetmap_fetch_failed_run_refused`, `test_openstreetmap_fetch_scheduled_run_accepted`, `test_openstreetmap_fetch_hash_mismatch_refused` (githubkit responses faked; no network).
+- [ ] Tests: `test_openstreetmap_fetch_run_on_other_branch_refused`, `test_openstreetmap_fetch_run_from_other_workflow_refused`, `test_openstreetmap_fetch_failed_run_refused`, `test_openstreetmap_fetch_scheduled_run_refused`, `test_openstreetmap_fetch_artifact_expired_refused` (fails closed with a plain message; the agent dispatches a fresh run), `test_openstreetmap_fetch_hash_mismatch_refused` (githubkit responses faked; no network).
 - [ ] Tests on the PostGIS test database: `test_openstreetmap_tidy_points_converted_to_grid` (a published Ordnance Survey reference point, cited, within 5 m), `test_openstreetmap_tidy_park_outline_and_box_stored`, `test_openstreetmap_tidy_nation_unknown`, `test_openstreetmap_tidy_renamed_column_fails_closed`, `test_openstreetmap_tidy_missing_coordinate_refused` (never 0,0).
 - [ ] Commit `feat: load OpenStreetMap places from the extraction job (#133)`.
 
@@ -137,7 +139,7 @@ Founder-only pull requests end with one "merge #N" question each.
 
 ### 7A: air quality removed everywhere (#648)
 - [ ] `air-quality` leaves `PENDING_SOURCES`, `RECORD_TOPIC_ORDER` (and its schema enum), the report-a-problem topics, the fixtures, the generated files, the specs (`area-topics.feature`, `area-glance.feature`, `report-a-problem.feature`; scenarios withdrawn by tag, not renumbered), the web app (`topic-icons.ts`, `summaries.ts`, `topic-detail.ts`, `sources.ts`, `view.ts`, About the data `chapters.ts`) and the canvas boards. If the canvas cannot be reached, stop and tell the founder.
-- [ ] Dated notes on PD-23, PD-16 and decision 0070 pointing to DA-52; `defra-air-quality` stays `blocked`.
+- [ ] Dated notes on PD-23, PD-16, DA-50 and decision 0070 pointing to DA-52; `defra-air-quality` stays `blocked` and its `recordTopics` becomes empty (the fixture validator's `test_source_register_every_record_topic_has_a_register_record` needs the register and `record-sources.json` to match). This edits the source register, so 7A is a founder merge.
 - [ ] `grep -rni "air.quality" docs/specs frontend/src packages --include=*.py --include=*.ts --include=*.tsx --include=*.json --include=*.feature` lists only the register record, history and withdrawn scenarios.
 - [ ] Commit `feat: remove air quality from the product (#648, DA-52)`.
 

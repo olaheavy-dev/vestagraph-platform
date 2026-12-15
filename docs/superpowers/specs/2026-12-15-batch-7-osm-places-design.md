@@ -1,6 +1,6 @@
 # Batch 7 design: OpenStreetMap places, with four tidy-ups
 
-**Date:** 15 Dec 2026. **Status:** proposed, for the founder's approval. **Tickets:** #133 (OpenStreetMap places), #648 (air quality removed), #636 (sources inline), #653 (loading states), #654 (withdrawn accessibility scenarios).
+**Date:** 15 Dec 2026. **Status:** approved by the founder, 15 Dec 2026 ("Approve (Recommended)"). **Tickets:** #133 (OpenStreetMap places), #648 (air quality removed), #636 (sources inline), #653 (loading states), #654 (withdrawn accessibility scenarios).
 
 ## Intent
 
@@ -57,9 +57,10 @@ Already decided before this batch (not reopened):
 - **Coordinates:** OSM gives WGS84 longitude and latitude. The loader converts to whole British National Grid metres in PostGIS at load time (the crime topic converts with PostGIS too, at read time, `topics/crime.py`), so no projection package is added and every read stays integer. *Agent's call:* without the OSTN15 grid, PROJ falls back to a Helmert fit that can be a few metres out (`topics/crime.py` notes this); that is accepted and written in the loader's docstring, and a test converts a published Ordnance Survey reference point so the transformation in use is known.
 - **Adapters and labels:** the source goes through the pipeline's adapter pattern (decision 0029); live-service tests stay out of the merge gate.
 - **Workflow safety:** the job has `permissions: contents: read`, pinned actions, the Geofabrik extract checked against its published checksum, `timeout-minutes`, and no secret. The fetch accepts an artifact only from a run of this workflow file on `main` that succeeded (as Task 8 specifies for walking times).
-- **New packages (founder merges):** pyosmium (reads the extract, in the job only), githubkit (the pipeline fetches the artifact), Shapely (in `vestagraph_area`). Each gets its licence checked, a `docs/references/third-party.md` entry and a dependency review; WW-25 applies.
+- **New packages (founder merges):** pyosmium (reads the extract, in the job only) and Shapely (in `vestagraph_area`). githubkit (the pipeline fetches the artifact) is already approved (BE-41), so it adds no founder merge. Each gets its licence checked, a `docs/references/third-party.md` entry and a dependency review; WW-25 applies.
 - **Founder-only files:** the new data-build workflow (`osm-places.yml`), `publish-odbl.yml`, and the register record's Table Schema.
 - **Cadence:** quarterly, as the register records (`allowedAge` P120D). #133's body says monthly; the register is the later, decided value.
+- **Who starts the job (0061):** schedules run on the server, never on GitHub ("scheduled runs can be late or dropped"), and the server pulls artifacts only from a successful `workflow_dispatch` run on `main` (group B Global Constraints). Until the server's scheduler exists, the agent dispatches the job by hand each quarter, as part of a load.
 - **England first (rule 6)**; nation kept per row.
 
 ## Approaches
@@ -70,7 +71,7 @@ Already decided before this batch (not reopened):
 
 ## How it works (the parts decided)
 
-**1. The job (`.github/workflows/osm-places.yml`).** Runs on `workflow_dispatch` and on a quarterly schedule. It downloads the Geofabrik England extract over HTTPS, checks it against Geofabrik's published MD5, and uses pyosmium to keep only the tags below. Each place becomes one row: its OSM type and id (the source identifier, for example `way/123`), subtype, name (may be empty), position (a point for every place; for parks also the outline), and the extract's date. Areas that are not parks become one point inside the area. *Agent's calls:* (1) each place gets exactly one subtype (the first matching rule in the list below wins), so a supermarket is never also a `shop`; (2) duplicates are removed in the job: a point inside an area of the same subtype is dropped in favour of the area, and a way that is also an outer member of a park relation counts once, as the relation; (3) the job records, per subtype, how many places had no `name` and how many were named from `brand`, `operator` or `official_name`. The output is one compressed CSV with the outline as WKT in WGS84, plus a manifest with its row counts, the extract's date and its checksum. The artifact is kept 90 days.
+**1. The job (`.github/workflows/osm-places.yml`).** Runs on `workflow_dispatch` only (0061). It downloads the Geofabrik England extract over HTTPS, checks it against Geofabrik's published MD5, and uses pyosmium to keep only the tags below. Each place becomes one row: its OSM type and id (the source identifier, for example `way/123`), subtype, name (may be empty), position (a point for every place; for parks also the outline), and the extract's date. Areas that are not parks become one point inside the area. *Agent's calls:* (1) each place gets exactly one subtype (the first matching rule in the list below wins), so a supermarket is never also a `shop`; (2) duplicates are removed in the job: a point inside an area of the same subtype is dropped in favour of the area, and a way that is also an outer member of a park relation counts once, as the relation; (3) the job records, per subtype, how many places had no `name` and how many were named from `brand`, `operator` or `official_name`. The output is one compressed CSV with the outline as WKT in WGS84, plus a manifest with its row counts, the extract's date and its checksum. The artifact is kept 90 days.
 
 Subtypes (the registry's `amenity` subtypes, `pilot-topics.json`), with the tags the builder pins and cites from the OSM wiki before building:
 - `supermarket`: `shop=supermarket`
@@ -85,7 +86,7 @@ Subtypes (the registry's `amenity` subtypes, `pilot-topics.json`), with the tags
 - `place-of-worship`: `amenity=place_of_worship` (no `religion` or `denomination` kept)
 - `childcare`: not extracted (founder, above)
 
-**2. The fetch and load (`sources/openstreetmap_england.py`).** The fetch finds the newest successful run of `osm-places.yml` on `main` (githubkit, a read-only token on the server), downloads its artifact, and checks the manifest's checksum. The edition stores `run_ref` (run id and commit). *Agent's calls:* the fetch accepts runs started by `workflow_dispatch` or `schedule` (both on `main`, this workflow file, succeeded); the server's token needs Actions read only for now (the agent dispatches `publish-odbl.yml` by hand; Task 10's read and write comes with walking times). The tidy step converts every point and outline vertex to whole British National Grid metres in PostGIS, stores `nation` as `unknown` (OSM tags carry no nation and the Geofabrik England extract runs slightly into Wales and Scotland; the reader finds places by distance whatever their nation, `topics/places.py`), and declares an `easting` index as the other place loaders do. The checks use the register's `rowChangeLimit` (0.2) and refuse an empty edition (`emptyIsValid: false`). The register record gets its Table Schema.
+**2. The fetch and load (`sources/openstreetmap_england.py`).** The fetch finds the newest successful run of `osm-places.yml` on `main` (githubkit, a read-only token on the server), downloads its artifact, and checks the manifest's checksum. The edition stores `run_ref` (run id and commit). *Agent's calls:* the fetch accepts only runs started by `workflow_dispatch` on `main`, of this workflow file, that succeeded (0061), and refuses a run whose artifact has expired (the agent then dispatches a fresh run); the server's token needs Actions read only for now (the agent dispatches `publish-odbl.yml` by hand; Task 10's read and write comes with walking times). The tidy step converts every point and outline vertex to whole British National Grid metres in PostGIS, stores `nation` as `unknown` (OSM tags carry no nation and the Geofabrik England extract runs slightly into Wales and Scotland; the reader finds places by distance whatever their nation, `topics/places.py`), and declares an `easting` index as the other place loaders do. The checks use the register's `rowChangeLimit` (0.2) and refuse an empty edition (`emptyIsValid: false`). The register record gets its Table Schema.
 
 **3. The reader (`topics/amenity.py`).** As `topics/places.py`: SQL selects the places in the square around the postcode (for parks, those whose outline's bounding box meets the square) and returns codes, words and coordinates, never a distance. `vestagraph_area` measures: straight line for points, nearest edge for parks (zero when the postcode's point is inside the park), and keeps the nearest `PLACES_PER_CATEGORY` per subtype inside `PLACE_SEARCH_LIMITS["amenity"]` (5,000 m). `amenity` leaves `PENDING_SOURCES`; a real postcode gets no `childcare` row (founder, above). Names come from the loaded display name (`name`, `brand`, `operator`, `official_name`, else the plain label), so a place is never refused for lacking a `name` (today `name_of` in `topics/places.py` raises on an empty name; the amenity topic must not).
 
@@ -106,12 +107,12 @@ Subtypes (the registry's `amenity` subtypes, `pilot-topics.json`), with the tags
 | 7P | Batch plan, register lines, status note | Agent (documentation only) |
 | 7J | The job `osm-places.yml` and its script, pyosmium | **Founder** (data-build workflow, new package) |
 | 7R | Register record: Table Schema, attribution wording | **Founder** (licence register) |
-| 7L | The fetch and loader, githubkit | **Founder** (new package) |
+| 7L | The fetch and loader (githubkit, approved in BE-41) | Agent |
 | 7G | Shapely and the edge measurement in `vestagraph_area`, with worked examples | **Founder** (new package) |
 | 7C | The reader `topics/amenity.py` | Agent |
 | 7D | The page: new subtypes, the credit line, the no-name label, and no childcare row on real postcodes (contract, `pilot-topics.json`, specs) | Agent |
 | 7O | `publish-odbl.yml` | **Founder** (data-publish workflow) |
-| 7A | Air quality removed everywhere (#648) | Agent |
+| 7A | Air quality removed everywhere (#648), including `defra-air-quality`'s `recordTopics` in the source register | **Founder** (source register) |
 | 7S | Sources inline (#636): board, then build | Agent, after the founder approves the board |
 | 7T | #653 and #654 | Agent |
 
