@@ -36,6 +36,15 @@ describe("VestagraphLoader (#608)", () => {
         expect(screen.getByRole("status")).toHaveAttribute("data-size", "xs");
     });
 
+    it("can be silent when the page already has its own status line (#625)", () => {
+        const { container } = render(
+            <VestagraphLoader size="sm" label="Checking official records…" announce={false} />,
+        );
+        expect(screen.queryByRole("status")).toBeNull();
+        expect(container.querySelector("[aria-live]")).toBeNull();
+        expect(container).toHaveTextContent("Checking official records…");
+    });
+
     it("animates the trace and stops it under reduced motion", () => {
         expect(css).toMatch(/\.vg-loader-trace\s*\{[^}]*animation:\s*vg-loader-trace/);
         const reduced = /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/.exec(css);

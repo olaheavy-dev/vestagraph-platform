@@ -8,6 +8,7 @@ import { isCompletePostcode, normalisePostcode } from "@/lib/postcode";
 import { monthYear } from "@/lib/area/format";
 import { resultView } from "@/lib/area/view";
 import Link from "next/link";
+import { VestagraphLoader } from "@/components/VestagraphLoader";
 import { Container } from "@/components/layout/Container";
 import { AreaResult } from "./AreaResult";
 import { PostcodeForm } from "./PostcodeForm";
@@ -300,6 +301,12 @@ function renderState(
                         >
                             Checking {state.postcode}…
                         </p>
+                        {/* Silent: the status line above is the one polite announcement (AREA-04). */}
+                        <VestagraphLoader
+                            size="sm"
+                            label="Checking official records…"
+                            announce={false}
+                        />
                         <p className="type-body">
                             Getting each topic from our stored copies of the sources.
                         </p>

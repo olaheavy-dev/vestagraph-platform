@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { OutboundLink } from "@/components/area/OutboundLink";
+import { VestagraphLoader } from "@/components/VestagraphLoader";
 import { FORMAT_ERROR, normaliseNumber } from "@/lib/energy/number";
 import { REGISTER_CONNECTED } from "@/lib/energy/register";
 import { INITIAL_STATE, type LookupState } from "@/lib/energy/state";
@@ -175,7 +176,13 @@ function Result({
     hidden: boolean;
     connected: boolean;
 }) {
-    if (pending) return <CheckingSkeleton />;
+    if (pending)
+        return (
+            <>
+                <VestagraphLoader size="sm" label="Checking official records…" />
+                <CheckingSkeleton />
+            </>
+        );
     if (hidden || state.kind === "empty" || state.kind === "format-error")
         return <EmptyCards connected={connected} />;
     return (

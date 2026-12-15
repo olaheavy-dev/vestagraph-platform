@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Icon } from "@/components/art/Icon";
+import { VestagraphLoader } from "@/components/VestagraphLoader";
 import { COPY } from "@/lib/chat/copy";
 import {
     isNearby,
@@ -79,7 +80,8 @@ export function Thread({
                         {turn.sentences.length > 0 ? (
                             <p className="chat-answer m-0">{turn.sentences.join(" ")}</p>
                         ) : turn.streaming ? (
-                            <span className="chat-writing-dot" aria-hidden="true" />
+                            // Silent: the composer's polite region announces "Writing…" once (WCHAT-62).
+                            <VestagraphLoader size="xs" label={COPY.writing} announce={false} />
                         ) : null}
                         {turn.widgets.map((widget, place) =>
                             isNearby(widget) ? (

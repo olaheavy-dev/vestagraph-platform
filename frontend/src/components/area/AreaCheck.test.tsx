@@ -113,6 +113,11 @@ describe("AreaCheck", () => {
         ).toBeInTheDocument();
         expect(screen.getByLabelText("Postcode")).toBeInTheDocument(); // the form stays while loading
         expect(container.querySelectorAll("[data-skeleton]")).toHaveLength(registry.topics.length);
+        // The page loader for a real lookup (#625); silent, so the one status line stays the only status.
+        const loader = container.querySelector(".vg-loader");
+        expect(loader).toHaveAttribute("data-size", "sm");
+        expect(loader).toHaveTextContent("Checking official records…");
+        expect(container.querySelectorAll("[role='status']")).toHaveLength(1);
         await act(async () => finish({ kind: "couldNotLoad" }));
     });
 

@@ -375,6 +375,34 @@ describe("ChatWorkspace: one request at a time (Codex round 1)", () => {
         expect(calls).toBe(1);
     });
 
+    it("test_waitingForTheFirstSentence_showsTheXsLoaderSilently_andWritesTheAnswerAfter (#625, WCHAT-62)", async () => {
+        const user = userEvent.setup();
+        const service = fakeService({});
+        let release: () => void = () => {};
+        service.send = async function* () {
+            yield { type: "steps", steps: [{ label: "Looking up", state: "now" }] } as ChatEvent;
+            await new Promise<void>((resolve) => (release = resolve));
+            yield { type: "sentence", text: "Only answer." } as ChatEvent;
+            yield { type: "done", left: 13 } as ChatEvent;
+        };
+        render(<ChatWorkspace service={service} initialHandover={null} />);
+        await agree(user);
+        await user.type(screen.getByRole("textbox", { name: COPY.message }), "Hi{Enter}");
+        const loader = await waitFor(() => {
+            const found = document.querySelector('[data-chat-turn="assistant"] .vg-loader');
+            expect(found).not.toBeNull();
+            return found!;
+        });
+        expect(loader).toHaveAttribute("data-size", "xs");
+        expect(loader).toHaveTextContent(COPY.writing);
+        // Silent: the composer's polite region is the one announcement.
+        expect(loader).not.toHaveAttribute("role");
+        expect(loader).not.toHaveAttribute("aria-live");
+        await act(async () => release());
+        expect(await screen.findByText("Only answer.", ANSWER)).toBeInTheDocument();
+        expect(document.querySelector('[data-chat-turn="assistant"] .vg-loader')).toBeNull();
+    });
+
     it("test_staleRequestFinishing_doesNotChangeTheCurrentAnswerOrAnnouncement", async () => {
         const user = userEvent.setup();
         const service = fakeService({});

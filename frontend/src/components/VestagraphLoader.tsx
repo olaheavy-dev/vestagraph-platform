@@ -8,7 +8,8 @@ import "@/styles/loader.css";
  * is really happening: "Checking official records…" only for a real lookup (founder, 14 Dec 2026, prompt window).
  *
  * Sizes: `route` for a forest header, `sm` for an inline lookup (Check an area, the energy certificate), `xs` for the chat's thinking
- * line. None is wired yet: the lookups and the chat are a follow-up (#625).
+ * line. Wired in #625: Check an area and the energy certificate lookup (both "Checking official records…") and the chat's
+ * "Writing…". `announce={false}` leaves the announcing to a status line the page already has.
  *
  * Not built: the review's route loading state (`(site)/loading.tsx`). A `loading.tsx` wraps each page in a Suspense boundary, and with
  * it Next.js sent every (site) page's HTML as the loader with the page itself in a hidden block that only JavaScript swaps in, so with
@@ -18,9 +19,23 @@ import "@/styles/loader.css";
  */
 export type LoaderSize = "route" | "sm" | "xs";
 
-export function VestagraphLoader({ size = "route", label }: { size?: LoaderSize; label: string }) {
+export function VestagraphLoader({
+    size = "route",
+    label,
+    announce = true,
+}: {
+    size?: LoaderSize;
+    label: string;
+    /** False when the page already has its own polite status line for this wait (Check an area, the chat), so it is announced once. */
+    announce?: boolean;
+}) {
     return (
-        <div role="status" aria-live="polite" className="vg-loader" data-size={size}>
+        <div
+            role={announce ? "status" : undefined}
+            aria-live={announce ? "polite" : undefined}
+            className="vg-loader"
+            data-size={size}
+        >
             <svg
                 aria-hidden="true"
                 focusable="false"

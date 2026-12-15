@@ -276,6 +276,11 @@ describe("EnergyLookup", () => {
         expect(button).toHaveAttribute("aria-disabled", "true");
         expect(container.querySelector("[data-epc-result='checking']")).not.toBeNull();
         expect(container.querySelector("[role='progressbar'], .spinner")).toBeNull();
+        // The page loader, with its label for a real lookup, beside the skeleton (#625).
+        const loader = screen.getByRole("status");
+        expect(loader).toHaveClass("vg-loader");
+        expect(loader).toHaveAttribute("data-size", "sm");
+        expect(loader).toHaveTextContent("Checking official records…");
         await act(async () => {
             fireEvent.click(button);
         });
