@@ -97,6 +97,12 @@ files = [
 module = ["boto3", "botocore.*"]
 ignore_missing_imports = true
 
+# Shapely ships no type information (the separate types-shapely package is not on the approved list, WW-25), so its
+# values are Any inside vestagraph_area.edges, which turns them into exact Fractions straight away (7G).
+[[tool.mypy.overrides]]
+module = ["shapely", "shapely.*"]
+ignore_missing_imports = true
+
 [tool.pytest]
 minversion = "9.0"
 strict = true
