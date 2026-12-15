@@ -84,10 +84,14 @@ function realAnswer(): { answer: FoundAnswer; stopIds: string[] } {
     result.heldPlaces = {
         count: stops.length + schools.length,
         farthestMetres: 1100,
-        bars: stops.map((stop, i) => ({
-            recordId: stop.id,
-            percent: Math.round(((i + 1) * 100) / 11),
-        })),
+        bars: [
+            ...stops.map((stop, i) => ({
+                recordId: stop.id,
+                percent: Math.round(((i + 1) * 100) / 11),
+            })),
+            // Inputs to the mock: the percents the answer gives the schools (the page draws them as given).
+            ...schools.map((school, i) => ({ recordId: school.id, percent: 40 + i * 15 })),
+        ],
     };
     return { answer, stopIds: stops.map((s) => s.id) };
 }
@@ -126,6 +130,8 @@ test.describe("the Places panel on a real postcode (6D)", () => {
                 places.locator(`li[data-place="${bar.recordId}"] [data-distance-bar]`),
             ).toHaveAttribute("data-distance-bar", String(bar.percent));
         }
+        const schoolBar = places.locator('li[data-place*="SCHOOL"] [data-distance-bar]');
+        await expect(schoolBar.first()).toHaveAttribute("data-distance-bar", "40");
         // The licence line is the answer's, once, after the list.
         const line = places.locator("[data-places-attribution]");
         await expect(line).toHaveCount(1);
@@ -156,16 +162,33 @@ test.describe("the Places panel on a real postcode (6D)", () => {
     }) => {
         const { answer } = realAnswer();
         const records = answer.records as unknown as Loose[];
-        for (const record of records.filter((r) => r.topic === "school")) {
-            delete (record as Partial<Loose>).value;
-            record.status = "source-failed";
-            record.source = { ...record.source, attribution: OGL };
-        }
+        // As 6C sends it: one gap record for the topic, with the wording file's gap label and no licence line.
+        const [first] = records.filter((r) => r.topic === "school");
+        const gap: Loose = {
+            ...structuredClone(first!),
+            id: "REAL-SCHOOL-GAP",
+            status: "source-failed",
+        };
+        delete (gap as Partial<Loose>).value;
+        gap.label = "Schools not known right now";
+        delete gap.source.attribution;
+        answer.records = [
+            ...records.filter((r) => r.topic !== "school"),
+            gap,
+        ] as unknown as FoundAnswer["records"];
+        // The topic's outcome, as the API gives it when its only source failed.
+        const topics = (answer.result as unknown as { topics: { key: string; outcome: string }[] })
+            .topics;
+        topics.find((t) => t.key === "schools")!.outcome = "not-known";
         // The answer, as the API gives it, holds no count when a place source failed.
         delete (answer.result as unknown as { heldPlaces?: unknown }).heldPlaces;
         const { finish, places } = await open(page, answer);
         await expect(places.locator('li[data-place^="REAL-STOP-"]')).toHaveCount(11);
         await expect(places.locator('li[data-place*="SCHOOL"]')).toHaveCount(0);
+        // The Schools row says the source failed in the page's own words (the gap record's label is not quoted by the row), never "none nearby".
+        await expect(page.locator("#topic-schools")).toContainText("Not known right now");
+        await expect(page.locator("#topic-schools")).not.toContainText(/none nearby/i);
+        await expect(places.locator("[data-places-attribution]")).toHaveCount(1);
         await expect(page.locator("[data-places-held]")).toHaveCount(0);
         await expect(page.getByText(/^0 nearby places held$/)).toHaveCount(0);
         finish();
@@ -179,15 +202,21 @@ test.describe("the Places panel on a real postcode (6D)", () => {
         finish();
     });
 
-    test("the list and a topic's detail are reached by keyboard", async ({ page }) => {
+    test("a topic's detail opens by keyboard, says the answer's kind words, and Escape closes it with focus back on the row", async ({
+        page,
+    }) => {
         const { answer } = realAnswer();
         const { finish } = await open(page, answer);
         const row = page.locator("#topic-getting-around").getByRole("button").first();
         await row.focus();
         await expect(row).toBeFocused();
         await page.keyboard.press("Enter");
-        await expect(page.getByText("Hail-and-ride section").first()).toBeVisible();
+        const detail = page.locator('[data-topic-detail="getting-around"]');
+        await expect(detail).toBeVisible();
+        await expect(detail).toContainText("Hail-and-ride section");
         await page.keyboard.press("Escape");
+        await expect(detail).toHaveCount(0);
+        await expect(row).toBeFocused();
         finish();
     });
 });

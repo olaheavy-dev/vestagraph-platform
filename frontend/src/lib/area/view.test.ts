@@ -894,3 +894,88 @@ describe("resultView: real places with their own kind words (6D)", () => {
         expect(text).toContain("Tram, metro or underground stop 900 m");
     });
 });
+
+describe("resultView: real kinds in the summary lines (6D review fixes)", () => {
+    const answerOf = () => structuredClone(found("NB1 4XY"));
+    const lineOf = (answer: Found, key: string) =>
+        resultView(answer, registry, { sample: true, placeName: null })
+            .topics.find((t) => t.key === key)
+            ?.lines.join(" ");
+    const edit = (answer: Found, id: string, over: Record<string, unknown>) => {
+        const record = answer.records.find((r) => r.id === id);
+        if (!record) throw new Error(`no record ${id}`);
+        Object.assign(record.value as Record<string, unknown>, over);
+    };
+    const keepStops = (answer: Found, ...ids: string[]) => {
+        answer.records = answer.records.filter(
+            (r) => r.topic !== "transport-stop" || ids.includes(r.id),
+        );
+    };
+    const STOP_1 = "NB1-4XY-AREA-TRANSPORT-STOP-1";
+    const STOP_2 = "NB1-4XY-AREA-TRANSPORT-STOP-2";
+
+    it("a postcode served only by a hail-and-ride section says so, not 'Not known' (the Places list shows it too)", () => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1);
+        edit(answer, STOP_1, { stopType: "hail-and-ride", kindLabel: "Hail-and-ride section" });
+        expect(lineOf(answer, "getting-around")).toBe("Hail-and-ride section 120 m");
+    });
+
+    it.each([
+        ["hail-and-ride", "Hail-and-ride section"],
+        ["flexible-zone", "Flexible bus zone"],
+        ["bus-station", "Bus or coach station"],
+        ["tram-metro-stop", "Tram, metro or underground stop"],
+        ["street-stop", "Bus, coach or tram stop"],
+        ["ferry-terminal", "Ferry terminal"],
+    ])("a %s with no kindLabel falls back to the wording file's words (%s)", (stopType, words) => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1);
+        edit(answer, STOP_1, { stopType });
+        expect(lineOf(answer, "getting-around")).toBe(`${words} 120 m`);
+    });
+
+    it("lists the kinds nearest first, whatever their kind (ordering only)", () => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1, STOP_2);
+        edit(answer, STOP_1, { stopType: "rail-station" }); // 120 m
+        edit(answer, STOP_2, {
+            stopType: "tram-metro-stop",
+            kindLabel: "Tram, metro or underground stop",
+        }); // 900 m
+        expect(lineOf(answer, "getting-around")).toBe(
+            "Railway station 120 m · Tram, metro or underground stop 900 m",
+        );
+    });
+
+    it("keeps the glance's bus stop slot to bus stops: a street stop may be a tram stop", () => {
+        const answer = answerOf();
+        keepStops(answer, STOP_1);
+        edit(answer, STOP_1, { stopType: "street-stop", kindLabel: "Bus, coach or tram stop" });
+        const slot = resultView(answer, registry, {
+            sample: true,
+            placeName: null,
+        }).glance.figures.find((f) => f.slot === "bus-stop");
+        expect(slot?.recordId).toBeNull();
+    });
+
+    it("the Schools line quotes each phase's own words from the answer, never a raw code or 'Phase not stated'", () => {
+        const answer = answerOf();
+        edit(answer, "NB1-4XY-AREA-SCHOOL-1", {
+            phase: "primary",
+            kindLabel: "Primary school, academy",
+        });
+        edit(answer, "NB1-4XY-AREA-SCHOOL-2", {
+            phase: "not-applicable",
+            kindLabel: "School, special academy",
+        });
+        const line = lineOf(answer, "schools") ?? "";
+        expect(line).toContain("Primary school, academy 450 m");
+        expect(line).toContain("School, special academy 1,100 m");
+        expect(line).not.toMatch(/not-applicable|Phase not stated/);
+    });
+
+    it("the Schools line keeps the sample's words where there is no kindLabel", () => {
+        expect(lineOf(answerOf(), "schools")).toContain("Primary 450 m");
+    });
+});

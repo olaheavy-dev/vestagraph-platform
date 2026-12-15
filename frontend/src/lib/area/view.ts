@@ -360,9 +360,7 @@ function rowFor(
 const SLOTS: { slot: GlanceFigure["slot"]; pick: (record: AreaRecord) => boolean }[] = [
     {
         slot: "bus-stop",
-        pick: (r) =>
-            r.topic === "transport-stop" &&
-            (valuesOf(r).stopType === "bus-stop" || valuesOf(r).stopType === "street-stop"),
+        pick: (r) => r.topic === "transport-stop" && valuesOf(r).stopType === "bus-stop",
     },
     {
         slot: "rail-station",

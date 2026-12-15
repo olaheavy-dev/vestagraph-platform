@@ -74,26 +74,40 @@ export function kindLabelOf(record: AreaRecord): string | null {
     return typeof label === "string" && label.trim() !== "" ? label : null;
 }
 
-// The kinds the "Getting around" line names, nearest of each. The words are the sample's own; a real record's own `kindLabel` wins.
-const STOP_TYPES: [string, string][] = [
-    ["bus-stop", "Bus stop"],
-    ["street-stop", "Bus, coach or tram stop"],
-    ["rail-station", "Railway station"],
-    ["tram-stop", "Tram stop"],
-    ["tram-metro-stop", "Tram stop"],
-    ["ferry-terminal", "Ferry terminal"],
-];
+// What each stop kind is called in the "Getting around" line when a record has no `kindLabel` (the sample). A real record's own
+// `kindLabel` always wins; these copy the wording file's words (reference/area-record-wording.json, kindLabels) so a fallback never narrows a kind.
+const STOP_WORDS: { [type: string]: string } = {
+    "bus-stop": "Bus stop",
+    "rail-station": "Railway station",
+    "tram-stop": "Tram stop",
+    "hail-and-ride": "Hail-and-ride section",
+    "flexible-zone": "Flexible bus zone",
+    "street-stop": "Bus, coach or tram stop",
+    "tram-metro-stop": "Tram, metro or underground stop",
+    "ferry-terminal": "Ferry terminal",
+    "bus-station": "Bus or coach station",
+};
 
+/** The nearest stop of each kind held, nearest kind first (ordering only: the distances are the answer's). */
 function gettingAround(facts: AreaRecord[], distances: Distances): string[] {
     const stops = facts.filter((record) => record.topic === "transport-stop");
-    const parts = STOP_TYPES.flatMap(([type, name]) => {
+    const types = [...new Set(stops.map((record) => text(valuesOf(record).stopType)))];
+    const best = types.flatMap((type) => {
         const nearestOfType = nearest(
-            stops.filter((record) => valuesOf(record).stopType === type),
+            stops.filter((record) => text(valuesOf(record).stopType) === type),
             distances,
         );
-        return nearestOfType
-            ? [`${kindLabelOf(nearestOfType) ?? name} ${distanceOf(nearestOfType, distances)}`]
-            : [];
+        return nearestOfType ? [{ type, record: nearestOfType }] : [];
+    });
+    const metres = (record: AreaRecord) => distances.get(record.id)?.metres;
+    best.sort((a, b) => {
+        const [x, y] = [metres(a.record), metres(b.record)];
+        if (x !== undefined && y !== undefined) return compareMetres(x, y);
+        return x !== undefined ? -1 : y !== undefined ? 1 : 0;
+    });
+    const parts = best.map(({ type, record }) => {
+        const name = kindLabelOf(record) ?? (type ? STOP_WORDS[type] : undefined) ?? "Stop";
+        return `${name} ${distanceOf(record, distances)}`;
     });
     return parts.length > 0 ? [parts.join(" · ")] : [];
 }
@@ -132,16 +146,6 @@ function placesOfWorship(facts: AreaRecord[], distances: Distances): string[] {
     ];
 }
 
-// How a phase reads in the "Schools" line. Primary and secondary are the sample's own words; the rest follow the wording file's phase labels.
-const PHASE_WORDS: { [phase: string]: string } = {
-    nursery: "Nursery",
-    "middle-deemed-primary": "Middle (deemed primary)",
-    "middle-deemed-secondary": "Middle (deemed secondary)",
-    "16-plus": "Ages 16 and over",
-    "all-through": "All-through",
-    "not-applicable": "Phase not stated",
-};
-
 function schools(facts: AreaRecord[], distances: Distances): string[] {
     const list = facts.filter((record) => record.topic === "school");
     const phases = [
@@ -157,7 +161,7 @@ function schools(facts: AreaRecord[], distances: Distances): string[] {
             distances,
         );
         return best
-            ? [`${PHASE_WORDS[phase] ?? capital(phase)} ${distanceOf(best, distances)}`]
+            ? [`${kindLabelOf(best) ?? capital(phase)} ${distanceOf(best, distances)}`]
             : [];
     });
     return parts.length > 0 ? [parts.join(" · ")] : [];
