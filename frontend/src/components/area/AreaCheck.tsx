@@ -244,9 +244,9 @@ export function AreaCheck({
 /**
  * The frame of the form view and its state cards (FE-122; founder, 14 Dec 2026: "Move it to the rail (Recommended)"): the 1200 px rail
  * the shared header and footer use (FE-120; sides 20 / 32 / 40 px at 390 / 768 / 1440), so the h1 lines up with the logo. It keeps what
- * the inner page frame (InnerPage) drew: "← Back to Vestagraph", the "Check an area" h1 and the same spacing (the h1 60 px below the
+ * the retired inner page frame (InnerPage, removed in #620) drew: "← Back to Vestagraph", the "Check an area" h1 and the same spacing (the h1 60 px below the
  * frame's top). The form and cards keep their 624 px reading width, at the rail's left edge. The `inner-page` class keeps the state
- * cards' h2 and paragraph sizes and grey (globals.css) until #620 decides on those styles.
+ * cards' h2 and paragraph sizes and grey (globals.css; kept on purpose in #620).
  */
 function FormFrame({ children }: { children: React.ReactNode }) {
     return (

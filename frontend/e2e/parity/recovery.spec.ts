@@ -6,8 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 // cover them. The page loader (PageProgress, FE-121 (2)) has its own checks in page-progress.spec.ts.
 //
 // The 404 page left InnerPage here: it is no longer the inner column (720 px, back link, arrow link) that the earlier checks measured.
-// Those checks now run on Check an area's form view and state cards (inner-pages.spec.ts, shell.spec.ts); #620 is about InnerPage's
-// leftover styles only.
+// Those checks now run on Check an area's form view and state cards (inner-pages.spec.ts, shell.spec.ts); InnerPage was removed in #620.
 
 const width = (page: Page) => page.viewportSize()!.width;
 const isDark = (page: Page) =>

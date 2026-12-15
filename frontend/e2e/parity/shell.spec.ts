@@ -110,7 +110,7 @@ test("S-2: the landing's content box is on the 1200 px rail: 1120 px and centred
 // (FE-122; founder: "Move it to the rail (Recommended)"): its h1 moved from x = 408 (the 720 px column) to the rail's x, the logo's.
 // 14 Dec 2026 (#608): no InnerPage page has a direct-child h2 section (divider) or a lead any more, so those parts of S-2 and S-3 were
 // removed, not skipped. The state cards' h2 and body text still take `.inner-page h2` and `p` styles: S-4's body colour and the h2 size
-// are pinned on a state card in inner-pages.spec.ts ("the state cards inside the frame"), until #620 decides on those styles.
+// are pinned on a state card in inner-pages.spec.ts ("the state cards inside the frame"), (kept on purpose in #620).
 test("S-2: Check an area's h1 is 44 px on the 1200 px rail, at x = 160 at 1440 (28 px at 20 on a phone; FE-122)", async ({
     page,
 }) => {

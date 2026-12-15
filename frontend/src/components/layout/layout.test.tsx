@@ -1,30 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { ArrowLink, Container, IconTile, InnerPage, SectionHeader } from "./index";
+import { ArrowLink, Container, IconTile, SectionHeader } from "./index";
 
 describe("layout primitives", () => {
     it("Container marks its width", () => {
         const { container } = render(<Container width="landing">x</Container>);
         expect(container.firstElementChild).toHaveAttribute("data-container", "landing");
         expect(container.firstElementChild).toHaveClass("container-landing");
-    });
-
-    it("InnerPage has one h1, a lead, a back link and puts sections in the 720 px column", () => {
-        const { container } = render(
-            <InnerPage title="A page" intro="Lead.">
-                <section>
-                    <h2>Part</h2>
-                </section>
-            </InnerPage>,
-        );
-        expect(screen.getByRole("heading", { level: 1, name: "A page" })).toBeInTheDocument();
-        expect(screen.getByText("Lead.")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "← Back to Vestagraph" })).toHaveAttribute(
-            "href",
-            "/",
-        );
-        expect(
-            container.querySelector("[data-container=inner].inner-page > section"),
-        ).not.toBeNull();
     });
 
     it("ArrowLink ends in an arrow, and an outside link opens in a new tab", () => {

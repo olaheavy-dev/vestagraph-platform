@@ -42,7 +42,7 @@ test.describe("/area (the form view)", () => {
 
     // 14 Dec 2026 (FE-122; founder: "Move it to the rail (Recommended)"): HW-1's centred 720 px column is retired for this page; the form
     // view sits on the 1200 px rail of the header and footer (FE-120), so its h1 lines up with the logo. The column's reading width stays
-    // for the form and the state cards (624 px). InnerPage now has no page; #620 decides on its styles and checks.
+    // for the form and the state cards (624 px). InnerPage was removed in #620; the state cards keep the `.inner-page` text styles.
     test("FE-122: the form view is on the 1200 px rail, its h1 and back link at the logo's x, the form 624 px at most", async ({
         page,
     }) => {

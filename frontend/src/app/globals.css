@@ -304,23 +304,8 @@
         }
     }
 
-    /* An inner page: a centred 720 px column, 32 px between parts, a divider above every section (board HW-1 to HW-4).
-       14 Dec 2026 (FE-122): the class is kept only on Check an area's form view frame, on the 1200 px rail (its width comes from
-       `.container-landing`), for the state cards' h2 and paragraph styles; #620 decides. */
-    .inner-page > section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        border-top: 1px solid var(--color-divider);
-        padding-top: 1.25rem;
-    }
-
-    @media (min-width: 768px) {
-        .inner-page > section {
-            padding-top: 2rem;
-        }
-    }
-
+    /* The state cards' text styles on Check an area (the \`inner-page\` class on AreaCheck's frame): h2 and body sizes and the grey body
+       colour. The InnerPage component and its section divider were removed in #620 (no page used them). */
     .inner-page h2 {
         font-family: var(--font-family-display);
         font-size: var(--font-size-lg);
