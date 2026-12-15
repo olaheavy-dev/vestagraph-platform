@@ -29,6 +29,7 @@ The newest modification time among all points (the inactive stop, 2026-11-20) gi
 """
 
 import io
+import pyexpat
 import urllib.request
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -418,6 +419,63 @@ def test_tidy_station_row_without_a_point_is_never_merged(tmp_path: Path) -> Non
         point("0100B2", "BCS", "Bus Station", locality="L1", easting=None, northing=None),
     ]
     assert codes(tidy_rows(write_xml(tmp_path / "raw", points))) == ["0100B1", "0100B2"]
+
+
+def test_tidy_metro_stations_of_one_name_merge_by_name_and_keep_the_known_nation(
+    tmp_path: Path,
+) -> None:
+    # 100 m apart on a line; the second name has no suffix and a different area and block.
+    points = [
+        rail("9400ABC", "Buckhurst Hill", 540100, mode="MET"),
+        rail("1500ABC", "Buckhurst Hill Underground Station", 540000, mode="MET"),
+    ]
+    rows = tidy_rows(write_xml(tmp_path / "raw", points))
+    assert [(r[0], r[6]) for r in rows] == [("1500ABC", "England")]
+
+
+def test_tidy_metro_stations_of_different_names_100_m_apart_are_two_rows(tmp_path: Path) -> None:
+    points = [rail("1500AAA", "Alpha", 540000, "MET"), rail("1500BBB", "Beta", 540100, "MET")]
+    assert len(tidy_rows(write_xml(tmp_path / "raw", points))) == 2
+
+
+def test_tidy_ferry_points_of_one_name_150_m_apart_are_one_row(tmp_path: Path) -> None:
+    points = [
+        rail("9300F2", "Aberdeen Ferry Terminal", 500150, "FER"),
+        rail("9300F1", "ABERDEEN FERRY TERMINAL", 500000, "FER"),
+    ]
+    assert codes(tidy_rows(write_xml(tmp_path / "raw", points))) == ["9300F1"]
+
+
+def test_tidy_ferry_points_of_one_name_in_one_locality_but_far_apart_are_two_rows(
+    tmp_path: Path,
+) -> None:
+    # Ferry matches on the name, not the locality, and the distance still applies (400 m).
+    points = [rail("9300F1", "Pier", 500000, "FER"), rail("9300F2", "Pier", 500400, "FER")]
+    assert len(tidy_rows(write_xml(tmp_path / "raw", points))) == 2
+
+
+def test_tidy_easting_outside_the_place_location_is_ignored(tmp_path: Path) -> None:
+    stray = "<AlternativeDescriptors><Easting>999999</Easting><Northing>888888</Northing>"
+    stray += "</AlternativeDescriptors>"
+    plain = point("0100X1", "BCT")
+    odd = plain.replace("<NaptanCode>abc</NaptanCode>", f"<NaptanCode>abc</NaptanCode>{stray}")
+    assert odd != plain
+    rows = tidy_rows(write_xml(tmp_path / "raw", [odd]))
+    assert rows[0][4:6] == ("359953", "172314")
+
+
+@pytest.mark.parametrize(("version", "fails"), [((2, 7, 1), True), ((2, 7, 2), False)])
+def test_tidy_old_expat_fails_closed(
+    version: tuple[int, int, int], fails: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw = write_xml(tmp_path / "raw")
+    monkeypatch.setattr(pyexpat, "version_info", version)
+    if fails:
+        with pytest.raises(TidyError) as raised:
+            tidy_rows(raw)
+        assert "Expat" in str(raised.value)
+    else:
+        assert tidy_rows(raw)
 
 
 def test_tidy_missing_point_is_none_never_zero(tmp_path: Path) -> None:

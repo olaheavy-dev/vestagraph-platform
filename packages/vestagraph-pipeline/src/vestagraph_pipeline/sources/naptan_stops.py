@@ -120,11 +120,17 @@ Assumptions (the points a contract test must keep watching):
 5. The ATCO code starts with three digits. A kept stop without them fails the tidy.
 6. A file with no kept stop at all is refused (a broken file, not "no stops in Britain").
 7. The file is the publisher's own, fetched over HTTPS. `xml.etree.ElementTree` (expat) is used
-   for it; expat limits entity expansion, and no DTD is processed.
+   for it. Expat fetches no external entity or external DTD (an external entity fails the parse),
+   but it does expand entities declared in an internal DTD; Expat 2.7.2 and newer refuse the
+   "billion laughs", "quadratic blowup" and "large tokens" attacks ("XML security",
+   https://docs.python.org/3/library/xml.html). Whether that holds depends on the Expat the
+   interpreter uses (`pyexpat.EXPAT_VERSION`; 2.10.0 in the development environment), so `tidy`
+   fails closed (`TidyError`) when `pyexpat.version_info` is below 2.7.2.
 
 Tidy keeps each fact as published and never rounds or fills in (rule 2).
 """
 
+import pyexpat
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from datetime import UTC, date, datetime
@@ -275,8 +281,8 @@ def _point(point: ET.Element, code: str) -> Row:
     """One kept stop point as a row."""
     kind = _text(point, f"{_NS}StopClassification/{_NS}StopType") or ""
     found = _modified(point.get("ModificationDateTime"), code)
-    easting = _metres(_text(point, f".//{_NS}Easting"), "easting", code)
-    northing = _metres(_text(point, f".//{_NS}Northing"), "northing", code)
+    easting = _metres(_text(point, f"{_NS}Place/{_NS}Location//{_NS}Easting"), "easting", code)
+    northing = _metres(_text(point, f"{_NS}Place/{_NS}Location//{_NS}Northing"), "northing", code)
     return (
         code,
         _text(point, f"{_NS}Descriptor/{_NS}CommonName"),
@@ -363,7 +369,16 @@ def _merge_near(rows: list[tuple[str, str | None, Row]]) -> list[Row]:
     return kept
 
 
+# Expat 2.7.2 and newer refuse the entity-expansion attacks ("XML security",
+# https://docs.python.org/3/library/xml.html); the interpreter may use the system's Expat.
+_MIN_EXPAT = (2, 7, 2)
+
+
 def _read(raw: Path) -> tuple[list[Row], date | None]:
+    if tuple(pyexpat.version_info) < _MIN_EXPAT:
+        # In `tidy`, before any parsing: a `FetchError` would send the run to download again,
+        # but the download is fine; the host's Expat is the problem.
+        raise TidyError("the XML parser (Expat) is older than 2.7.2")
     today = datetime.now(UTC).date()
     singles: list[Row] = []
     members: list[_Member] = []
@@ -372,7 +387,7 @@ def _read(raw: Path) -> tuple[list[Row], date | None]:
     first = True
     try:
         with raw.open("rb") as handle:
-            for event, element in ET.iterparse(handle, events=("start", "end")):  # noqa: S314
+            for event, element in ET.iterparse(handle, events=("start", "end")):  # noqa: S314 (assumption 7)
                 if event == "start":
                     if first:
                         first = False
@@ -412,10 +427,6 @@ def _read(raw: Path) -> tuple[list[Row], date | None]:
                     container.clear()
     except ET.ParseError:
         raise TidyError("the file could not be read as XML") from None
-    except UnicodeDecodeError:
-        raise TidyError("the file could not be read as UTF-8") from None
-    if first:
-        raise TidyError("the file is empty")
     rows = singles + _merge_near(list(_stations(members)))
     if not rows:
         raise TidyError("the file holds no active stop of a kept type")
