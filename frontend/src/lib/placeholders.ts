@@ -11,6 +11,5 @@ function pick(start: string): string {
 export const PLACEHOLDERS = {
     legalToWrite: pick("To be written before launch"),
     draftWording: pick("Draft wording"),
-    pageNotBuilt: pick("Page not built yet"),
     townSearchNotBuilt: pick("Searching by town or place"),
 } as const;

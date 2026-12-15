@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import { PLACEHOLDERS } from "@/lib/placeholders";
 import Area from "./page";
 
 describe("Check an area page", () => {
@@ -13,7 +12,6 @@ describe("Check an area page", () => {
             "/",
         );
         expect(screen.getByLabelText("Postcode")).toBeInTheDocument();
-        expect(screen.queryByText(PLACEHOLDERS.pageNotBuilt)).toBeNull();
         expect(document.querySelector("[data-placeholder]")).toBeNull();
     });
 });
