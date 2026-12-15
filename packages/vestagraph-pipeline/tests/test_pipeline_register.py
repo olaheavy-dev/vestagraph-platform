@@ -40,12 +40,15 @@ def test_load_register_real_file_every_source_has_own_switch() -> None:
 def test_load_register_real_file_cleared_and_open_statuses() -> None:
     records = load_register(REGISTER)
     require_cleared(records["police-uk-crime"])
+    require_cleared(records["epc-register"])  # cleared 14 Dec 2026 (DA-50), limited to the lookup
     with pytest.raises(SourceNotCleared):
-        require_cleared(records["epc-register"])
+        require_cleared(records["commons-library-msoa-names"])
+    with pytest.raises(SourceNotCleared, match="blocked"):
+        require_cleared(records["defra-air-quality"])  # dropped for the MVP (DA-50)
 
 
 def test_load_register_conditional_source_open_until_evidence() -> None:
-    record = load_register(REGISTER)["ofsted-inspections"]
+    record = load_register(REGISTER)["natural-england-green-space"]
     assert record.status == "open"
     with pytest.raises(SourceNotCleared):
         require_cleared(record)
