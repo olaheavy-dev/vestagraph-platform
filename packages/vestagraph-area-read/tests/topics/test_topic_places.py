@@ -207,9 +207,10 @@ def test_transport_stop_kind_from_stop_type(
 
 def test_transport_stop_unknown_stop_type_source_failed(loaded: Conn, tmp_path: Path) -> None:
     """A stop type the loader never keeps (taxi rank TXR) cannot be named: the topic is not
-    known right now, never a guessed kind (rule 7)."""
+    known right now, never a guessed kind (rule 7). The register's Table Schema refuses such a row
+    at load, so the row is loaded past that check to test the reader's own guard."""
     row = stop_row("490000006C", 100, 0, stop_type="TXR", bus_stop_type=None)
-    load_places(loaded, tmp_path, "naptan-stops", [row], NAPTAN_DATE)
+    load_places(loaded, tmp_path, "naptan-stops", [row], NAPTAN_DATE, past_the_register_check=True)
     (record,) = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)[0]
     assert record["status"] == "source-failed"
 

@@ -435,12 +435,18 @@ def load_places(
     source_id: str,
     rows: Sequence[tuple[Any, ...]],
     publisher_date: date | None = None,
+    *,
+    past_the_register_check: bool = False,
 ) -> Edition:
     """Load stop or school rows (the loader's own columns, types and index) as the live edition.
-    Until 6R records the Table Schema, the register record gets one plain field per column."""
+
+    The register's Table Schema (6R, #649) checks every row, so a code the loader never keeps
+    (a taxi rank, say) is refused before it is stored. `past_the_register_check=True` gives the
+    record one plain text field per column instead, to model a row that got past that check:
+    the reader's own guard (an unknown code is never named, rule 7) is then tested on its own."""
     adapter = PLACE_ADAPTERS[source_id]
     record = load_register(REGISTER_FILE)[source_id]
-    if record.fields is None:
+    if record.fields is None or past_the_register_check:
         fields = tuple(FieldSpec(column, "string") for column in adapter.COLUMNS)
         record = dataclasses.replace(record, fields=fields)
     rows_adapter = RowsAdapter(
