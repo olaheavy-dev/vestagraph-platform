@@ -360,3 +360,17 @@ def test_transport_stop_no_station_within_limit_ten(loaded: Conn, tmp_path: Path
     records, _ = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)
     assert len(records) == 10
     assert "9100FAR" not in {r["sourceRecordId"] for r in records}
+
+
+@pytest.mark.parametrize("stop_type", ["FER", "BCS", "BCQ", "BCE", "BST"])
+def test_transport_stop_ferry_or_bus_station_not_added_as_station(
+    loaded: Conn, tmp_path: Path, stop_type: str
+) -> None:
+    """Founder, 15 Dec 2026: the extra place is the nearest "railway, tram or metro station". A
+    ferry berth or a bus or coach station 600 m north, beyond the ten bus stops (50 m to 500 m),
+    is not one: 10 records, it is left out."""
+    other = stop_row("9300OTHER", 0, 600, stop_type=stop_type, bus_stop_type=None, nation=None)
+    load_places(loaded, tmp_path, "naptan-stops", [other, *_ten_bus_stops()], NAPTAN_DATE)
+    records, _ = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)
+    assert len(records) == 10
+    assert "9300OTHER" not in {r["sourceRecordId"] for r in records}

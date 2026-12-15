@@ -187,3 +187,33 @@ def test_nearest_places_station_at_cut_tie_added_after_tenth() -> None:
         CENTRE, [*TEN_BUS_STOPS, ("Z", _at(0, 500))], FIVE_KM, also_nearest_of=frozenset({"Z"})
     )
     assert found[9:] == (NearPlace("B10", 500), NearPlace("Z", 500))
+
+
+def test_nearest_places_station_exactly_at_limit_added() -> None:
+    """Station R at 3,000 east, 4,000 north: d^2 = 9,000,000 + 16,000,000 = 25,000,000 = 5,000^2,
+    so d = 5,000 m, at the limit, and the limit counts (FE-40): added as the eleventh."""
+    found = nearest_places(
+        CENTRE, [*TEN_BUS_STOPS, ("R", _at(3000, 4000))], FIVE_KM, also_nearest_of=frozenset({"R"})
+    )
+    assert found[10:] == (NearPlace("R", 5000),)
+
+
+def test_nearest_places_station_rounding_to_limit_but_outside_not_added() -> None:
+    """Station R at 100 east, 4,999 north: d^2 = 10,000 + 24,990,001 = 25,000,001 > 25,000,000, so
+    R is outside the limit although d (5,000.0001 m) rounds to 5,000: not added, 10 places."""
+    found = nearest_places(
+        CENTRE, [*TEN_BUS_STOPS, ("R", _at(100, 4999))], FIVE_KM, also_nearest_of=frozenset({"R"})
+    )
+    assert found == tuple(NearPlace(f"B{n:02d}", 50 * n) for n in range(1, 11))
+
+
+def test_nearest_places_tied_stations_lower_identifier_added() -> None:
+    """Stations S2 at 700 north and S1 at 700 east, both 700 m, beyond the ten: equal metres go by
+    identifier, so S1 is the nearest station and only S1 is added."""
+    found = nearest_places(
+        CENTRE,
+        [*TEN_BUS_STOPS, ("S2", _at(0, 700)), ("S1", _at(700, 0))],
+        FIVE_KM,
+        also_nearest_of=frozenset({"S1", "S2"}),
+    )
+    assert found[10:] == (NearPlace("S1", 700),)
