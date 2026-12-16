@@ -1,30 +1,29 @@
 @screen @buying @renting
 Feature: How it works and Privacy (the pilot's two public pages)
   Question it answers: "What is Vestagraph, and what does it do with my data?" (until 13 Dec 2026, #606, it also answered "how accessible is it?")
-  Retired 13 Dec 2026 (#606): the separate Accessibility page (A11Y-01 to A11Y-09) left the pilot (founder, 13 Dec 2026, in the batch 4 design elevation: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."). Those nine scenarios stay below, tagged @withdrawn, unedited; the notes in this header that name Accessibility are the history of the 19 Nov 2026 design.
+  Retired 13 Dec 2026 (#606): the separate Accessibility page (A11Y-01 to A11Y-09) left the pilot (founder, 13 Dec 2026, in the batch 4 design elevation: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."). Those nine scenarios were deleted on 15 Dec 2026 (#654; the IDs are not reused); the notes in this header that name Accessibility are the history of the 19 Nov 2026 design.
   Modes: both (and anyone, with no account; decisions 0014 and 0046)
   Added 19 Nov 2026 (pilot design batch, PR 2, plan Task 5; design `docs/superpowers/specs/2026-11-19-pilot-design-batch-design.md`, sections 5 to 7; decisions 0014, 0053, 0056, 0057, 0058; register lines DA-09, DA-35, FE-11, FE-74, SE-02, SE-07, SE-08, SE-09).
   Where: `/how-it-works` and `/privacy` (`/accessibility` until 13 Dec 2026), linked from the footer on every page and, for "How it works", from the landing's "How it works" section (LAND-25, LAND-26 in `screens/01-landing.feature`). The footer labels are "How it works", "About the data", "Privacy notice" and "Use in ChatGPT or Claude" (HOWTO-31; "Accessibility" left on 13 Dec 2026).
   Fixtures: none. The two pages are static text; they quote no figure (AGENTS.md rule 2).
   Boards: on the canvas page "Pilot · public area check", section "Pilot 9 · Public pages" (design canvas version 437, version id 1795257784-6087; the four Privacy boards redrawn on 21 Nov 2026 for the anonymous chat: the other boards were last drawn at version 425): HowItWorks (desktop, 1440 wide) and HowItWorksPhone (390), Privacy and PrivacyPhone, Accessibility and AccessibilityPhone, each with a Dark twin. Every string below that is not a quote from a record is the agent's proposed wording. The Landing boards (Landing, LandingDark, LandingPhone, LandingPhoneDark) draw LAND-25 and LAND-26: the footer reads "How it works", "About the data", "Privacy notice", "Accessibility" and "Use in ChatGPT or Claude" (HOWTO-31), and the How it works section ends with the link "More on how it works". Each placeholder is drawn in one style, a dashed, hatched slate box with its label inside it, above the exact text: 'Placeholder · <what it covers>' (a 'Draft' label for PRIV-11's draft line; founder W6-2 and W6-3, 30 Nov 2026); where a scenario lists several placeholders in one sentence, the board draws one box for the group, labelled with what it covers. No illustration is drawn (HOW-11 allows at most one).
   Launch blocker (design `docs/superpowers/specs/2026-11-21-anonymous-chat-design.md`, section 5; decisions 0063, 0064, 0065; register lines SE-10, SE-11): the chat does not go public until the Privacy notice states every fact in PRIV-04, PRIV-08 (the chat's part of it, which returns with the chat: PRIV-08 covers Report a problem only since 8 Dec 2026), PRIV-13, PRIV-14, PRIV-20 and PRIV-21 (the controller, the purposes and lawful basis, the transfer to the US and its safeguard, the keeping periods, withdrawing consent, the right to complain to the ICO). PRIV-04 is the one scenario that names the controller (0065). Check PRIV-14's complaint wording against current law before launch: legislation.gov.uk's Article 13(2)(d) now reads "the Commission under section 165 of the 2018 Act" (the Data (Use and Access) Act 2025 may rename the ICO); unverified.
-  Wording status: the agent's proposed wording, for the founder's copy review before build. The facts on each page are quoted from their records (listed per scenario); the words around them are proposed. Two kinds of text are fixed by the founder's decision SE-07 and are never rewritten: the legal-part placeholder "To be written before launch (SE-02)" and the contact placeholder "Contact details to be added before launch". Accessibility's results placeholder "To be completed after testing, before launch" is from the design (section 7).
+  Wording status: the agent's proposed wording, for the founder's copy review before build. The facts on each page are quoted from their records (listed per scenario); the words around them are proposed. The legal-part placeholder "To be written before launch (SE-02)" is fixed by the founder's decision SE-07 and is never rewritten. SE-07's contact placeholder is no longer shown: the Privacy notice's Contact was written on 21 Nov 2026 (PRIV-04, PRIV-24), and the Accessibility page that also used it was deleted (#654).
   Rule 1 and SE-07: no legal position is stated that no record decides. The controller, the lawful basis, the keeping periods, the rights, withdrawing consent and the right to complain are stated only where 0063, 0064, 0065 or 0069 decide them (PRIV-04, PRIV-13, PRIV-14, PRIV-19, PRIV-20, PRIV-21, PRIV-22 to PRIV-25); everything else stays a placeholder or is left out until its feature opens (SE-13; as of 5 Dec 2026 the one placeholder left is the mail service, PRIV-24). A placeholder is shown plainly as a placeholder, never styled as finished text. Rule 4 and 0054: no page calls an area, council or home "verified", "safe" or "approved", and none gives a score, rating or verdict.
   Facts decided on 5 Dec 2026 (SE-13, decision 0069): the Privacy notice covers only what is live after batch 1: Who we are, What we collect and what we never collect, Checking an area (PRIV-22), Remembering things on your device (PRIV-06, from 6 Dec 2026, when Recent postcodes merged), Report a problem counts (PRIV-07) and The bot check (PRIV-08) (from 8 Dec 2026, after Report a problem merged as #501, and before it is switched on), Rate limits, Hosting and security (PRIV-19), Your rights and Contact (PRIV-24). The legitimate-interest assessments are decision 0069; the purpose, lawful basis and keeping period of each live section are stated in the page (PRIV-23, PRIV-25). Report a problem's per-IP limit (BE-50) was decided differently on 6 Dec 2026 (#484, "Free: existing rule + bot check (Recommended)"): the existing Cloudflare rule is the only per-person limit, and Report a problem's bot check and overall cap are described in PRIV-07 and PRIV-08 (added 8 Dec 2026, after Report a problem merged as #501 and before REPORT_PROBLEM_OPEN is turned on). Each later feature's pull request adds its own section and brings its kept-for-later scenarios back into the run lists (SE-13). The mail service behind privacy@vestagraph.co.uk is not set up (SE-13), so one placeholder remains (PRIV-24).
-  Facts decided on 21 Nov 2026 for the anonymous chat (0063, 0064, 0065), no longer placeholders: who the controller is and how to contact them (PRIV-04); the lawful basis and purposes for the chat (PRIV-20); the AI provider and the keeping periods (PRIV-13, PRIV-21); the bot check (ALTCHA, PRIV-08); the rights, withdrawing consent and the right to complain (PRIV-14). Sign-in, accounts, saved areas and chat history wait until later (0063 point 2), so no sign-in cookie is in the pilot. Facts still undecided, shown as placeholders and not invented: the lawful basis for the other kinds of processing (0057 only proposes legitimate interests for ChatGPT call fields); the legal retention wording around the periods that are decided elsewhere (FE-74's 90 days, 0057's totals with no end date, SE-08 and SE-09's 12 months); the accessibility test method, date and results.
+  Facts decided on 21 Nov 2026 for the anonymous chat (0063, 0064, 0065), no longer placeholders: who the controller is and how to contact them (PRIV-04); the lawful basis and purposes for the chat (PRIV-20); the AI provider and the keeping periods (PRIV-13, PRIV-21); the bot check (ALTCHA, PRIV-08); the rights, withdrawing consent and the right to complain (PRIV-14). Sign-in, accounts, saved areas and chat history wait until later (0063 point 2), so no sign-in cookie is in the pilot. Facts still undecided, shown as placeholders and not invented: the lawful basis for the other kinds of processing (0057 only proposes legitimate interests for ChatGPT call fields); the legal retention wording around the periods that are decided elsewhere (FE-74's 90 days, 0057's totals with no end date, SE-08 and SE-09's 12 months); the accessibility test method, date and results (history: the Accessibility page is gone).
 
-  Board-to-scenario map (each board has a Dark twin showing the same wording; HOW-14, PRIV-17, A11Y-09):
+  Board-to-scenario map (each board has a Dark twin showing the same wording; HOW-14, PRIV-17):
     HowItWorks (desktop) and HowItWorksPhone: header and sections -> HOW-01 to HOW-11; links -> HOW-04, HOW-08, HOW-09, HOW-12; layout -> HOW-13
     Privacy and PrivacyPhone: header and the placeholder style -> PRIV-01, PRIV-02, PRIV-03; each section -> PRIV-04 to PRIV-14, PRIV-18, PRIV-19, PRIV-20, PRIV-21, PRIV-22 to PRIV-25; links -> PRIV-15; layout, keyboard -> PRIV-16. The boards still draw 14 sections; the page shows only the live ones (SE-13, design call 10), so the boards are not redrawn and the scenarios decide
-    Accessibility and AccessibilityPhone: A11Y-01 to A11Y-08 (withdrawn 13 Dec 2026, #606)
+    Accessibility and AccessibilityPhone: no scenarios (A11Y-01 to A11Y-09 deleted 15 Dec 2026, #654)
     Landing footer and "How it works" link -> LAND-25, LAND-26
 
   Required states (doc 03 §5; AGENTS.md rules 1, 4 and 7):
     loading, empty, ambiguous match, not covered, not found, stale, source failed, offline: not applicable (two static pages that hold no search and no stored data; they are part of the site)
     placeholder sections (Privacy) -> PRIV-02, PRIV-03, PRIV-14
-    untested (Accessibility) -> A11Y-02, A11Y-03, A11Y-04 (withdrawn 13 Dec 2026, #606)
     privacy: PRIV-04 to PRIV-13, PRIV-18, PRIV-20, PRIV-21, PRIV-22 to PRIV-25
-    accessibility of the pages themselves: HOW-13, PRIV-16 (A11Y-08 and A11Y-09 withdrawn 13 Dec 2026, #606)
+    accessibility of the pages themselves: HOW-13, PRIV-16
 
   # ---- How it works (design section 5) ----
 
@@ -395,73 +394,3 @@ Feature: How it works and Privacy (the pilot's two public pages)
     And "Hosting and security" gives Cloudflare's about 31 days and says our app containers' logs are overwritten by size, not by date, 3 files of 10 MB each, says Caddy's own error log holds no address, web address or headers and has no size limit yet, and names no period that no record decides (rule 1)
     And "Report a problem counts" and "The bot check" give their keeping periods (PRIV-07, PRIV-08): the counts in memory until the database exists and then 90 days (BE-50, 0069 assessment 3), and each used proof until it expires (BE-42)
     And the keeping period of request emails is in the placeholder in "Contact" until the mailbox is set up (PRIV-24)
-
-  # ---- Accessibility (design section 7) ----
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-01 the page states the target as WCAG 2.2 level AA
-    Given the user is on the landing page
-    When the user opens "Accessibility" from the footer
-    Then the page "/accessibility" opens with the heading "Accessibility"
-    And it says the aim is to meet WCAG 2.2 level AA and links the standard ([W3C: WCAG 2.2 (opens w3.org)](https://www.w3.org/TR/WCAG22/))
-    And it says "aim" or "target", not that the aim is met
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-02 the page says the site has not been tested yet
-    Given the user has opened "Accessibility"
-    When the user reads the status
-    Then it says Vestagraph has not been tested yet, in the words "has not been tested yet"
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-03 the test results and known issues are a placeholder
-    Given the user has opened "Accessibility"
-    When the user looks for the test results and known issues
-    Then they read exactly "To be completed after testing, before launch"
-    And the placeholder is shown plainly as a placeholder, not as finished text, and names no tool, date, score, result or issue (rule 1)
-
-  # Rule 1: no conformance claim before a test.
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-04 the page never claims conformance
-    Given the user has opened "Accessibility"
-    When the user reads the whole page
-    Then it never says the site "conforms", "complies", "is compliant", "is accessible to everyone" or "meets" WCAG, and states no conformance level as achieved
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-05 the contact route stays a placeholder (the Privacy notice's contact is a privacy route only)
-    Given the user has opened "Accessibility"
-    When the user looks for how to report an accessibility problem
-    Then it reads exactly "Contact details to be added before launch", with no email address, form or phone number (the Privacy notice's contact, PRIV-14, is a privacy route only, so this stays a placeholder until an accessibility contact is decided)
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-06 the page names no enforcement or complaints route, because none is decided
-    Given the user has opened "Accessibility"
-    When the user reads the page
-    Then it names no regulator, no complaints procedure and no legal duty (no record decides one; rule 1)
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-07 the page links back and is linked from the footer
-    Given the user has opened "Accessibility"
-    When the user chooses "← Back to Vestagraph"
-    Then the landing page opens
-    And "Accessibility" is in the footer of every page (HOWTO-31)
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-08 the page works by keyboard, with 44 px targets, on a phone and on desktop
-    Given the user has opened "Accessibility" on a phone (390 px wide) and on desktop
-    When the user works through the page by keyboard
-    Then every link can be reached and used in reading order, each at least 44 px tall, with the focus visible, and nothing scrolls sideways at 390 px
-
-  # Withdrawn 13 Dec 2026 (#606; founder, 13 Dec 2026: "Drop `/accessibility` later — skip Page 9 in this design elevation and open a small follow-up issue to retire `A11Y-01`–`A11Y-09` and remove the footer link."): the separate Accessibility page is gone. Kept unedited for its ID.
-  @ui @withdrawn
-  Scenario: A11Y-09 the dark twin shows the same wording, with the placeholder still plain
-    Given the user has chosen the dark theme
-    When the user opens "Accessibility"
-    Then the same wording shows in WCAG 2.2 AA contrast, and the placeholder is still visibly different from finished text
