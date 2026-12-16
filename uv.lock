@@ -30,7 +30,7 @@ dev = [
     { name = "import-linter", specifier = ">=2.15" },
     { name = "mutmut", specifier = ">=3.10.0,<4" },
     { name = "mypy", specifier = ">=2.4,<3" },
-    { name = "osmium", specifier = ">=4.3.2" },
+    { name = "osmium", specifier = ">=4.3.2,<5" },
     { name = "pytest", specifier = ">=9.2,<10" },
     { name = "pytest-bdd", specifier = ">=9.0.1,<10" },
     { name = "pytest-cov", specifier = ">=7.1,<8" },

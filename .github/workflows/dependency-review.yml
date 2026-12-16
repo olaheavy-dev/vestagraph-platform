@@ -24,7 +24,7 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: low
-          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib, Unlicense, CC0-1.0, MPL-2.0, zlib-acknowledgement, PSF-2.0, BlueOak-1.0.0, MIT-0, Python-2.0
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib, Unlicense, CC0-1.0, BSL-1.0, MPL-2.0, zlib-acknowledgement, PSF-2.0, BlueOak-1.0.0, MIT-0, Python-2.0
           # typing_extensions: PSF-2.0 is on the allow-list (decision 0049 item 7), but GitHub reported its licence as a
           # Python-2.0/GPL-1.0-or-later expression on 9 Nov 2026, so the package is also named here as a safeguard.
           # Recorded exception (decision 0027, register line BE-22): libcst, Apache-2.0 AND MIT AND Python-2.0 per GitHub

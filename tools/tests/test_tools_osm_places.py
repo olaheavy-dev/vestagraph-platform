@@ -217,3 +217,19 @@ def test_extract_md5_match_accepted(tmp_path: Path) -> None:
     dest = tmp_path / "x.osm.pbf"
     assert download_verified("https://example.invalid/x.osm.pbf", dest, opener) == published
     assert dest.read_bytes() == payload
+
+
+def test_extract_park_in_site_relation_kept(tmp_path: Path) -> None:
+    # Way 100 is a leisure=park member of a type=site relation, which osmium builds no area from,
+    # so the way is the only record of the park: exactly one park row.
+    rows, _, manifest = _run(tmp_path, "site")
+    parks = [r["osm_ref"] for r in rows if r["subtype"] == "park"]
+    assert parks == ["way/100"]
+    assert manifest.rows_by_subtype["park"] == 1
+
+
+def test_extract_supermarket_node_inside_supermarket_area_dropped(tmp_path: Path) -> None:
+    # Node 30 (-0.975, 52.005) is inside supermarket way 101 (lon -0.98..-0.97, lat 52.00..52.01).
+    rows, _, _ = _run(tmp_path, "site")
+    refs = {r["osm_ref"] for r in rows if r["subtype"] == "supermarket"}
+    assert refs == {"way/101"}

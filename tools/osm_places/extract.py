@@ -148,7 +148,11 @@ class _ParkMembers(osmium.SimpleHandler):
         self.way_ids: set[int] = set()
 
     def relation(self, r: Any) -> None:
-        if r.tags.get("leisure") != "park":
+        # Only relations osmium builds an area from: a `type=site` park keeps its ways as places.
+        if r.tags.get("leisure") != "park" or r.tags.get("type") not in (
+            "multipolygon",
+            "boundary",
+        ):
             return
         for member in r.members:
             if member.type == "w" and member.role in ("outer", ""):
@@ -242,9 +246,13 @@ def extract(
     """Read `osm_path`, write `out_csv` (gzipped CSV) and `manifest` (JSON), return the manifest."""
     osm_date = _extract_date(osm_path)
     members = _ParkMembers()
-    members.apply_file(str(osm_path))
+    members.apply_file(str(osm_path), filters=[osmium.filter.KeyFilter("leisure")])
     places = _Places(members.way_ids)
-    places.apply_file(str(osm_path), locations=True)
+    places.apply_file(
+        str(osm_path),
+        locations=True,
+        filters=[osmium.filter.KeyFilter("shop", "leisure", "amenity")],
+    )
     rows = [*_drop_nodes_inside_areas(places.found), *places.found.areas]
     rows.sort(key=lambda r: (r.subtype, r.osm_ref))
 
