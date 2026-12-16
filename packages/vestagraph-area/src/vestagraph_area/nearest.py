@@ -10,7 +10,8 @@ Rule (worked cases: ``tests/test_area_nearest_places.py``):
   nearest edge, 0 inside or on it) for an outline: whole metres, halves away from zero.
 - The places are ordered by that stored distance, nearest first; equal metres by identifier in
   plain text order (the publisher's own code: an ATCO code, a school URN or an OpenStreetMap
-  reference such as ``way/123``), so the same data always gives the same list. FE-95 orders equal stored distances by id in the same way.
+  reference such as ``way/123``), so the same data always gives the same list. FE-95 orders
+  equal stored distances by id in the same way.
 - At most ``PLACES_PER_CATEGORY`` are kept: FE-19 ("at most 10 places ... up to 5 km") and the
   real-data design ("nearest 10 per category for the places a card shows";
   ``docs/superpowers/specs/2026-12-08-area-check-real-data-design.md``). FE-19 is provisional

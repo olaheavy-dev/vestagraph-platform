@@ -353,10 +353,12 @@ def test_outline_of_spaces_allowed() -> None:
         "MULTIPOLYGON(((0 0,1 0,1 1,0 0))",
         "MULTIPOLYGON(((0 0,1 0,1 1)))",
         "MULTIPOLYGON(((0 0 5,1 0 5,1 1 5,0 0 5)))",
+        "MULTIPOLYGON(((0 0,\u0661 0,1 1,0 0)))",  # an Arabic-Indic one: not an ASCII digit
     ],
 )
 def test_outline_of_other_text_refused(text: object) -> None:
     """Another geometry, a decimal, a negative number, a missing bracket, an unclosed ring
-    (Outline refuses it) or a third coordinate: refused, never guessed."""
+    (Outline refuses it), a third coordinate or a digit that is not ASCII 0 to 9: refused, never
+    guessed."""
     with pytest.raises(InvalidAreaDataError):
         amenity.outline_of(text)

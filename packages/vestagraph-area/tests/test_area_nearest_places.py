@@ -271,10 +271,11 @@ def test_nearest_places_outline_limit_exact() -> None:
     assert found == (NearPlace("A", 5000),)
 
 
-def test_nearest_places_outline_halves_rounded_up() -> None:
+def test_nearest_places_outline_rounds_to_nearest_metre() -> None:
     """Park H spans 1 to 10 east and 2 to 10 north: its nearest point is the corner (1, 2),
-    d^2 = 1 + 4 = 5, d = 2.236 m, stored as 2 m (4 * 5 = 20 < (2 * 2 + 1)^2 = 25). Point K at
-    (2, 1) is the same 2 m away, so they tie and H comes before K by identifier."""
+    d^2 = 1 + 4 = 5, d = 2.236 m, rounded to the nearest metre: 2 m (below 2.5 m, as
+    4 * 5 = 20 < (2 * 2 + 1)^2 = 25). Point K at (2, 1): d^2 = 4 + 1 = 5, also 2 m. They tie,
+    so H comes before K by identifier."""
     found = nearest_places(CENTRE, [("K", _at(2, 1)), ("H", _park(1, 2, 10, 10))], FIVE_KM)
     assert found == (NearPlace("H", 2), NearPlace("K", 2))
 

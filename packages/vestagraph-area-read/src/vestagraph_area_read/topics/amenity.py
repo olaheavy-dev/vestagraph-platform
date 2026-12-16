@@ -96,13 +96,13 @@ _PLACES = (
 )
 
 # The loader's outline text: MULTIPOLYGON(((e n,e n,...),(hole)),((...))) in whole metres.
-_PAIR = r"\d+\s+\d+"
+_PAIR = r"[0-9]+\s+[0-9]+"
 _RING = rf"\(\s*{_PAIR}(?:\s*,\s*{_PAIR})*\s*\)"
 _POLYGON = rf"\(\s*{_RING}(?:\s*,\s*{_RING})*\s*\)"
 _MULTIPOLYGON = re.compile(rf"MULTIPOLYGON\s*\(\s*{_POLYGON}(?:\s*,\s*{_POLYGON})*\s*\)")
 _POLYGON_PART = re.compile(_POLYGON)
 _RING_PART = re.compile(_RING)
-_PAIR_PART = re.compile(r"(\d+)\s+(\d+)")
+_PAIR_PART = re.compile(r"([0-9]+)\s+([0-9]+)")
 
 
 def outline_of(text: object) -> Outline:
