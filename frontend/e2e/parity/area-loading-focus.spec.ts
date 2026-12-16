@@ -22,8 +22,6 @@ test("the focused 'Checking' line shows no focus box in light or dark", async ({
     // Tailwind's `shadow-none` computes to five fully transparent layers; the dark halo was a visible mint colour.
     expect(style.shadow.replace(/rgba\(0, 0, 0, 0\)/g, "")).not.toMatch(/rgba?\(/);
     // `outline-none` leaves a transparent outline (kept for forced-colours mode), so nothing is painted.
-    expect(["none", "rgba(0, 0, 0, 0)"]).toContain(
-        style.outlineStyle === "none" ? "none" : style.outlineColor,
-    );
+    expect(style.outlineStyle === "none" || style.outlineColor === "rgba(0, 0, 0, 0)").toBe(true);
     release();
 });
