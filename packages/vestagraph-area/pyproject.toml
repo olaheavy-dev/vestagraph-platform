@@ -3,7 +3,10 @@ name = "vestagraph-area"
 version = "0.0.0"
 description = "Reads the area data and works out the area-result figures (At a glance counts, distances, buses per hour, priority results) and the council figures (council tax by band, rent or buy, captions, tenure shares, budget check, place search)."
 requires-python = ">=3.14"
-dependencies = ["vestagraph-engine"]
+dependencies = [
+    "shapely>=2.2.0,<3",
+    "vestagraph-engine",
+]
 
 [tool.uv.sources]
 vestagraph-engine = { workspace = true }
