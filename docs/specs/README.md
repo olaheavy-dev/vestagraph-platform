@@ -33,7 +33,7 @@ The design skills' working notes in `.design/<feature>/` (decision 0031) feed th
 1. **Every acceptance criterion is a Gherkin `Scenario:`** whose name starts with a permanent ID, for example `Scenario: COSTS-02 missing insurance is not zero`. Keep each scenario to one observable outcome. For an error state, the cause, the reassurance and the one action (register line B22) count as one outcome.
 2. **IDs:** a code for the screen or area plus a number, for example `COSTS-02`, `BUY-3.2` (buyer story, step 3, scenario 2) or `MCP-01`.
    - An ID is never reused or renumbered.
-   - A scenario that is no longer needed stays in the file, tagged `@withdrawn`.
+   - A scenario that is no longer needed stays in the file, tagged `@withdrawn`. The exception is a scenario the founder retires: it is deleted, and its ID is still never reused (FE-118, #654: A11Y-01 to A11Y-09, 15 Dec 2026).
 3. **Figures are cited by ID, in quotes, never typed** (AGENTS.md rule 2):
    - inputs by evidence ID from `packages/fixtures/data/`;
    - calculated values by figure ID from `packages/fixtures/generated/costs.json`;
