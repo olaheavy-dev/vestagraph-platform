@@ -14,7 +14,7 @@ from typing import TypedDict
 
 ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
 OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
-DBCL_URL = "http://opendatacommons.org/licenses/dbcl/1.0/"  # as the ODbL summary page writes it
+DBCL_URL = "https://opendatacommons.org/licenses/dbcl/1-0/"  # https form of the DbCL 1.0 link the ODbL summary page gives
 CREDIT = "© OpenStreetMap contributors"
 
 

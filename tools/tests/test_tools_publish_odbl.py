@@ -85,7 +85,7 @@ def test_tools_publish_odbl_release_notes_contain_licence_and_credit() -> None:
         "This database is made available under the Open Database License: "
         "https://opendatacommons.org/licenses/odbl/1-0/. Any rights in individual contents of the "
         "database are licensed under the Database Contents License: "
-        "http://opendatacommons.org/licenses/dbcl/1.0/"
+        "https://opendatacommons.org/licenses/dbcl/1-0/"
     ) in notes
     assert "share" not in notes.lower()  # no paraphrase of the licence's duties
     assert "https://opendatacommons.org/licenses/odbl/1-0/" in notes
