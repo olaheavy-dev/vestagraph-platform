@@ -33,6 +33,15 @@ What this adapter does (design 2026-12-15-batch-7-osm-places-design.md, "How it 
 * **Nation (rule 6).** OpenStreetMap tags carry no nation and the England extract runs slightly
   into Wales and Scotland, so `nation` is `unknown` on every row; the reader finds places by
   distance whatever their nation.
+* **A refused park outline does not fail the load (controller ruling, batch 7 fix round 1).**
+  A park outline that is invalid in the extract, invalid after rounding, or whose rounding
+  would add, drop or fill a part or a hole, or move its area by more than its perimeter times
+  1 m, is refused: that park row is left out and counted (`skipped_parks` on the adapter and
+  one log line with the count only; the pipeline has no notes column on an edition). The load
+  fails only when more than 1% of the manifest's parks are skipped. Nothing is ever loaded with
+  a changed shape: a hole 0.4 m from the edge is kept as a hole (the repair uses
+  `ST_MakeValid(.., 'method=structure')`, because the default method can fill it) or the park is
+  skipped.
 * **Rule 7.** A row with a missing or out-of-range coordinate is refused, never placed at 0,0.
 
 The tidy table (`area.openstreetmap_england_e<n>`), one row per place:
@@ -57,6 +66,7 @@ import gzip
 import hashlib
 import io
 import json
+import logging
 import math
 import os
 import re
@@ -72,6 +82,7 @@ from githubkit import GitHub
 from vestagraph_pipeline.run import FetchError, TidyError, TidyResult
 
 SOURCE_ID = "openstreetmap-england"
+_LOG = logging.getLogger(__name__)
 
 REPOSITORY_OWNER = "olaheavy-dev"
 REPOSITORY_NAME = "vestagraph-platform"
@@ -171,29 +182,43 @@ WITH input AS (
   FROM input
 ), snapped AS (
   SELECT ord, pt, wgs,
+         CASE WHEN wgs IS NULL THEN NULL ELSE ST_Transform(wgs, 27700) END AS src,
          CASE WHEN wgs IS NULL THEN NULL
               ELSE ST_SnapToGrid(ST_Transform(wgs, 27700), 1) END AS s
   FROM converted
 ), outlined AS (
-  -- Rounding to whole metres can make a valid, finely mapped outline touch itself; that one
-  -- case is repaired (ST_MakeValid, rounded again, polygons only). An outline invalid in WGS84
-  -- is never repaired: it is refused below.
-  SELECT ord, pt, wgs,
+  -- Rounding to whole metres can make a valid, finely mapped outline touch itself; that case is
+  -- repaired with the "structure" method (it keeps a hole as a hole; the default "linework"
+  -- method can fill it), rounded again, polygons only. An outline invalid in WGS84 is never
+  -- repaired. Either way the result is checked against the unrounded outline below.
+  SELECT ord, pt, wgs, src,
          CASE WHEN s IS NULL THEN NULL
               WHEN ST_IsValid(s) THEN ST_Multi(s)
-              ELSE ST_Multi(ST_CollectionExtract(ST_SnapToGrid(ST_MakeValid(s), 1), 3)) END AS bng
+              ELSE ST_Multi(ST_CollectionExtract(
+                     ST_SnapToGrid(ST_MakeValid(s, 'method=structure'), 1), 3)) END AS bng
   FROM snapped
+), measured AS (
+  SELECT o.*,
+         ST_NumGeometries(src) AS src_parts,
+         ST_NumGeometries(bng) AS bng_parts,
+         (SELECT coalesce(sum(ST_NumInteriorRings(d.geom)), 0) FROM ST_Dump(src) d) AS src_holes,
+         (SELECT coalesce(sum(ST_NumInteriorRings(d.geom)), 0) FROM ST_Dump(bng) d) AS bng_holes
+  FROM outlined o
 )
 SELECT ord,
        round(ST_X(pt))::int, round(ST_Y(pt))::int,
        wgs IS NOT NULL AND ST_IsValid(wgs) AS wgs_valid,
        bng IS NOT NULL AND NOT ST_IsEmpty(bng) AND ST_IsValid(bng)
-         AND GeometryType(bng) = 'MULTIPOLYGON' AS bng_valid,
+         AND GeometryType(bng) = 'MULTIPOLYGON'
+         -- Rounding must not add, drop or fill a part or a hole, nor move the outline's area by
+         -- more than a 1 m band along its perimeter.
+         AND bng_parts = src_parts AND bng_holes = src_holes
+         AND abs(ST_Area(bng) - ST_Area(src)) <= ST_Perimeter(src) * 1.0 AS bng_valid,
        wgs IS NOT NULL AS has_outline,
        ST_AsText(bng),
        round(ST_XMin(bng))::int, round(ST_XMax(bng))::int,
        round(ST_YMin(bng))::int, round(ST_YMax(bng))::int
-FROM outlined ORDER BY ord
+FROM measured ORDER BY ord
 """
 
 
@@ -208,6 +233,11 @@ def read_token_file(path_text: str | None) -> str:
     if not token:
         raise FetchError("the GitHub token file is empty")
     return token
+
+
+def field_limit(max_outline_chars: int) -> int:
+    """The CSV field limit: the longest outline plus a margin, never below Python's default."""
+    return min(max(max_outline_chars + 1024, _DEFAULT_FIELD_LIMIT), _FIELD_LIMIT_CEILING)
 
 
 def pack(csv_gz: bytes, manifest: bytes) -> bytes:
@@ -281,13 +311,15 @@ class OpenStreetMapAdapter:
         self._connect = connect
         self._client = client
         self._run_ref: str | None = None
+        self.skipped_parks = 0
 
     # -- fetch ---------------------------------------------------------------------------------
 
     def fetch(self, dest: Path) -> None:
         client = self._client
         if client is None:
-            client = GitHub(read_token_file(os.environ.get(TOKEN_FILE_ENV)))
+            # No HTTP cache: githubkit's default cache would keep the artifact in memory.
+            client = GitHub(read_token_file(os.environ.get(TOKEN_FILE_ENV)), http_cache=False)
         try:
             run = self._newest_run(client)
             artifact = self._artifact(client, run.id)
@@ -363,10 +395,7 @@ class OpenStreetMapAdapter:
         if hashlib.sha256(csv_bytes).hexdigest() != manifest["csv_sha256"]:
             raise TidyError("the CSV does not match the manifest's SHA-256")
         osm_date = date.fromisoformat(manifest["osm_date"])
-        limit = min(
-            max(int(manifest["max_outline_chars"]) + 1024, _DEFAULT_FIELD_LIMIT),
-            _FIELD_LIMIT_CEILING,
-        )
+        limit = field_limit(int(manifest["max_outline_chars"]))
         try:
             header = next(
                 csv.reader(io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(csv_bytes))))
@@ -390,6 +419,8 @@ class OpenStreetMapAdapter:
         self, csv_bytes: bytes, counts: dict[str, int], osm_date: str, limit: int
     ) -> Iterator[Row]:
         seen = dict.fromkeys(SUBTYPES, 0)
+        skipped = [0]
+        self.skipped_parks = 0
         previous = csv.field_size_limit(limit)
         try:
             text = io.TextIOWrapper(
@@ -401,18 +432,26 @@ class OpenStreetMapAdapter:
                 for record in reader:
                     batch.append(_checked(record, osm_date))
                     if len(batch) == _BATCH:
-                        yield from _convert(conn, batch, seen)
+                        yield from _convert(conn, batch, seen, skipped)
                         batch = []
+                        _check_skipped(skipped[0], counts["park"])
                 if batch:
-                    yield from _convert(conn, batch, seen)
+                    yield from _convert(conn, batch, seen, skipped)
+                _check_skipped(skipped[0], counts["park"])
         except OSError, EOFError, csv.Error, UnicodeError, psycopg.Error:
             raise TidyError("the CSV could not be read or converted") from None
         finally:
             csv.field_size_limit(previous)
-        # Every subtype the manifest lists must be present, with the count it states.
-        if any(count == 0 for count in seen.values()):
+        self.skipped_parks = skipped[0]
+        if skipped[0]:
+            # A count only: no value, name or reference.
+            _LOG.warning("openstreetmap-england: %d park outlines refused and skipped", skipped[0])
+        # Every subtype the manifest lists must be present, with the count it states (a skipped
+        # park still counts as present: it is in the file and in the manifest).
+        accounted = seen | {"park": seen["park"] + skipped[0]}
+        if any(count == 0 for count in accounted.values()):
             raise TidyError("a place subtype has no row in the CSV")
-        if seen != counts:
+        if accounted != counts:
             raise TidyError("the CSV's rows per subtype differ from the manifest's")
 
 
@@ -445,8 +484,17 @@ def _coordinate(text: str, low_high: tuple[float, float]) -> float:
     return value
 
 
+def _check_skipped(skipped: int, parks: int) -> None:
+    """Fail when skipped parks pass 1% of the manifest's parks (integer arithmetic)."""
+    if skipped * 100 > parks:
+        raise TidyError("more than 1% of the park outlines are not valid shapes")
+
+
 def _convert(
-    conn: psycopg.Connection[Any], batch: list[dict[str, str]], seen: dict[str, int]
+    conn: psycopg.Connection[Any],
+    batch: list[dict[str, str]],
+    seen: dict[str, int],
+    skipped: list[int],
 ) -> Iterator[Row]:
     lons = [_coordinate(r["lon"], _LON_RANGE) for r in batch]
     lats = [_coordinate(r["lat"], _LAT_RANGE) for r in batch]
@@ -458,7 +506,8 @@ def _convert(
     for record, found in zip(batch, answer, strict=True):
         _, east, north, wgs_valid, bng_valid, has_outline, outline, x0, x1, y0, y1 = found
         if has_outline and not (wgs_valid and bng_valid):
-            raise TidyError("a park's outline is not a valid shape")
+            skipped[0] += 1  # the park is left out of the table; see the module docstring
+            continue
         seen[record["subtype"]] += 1
         yield (
             record["osm_ref"],

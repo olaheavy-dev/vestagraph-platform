@@ -30,6 +30,7 @@ import io
 import json
 import math
 import zipfile
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -376,7 +377,7 @@ def test_openstreetmap_tidy_invalid_outline_refused(psycopg_url: str, tmp_path: 
     # A bow tie: the edges (0,0)-(1,1) and (1,0)-(0,1) of a unit square cross, so it is invalid.
     x, y, d = -1.6, 53.6, 0.01
     park[6] = f"MULTIPOLYGON((({x} {y}, {x + d} {y + d}, {x + d} {y}, {x} {y + d}, {x} {y})))"
-    with pytest.raises(TidyError, match="not a valid shape"):
+    with pytest.raises(TidyError, match="1% of the park outlines"):
         tidied(psycopg_url, write_raw(tmp_path / "raw", rows))
 
 
@@ -508,3 +509,174 @@ def test_run_source_osm_row_count_change_over_limit_not_live(
     assert run(first, NOW) == "live"
     assert run(base, NOW) == "failed"  # 10 -> 100 rows: far over the 0.2 limit
     assert first
+
+
+# -- shape guard, skipped parks and the 1% line (fix round 1) ---------------------------
+
+BASE_E, BASE_N = 422000, 412000  # near the Ordnance Survey point above; whole metres
+
+
+def bng_to_wgs_wkt(conn: Conn, bng_wkt: str) -> str:
+    """The input a park would have in the CSV: a British National Grid outline as WGS84 text.
+
+    Only builds test input; the expected results below are worked by hand.
+    """
+    row = conn.execute(
+        "SELECT ST_AsText(ST_Transform(ST_GeomFromText(%s, 27700), 4326), 7)", (bng_wkt,)
+    ).fetchone()
+    assert row is not None
+    return str(row[0]).replace("MULTIPOLYGON", "MULTIPOLYGON")
+
+
+def multi(*polygons: str) -> str:
+    return "MULTIPOLYGON(" + ", ".join(polygons) + ")"
+
+
+def metres(*rings: Sequence[tuple[float, float]]) -> str:
+    """A polygon text from rings of (east, north) offsets from the base point."""
+    return (
+        "("
+        + ", ".join(
+            "(" + ", ".join(f"{BASE_E + x} {BASE_N + y}" for x, y in ring) + ")" for ring in rings
+        )
+        + ")"
+    )
+
+
+def tidy_with_adapter(psycopg_url: str, raw: Path) -> tuple[list[tuple[Any, ...]], Any]:
+    adapter = adapter_for(psycopg_url)
+    return list(adapter.tidy(raw).rows), adapter
+
+
+def with_park(rows: list[list[str]], ref: str, outline: str) -> list[list[str]]:
+    return [*rows, [ref, "park", "Edge Park", "name", OS_LON, OS_LAT, outline, OSM_DATE]]
+
+
+def refs(found: list[tuple[Any, ...]]) -> set[str]:
+    return {row[0] for row in found}
+
+
+def test_openstreetmap_tidy_hole_near_edge_never_silently_filled(
+    conn: Conn, psycopg_url: str, tmp_path: Path
+) -> None:
+    # Worked by hand: a 10 m square (0,0)-(10,10) with a hole (1,0.4)-(5,3). The hole's bottom edge
+    # is 0.4 m above the shell's, so rounding to whole metres moves it onto the shell's edge
+    # (0.4 -> 0) and the rounded shape is invalid. The hole must stay a hole or the park is skipped.
+    shell = [(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]
+    hole = [(1, 0.4), (5, 0.4), (5, 3), (1, 3), (1, 0.4)]
+    outline = bng_to_wgs_wkt(conn, multi(metres(shell, hole)))
+    rows = with_park(rows_one_per_subtype(), "way/900", outline)
+    # 100 parks keep one skip inside the 1% line.
+    rows += [
+        [f"way/{i}", "park", "P", "name", "-1.5", "52.5", square(-1.5, 52.5), OSM_DATE]
+        for i in range(1000, 1098)
+    ]
+    found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", rows))
+    kept = {row[0]: row for row in found}
+    if "way/900" in kept:
+        assert "),(" in kept["way/900"][source.COLUMNS.index("outline_bng_wkt")]  # still a hole
+    else:
+        assert adapter.skipped_parks == 1
+    # The structure repair turns this notch into a shape with no hole, which the guard refuses.
+    assert "way/900" not in kept
+
+
+def test_openstreetmap_tidy_part_vanishing_on_rounding_skipped(
+    conn: Conn, psycopg_url: str, tmp_path: Path
+) -> None:
+    # A 10 m square and a second piece 0.3 m across at (20.1, 20.1)-(20.4, 20.4): every vertex of
+    # the small piece rounds to (20, 20), so it would vanish silently and the park would have one
+    # part instead of two. Refused (the park is skipped).
+    big = [(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]
+    tiny = [(20.1, 20.1), (20.4, 20.1), (20.4, 20.4), (20.1, 20.4), (20.1, 20.1)]
+    outline = bng_to_wgs_wkt(conn, multi(metres(big), metres(tiny)))
+    rows = with_park(rows_one_per_subtype(), "way/901", outline)
+    rows += [
+        [f"way/{i}", "park", "P", "name", "-1.5", "52.5", square(-1.5, 52.5), OSM_DATE]
+        for i in range(1000, 1098)
+    ]
+    found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", rows))
+    assert "way/901" not in refs(found)
+    assert adapter.skipped_parks == 1
+
+
+def test_openstreetmap_tidy_hole_smaller_than_a_metre_skipped(
+    conn: Conn, psycopg_url: str, tmp_path: Path
+) -> None:
+    # A 0.3 m hole inside a 10 m square rounds to a point and vanishes: holes 1 -> 0, refused.
+    big = [(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]
+    pond = [(5.1, 5.1), (5.4, 5.1), (5.4, 5.4), (5.1, 5.4), (5.1, 5.1)]
+    outline = bng_to_wgs_wkt(conn, multi(metres(big, pond)))
+    rows = with_park(rows_one_per_subtype(), "way/902", outline)
+    rows += [
+        [f"way/{i}", "park", "P", "name", "-1.5", "52.5", square(-1.5, 52.5), OSM_DATE]
+        for i in range(1000, 1098)
+    ]
+    found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", rows))
+    assert "way/902" not in refs(found)
+    assert adapter.skipped_parks == 1
+
+
+def bow_tie() -> str:
+    x, y, d = -1.6, 53.6, 0.01
+    return f"MULTIPOLYGON((({x} {y}, {x + d} {y + d}, {x + d} {y}, {x} {y + d}, {x} {y})))"
+
+
+def hundred_parks(bad: int) -> list[list[str]]:
+    """100 parks (the manifest's park count), `bad` of them invalid bow ties."""
+    rows = [r for r in rows_one_per_subtype() if r[1] != "park"]
+    for i in range(100):
+        outline = bow_tie() if i < bad else square(-1.5, 52.5)
+        rows.append([f"way/{i}", "park", "P", "name", "-1.5", "52.5", outline, OSM_DATE])
+    return rows
+
+
+def test_openstreetmap_tidy_one_percent_of_parks_skipped_still_loads(
+    psycopg_url: str, tmp_path: Path
+) -> None:
+    # 1 of 100 parks is 1%: not more than 1%, so the load goes on and the park is left out.
+    found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", hundred_parks(1)))
+    assert adapter.skipped_parks == 1
+    assert sum(1 for r in found if r[1] == "park") == 99
+
+
+def test_openstreetmap_tidy_over_one_percent_of_parks_skipped_fails(
+    psycopg_url: str, tmp_path: Path
+) -> None:
+    # 2 of 100 is 2%: over the line, the whole load fails.
+    with pytest.raises(TidyError, match="1% of the park outlines"):
+        tidied(psycopg_url, write_raw(tmp_path / "raw", hundred_parks(2)))
+
+
+# -- more fail-closed paths (review M3, M4) ------------------------------------------
+
+
+def test_openstreetmap_field_limit_clamped_to_ceiling() -> None:
+    assert source.field_limit(0) == 131_072
+    assert source.field_limit(200_000) == 201_024
+    assert source.field_limit(10**9) == 50_000_000
+
+
+def test_openstreetmap_tidy_empty_subtype_refused(psycopg_url: str, tmp_path: Path) -> None:
+    rows = rows_one_per_subtype()
+    rows[2][1] = ""
+    with pytest.raises(TidyError, match="unknown subtype"):
+        tidied(psycopg_url, write_raw(tmp_path / "raw", rows))
+
+
+def test_run_source_osm_duplicate_osm_ref_fails_load(
+    conn: Conn, psycopg_url: str, tmp_path: Path
+) -> None:
+    rows = rows_one_per_subtype()
+    rows.append(list(rows[0]))  # the same osm_ref twice
+    gz = make_gz(rows)
+    body = artifact_zip(gz, make_manifest(rows, gz))
+    adapter = source.OpenStreetMapAdapter(
+        lambda: psycopg.connect(psycopg_url, autocommit=True), FakeClient([run_of()], body=body)
+    )
+    outcome = run_source(conn, LocalRawStore(tmp_path / "store"), sample_record(), adapter, NOW)
+    assert outcome == "failed"
+    failure = conn.execute(
+        "SELECT last_failure FROM area.source_state WHERE source = %s", (source.SOURCE_ID,)
+    ).fetchone()
+    assert failure == ("load-error:23505",)
