@@ -107,7 +107,7 @@ Founder-only pull requests end with one "merge #N" question each.
 
 ### 7L: fetch and loader
 **Files:** create `packages/vestagraph-pipeline/src/vestagraph_pipeline/sources/openstreetmap_england.py`; modify `packages/vestagraph-pipeline/pyproject.toml` (githubkit), `uv.lock`, `docs/references/third-party.md`; test `packages/vestagraph-pipeline/tests/test_sources_openstreetmap_england.py`.
-- Fetch: newest run of `.github/workflows/osm-places.yml` with `head_branch == "main"`, `conclusion == "success"`, `event == "workflow_dispatch"` (0061); downloads its artifact with the token from `GITHUB_ACTIONS_READ_TOKEN` (read from a secret file, as the other secrets); checks `csv_sha256`; stores `run_ref` (run id and head commit).
+- Fetch: newest run of `.github/workflows/osm-places.yml` with `head_branch == "main"`, `conclusion == "success"`, `event == "workflow_dispatch"` (0061); downloads its artifact with the token from `GITHUB_ACTIONS_READ_TOKEN_FILE` (a secret file path; the token is read from that file, as the other secrets); checks `csv_sha256`; stores `run_ref` (run id and head commit).
 - Tidy: loads the CSV, converts each point and outline vertex to whole BNG metres with PostGIS (`ST_Transform` to EPSG:27700, rounded), stores `nation = 'unknown'`, the display name and its source, the outline (BNG `MULTIPOLYGON`) and its bounding box columns (`min_easting`, `max_easting`, `min_northing`, `max_northing`), and declares indexes on `easting` and on the bounding box columns.
 - Checks: `rowChangeLimit` 0.2 and non-empty from the register; every subtype in the manifest present.
 - [ ] Tests: `test_openstreetmap_fetch_run_on_other_branch_refused`, `test_openstreetmap_fetch_run_from_other_workflow_refused`, `test_openstreetmap_fetch_failed_run_refused`, `test_openstreetmap_fetch_scheduled_run_refused`, `test_openstreetmap_fetch_artifact_expired_refused` (fails closed with a plain message; the agent dispatches a fresh run), `test_openstreetmap_fetch_hash_mismatch_refused` (githubkit responses faked; no network).
@@ -156,4 +156,4 @@ Founder-only pull requests end with one "merge #N" question each.
 ## End of the batch
 - New wording (7C, 7D, 7S) goes on the wording review page; the founder's answers are applied in one pull request when the review is done.
 - The status file is updated once (WW-42).
-- The first load of OpenStreetMap places joins the R10 guide's steps, after infra#218; the server needs `GITHUB_ACTIONS_READ_TOKEN` (an infrastructure "Service request", with a tracking issue here). After that load the agent dispatches `publish-odbl.yml`.
+- The first load of OpenStreetMap places joins the R10 guide's steps, after infra#218; the server needs `GITHUB_ACTIONS_READ_TOKEN_FILE` (a secret file path) (an infrastructure "Service request", with a tracking issue here). After that load the agent dispatches `publish-odbl.yml`.

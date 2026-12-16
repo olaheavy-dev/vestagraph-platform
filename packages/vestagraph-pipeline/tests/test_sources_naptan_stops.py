@@ -728,6 +728,10 @@ def test_run_source_sample_goes_live_and_stores_typed_columns(conn: Conn, tmp_pa
         conn, LocalRawStore(tmp_path / "raw"), sample_record(), SampleAdapter(), NOW
     )
     assert outcome == "live"
+    # A source that does not know where its file came from stores no run_ref (NULL).
+    assert conn.execute(
+        "SELECT run_ref FROM area.editions WHERE source = %s", (source.SOURCE_ID,)
+    ).fetchone() == (None,)
     rows = conn.execute(
         "SELECT atco_code, easting, northing, nation, modified FROM area.naptan_stops_current "
         "ORDER BY atco_code"

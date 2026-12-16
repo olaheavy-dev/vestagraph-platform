@@ -76,6 +76,9 @@ class TidyResult:
     column_types: Mapping[str, str] = field(default_factory=dict)
     unique_columns: Sequence[str] = ()
     index_columns: Sequence[str] = ()
+    # Where the raw file came from, when the adapter knows it (OpenStreetMap: the run id and
+    # commit). Stored on the edition as `run_ref`; never a URL or a secret.
+    run_ref: str | None = None
 
 
 class Adapter(Protocol):
@@ -236,7 +239,7 @@ def _run_locked(
             tidied.columns,
             sha256,
             tidied.publisher_date,
-            None,
+            tidied.run_ref,
             column_types=tidied.column_types,
             unique_columns=tidied.unique_columns,
             index_columns=tidied.index_columns,
