@@ -25,23 +25,27 @@ What this adapter does (design 2026-12-15-batch-7-osm-places-design.md, "How it 
   (`ST_SnapToGrid(.., 1)` for outlines). This is an input conversion, never a shown figure. PROJ
   uses its best available transformation; without the OSTN15 grid installed it is a Helmert fit
   with an error of a few metres (the same note as the crime topic). An outline that PostGIS
-  calls invalid (`ST_IsValid`) in the extract is refused, and so is one that is not a valid
-  polygon after the conversion; nothing invalid is loaded silently. Rounding to whole metres can
+  calls invalid (`ST_IsValid`) in the extract, or that is not a valid
+  polygon after the conversion, is skipped (below); nothing invalid is loaded silently.
+  Rounding to whole metres can
   make a finely mapped valid outline touch itself; that one case is repaired with `ST_MakeValid`
   and rounded again. Python's CSV field limit (131,072 characters) is raised to the manifest's
   `max_outline_chars` (with a ceiling), because a finely mapped park passes it.
 * **Nation (rule 6).** OpenStreetMap tags carry no nation and the England extract runs slightly
   into Wales and Scotland, so `nation` is `unknown` on every row; the reader finds places by
   distance whatever their nation.
-* **A refused park outline does not fail the load (controller ruling, batch 7 fix round 1).**
-  A park outline that is invalid in the extract, invalid after rounding, or whose rounding
+* **A refused park outline does not fail the load (DA-53, agent ruling, batch 7).**
+  A park outline that PostGIS cannot read (not closed, out of range), is invalid in the
+  extract, invalid after rounding, or whose rounding
   would add, drop or fill a part or a hole, or move its area by more than its perimeter times
   1 m, is refused: that park row is left out and counted (`skipped_parks` on the adapter and
   one log line with the count only; the pipeline has no notes column on an edition). The load
   fails only when more than 1% of the manifest's parks are skipped. Nothing is ever loaded with
   a changed shape: a hole 0.4 m from the edge is kept as a hole (the repair uses
   `ST_MakeValid(.., 'method=structure')`, because the default method can fill it) or the park is
-  skipped.
+  skipped. The `method` option needs PostGIS 3.2 or newer with GEOS 3.10 or newer
+  (https://postgis.net/docs/ST_MakeValid.html, "Enhanced: 3.2.0"); the test image is 3.6.
+  Size caps: 200 MB artifact, 400 MB CSV member, 50 million characters per field (DA-53).
 * **Rule 7.** A row with a missing or out-of-range coordinate is refused, never placed at 0,0.
 
 The tidy table (`area.openstreetmap_england_e<n>`), one row per place:
@@ -61,6 +65,7 @@ The tidy table (`area.openstreetmap_england_e<n>`), one row per place:
 No `religion` or `denomination` exists anywhere (places of worship: name and position only).
 """
 
+import contextlib
 import csv
 import gzip
 import hashlib
@@ -159,6 +164,9 @@ _MAX_MANIFEST_BYTES = 1024**2
 _DEFAULT_FIELD_LIMIT = 131_072
 _FIELD_LIMIT_CEILING = 50_000_000  # characters of one outline
 _BATCH = 2000
+_CHUNK = 1024 * 1024
+# Per read or connect (githubkit's `timeout`); the other adapters size theirs the same way.
+_TIMEOUT_SECONDS = 300
 _RUNS_PER_PAGE = 30
 # Great Britain and its seas, with room: a coordinate outside this is a typing error, not a place.
 _LON_RANGE = (-11.0, 3.0)
@@ -235,6 +243,17 @@ def read_token_file(path_text: str | None) -> str:
     return token
 
 
+def _read_capped(response: Any) -> bytes:
+    """The streamed body, never holding more than `_MAX_ARTIFACT_BYTES` (a `FetchError` past it)."""
+    buffer = bytearray()
+    with contextlib.closing(response.iter_bytes(_CHUNK)) as chunks:
+        for chunk in chunks:
+            buffer += chunk
+            if len(buffer) > _MAX_ARTIFACT_BYTES:
+                raise FetchError("the artifact is larger than allowed")
+    return bytes(buffer)
+
+
 def field_limit(max_outline_chars: int) -> int:
     """The CSV field limit: the longest outline plus a margin, never below Python's default."""
     return min(max(max_outline_chars + 1024, _DEFAULT_FIELD_LIMIT), _FIELD_LIMIT_CEILING)
@@ -296,6 +315,10 @@ def _check_manifest(manifest: dict[str, Any], error: type[Exception]) -> None:
         or not isinstance(manifest.get("csv_sha256"), str)
     ):
         raise error("the manifest lacks a key the loader needs, or a key has the wrong shape")
+    try:
+        date.fromisoformat(manifest["osm_date"])
+    except ValueError:
+        raise error("the manifest's date is not a real date") from None
 
 
 class OpenStreetMapAdapter:
@@ -318,21 +341,29 @@ class OpenStreetMapAdapter:
     def fetch(self, dest: Path) -> None:
         client = self._client
         if client is None:
-            # No HTTP cache: githubkit's default cache would keep the artifact in memory.
-            client = GitHub(read_token_file(os.environ.get(TOKEN_FILE_ENV)), http_cache=False)
+            # No HTTP cache (githubkit's default cache would keep the artifact in memory) and a
+            # finite timeout (the default is none, and the run holds the source's lock).
+            client = GitHub(
+                read_token_file(os.environ.get(TOKEN_FILE_ENV)),
+                http_cache=False,
+                timeout=_TIMEOUT_SECONDS,
+            )
+        fetched: tuple[Any, bytes] | None = None
         try:
             run = self._newest_run(client)
             artifact = self._artifact(client, run.id)
             response = client.rest.actions.download_artifact(
-                REPOSITORY_OWNER, REPOSITORY_NAME, artifact.id, "zip"
+                REPOSITORY_OWNER, REPOSITORY_NAME, artifact.id, "zip", stream=True
             )
-            data = bytes(response.content)
+            fetched = (run, _read_capped(response))
         except FetchError:
             raise
-        except Exception:  # githubkit and httpx errors can hold URLs or headers
-            raise FetchError("GitHub did not answer as expected") from None
-        if len(data) > _MAX_ARTIFACT_BYTES:
-            raise FetchError("the artifact is larger than allowed")
+        except Exception:  # noqa: S110 (githubkit and httpx errors can hold URLs or headers)
+            pass
+        if fetched is None:
+            # Raised outside the `except` block, so no GitHub error stays on `__context__`.
+            raise FetchError("GitHub did not answer as expected")
+        run, data = fetched
         manifest_bytes, csv_bytes = _members(data)
         manifest = _manifest(manifest_bytes, FetchError)
         if hashlib.sha256(csv_bytes).hexdigest() != manifest.get("csv_sha256"):
@@ -421,27 +452,17 @@ class OpenStreetMapAdapter:
         seen = dict.fromkeys(SUBTYPES, 0)
         skipped = [0]
         self.skipped_parks = 0
-        previous = csv.field_size_limit(limit)
         try:
             text = io.TextIOWrapper(
                 gzip.GzipFile(fileobj=io.BytesIO(csv_bytes)), encoding="utf-8", newline=""
             )
             reader = csv.DictReader(text)
             with self._connect() as conn:
-                batch: list[dict[str, str]] = []
-                for record in reader:
-                    batch.append(_checked(record, osm_date))
-                    if len(batch) == _BATCH:
-                        yield from _convert(conn, batch, seen, skipped)
-                        batch = []
-                        _check_skipped(skipped[0], counts["park"])
-                if batch:
+                while batch := _read_batch(reader, osm_date, limit):
                     yield from _convert(conn, batch, seen, skipped)
-                _check_skipped(skipped[0], counts["park"])
+                    _check_skipped(skipped[0], counts["park"])
         except OSError, EOFError, csv.Error, UnicodeError, psycopg.Error:
             raise TidyError("the CSV could not be read or converted") from None
-        finally:
-            csv.field_size_limit(previous)
         self.skipped_parks = skipped[0]
         if skipped[0]:
             # A count only: no value, name or reference.
@@ -453,6 +474,46 @@ class OpenStreetMapAdapter:
             raise TidyError("a place subtype has no row in the CSV")
         if accounted != counts:
             raise TidyError("the CSV's rows per subtype differ from the manifest's")
+
+
+def _read_batch(reader: Any, osm_date: str, limit: int) -> list[dict[str, str]]:
+    """Up to `_BATCH` checked records. The field limit is raised only while reading (it is
+    process-wide), never while the generator is suspended."""
+    previous = csv.field_size_limit(limit)
+    try:
+        batch = []
+        for record in reader:
+            batch.append(_checked(record, osm_date))
+            if len(batch) == _BATCH:
+                break
+        return batch
+    finally:
+        csv.field_size_limit(previous)
+
+
+_OUTLINE_CHARS = re.compile(r"MULTIPOLYGON\(\(\([-+0-9.eE, ()]+\)\)\)")
+_RING = re.compile(r"\(([^()]+)\)")
+
+
+def _outline_readable(wkt: str) -> bool:
+    """Is this a WGS84 MULTIPOLYGON text PostGIS can read: closed rings of at least four points,
+    every vertex inside Great Britain's range (like a place's point)? Not a validity test."""
+    if not _OUTLINE_CHARS.fullmatch(wkt):
+        return False
+    for ring in _RING.findall(wkt):
+        points = [p.split() for p in ring.split(",")]
+        if len(points) < 4 or points[0] != points[-1] or any(len(p) != 2 for p in points):
+            return False
+        try:
+            for lon, lat in points:
+                if not (
+                    _LON_RANGE[0] <= float(lon) <= _LON_RANGE[1]
+                    and _LAT_RANGE[0] <= float(lat) <= _LAT_RANGE[1]
+                ):
+                    return False
+        except ValueError:
+            return False
+    return True
 
 
 def _checked(record: dict[str, str], osm_date: str) -> dict[str, str]:
@@ -498,12 +559,17 @@ def _convert(
 ) -> Iterator[Row]:
     lons = [_coordinate(r["lon"], _LON_RANGE) for r in batch]
     lats = [_coordinate(r["lat"], _LAT_RANGE) for r in batch]
-    answer = conn.execute(
-        _CONVERT, (list(range(len(batch))), lons, lats, [r["outline_wkt"] for r in batch])
-    ).fetchall()
+    # An outline PostGIS could not read would fail the whole batch: it is left out here and the
+    # park is skipped and counted (DA-53).
+    readable = [not r["outline_wkt"] or _outline_readable(r["outline_wkt"]) for r in batch]
+    wkts = [r["outline_wkt"] if ok else "" for r, ok in zip(batch, readable, strict=True)]
+    answer = conn.execute(_CONVERT, (list(range(len(batch))), lons, lats, wkts)).fetchall()
     if len(answer) != len(batch):
         raise TidyError("the database did not convert every row")
-    for record, found in zip(batch, answer, strict=True):
+    for record, found, ok in zip(batch, answer, readable, strict=True):
+        if not ok:
+            skipped[0] += 1
+            continue
         _, east, north, wgs_valid, bng_valid, has_outline, outline, x0, x1, y0, y1 = found
         if has_outline and not (wgs_valid and bng_valid):
             skipped[0] += 1  # the park is left out of the table; see the module docstring

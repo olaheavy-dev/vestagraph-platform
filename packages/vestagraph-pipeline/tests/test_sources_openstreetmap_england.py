@@ -30,7 +30,7 @@ import io
 import json
 import math
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -172,9 +172,18 @@ class FakeClient:
         self.calls.append(("artifacts", args, kwargs))
         return SimpleNamespace(parsed_data=SimpleNamespace(artifacts=[self._artifact]))
 
-    def download_artifact(self, *args: Any) -> SimpleNamespace:
-        self.calls.append(("download", args, {}))
-        return SimpleNamespace(content=self._body)
+    def download_artifact(self, *args: Any, **kwargs: Any) -> SimpleNamespace:
+        self.calls.append(("download", args, kwargs))
+        body = self._body
+        self.served = 0
+
+        def iter_bytes(chunk_size: int | None = None) -> Iterator[bytes]:
+            step = chunk_size or len(body) or 1
+            for start in range(0, len(body), step):
+                self.served += min(step, len(body) - start)
+                yield body[start : start + step]
+
+        return SimpleNamespace(iter_bytes=iter_bytes)
 
 
 def good_body() -> bytes:
@@ -263,6 +272,44 @@ def test_openstreetmap_fetch_error_from_github_has_no_detail(tmp_path: Path) -> 
         fetch_with(Broken([]), tmp_path)
     assert "ghp_" not in str(raised.value)
     assert "github.com" not in str(raised.value)
+    # Neither the cause nor the context keeps the GitHub error (it could hold a signed URL).
+    assert raised.value.__cause__ is None
+    assert raised.value.__context__ is None
+
+
+def test_openstreetmap_fetch_client_built_with_finite_timeout_and_no_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    token_file = tmp_path / "token"
+    token_file.write_text("ghp_secret_value\n")
+    monkeypatch.setenv(source.TOKEN_FILE_ENV, str(token_file))
+    made: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+
+    def fake_github(*args: Any, **kwargs: Any) -> FakeClient:
+        made.append((args, kwargs))
+        return FakeClient([run_of()], body=good_body())
+
+    monkeypatch.setattr(source, "GitHub", fake_github)
+    source.OpenStreetMapAdapter(no_database).fetch(tmp_path / "raw")
+    args, kwargs = made[0]
+    assert args == ("ghp_secret_value",)
+    assert kwargs["http_cache"] is False
+    assert kwargs["timeout"] == source._TIMEOUT_SECONDS
+    assert 0 < kwargs["timeout"] <= 600
+
+
+def test_openstreetmap_fetch_body_over_cap_stops_reading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The API's metadata says 100 bytes, but the body served is 5,000: the cap (1,000 bytes here)
+    # stops the read after the chunk that passes it, so the rest is never read.
+    monkeypatch.setattr(source, "_MAX_ARTIFACT_BYTES", 1000)
+    monkeypatch.setattr(source, "_CHUNK", 100)
+    client = FakeClient([run_of()], body=b"x" * 5000, artifact={"size_in_bytes": 100})
+    with pytest.raises(FetchError, match="larger than allowed"):
+        fetch_with(client, tmp_path)
+    assert client.served <= 1000 + 100
+    assert client.calls[-1][2] == {"stream": True}
 
 
 def test_openstreetmap_fetch_token_read_from_file_never_in_error(
@@ -572,13 +619,10 @@ def test_openstreetmap_tidy_hole_near_edge_never_silently_filled(
         for i in range(1000, 1098)
     ]
     found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", rows))
-    kept = {row[0]: row for row in found}
-    if "way/900" in kept:
-        assert "),(" in kept["way/900"][source.COLUMNS.index("outline_bng_wkt")]  # still a hole
-    else:
-        assert adapter.skipped_parks == 1
-    # The structure repair turns this notch into a shape with no hole, which the guard refuses.
-    assert "way/900" not in kept
+    # The structure repair turns this notch into a shape with no hole, which the guard refuses:
+    # the park is skipped and counted, never loaded with its hole filled.
+    assert "way/900" not in refs(found)
+    assert adapter.skipped_parks == 1
 
 
 def test_openstreetmap_tidy_part_vanishing_on_rounding_skipped(
@@ -631,6 +675,34 @@ def hundred_parks(bad: int) -> list[list[str]]:
     return rows
 
 
+def test_openstreetmap_tidy_rounding_touch_repaired_and_park_kept(
+    conn: Conn, psycopg_url: str, tmp_path: Path
+) -> None:
+    # Worked by hand: a U-shaped park, a 10 m square (0,0)-(10,10) with a slot 0.4 m wide cut in
+    # from the top edge down to y = 2 (slot sides x = 4.8 and x = 5.2). Rounding to whole metres
+    # puts both sides of the slot on x = 5, so the ring doubles back on itself (a spike): invalid.
+    # The structure repair drops the zero-width slot and leaves the full square: one part, no
+    # holes (the same counts as the source), area 10 x 10 = 100 m2. The source area is
+    # 100 - 0.4 x 8 = 96.8 m2: a difference of 3.2 m2, inside the perimeter band (about 52 m x 1 m).
+    shape = [
+        (0, 0), (10, 0), (10, 10), (5.2, 10), (5.2, 2), (4.8, 2), (4.8, 10), (0, 10), (0, 0)
+    ]  # fmt: skip
+    outline = bng_to_wgs_wkt(conn, multi(metres(shape)))
+    rows = with_park(rows_one_per_subtype(), "way/903", outline)
+    found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", rows))
+    kept = {row[0]: row for row in found}
+    assert "way/903" in kept
+    assert adapter.skipped_parks == 0
+    assert len(found) == len(source.SUBTYPES) + 1
+    wkt = kept["way/903"][source.COLUMNS.index("outline_bng_wkt")]
+    stored = conn.execute(
+        "SELECT ST_IsValid(g), ST_Area(g), GeometryType(g) "
+        "FROM (SELECT ST_GeomFromText(%s, 27700) AS g) s",
+        (wkt,),
+    ).fetchone()
+    assert stored == (True, 100.0, "MULTIPOLYGON")
+
+
 def test_openstreetmap_tidy_one_percent_of_parks_skipped_still_loads(
     psycopg_url: str, tmp_path: Path
 ) -> None:
@@ -638,6 +710,51 @@ def test_openstreetmap_tidy_one_percent_of_parks_skipped_still_loads(
     found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", hundred_parks(1)))
     assert adapter.skipped_parks == 1
     assert sum(1 for r in found if r[1] == "park") == 99
+
+
+@pytest.mark.parametrize(
+    "outline",
+    [
+        # A ring that is not closed (first point differs from the last).
+        "MULTIPOLYGON(((-1.6 53.6, -1.59 53.6, -1.59 53.61, -1.6 53.61)))",
+        # A vertex far outside Great Britain (longitude 40).
+        "MULTIPOLYGON(((-1.6 53.6, 40 53.6, -1.59 53.61, -1.6 53.6)))",
+        # Not WKT at all.
+        "POLYGON EMPTY",
+    ],
+)
+def test_openstreetmap_tidy_unreadable_outline_skipped_not_fatal(
+    psycopg_url: str, tmp_path: Path, outline: str
+) -> None:
+    rows = hundred_parks(0)
+    rows[-1][6] = outline  # one park in 100: 1%, not over the line
+    found, adapter = tidy_with_adapter(psycopg_url, write_raw(tmp_path / "raw", rows))
+    assert adapter.skipped_parks == 1
+    assert sum(1 for r in found if r[1] == "park") == 99
+
+
+def test_openstreetmap_tidy_impossible_manifest_date_is_a_tidy_error(
+    psycopg_url: str, tmp_path: Path
+) -> None:
+    raw = write_raw(
+        tmp_path / "raw", rows_one_per_subtype(), manifest_changes={"osm_date": "2026-02-30"}
+    )
+    with pytest.raises(TidyError, match="not a real date"):
+        adapter_for(psycopg_url).tidy(raw)
+
+
+def test_openstreetmap_tidy_field_limit_restored_while_rows_wait(
+    psycopg_url: str, tmp_path: Path
+) -> None:
+    import csv as csv_module
+
+    before = csv_module.field_size_limit()
+    result = adapter_for(psycopg_url).tidy(write_raw(tmp_path / "raw", rows_one_per_subtype()))
+    rows = iter(result.rows)
+    next(rows)  # the generator is now suspended between batches
+    assert csv_module.field_size_limit() == before
+    list(rows)
+    assert csv_module.field_size_limit() == before
 
 
 def test_openstreetmap_tidy_over_one_percent_of_parks_skipped_fails(
