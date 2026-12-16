@@ -1,0 +1,48 @@
+# Publish the OpenStreetMap places under the ODbL (batch 7, task 7O; design
+# docs/superpowers/specs/2026-12-15-batch-7-osm-places-design.md).
+# The Open Database Licence asks us to make the derived table available: this job attaches the CSV
+# and its manifest from a finished "OpenStreetMap places" run to a GitHub release `odbl-<osm_date>`.
+#
+# Started by hand only (`workflow_dispatch`): decision 0061 says schedules run on the server, not on
+# GitHub. Dispatch it after a load makes an edition live, within the artifact's 90 days.
+# `contents: write` (to create the release) and `actions: read` (to download another run's artifact)
+# are given to this job only. The logic is in tools/publish_odbl; it refuses a run that is not a
+# successful hand-started run of osm-places.yml on main, and it never replaces an existing release.
+# Founder-only file (a data-publish workflow, "When merging" in AGENTS.md).
+name: Publish OpenStreetMap places (ODbL)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run number of a successful OpenStreetMap places run on main (digits, from its URL)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-odbl
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Create the ODbL release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the run and its files, then create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          PYTHONPATH: tools
+        run: python3 -m publish_odbl

@@ -35,7 +35,7 @@ target-version = "py314"
 extend-exclude = ["*.md"]
 line-length = 100
 # The release workflows run tools/release_check.py, tools/launch_guard.py and tools/web_smoke_check.py on the runner's Python 3.12, so ruff must not rewrite it with 3.14-only syntax.
-per-file-target-version = { "tools/release_check.py" = "py312", "tools/launch_guard.py" = "py312", "tools/web_smoke_check.py" = "py312" }
+per-file-target-version = { "tools/publish_odbl/*.py" = "py312", "tools/release_check.py" = "py312", "tools/launch_guard.py" = "py312", "tools/web_smoke_check.py" = "py312" }
 
 [tool.ruff.lint]
 # Explicit list, never "ALL", so a ruff update cannot switch new rules on silently (decision 0039 section 2).
