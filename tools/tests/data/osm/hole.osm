@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Hand-made test data for tools/osm_places (7J). A pharmacy multipolygon with a hole, spanning
+     many 0.01-degree grid cells: outer lon -0.90..-0.80, lat 52.00..52.10; hole lon -0.87..-0.83,
+     lat 52.04..52.06. -->
+<osm version="0.6" generator="vestagraph-test">
+  <node id="41" version="1" lat="52.0000000" lon="-0.9000000"/>
+  <node id="42" version="1" lat="52.0000000" lon="-0.8000000"/>
+  <node id="43" version="1" lat="52.1000000" lon="-0.8000000"/>
+  <node id="44" version="1" lat="52.1000000" lon="-0.9000000"/>
+  <node id="51" version="1" lat="52.0400000" lon="-0.8700000"/>
+  <node id="52" version="1" lat="52.0400000" lon="-0.8300000"/>
+  <node id="53" version="1" lat="52.0600000" lon="-0.8300000"/>
+  <node id="54" version="1" lat="52.0600000" lon="-0.8700000"/>
+  <!-- in the hole: kept -->
+  <node id="60" version="1" lat="52.0500000" lon="-0.8500000">
+    <tag k="amenity" v="pharmacy"/><tag k="name" v="Hole Pharmacy"/>
+  </node>
+  <!-- in the ring body, in a grid cell far from the first vertex: dropped -->
+  <node id="61" version="1" lat="52.0900000" lon="-0.8100000">
+    <tag k="amenity" v="pharmacy"/><tag k="name" v="Far Pharmacy"/>
+  </node>
+  <way id="102" version="1">
+    <nd ref="41"/><nd ref="42"/><nd ref="43"/><nd ref="44"/><nd ref="41"/>
+  </way>
+  <way id="103" version="1">
+    <nd ref="51"/><nd ref="52"/><nd ref="53"/><nd ref="54"/><nd ref="51"/>
+  </way>
+  <relation id="300" version="1">
+    <member type="way" ref="102" role="outer"/>
+    <member type="way" ref="103" role="inner"/>
+    <tag k="type" v="multipolygon"/><tag k="amenity" v="pharmacy"/><tag k="name" v="Big Pharmacy"/>
+  </relation>
+</osm>

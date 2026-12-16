@@ -24,7 +24,7 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: low
-          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib, Unlicense, CC0-1.0, MPL-2.0, zlib-acknowledgement, PSF-2.0, BlueOak-1.0.0, MIT-0, Python-2.0
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib, Unlicense, CC0-1.0, BSL-1.0, bzip2-1.0.6, MPL-2.0, zlib-acknowledgement, PSF-2.0, BlueOak-1.0.0, MIT-0, Python-2.0
           # typing_extensions: PSF-2.0 is on the allow-list (decision 0049 item 7), but GitHub reported its licence as a
           # Python-2.0/GPL-1.0-or-later expression on 9 Nov 2026, so the package is also named here as a safeguard.
           # Recorded exception (decision 0027, register line BE-22): libcst, Apache-2.0 AND MIT AND Python-2.0 per GitHub
@@ -38,6 +38,8 @@ jobs:
           # LICENSE is BSD-2-Clause); protobuf (via the standard bundle's OTLP exporter, unused: telemetry is off),
           # BSD-3-Clause AND LicenseRef-scancode-protobuf per GitHub (Google's BSD-3 text plus a note that generated
           # code belongs to the input's owner). Both permissive; the allow-list itself is unchanged.
+          # BSL-1.0: register line BE-56 (founder, 16 Dec 2026: "Allow BSL-1.0 generally"); first used by libosmium in pyosmium.
+          # bzip2-1.0.6: register line BE-57 (founder, 16 Dec 2026: "Allow it generally"); first used by libbz2 in pyosmium.
           # Recorded exception (register line BE-47, founder, 30 Nov 2026: "Add them (Recommended)"): BlueOak-1.0.0,
           # MIT-0 and Python-2.0 are permissive and join the allow-list (indirect npm packages of the web app: minimatch,
           # lru-cache, @csstools/*, argparse). caniuse-lite is CC-BY-4.0 (browser data, build-time only, attribution kept

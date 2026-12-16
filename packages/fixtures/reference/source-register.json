@@ -1125,9 +1125,9 @@
         "url": "https://opendatacommons.org/licenses/odbl/summary/"
       },
       "licenceReadOn": "2026-11-11",
-      "attribution": "OpenStreetMap and its contributors, with a statement that the data is under the ODbL",
+      "attribution": "© OpenStreetMap contributors. The data is available under the Open Database Licence (ODbL). https://www.openstreetmap.org/copyright",
       "restrictions": "Share-alike: a publicly used adapted database must be offered under the ODbL (accepted, decision 0061 point 7). Keep OSM data in a separate, attributed table. Not complete or current (volunteer-mapped).",
-      "personalData": "Not assessed in the research.",
+      "personalData": "None: places, names and positions; no religion stored.",
       "status": "cleared",
       "statusDecision": {
         "decision": "0070",
@@ -1145,8 +1145,127 @@
       "bigSource": true,
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
-      "tableSchema": null,
-      "notes": "Geofabrik England extract, about 1.6 GB today (design 2026-11-20). OSM's public tiles, Nominatim and Overpass are not used for production. Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40)."
+      "tableSchema": {
+        "fields": [
+          {
+            "name": "osm_ref",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "subtype",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "supermarket",
+                "shop",
+                "park",
+                "pharmacy",
+                "gp-surgery",
+                "hospital",
+                "clinic",
+                "dentist",
+                "police-station",
+                "place-of-worship"
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "name_source",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "name",
+                "brand",
+                "operator",
+                "official_name",
+                "label"
+              ]
+            }
+          },
+          {
+            "name": "easting",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "northing",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_easting",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_easting",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "min_northing",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "max_northing",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "outline_bng_wkt",
+            "type": "string"
+          },
+          {
+            "name": "nation",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "unknown"
+              ]
+            }
+          },
+          {
+            "name": "osm_date",
+            "type": "date",
+            "constraints": {
+              "required": true
+            }
+          }
+        ]
+      },
+      "notes": "Geofabrik England extract, about 1.6 GB today (design 2026-11-20). OSM's public tiles, Nominatim and Overpass are not used for production. Cadence quarterly as the research records the publisher's rate; allowed age P120D follows it (founder's decision of 8 Dec 2026, DA-40). Table Schema is the tidy table of the loader (batch 7, 7L): osm_ref is unique (a node, way or relation reference); easting, northing and the four box columns are whole British National Grid metres (a place that is not a park has a box equal to its point); outline_bng_wkt holds a park's outline and is empty for every other subtype; nation is always unknown because OpenStreetMap tags carry no nation (rule 6). Childcare is not extracted (DA-51), and places of worship keep name and position only, with no religion or denomination. A park outline the loader cannot keep exactly is skipped and counted, and the load fails only when more than 1% of parks are skipped (DA-53). The job runs on workflow_dispatch only until the server's scheduler exists (DA-51)."
     },
     {
       "id": "walking-times",

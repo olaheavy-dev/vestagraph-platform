@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Hand-made test data for tools/osm_places (7J). A park relation osmium cannot build: its second
+     outer way (902) is not closed. Way 901, the first outer way, is a closed park on its own. -->
+<osm version="0.6" generator="vestagraph-test">
+  <node id="11" version="1" lat="52.0000000" lon="-1.0000000"/>
+  <node id="12" version="1" lat="52.0000000" lon="-0.9900000"/>
+  <node id="13" version="1" lat="52.0100000" lon="-0.9900000"/>
+  <node id="14" version="1" lat="52.0100000" lon="-1.0000000"/>
+  <node id="21" version="1" lat="52.0000000" lon="-0.9800000"/>
+  <node id="22" version="1" lat="52.0000000" lon="-0.9700000"/>
+  <node id="23" version="1" lat="52.0100000" lon="-0.9700000"/>
+  <way id="901" version="1">
+    <nd ref="11"/><nd ref="12"/><nd ref="13"/><nd ref="14"/><nd ref="11"/>
+    <tag k="leisure" v="park"/><tag k="name" v="Victoria Park"/>
+  </way>
+  <way id="902" version="1">
+    <nd ref="21"/><nd ref="22"/><nd ref="23"/>
+  </way>
+  <relation id="900" version="1">
+    <member type="way" ref="901" role="outer"/>
+    <member type="way" ref="902" role="outer"/>
+    <tag k="type" v="multipolygon"/><tag k="leisure" v="park"/><tag k="name" v="Victoria Park"/>
+  </relation>
+</osm>
