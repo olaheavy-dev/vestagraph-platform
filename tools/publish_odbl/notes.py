@@ -2,8 +2,9 @@
 
 Pure text: no network, no file access. The names come from the Open Database Licence 1.0 page
 (https://opendatacommons.org/licenses/odbl/1-0/) and OpenStreetMap's copyright page
-(https://www.openstreetmap.org/copyright), which asks for the credit "© OpenStreetMap contributors"
-and says the data is available under the Open Database Licence.
+(https://www.openstreetmap.org/copyright). The notice sentence is the one the Open Data Commons ODbL
+summary page (https://opendatacommons.org/licenses/odbl/) suggests for a database, word for word.
+It makes no other statement about what the licence requires of a reader.
 
 Runs on the workflow runner's Python 3.12 with the standard library only, so it does not import
 `osm_places` (which needs pyosmium): `Manifest` below lists only the keys it reads.
@@ -13,6 +14,7 @@ from typing import TypedDict
 
 ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
 OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
+DBCL_URL = "http://opendatacommons.org/licenses/dbcl/1.0/"  # as the ODbL summary page writes it
 CREDIT = "© OpenStreetMap contributors"
 
 
@@ -31,9 +33,10 @@ def release_notes(manifest: Manifest) -> str:
     counts = "\n".join(f"- {subtype}: {rows[subtype]}" for subtype in sorted(rows))
     return f"""{CREDIT}
 
-This data is available under the [Open Database License 1.0]({ODBL_URL}) (ODbL). Anyone who \
-uses it must credit "{CREDIT}" and, if they change it or build on it, share the result under the \
-same licence. See [{OSM_COPYRIGHT_URL}]({OSM_COPYRIGHT_URL}).
+This database is made available under the Open Database License: {ODBL_URL}. Any rights in \
+individual contents of the database are licensed under the Database Contents License: {DBCL_URL}
+
+Copyright and licence details: {OSM_COPYRIGHT_URL}
 
 ## What this is
 

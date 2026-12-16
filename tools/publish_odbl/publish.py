@@ -1,6 +1,6 @@
 """Publish the OpenStreetMap places table as an ODbL release (batch 7, task 7O).
 
-Run by `.github/workflows/publish-odbl.yml` with `python3 -m publish_odbl.publish` (standard library
+Run by `.github/workflows/publish-odbl.yml` with `python3 -m publish_odbl` (standard library
 only; the runner has the `gh` command). Order matters: check the run id, check the run, download
 its artifact, check the CSV against the manifest, check the tag is free, and only then create the
 release. Any failed check stops with a message and creates nothing.
@@ -61,13 +61,37 @@ def check_artifact(directory: Path) -> dict[str, Any]:
     for name in (CSV_NAME, MANIFEST_NAME):
         if not (directory / name).is_file():
             raise PublishError(f"The artifact has no {name}.")
-    manifest = json.loads((directory / MANIFEST_NAME).read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads((directory / MANIFEST_NAME).read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise PublishError("manifest.json is not valid JSON.") from error
     if not isinstance(manifest, dict):
         raise PublishError("manifest.json is not an object.")
     digest = hashlib.sha256((directory / CSV_NAME).read_bytes()).hexdigest()
     if digest != manifest.get("csv_sha256"):
         raise PublishError(f"{CSV_NAME} does not match csv_sha256 in the manifest (got {digest}).")
+    _check_manifest_keys(manifest)
     return manifest
+
+
+def _check_manifest_keys(manifest: Mapping[str, Any]) -> None:
+    """The release notes read these keys; a missing or wrong-typed one is a clear error."""
+    for key in ("extract_name", "extract_md5"):
+        if not isinstance(manifest.get(key), str):
+            raise PublishError(f"manifest.json: {key} is missing or not a string.")
+    rows = manifest.get("rows_by_subtype")
+    if not isinstance(rows, dict) or not all(
+        isinstance(count, int) and not isinstance(count, bool) for count in rows.values()
+    ):
+        raise PublishError("manifest.json: rows_by_subtype is missing or not a map of counts.")
+
+
+def head_sha_of(run: Mapping[str, Any]) -> str:
+    """The commit that built the files: the release tag marks it, not today's main."""
+    sha = str(run.get("head_sha") or "")
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise PublishError(f"The run's head_sha is not a 40-character commit id: {sha!r}.")
+    return sha
 
 
 def tag_for(manifest: Mapping[str, Any]) -> str:
@@ -84,10 +108,12 @@ def tag_exists(gh: Gh, repository: str, tag: str) -> bool:
     return any(ref.get("ref") == f"refs/tags/{tag}" for ref in refs)
 
 
-def publish(run_id: str, repository: str, sha: str, work_dir: Path, gh: Gh) -> str:
+def publish(run_id: str, repository: str, work_dir: Path, gh: Gh) -> str:
     """Run every check, then create the release. Returns the tag."""
     run_id = check_run_id(run_id)
-    check_run(json.loads(gh(["api", f"repos/{repository}/actions/runs/{run_id}"])), repository)
+    run = json.loads(gh(["api", f"repos/{repository}/actions/runs/{run_id}"]))
+    check_run(run, repository)
+    sha = head_sha_of(run)
     work_dir.mkdir(parents=True, exist_ok=True)
     directory = work_dir / "artifact"
     gh(["run", "download", run_id, "--repo", repository, "-n", ARTIFACT_NAME, "-D", str(directory)])
@@ -115,17 +141,22 @@ def _gh(arguments: Sequence[str]) -> str:
     return result.stdout
 
 
-def main() -> int:
+def main(gh: Gh = _gh, environ: Mapping[str, str] = os.environ) -> int:
     try:
         tag = publish(
-            run_id=os.environ["RUN_ID"],
-            repository=os.environ["GITHUB_REPOSITORY"],
-            sha=os.environ["GITHUB_SHA"],
-            work_dir=Path(os.environ["RUNNER_TEMP"]) / "odbl",
-            gh=_gh,
+            run_id=environ.get("RUN_ID", ""),
+            repository=environ["GITHUB_REPOSITORY"],
+            work_dir=Path(environ["RUNNER_TEMP"]) / "odbl",
+            gh=gh,
         )
     except PublishError as error:
         sys.stderr.write(f"error: {error}\n")
+        return 1
+    except subprocess.CalledProcessError as error:
+        # gh's own message (for example "no valid artifacts found" once the 90 days are over).
+        step = " ".join(str(part) for part in error.cmd[:3])
+        sys.stderr.write(f"error: `{step} ...` failed: {str(error.stderr).strip()}\n")
+        sys.stderr.write("Nothing was published.\n")
         return 1
     sys.stdout.write(f"Published release {tag}.\n")
     return 0
