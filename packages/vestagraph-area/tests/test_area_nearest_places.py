@@ -12,6 +12,7 @@ so the same data always gives the same list (FE-95 orders equal stored distances
 from fractions import Fraction
 
 import pytest
+from vestagraph_area.edges import Outline
 from vestagraph_area.grid import GridPoint
 from vestagraph_area.nearest import PLACES_PER_CATEGORY, NearPlace, nearest_places
 
@@ -217,3 +218,67 @@ def test_nearest_places_tied_stations_lower_identifier_added() -> None:
         also_nearest_of=frozenset({"S1", "S2"}),
     )
     assert found[10:] == (NearPlace("S1", 700),)
+
+
+# Outlines (batch 7, 7C; DA-51 "Nearest edge"): a park is measured to the nearest point of its
+# outline (vestagraph_area.edges, worked by hand in tests/test_edges.py), 0 inside or on the edge.
+# The limit check and the rounding are the same exact rules as for a point.
+
+
+def _park(west: int, south: int, east: int, north: int) -> Outline:
+    """A rectangular park, its corners given east and north of CENTRE."""
+    ring = (
+        _at(west, south),
+        _at(east, south),
+        _at(east, north),
+        _at(west, north),
+        _at(west, south),
+    )
+    return Outline(parts=((ring, ()),))
+
+
+def test_nearest_places_outline_measured_to_nearest_edge() -> None:
+    """Park P spans 100 to 300 east and -100 to 100 north: the nearest point of its outline is on
+    its west edge, (100, 0), so d = 100 m (its middle, 200 m east, plays no part). Shop S at 150
+    east: d = 150 m. Nearest first: P 100, S 150."""
+    found = nearest_places(CENTRE, [("S", _at(150, 0)), ("P", _park(100, -100, 300, 100))], FIVE_KM)
+    assert found == (NearPlace("P", 100), NearPlace("S", 150))
+
+
+def test_nearest_places_outline_far_middle_near_edge_kept() -> None:
+    """Park W spans 4,990 to 20,000 east and -5,000 to 5,000 north. Its middle is 12,495 m east,
+    far beyond 5,000 m, but its west edge passes (4,990, 0): d = 4,990 m <= 5,000 m, so it is
+    kept at 4,990 m."""
+    found = nearest_places(CENTRE, [("W", _park(4990, -5000, 20000, 5000))], FIVE_KM)
+    assert found == (NearPlace("W", 4990),)
+
+
+def test_nearest_places_outline_centre_inside_zero() -> None:
+    """The postcode's point (0, 0) is inside park Q (-50 to 50 both ways): d = 0 m, kept."""
+    assert nearest_places(CENTRE, [("Q", _park(-50, -50, 50, 50))], FIVE_KM) == (NearPlace("Q", 0),)
+
+
+def test_nearest_places_outline_limit_exact() -> None:
+    """Park A spans 3,000 to 4,000 east and 4,000 to 5,000 north: its nearest point is the corner
+    (3,000, 4,000), d^2 = 9,000,000 + 16,000,000 = 25,000,000 = 5,000^2, at the limit: kept at
+    5,000 m (FE-40). Park B, the same moved 1 m north: corner (3,000, 4,001), d^2 = 9,000,000 +
+    16,008,001 = 25,008,001 > 25,000,000: left out, although it rounds to 5,001 m."""
+    found = nearest_places(
+        CENTRE,
+        [("A", _park(3000, 4000, 4000, 5000)), ("B", _park(3000, 4001, 4000, 5001))],
+        FIVE_KM,
+    )
+    assert found == (NearPlace("A", 5000),)
+
+
+def test_nearest_places_outline_halves_rounded_up() -> None:
+    """Park H spans 1 to 10 east and 2 to 10 north: its nearest point is the corner (1, 2),
+    d^2 = 1 + 4 = 5, d = 2.236 m, stored as 2 m (4 * 5 = 20 < (2 * 2 + 1)^2 = 25). Point K at
+    (2, 1) is the same 2 m away, so they tie and H comes before K by identifier."""
+    found = nearest_places(CENTRE, [("K", _at(2, 1)), ("H", _park(1, 2, 10, 10))], FIVE_KM)
+    assert found == (NearPlace("H", 2), NearPlace("K", 2))
+
+
+def test_nearest_places_outline_negative_limit_refused() -> None:
+    with pytest.raises(ValueError, match="negative"):
+        nearest_places(CENTRE, [("Q", _park(-50, -50, 50, 50))], Fraction(-1))

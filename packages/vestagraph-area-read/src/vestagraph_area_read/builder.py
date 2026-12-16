@@ -14,9 +14,14 @@ What a record is made of (design, "What a real record is made of"):
 - `source`: the register record's `name` and `sourceUrl`; `date` the edition's publisher date,
   else the day the edition was fetched (a source whose file carries no date), else, for a topic
   whose source has no live edition, the day of the check.
-- Place topics (`transport-stop`, `school`; 6C): a recorded label is the place's own name; the
-  value adds the wording's `distanceMethod` and the kind's words (`kindLabel`, from the wording
-  file's lists the module names); the source carries the register's `attribution` line (DA-49).
+- Place topics (`transport-stop`, `school`; 6C; `amenity`, 7C): a recorded label is the place's
+  own name; the value adds the wording's `distanceMethod` and the kind's words (`kindLabel`, from
+  the wording file's lists the module names); the source carries the register's `attribution`
+  line (DA-49). A recorded amenity record's `doesNotEstablish` is the wording's
+  `doesNotEstablishBySubtype` entry for its subtype where there is one (places of worship).
+- Amenity (7C): the topic is read once and split into one row set per subtype
+  (`amenity.by_subtype`), so each subtype is its own category with its own outcome; a real
+  postcode has no `childcare` row (DA-51).
   A place topic whose register record holds no attribution line, or whose source is late, is
   `source-failed`: never shown without its licence line, and never as stale places (6C: a late
   source leaves its category out, so the page hides it and the places-held count).
@@ -42,6 +47,7 @@ from vestagraph_area_read.topics import (
     TopicModule,
     TopicRows,
     affordability,
+    amenity,
     council_rent,
     council_tax,
     crime,
@@ -66,6 +72,7 @@ TOPIC_MODULES: tuple[TopicModule, ...] = (
     council_rent,
     transport_stop,
     school,
+    amenity,
 )
 _BY_TOPIC: dict[str, TopicModule] = {module.RECORD_TOPIC: module for module in TOPIC_MODULES}
 
@@ -74,7 +81,6 @@ _BY_TOPIC: dict[str, TopicModule] = {module.RECORD_TOPIC: module for module in T
 PENDING_SOURCES: dict[str, str] = {
     "school-inspection": "ofsted-inspections",
     "sold-price": "hmlr-price-paid",
-    "amenity": "openstreetmap-england",
     "planning": "planning-data",
     "green-space": "natural-england-green-space",
     "air-quality": "defra-air-quality",
@@ -112,30 +118,18 @@ _FOUND = ("recorded", "stale", "no-record-in-source")
 
 def pending_topic_rows(registry: Registry) -> list[TopicRows]:
     """`source-failed` rows for every record topic a counted registry topic reads and no module
-    serves yet, so each counted topic has a record. Amenity records are told apart by subtype: one
-    per subtype of each counted topic that reads them."""
+    serves yet, so each counted topic has a record. (Amenity, the one record topic told apart by
+    subtype, has a module since 7C: `amenity.by_subtype` gives its rows.)"""
     rows: list[TopicRows] = []
-    seen: set[tuple[str, str | None]] = set()
+    seen: set[str] = set()
     for topic in registry.topics:
         if not topic.counted:
             continue
         for record_topic in topic.record_topics:
-            if record_topic in _BY_TOPIC:
+            if record_topic in _BY_TOPIC or record_topic in seen:
                 continue
-            subtypes: tuple[str | None, ...] = (
-                tuple(topic.record_subtypes) if record_topic == "amenity" else (None,)
-            )
-            for subtype in subtypes:
-                if (record_topic, subtype) not in seen:
-                    seen.add((record_topic, subtype))
-                    rows.append(
-                        TopicRows(
-                            record_topic,
-                            PENDING_SOURCES[record_topic],
-                            "source-failed",
-                            subtype=subtype,
-                        )
-                    )
+            seen.add(record_topic)
+            rows.append(TopicRows(record_topic, PENDING_SOURCES[record_topic], "source-failed"))
     return rows
 
 
@@ -208,7 +202,16 @@ def build_records(
     keeps it; a gap stays a gap (a `stale` record needs a value, rule 7)."""
     records: list[dict[str, Any]] = []
     numbers: dict[str, int] = {}
-    for read in sorted(topic_rows, key=lambda r: _ORDER[r.topic]):
+    split = [
+        part
+        for read in topic_rows
+        for part in (
+            amenity.by_subtype(read)
+            if read.topic == amenity.RECORD_TOPIC and read.subtype is None
+            else (read,)
+        )
+    ]
+    for read in sorted(split, key=lambda r: _ORDER[r.topic]):
         module = _BY_TOPIC.get(read.topic)
         words = wording[read.topic]
         edition = editions.get(read.source_id)
@@ -235,12 +238,14 @@ def build_records(
             note = words["unlocatedNote"]
 
         if status in ("recorded", "stale"):
+            by_subtype = words.get("doesNotEstablishBySubtype", {})
+            does_not_establish = by_subtype.get(read.subtype, words["doesNotEstablish"])
             shaped = [
                 {
                     "label": entry.label
                     or words["recordedLabel"]
                     + (f", {entry.label_suffix}" if entry.label_suffix else ""),
-                    "doesNotEstablish": words["doesNotEstablish"],
+                    "doesNotEstablish": does_not_establish,
                     "value": _place_value(entry, words)
                     if read.topic in PLACE_TOPICS
                     else entry.value,

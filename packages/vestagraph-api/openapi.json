@@ -1617,8 +1617,8 @@
                           },
                           "distanceMetres": {
                             "type": "integer",
-                            "minimum": 1.0,
-                            "description": "Metres. A synthetic INPUT, never calculated by code (AGENTS.md rule 2)."
+                            "minimum": 0.0,
+                            "description": "Metres. In the sample a synthetic INPUT. In a real record (7C) the straight-line distance from the postcode's point, or for a park the distance to its nearest edge (DA-51), worked out by vestagraph_area (nearest.nearest_places, edges.edge_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point, or a postcode inside or on the edge of a park)."
                           },
                           "distanceMethod": {
                             "type": "string",
@@ -1666,7 +1666,7 @@
                             "walkingMethod"
                           ]
                         },
-                        "description": "A place (the subtype is on the item). A location is not opening hours, availability or whether a surgery accepts new patients. Places of worship also carry 'religion'; no other amenity does."
+                        "description": "A place (the subtype is on the item). A location is not opening hours, availability or whether a surgery accepts new patients. In the sample, places of worship also carry 'religion'; no other amenity does. A real record (7C, OpenStreetMap) carries no 'religion' (name and position only, DA-51)."
                       }
                     }
                   }

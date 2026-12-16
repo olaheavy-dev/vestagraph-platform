@@ -21,6 +21,7 @@ from vestagraph_area_read.builder import (
     build_records,
     pending_topic_rows,
 )
+from vestagraph_area_read.topics import TopicRows, amenity
 
 REGISTRY = read_registry(REFERENCE / ".." / "data" / "pilot-topics.json")
 
@@ -56,16 +57,21 @@ def test_pending_topic_rows_every_counted_topic_gets_a_source_failed_record() ->
     assert {r["topic"] for r in records} == wanted
 
 
-def test_pending_topic_rows_amenity_one_record_per_subtype_numbered_from_one() -> None:
-    """Everyday places and places of worship both read amenity records, told apart by subtype."""
-    rows = [r for r in pending_topic_rows(REGISTRY) if r.topic == "amenity"]
+def test_amenity_failed_read_one_record_per_subtype_numbered_from_one() -> None:
+    """Amenity has a module (7C), so it is not pending. A failed read of it (subtype not set)
+    still gives one source-failed record per subtype a real postcode shows, numbered from 1, and
+    no childcare record (DA-51: "Leave it out")."""
+    assert "amenity" not in {r.topic for r in pending_topic_rows(REGISTRY)}
+    rows = [TopicRows("amenity", "openstreetmap-england", "source-failed")]
     records = build_records(place(), rows, REGISTER, {}, WORDING, checked_on=FETCHED_ON)
-    counted = [t for t in REGISTRY.topics if t.counted and "amenity" in t.record_topics]
-    subtypes = [s for t in counted for s in t.record_subtypes]
-    assert [r["subtype"] for r in records] == subtypes
+    assert [r["subtype"] for r in records] == list(amenity.SUBTYPES)
+    assert "childcare" not in amenity.SUBTYPES
+    assert {r["status"] for r in records} == {"source-failed"}
     assert [r["id"].rsplit("-", 1)[1] for r in records] == [
-        str(n) for n in range(1, len(subtypes) + 1)
+        str(n) for n in range(1, len(amenity.SUBTYPES) + 1)
     ]
+    for record in records:
+        assert_valid_record(record)
 
 
 def test_pending_topic_rows_neighbourhood_level_carries_the_lsoa_code() -> None:

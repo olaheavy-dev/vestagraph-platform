@@ -44,6 +44,7 @@ from vestagraph_pipeline.sources import (
     naptan_stops,
     ons_affordability,
     ons_private_rents,
+    openstreetmap_england,
     police_uk_crime,
 )
 
@@ -456,3 +457,102 @@ def load_places(
     outcome = run_source(conn, store, record, rows_adapter, NOW)
     assert outcome == "live", outcome
     return read_live_editions(conn)[source_id]
+
+
+OSM_DATE = date(2026, 12, 14)
+
+
+def osm_row(
+    ref: str,
+    subtype: str,
+    east: int,
+    north: int,
+    *,
+    name: str | None = None,
+    name_source: str = "name",
+    centre: GridPoint = NB1_POINT,
+) -> tuple[Any, ...]:
+    """An OpenStreetMap place that is a point (the 7L loader's columns), `east` and `north`
+    metres from `centre`; its box is the point itself, as the loader stores it."""
+    e, n = centre.easting + east, centre.northing + north
+    values = {
+        "osm_ref": ref,
+        "subtype": subtype,
+        "name": name if name is not None else f"Place {ref}",
+        "name_source": name_source,
+        "easting": e,
+        "northing": n,
+        "min_easting": e,
+        "max_easting": e,
+        "min_northing": n,
+        "max_northing": n,
+        "outline_bng_wkt": None,
+        "nation": "unknown",
+        "osm_date": OSM_DATE.isoformat(),
+    }
+    return tuple(values[column] for column in openstreetmap_england.COLUMNS)
+
+
+def park_row(
+    ref: str,
+    west: int,
+    south: int,
+    east: int,
+    north: int,
+    *,
+    holes: Sequence[tuple[int, int, int, int]] = (),
+    name: str | None = None,
+    name_source: str = "name",
+    centre: GridPoint = NB1_POINT,
+) -> tuple[Any, ...]:
+    """A rectangular park from `west` to `east` and `south` to `north` metres of `centre`, with
+    any rectangular holes, as the loader stores it: its outline as BNG `MULTIPOLYGON` text, its
+    box, and its point in the middle of the rectangle."""
+
+    def ring(w: int, s: int, e: int, n: int) -> str:
+        x0, y0, x1, y1 = (
+            centre.easting + w,
+            centre.northing + s,
+            centre.easting + e,
+            centre.northing + n,
+        )
+        return f"({x0} {y0},{x1} {y0},{x1} {y1},{x0} {y1},{x0} {y0})"
+
+    rings = ",".join([ring(west, south, east, north), *(ring(*hole) for hole in holes)])
+    values = {
+        "osm_ref": ref,
+        "subtype": "park",
+        "name": name if name is not None else f"Park {ref}",
+        "name_source": name_source,
+        "easting": centre.easting + (west + east) // 2,
+        "northing": centre.northing + (south + north) // 2,
+        "min_easting": centre.easting + west,
+        "max_easting": centre.easting + east,
+        "min_northing": centre.northing + south,
+        "max_northing": centre.northing + north,
+        "outline_bng_wkt": f"MULTIPOLYGON(({rings}))",
+        "nation": "unknown",
+        "osm_date": OSM_DATE.isoformat(),
+    }
+    return tuple(values[column] for column in openstreetmap_england.COLUMNS)
+
+
+def load_osm(conn: Conn, tmp_path: Path, rows: Sequence[tuple[Any, ...]]) -> Edition:
+    """Load OpenStreetMap place rows (the 7L loader's columns, types and indexes) as the live
+    edition of `openstreetmap-england`. Until 7R records its Table Schema, the register record
+    gets one plain text field per column (the loader's column types still apply)."""
+    record = load_register(REGISTER_FILE)[openstreetmap_england.SOURCE_ID]
+    if record.fields is None:
+        fields = tuple(FieldSpec(c, "string") for c in openstreetmap_england.COLUMNS)
+        record = dataclasses.replace(record, fields=fields)
+    adapter = RowsAdapter(
+        openstreetmap_england.COLUMNS,
+        rows,
+        openstreetmap_england.COLUMN_TYPES,
+        OSM_DATE,
+        openstreetmap_england.INDEX_COLUMNS,
+    )
+    store = LocalRawStore(tmp_path / "raw" / openstreetmap_england.SOURCE_ID)
+    outcome = run_source(conn, store, record, adapter, NOW)
+    assert outcome == "live", outcome
+    return read_live_editions(conn)[openstreetmap_england.SOURCE_ID]

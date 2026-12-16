@@ -2,10 +2,10 @@
 source missing, one source late, and the places-held count and distance bars that
 `vestagraph_area` works out from them (DA-48's D1 rules, unchanged).
 
-Run against the pipeline's PostGIS test database. NB1 4XY is at (400000, 300000). The amenity
-places (OpenStreetMap) have no module until batch 7, so their records stay source-failed and the
-page keeps the count hidden on a real postcode; the answer's count and bars are still the D1
-figures of the records it holds.
+Run against the pipeline's PostGIS test database. NB1 4XY is at (400000, 300000). No
+OpenStreetMap edition is loaded here, so the amenity records (7C) are source-failed and the page
+keeps the count hidden; the answer's count and bars are still the D1 figures of the records it
+holds (amenity places on real data: `topics/test_topic_amenity.py`).
 """
 
 from __future__ import annotations

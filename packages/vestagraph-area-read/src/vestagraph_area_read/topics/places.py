@@ -1,4 +1,6 @@
-"""What the place topics share (batch 6, 6C): stops (`transport_stop`) and schools (`school`).
+"""What the place topics share (batch 6, 6C): stops (`transport_stop`) and schools (`school`);
+the OpenStreetMap places (`amenity`, batch 7, 7C) follow the same rules, with parks measured to
+their nearest edge (see that module).
 
 Join: the postcode's point (ONSPD `OSEAST1M`, `OSNRTH1M`). SQL selects the candidates whose grid
 point lies in a square of whole metres around it, as wide as the topic's search limit
@@ -34,8 +36,8 @@ from vestagraph_area.records import InvalidAreaDataError
 
 from vestagraph_area_read.topics import ENGLAND, Coverage, Place
 
-# The record topics with a module that lists places (the amenity places come with batch 7).
-PLACE_TOPICS: tuple[str, ...] = ("transport-stop", "school")
+# The record topics with a module that lists places (amenity: OpenStreetMap places, batch 7, 7C).
+PLACE_TOPICS: tuple[str, ...] = ("transport-stop", "school", "amenity")
 
 
 def box(place: Place, limit_metres: Fraction) -> dict[str, int]:

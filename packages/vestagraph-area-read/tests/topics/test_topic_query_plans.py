@@ -14,9 +14,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from area_read_topics_support import Conn, load_places, load_source, school_row, stop_row
+from area_read_topics_support import (
+    Conn,
+    load_osm,
+    load_places,
+    load_source,
+    osm_row,
+    park_row,
+    school_row,
+    stop_row,
+)
 from vestagraph_area_read.topics import (
     affordability,
+    amenity,
     council_rent,
     council_tax,
     crime,
@@ -158,3 +168,14 @@ def test_place_topic_box_uses_index(
     load_places(conn, tmp_path, source_id, [row])
     box = {"west": 395_000, "east": 405_000, "south": 295_000, "north": 305_000}
     assert _uses_index(_plan(conn, query, box))
+
+
+def test_amenity_box_uses_index_for_points_and_parks(conn: Conn, tmp_path: Path) -> None:
+    """7C: both halves of the amenity query use the 7L loader's indexes: points by the box on
+    `easting`, parks by their bounding box (`min_easting` .. `max_northing`). Neither half plans
+    a sequential scan."""
+    load_osm(conn, tmp_path, [osm_row("node/1", "shop", 120, 0), park_row("way/1", 0, 0, 50, 50)])
+    box = {"west": 395_000, "east": 405_000, "south": 295_000, "north": 305_000}
+    plan = _plan(conn, amenity._PLACES, box)
+    assert _uses_index(plan)
+    assert plan.count("Index") >= 2
