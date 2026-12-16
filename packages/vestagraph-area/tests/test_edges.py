@@ -118,3 +118,65 @@ def test_outline_ring_too_short_raises() -> None:
 def test_outline_without_parts_raises() -> None:
     with pytest.raises(InvalidAreaDataError, match="at least one part"):
         Outline(parts=())
+
+
+def test_edge_metres_repeated_vertex_measured() -> None:
+    # Ring (0,0),(10,0),(10,0),(10,10),(0,10),(0,0) repeats (10,0): one segment has no length.
+    # (15, 0) is level with the bottom edge and 15 - 10 = 5 m east of its end (10, 0): 25.
+    ring = (g(0, 0), g(10, 0), g(10, 0), g(10, 10), g(0, 10), g(0, 0))
+    outline = Outline(parts=((ring, ()),))
+    assert edge_squared_metres(g(15, 0), outline) == 25
+    assert edge_metres(g(15, 0), outline) == 5
+
+
+def test_edge_metres_equal_distance_two_edges() -> None:
+    # Square 0..100, point (150, 150): the nearest place is the corner (100, 100), reached from
+    # two edges alike: 50^2 + 50^2 = 5,000; root 70.71..., so 71 m (70.5^2 = 4,970.25 <= 5,000).
+    assert edge_squared_metres(g(150, 150), SQUARE) == 5000
+    assert edge_metres(g(150, 150), SQUARE) == 71
+
+
+def test_edge_metres_near_tie_exact_step_picks_smaller() -> None:
+    # P = (0, 0). Part A, square -1,000,100..-1,000,000 east, -10..10 north: its edge x = -1,000,000
+    # is 1,000,000 m away (foot (-1,000,000, 0) is on the edge): squared 10^12. Part B, square
+    # 1,000,000..1,000,100 east, 1..100 north: the foot on x = 1,000,000 would be at north 0,
+    # off the edge, so the corner (1,000,000, 1) is nearest: 1,000,000^2 + 1^2 = 10^12 + 1.
+    # The two distances differ by about 5e-7 m, inside the 0.001 m tolerance and below what a
+    # float can rank safely, so the exact step must pick 10^12 whatever the order of the parts.
+    part_a = (square(-1_000_100, -10, -1_000_000, 10), ())
+    part_b = (square(1_000_000, 1, 1_000_100, 100), ())
+    assert edge_squared_metres(g(0, 0), Outline(parts=(part_a, part_b))) == 10**12
+    assert edge_squared_metres(g(0, 0), Outline(parts=(part_b, part_a))) == 10**12
+    assert edge_metres(g(0, 0), Outline(parts=(part_b, part_a))) == 1_000_000
+
+
+def test_edge_metres_point_on_hole_edge_zero() -> None:
+    # (60, 50) is on the lake's right edge x = 60 (lake 40..60, 40..60): on a ring, so 0.
+    lake = Outline(parts=((square(0, 0, 100, 100), (square(40, 40, 60, 60),)),))
+    assert edge_squared_metres(g(60, 50), lake) == 0
+
+
+def test_edge_metres_island_in_lake_nearest_part_used() -> None:
+    # Park 0..100 with a lake 40..60, and an island part 45..55 inside the lake.
+    # (50, 50) is on the island, so 0. (57, 50) is in the water: the island edge x = 55 is
+    # 57 - 55 = 2 m away, the lake's edge x = 60 is 3 m away, so 2 (squared 4).
+    island = Outline(
+        parts=(
+            (square(0, 0, 100, 100), (square(40, 40, 60, 60),)),
+            (square(45, 45, 55, 55), ()),
+        )
+    )
+    assert edge_squared_metres(g(50, 50), island) == 0
+    assert edge_squared_metres(g(57, 50), island) == 4
+    assert edge_metres(g(57, 50), island) == 2
+
+
+def test_outline_hole_not_closed_raises() -> None:
+    open_hole = (g(40, 40), g(60, 40), g(60, 60), g(40, 60))
+    with pytest.raises(InvalidAreaDataError, match="end where it starts"):
+        Outline(parts=((square(0, 0, 100, 100), (open_hole,)),))
+
+
+def test_outline_hole_too_short_raises() -> None:
+    with pytest.raises(InvalidAreaDataError, match="at least 4"):
+        Outline(parts=((square(0, 0, 100, 100), ((g(40, 40), g(60, 40), g(40, 40)),)),))
