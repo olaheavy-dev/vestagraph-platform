@@ -16,7 +16,12 @@ How a place becomes a row:
   documented on purpose (Shapely is not used in the job). A park's point is chosen the same way;
   the loader measures parks from the outline, not from this point.
 - A node of subtype S inside an area of subtype S is dropped (the area is the place). A way that is
-  an outer member of a `leisure=park` relation is not emitted on its own (the relation is).
+  an outer member of a `leisure=park` multipolygon or boundary relation is not emitted on its own
+  (the relation is), unless osmium could not build the relation's area: then its member ways are
+  emitted as separate park rows, so a park never disappears.
+- `outline_wkt` has no length limit. A finely mapped park can pass Python's default
+  `csv.field_size_limit()` (131,072 characters, about 4,800 vertices); the manifest records the
+  longest outline as `max_outline_chars` so a reader can set the limit.
 - No `religion` or `denomination` is read or stored.
 - If the header has no replication timestamp the run fails: a CSV without a date is refused.
 """
@@ -29,6 +34,9 @@ import io
 import itertools
 import json
 import re
+import resource
+import sys
+import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -58,7 +66,10 @@ class Manifest:
     extract_md5: str
     csv_sha256: str
     rows_by_subtype: dict[str, int]
-    unnamed_by_subtype: dict[str, int]
+    unnamed_by_subtype: dict[str, int]  # shown with the plain label (no name tag at all)
+    named_from_other_tag_by_subtype: dict[str, int]  # brand, operator or official_name used
+    max_outline_chars: int
+    extract_name: str = ""
 
 
 @dataclass
@@ -145,7 +156,7 @@ class _ParkMembers(osmium.SimpleHandler):
 
     def __init__(self) -> None:
         super().__init__()
-        self.way_ids: set[int] = set()
+        self.way_ids: dict[int, set[int]] = defaultdict(set)  # way id -> its park relation ids
 
     def relation(self, r: Any) -> None:
         # Only relations osmium builds an area from: a `type=site` park keeps its ways as places.
@@ -156,14 +167,16 @@ class _ParkMembers(osmium.SimpleHandler):
             return
         for member in r.members:
             if member.type == "w" and member.role in ("outer", ""):
-                self.way_ids.add(member.ref)
+                self.way_ids[member.ref].add(r.id)
 
 
 class _Places(osmium.SimpleHandler):
-    def __init__(self, park_member_ways: set[int]) -> None:
+    def __init__(self, park_member_ways: dict[int, set[int]]) -> None:
         super().__init__()
         self.park_member_ways = park_member_ways
         self.found = _Collected()
+        self.held: dict[int, tuple[_Row, list[_Polygon]]] = {}
+        self.built_relations: set[int] = set()
 
     def node(self, n: Any) -> None:
         subtype = subtype_of(n.tags)
@@ -177,8 +190,6 @@ class _Places(osmium.SimpleHandler):
     def area(self, a: Any) -> None:
         subtype = subtype_of(a.tags)
         if subtype is None:
-            return
-        if a.from_way() and subtype == "park" and a.orig_id() in self.park_member_ways:
             return
         polygons = []
         for outer in a.outer_rings():
@@ -195,8 +206,23 @@ class _Places(osmium.SimpleHandler):
         row = _Row(f"{kind}/{a.orig_id()}", subtype, name, source, lon, lat)
         if subtype == "park":
             row.outline_wkt = _wkt(polygons)
+        if a.from_way() and subtype == "park" and a.orig_id() in self.park_member_ways:
+            # Held back: it is a place on its own only if its relation's area was not built.
+            self.held[a.orig_id()] = (row, polygons)
+            return
+        if not a.from_way():
+            self.built_relations.add(a.orig_id())
+        self._keep(row, polygons)
+
+    def _keep(self, row: _Row, polygons: list[_Polygon]) -> None:
         self.found.areas.append(row)
-        self.found.polygons[subtype].extend(polygons)
+        self.found.polygons[row.subtype].extend(polygons)
+
+    def release_orphans(self) -> None:
+        """Keep held park ways none of whose relations produced an area."""
+        for way_id, (row, polygons) in self.held.items():
+            if not (self.park_member_ways[way_id] & self.built_relations):
+                self._keep(row, polygons)
 
 
 def _extract_date(osm_path: Path) -> str:
@@ -242,17 +268,22 @@ def extract(
     *,
     extract_url: str = "",
     extract_md5: str = "",
+    extract_name: str = "",
 ) -> Manifest:
     """Read `osm_path`, write `out_csv` (gzipped CSV) and `manifest` (JSON), return the manifest."""
+    started = time.monotonic()
     osm_date = _extract_date(osm_path)
     members = _ParkMembers()
     members.apply_file(str(osm_path), filters=[osmium.filter.KeyFilter("leisure")])
+    _log("park relations", started)
     places = _Places(members.way_ids)
     places.apply_file(
         str(osm_path),
         locations=True,
         filters=[osmium.filter.KeyFilter("shop", "leisure", "amenity")],
     )
+    places.release_orphans()
+    _log("places", started)
     rows = [*_drop_nodes_inside_areas(places.found), *places.found.areas]
     rows.sort(key=lambda r: (r.subtype, r.osm_ref))
 
@@ -284,11 +315,26 @@ def extract(
         csv_sha256=hashlib.sha256(out_csv.read_bytes()).hexdigest(),
         rows_by_subtype={s: sum(1 for r in rows if r.subtype == s) for s in SUBTYPES},
         unnamed_by_subtype={
-            s: sum(1 for r in rows if r.subtype == s and r.name_source != "name") for s in SUBTYPES
+            s: sum(1 for r in rows if r.subtype == s and r.name_source == "label") for s in SUBTYPES
         },
+        named_from_other_tag_by_subtype={
+            s: sum(1 for r in rows if r.subtype == s and r.name_source not in ("name", "label"))
+            for s in SUBTYPES
+        },
+        max_outline_chars=max((len(r.outline_wkt) for r in rows), default=0),
+        extract_name=extract_name,
     )
     manifest.write_text(json.dumps(result.__dict__, indent=2) + "\n", encoding="utf-8")
     return result
+
+
+def _log(step: str, started: float) -> None:
+    """Print elapsed time and peak memory (Linux: ru_maxrss is in KiB) to the job log."""
+    peak_mib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+    print(  # noqa: T201
+        f"[{time.monotonic() - started:.0f}s] after {step}: peak memory {peak_mib} MiB",
+        file=sys.stderr,
+    )
 
 
 def main() -> None:
@@ -300,13 +346,14 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     args.work_dir.mkdir(parents=True, exist_ok=True)
     pbf = args.work_dir / "england-latest.osm.pbf"
-    md5 = download_verified(args.url, pbf)
+    download = download_verified(args.url, pbf)
     result = extract(
         pbf,
         args.out_dir / "osm-places.csv.gz",
         args.out_dir / "manifest.json",
-        extract_url=args.url,
-        extract_md5=md5,
+        extract_url=download.url,
+        extract_md5=download.md5,
+        extract_name=download.name,
     )
     print(json.dumps(result.__dict__, indent=2))  # noqa: T201
 
