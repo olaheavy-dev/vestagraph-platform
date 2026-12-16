@@ -46,6 +46,10 @@ export interface Entry {
    */
   recordedLabel?: string;
   distanceMethod?: Words;
+  /**
+   * Amenity only (7C, DA-51): the distance method of a park measured to its outline's nearest edge (0 inside or on the edge). A park mapped as a single point keeps distanceMethod. A draft for the founder's wording review, not approved wording.
+   */
+  edgeDistanceMethod?: string;
   walkingMethod?: Words;
   /**
    * Crime only. DA-42 (#552): a draft for the founder's copy review, not approved wording.

@@ -5,9 +5,10 @@ Rule (worked cases: ``tests/test_area_nearest_places.py``):
 - A place is a grid point or, for a park, an outline (batch 7, 7C; DA-51 "Nearest edge").
 - A place is inside the search when its distance is at or under the limit, decided exactly
   (FE-40: the limit itself counts), never from rounded metres: ``grid.within`` for a point,
-  ``edges.edge_squared_metres`` against the squared limit for an outline.
-- Its distance is ``grid.straight_line_metres`` for a point and ``edges.edge_metres`` (to the
-  nearest edge, 0 inside or on it) for an outline: whole metres, halves away from zero.
+  ``edges.squared_within`` on ``edges.edge_squared_metres`` for an outline.
+- Its distance is ``grid.straight_line_metres`` for a point and, for an outline, the same
+  squared figure rounded by ``edges.round_squared_metres`` (to the nearest edge, 0 inside or on
+  it): whole metres, halves away from zero.
 - The places are ordered by that stored distance, nearest first; equal metres by identifier in
   plain text order (the publisher's own code: an ATCO code, a school URN or an OpenStreetMap
   reference such as ``way/123``), so the same data always gives the same list. FE-95 orders
@@ -30,7 +31,12 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Final
 
-from vestagraph_area.edges import Outline, edge_metres, edge_squared_metres
+from vestagraph_area.edges import (
+    Outline,
+    edge_squared_metres,
+    round_squared_metres,
+    squared_within,
+)
 from vestagraph_area.grid import GridPoint, straight_line_metres, within
 
 PLACES_PER_CATEGORY: Final = 10
@@ -68,9 +74,9 @@ def nearest_places(
             raise ValueError(message)
         seen.add(identifier)
         if isinstance(shape, Outline):
-            # Shapely runs again only for the outlines inside the limit, to round the figure.
-            if edge_squared_metres(centre, shape) <= limit_metres * limit_metres:
-                inside.append(NearPlace(identifier, edge_metres(centre, shape)))
+            squared = edge_squared_metres(centre, shape)  # worked out once per park
+            if squared_within(squared, limit_metres):
+                inside.append(NearPlace(identifier, round_squared_metres(squared)))
         elif within(centre, shape, limit_metres):
             inside.append(NearPlace(identifier, straight_line_metres(centre, shape)))
     inside.sort(key=lambda place: (place.metres, place.identifier))

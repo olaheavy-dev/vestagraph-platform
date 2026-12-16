@@ -149,6 +149,7 @@
         "kind": "from-postcode-centre"
       },
       "distanceMethod": "straight-line from the postcode centre",
+      "edgeDistanceMethod": "to the nearest edge of the park, straight line from the postcode centre",
       "walkingMethod": "routing over paths",
       "doesNotEstablishBySubtype": {
         "place-of-worship": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete."

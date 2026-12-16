@@ -153,6 +153,30 @@ def test_amenity_park_inside_distance_zero(loaded: Conn, tmp_path: Path) -> None
     parks = _by_subtype(records)["park"]
     assert _places(parks) == [("way/10", 0), ("way/12", 0), ("way/11", 100)]
     assert {r["status"] for r in parks} == {"recorded"}
+    edge = WORDING["amenity"]["edgeDistanceMethod"]
+    assert {r["value"]["distanceMethod"] for r in parks} == {edge}
+
+
+def test_amenity_park_without_outline_measured_as_point(loaded: Conn, tmp_path: Path) -> None:
+    """A park the job has as a single point (a `leisure=park` node: no outline, its box its
+    point) is measured to that point in a straight line, never refused (pre-push review P1-1).
+    Park node/5 at 300 east and 400 north: d^2 = 90,000 + 160,000 = 250,000, d = 500 m, with the
+    straight-line method. Park way/6 spans 100 to 300 east and -100 to 100 north: its nearest
+    point is (100, 0) on its west edge, d = 100 m, with the edge method. Nearest first: way/6,
+    node/5."""
+    load_osm(
+        loaded,
+        tmp_path,
+        [osm_row("node/5", "park", 300, 400), park_row("way/6", 100, -100, 300, 100)],
+    )
+    records, _ = check_topic(loaded, amenity, place())
+    parks = _by_subtype(records)["park"]
+    assert _places(parks) == [("way/6", 100), ("node/5", 500)]
+    words = WORDING["amenity"]
+    assert [r["value"]["distanceMethod"] for r in parks] == [
+        words["edgeDistanceMethod"],
+        words["distanceMethod"],
+    ]
 
 
 def test_amenity_none_within_limit_no_record_in_source(loaded: Conn, tmp_path: Path) -> None:

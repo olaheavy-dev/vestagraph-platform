@@ -7,7 +7,10 @@ outline as a `MULTIPOLYGON` in whole British National Grid metres). How the plac
 measured follows `places`, with two differences:
 
 - **Parks are measured to their nearest edge** (DA-51, founder, 15 Dec 2026: "Nearest edge
-  (Recommended)"): 0 when the postcode's point is inside the park or on its edge. SQL selects
+  (Recommended)"): 0 when the postcode's point is inside the park or on its edge. Such a
+  distance carries the wording's `edgeDistanceMethod`. A park the job has as a single point (a
+  `leisure=park` node, no outline: `outline_bng_wkt` NULL) is measured to that point in a
+  straight line, like any other place, with the usual `distanceMethod`. SQL selects
   every park whose bounding box meets the search square, so a large park whose middle is far
   away but whose edge is near is still a candidate. `vestagraph_area.nearest.nearest_places`
   measures it with `vestagraph_area.edges` (exact figures from integer metres, rule 2).
@@ -157,7 +160,9 @@ def area_name(place: Place, rows: Sequence[Any]) -> str | None:
 
 
 def _shape(subtype: object, outline: object, east: object, north: object) -> GridPoint | Outline:
-    if subtype == PARK:
+    """A park's outline when it has one; otherwise the place's point. An outline text that is
+    not the loader's form fails (a NULL outline on a park is a park mapped as a point)."""
+    if subtype == PARK and outline is not None:
         return outline_of(outline)
     if type(east) is not int or type(north) is not int:
         raise InvalidAreaDataError("a place's grid point is not whole metres")
@@ -168,6 +173,7 @@ def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
     """The nearest places of the rows given (one subtype's, after `by_subtype`), nearest first;
     equal metres by OpenStreetMap reference in plain text order (`nearest_places`)."""
     by_ref: dict[str, Sequence[Any]] = {}
+    edged: set[str] = set()
     candidates: list[tuple[str, GridPoint | Outline]] = []
     for row in rows:
         ref, subtype, _, outline, east, north = row
@@ -176,7 +182,10 @@ def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
         if ref in by_ref:
             raise InvalidAreaDataError("a place reference is repeated")
         by_ref[ref] = row
-        candidates.append((ref, _shape(subtype, outline, east, north)))
+        shape = _shape(subtype, outline, east, north)
+        if isinstance(shape, Outline):
+            edged.add(ref)
+        candidates.append((ref, shape))
     found = []
     for near in nearest_places(place.point, candidates, LIMIT_METRES):
         name = places.name_of(by_ref[near.identifier][2])
@@ -185,6 +194,7 @@ def entries(rows: Sequence[Any], place: Place, edition: Edition) -> list[Entry]:
                 value={"name": name, "distanceMetres": near.metres},
                 source_record_id=near.identifier,
                 label=name,
+                method_words="edgeDistanceMethod" if near.identifier in edged else "distanceMethod",
             )
         )
     return found

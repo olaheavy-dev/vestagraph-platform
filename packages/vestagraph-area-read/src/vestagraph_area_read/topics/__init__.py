@@ -130,6 +130,9 @@ class Entry:
     # topic's word list, the key in it), for example (("phaseLabels", "primary"),
     # ("typeLabels", "34")) for "Primary school, academy" (6C).
     kind_words: tuple[tuple[str, str], ...] = ()
+    # The wording key of a place's distance method: the topic's `distanceMethod`, or for a park
+    # measured to its outline `edgeDistanceMethod` (7C).
+    method_words: str = "distanceMethod"
 
 
 @dataclass(frozen=True, slots=True)

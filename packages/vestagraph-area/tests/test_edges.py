@@ -7,7 +7,14 @@ d = |cross| / |AB|), never taken from the code under test.
 from fractions import Fraction
 
 import pytest
-from vestagraph_area.edges import Outline, edge_metres, edge_squared_metres, within_edge
+from vestagraph_area.edges import (
+    Outline,
+    edge_metres,
+    edge_squared_metres,
+    round_squared_metres,
+    squared_within,
+    within_edge,
+)
 from vestagraph_area.grid import GridPoint
 from vestagraph_area.records import InvalidAreaDataError
 
@@ -181,3 +188,20 @@ def test_outline_hole_not_closed_raises() -> None:
 def test_outline_hole_too_short_raises() -> None:
     with pytest.raises(InvalidAreaDataError, match="at least 4"):
         Outline(parts=((square(0, 0, 100, 100), ((g(40, 40), g(60, 40), g(40, 40)),)),))
+
+
+def test_round_squared_metres_halves_up() -> None:
+    # 6.25 = 2.5^2 rounds up to 3 (4 * 6.25 = 25 >= (2 * 2 + 1)^2 = 25); 6 (2.449) gives 2;
+    # 2,500 (50 exactly) gives 50; 0 gives 0.
+    assert round_squared_metres(Fraction(25, 4)) == 3
+    assert round_squared_metres(Fraction(6)) == 2
+    assert round_squared_metres(Fraction(2500)) == 50
+    assert round_squared_metres(Fraction(0)) == 0
+
+
+def test_squared_within_limit_counts() -> None:
+    # 25,000,000 = 5,000^2 is inside a 5,000 m limit (FE-40); 25,000,001 is not.
+    assert squared_within(Fraction(25_000_000), Fraction(5000))
+    assert not squared_within(Fraction(25_000_001), Fraction(5000))
+    with pytest.raises(ValueError, match="negative"):
+        squared_within(Fraction(0), Fraction(-1))

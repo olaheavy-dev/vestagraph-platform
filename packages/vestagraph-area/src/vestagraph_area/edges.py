@@ -88,7 +88,7 @@ def _segment_squared(point: GridPoint, a: GridPoint, b: GridPoint) -> Fraction:
     return Fraction(cross * cross, length_squared)
 
 
-def _round_metres(squared: Fraction) -> int:
+def round_squared_metres(squared: Fraction) -> int:
     """Whole metres, halves up, as ``grid.straight_line_metres``: with ``n`` the whole part of
     the root, round up when ``4 d^2 >= (2n + 1)^2``, compared as exact numbers."""
     whole = isqrt(squared.numerator // squared.denominator)
@@ -122,15 +122,21 @@ def edge_squared_metres(point: GridPoint, outline: Outline) -> Fraction:
 
 def edge_metres(point: GridPoint, outline: Outline) -> int:
     """The distance to the nearest edge to the nearest metre, halves up (as ``grid``)."""
-    return _round_metres(edge_squared_metres(point, outline))
+    return round_squared_metres(edge_squared_metres(point, outline))
 
 
 def within_edge(point: GridPoint, outline: Outline, limit_metres: Fraction) -> bool:
     """Whether the outline is at or inside ``limit_metres`` of ``point``: d^2 <= limit^2."""
+    return squared_within(edge_squared_metres(point, outline), limit_metres)
+
+
+def squared_within(squared: Fraction, limit_metres: Fraction) -> bool:
+    """Whether an exact squared distance is at or inside ``limit_metres``: d^2 <= limit^2 (the
+    limit itself counts, FE-40). For a caller that already holds the squared figure."""
     if limit_metres < 0:
         message = f"a search limit cannot be negative: {limit_metres}"
         raise ValueError(message)
-    return edge_squared_metres(point, outline) <= limit_metres * limit_metres
+    return squared <= limit_metres * limit_metres
 
 
 __all__: Sequence[str] = [
@@ -138,5 +144,7 @@ __all__: Sequence[str] = [
     "Outline",
     "edge_metres",
     "edge_squared_metres",
+    "round_squared_metres",
+    "squared_within",
     "within_edge",
 ]

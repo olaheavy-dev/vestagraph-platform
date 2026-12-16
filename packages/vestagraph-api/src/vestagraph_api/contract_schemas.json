@@ -1276,7 +1276,7 @@
                 "distanceMetres": {
                   "type": "integer",
                   "minimum": 0,
-                  "description": "Metres. In the sample a synthetic INPUT. In a real record (7C) the straight-line distance from the postcode's point, or for a park the distance to its nearest edge (DA-51), worked out by vestagraph_area (nearest.nearest_places, edges.edge_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point, or a postcode inside or on the edge of a park)."
+                  "description": "Metres. In the sample a synthetic INPUT. In a real record (7C) the straight-line distance from the postcode's point, or for a park with an outline the distance to its nearest edge (DA-51; a park mapped as a single point is measured to that point), worked out by vestagraph_area (nearest.nearest_places, edges.edge_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point, or a postcode inside or on the edge of a park)."
                 },
                 "distanceMethod": {
                   "type": "string",

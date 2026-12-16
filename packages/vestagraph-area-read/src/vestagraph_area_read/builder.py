@@ -17,7 +17,8 @@ What a record is made of (design, "What a real record is made of"):
 - Place topics (`transport-stop`, `school`; 6C; `amenity`, 7C): a recorded label is the place's
   own name; the value adds the wording's `distanceMethod` and the kind's words (`kindLabel`, from
   the wording file's lists the module names); the source carries the register's `attribution`
-  line (DA-49). A recorded amenity record's `doesNotEstablish` is the wording's
+  line (DA-49). A park measured to its outline carries the wording's `edgeDistanceMethod`
+  instead (7C). A recorded amenity record's `doesNotEstablish` is the wording's
   `doesNotEstablishBySubtype` entry for its subtype where there is one (places of worship).
 - Amenity (7C): the topic is read once and split into one row set per subtype
   (`amenity.by_subtype`), so each subtype is its own category with its own outcome; a real
@@ -164,7 +165,7 @@ def _source(
 
 def _place_value(entry: Entry, words: Mapping[str, Any]) -> dict[str, Any]:
     """A place's value with the wording's distance method and its kind's words."""
-    value = {**entry.value, "distanceMethod": words["distanceMethod"]}
+    value = {**entry.value, "distanceMethod": words[entry.method_words]}
     if entry.kind_words:
         value["kindLabel"] = ", ".join(words[group][key] for group, key in entry.kind_words)
     return value

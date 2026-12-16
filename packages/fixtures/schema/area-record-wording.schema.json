@@ -78,6 +78,10 @@
           "description": "The label of a recorded record of an area-figure topic (batch 3 R6). The read path adds \", \" and the area's name or the data month where the topic has one; a place topic's label is the place's own name instead."
         },
         "distanceMethod":{ "$ref": "#/$defs/words" },
+        "edgeDistanceMethod": {
+          "$ref": "#/$defs/words",
+          "description": "Amenity only (7C, DA-51): the distance method of a park measured to its outline's nearest edge (0 inside or on the edge). A park mapped as a single point keeps distanceMethod. A draft for the founder's wording review, not approved wording."
+        },
         "walkingMethod": { "$ref": "#/$defs/words" },
         "unlocatedNote": {
           "$ref": "#/$defs/words",
