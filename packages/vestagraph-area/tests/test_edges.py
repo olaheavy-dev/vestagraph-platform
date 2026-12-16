@@ -141,8 +141,9 @@ def test_edge_metres_near_tie_exact_step_picks_smaller() -> None:
     # is 1,000,000 m away (foot (-1,000,000, 0) is on the edge): squared 10^12. Part B, square
     # 1,000,000..1,000,100 east, 1..100 north: the foot on x = 1,000,000 would be at north 0,
     # off the edge, so the corner (1,000,000, 1) is nearest: 1,000,000^2 + 1^2 = 10^12 + 1.
-    # The two distances differ by about 5e-7 m, inside the 0.001 m tolerance and below what a
-    # float can rank safely, so the exact step must pick 10^12 whatever the order of the parts.
+    # The two distances differ by about 5e-7 m, inside the 0.001 m tolerance, so both are
+    # candidates. This proves the exact minimum over all candidates is taken, not the first
+    # one found: the answer is 10^12 in both orders of the parts.
     part_a = (square(-1_000_100, -10, -1_000_000, 10), ())
     part_b = (square(1_000_000, 1, 1_000_100, 100), ())
     assert edge_squared_metres(g(0, 0), Outline(parts=(part_a, part_b))) == 10**12
