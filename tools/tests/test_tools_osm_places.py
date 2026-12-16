@@ -9,13 +9,16 @@ comments, never taken from the code under test.
 import csv
 import gzip
 import hashlib
+import http.client
 import io
 import json
 import re
 import shutil
 import sys
+import urllib.request
 from pathlib import Path
 
+import osm_places.download as download_module
 import osm_places.extract as extract_module
 import osmium
 import pytest
@@ -337,3 +340,33 @@ def test_main_runs_end_to_end_on_a_small_file(
     assert written["osm_date"] == DATE
     assert sum(written["rows_by_subtype"].values()) == 5
     assert (out_dir / "osm-places.csv.gz").exists()
+
+
+def test_extract_redirect_handler_refuses_http_hop() -> None:
+    # https -> http -> https: the middle hop is refused before it is requested, so the later
+    # return to https cannot make the chain acceptable.
+    handler = download_module._HttpsOnlyRedirects()
+    request = urllib.request.Request("https://example.invalid/latest.osm.pbf")
+    with pytest.raises(ValueError, match="left https"):
+        handler.redirect_request(
+            request,
+            io.BytesIO(),
+            302,
+            "Found",
+            http.client.HTTPMessage(),
+            "http://mirror.invalid/x",
+        )
+    followed = handler.redirect_request(
+        request, io.BytesIO(), 302, "Found", http.client.HTTPMessage(), "https://mirror.invalid/x"
+    )
+    assert followed is not None
+    assert followed.full_url == "https://mirror.invalid/x"
+
+
+def test_extract_download_opener_uses_https_only_redirects(tmp_path: Path) -> None:
+    # Both the .md5 and the file go through _open_https, which uses the handler above.
+    handlers = [type(h) for h in download_module._OPENER.handlers]  # type: ignore[attr-defined]
+    assert download_module._HttpsOnlyRedirects in handlers
+    assert urllib.request.HTTPRedirectHandler not in handlers
+    with pytest.raises(ValueError, match="Only https"):
+        download_module._open_https("http://example.invalid/x.md5")

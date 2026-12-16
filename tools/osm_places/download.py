@@ -14,8 +14,9 @@ import urllib.request
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
+from http.client import HTTPMessage
 from pathlib import Path
-from typing import Protocol
+from typing import IO, Protocol
 
 EXTRACT_URL = "https://download.geofabrik.de/europe/united-kingdom/england/england-latest.osm.pbf"
 CHUNK = 1 << 20
@@ -47,10 +48,30 @@ class Download:
     name: str  # the file name on the .md5 file's line
 
 
+class _HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    """Refuse a redirect to anything but https before it is requested, even a hop that returns."""
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        if not newurl.startswith("https://"):
+            raise ValueError(f"A redirect left https: {newurl!r}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpsOnlyRedirects)
+
+
 def _open_https(url: str) -> AbstractContextManager[Response]:
     if not url.startswith("https://"):
         raise ValueError(f"Only https URLs are allowed, got {url!r}")
-    response: AbstractContextManager[Response] = urllib.request.urlopen(url, timeout=120)  # noqa: S310 (https only, checked above)
+    response: AbstractContextManager[Response] = _OPENER.open(url, timeout=120)
     return response
 
 
