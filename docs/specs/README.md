@@ -23,7 +23,7 @@ The prototype specification lives here (decision [0043](../decisions/0043-specif
 | `pilot/report-a-problem.feature` | Report a problem with this fact: where it appears, the three reasons, the states and the daily count's shape (REPORT-01 onwards; FE-74; count contract `packages/fixtures/schema/problem-report-counts.schema.json`) | — |
 | `pilot/energy-certificate.feature` | The page "Check an energy certificate": look up one home certificate by its number, its states, the printout (ENERGY-01 onwards; design `docs/superpowers/specs/2026-11-18-energy-certificate-design.md`) | — |
 | `pilot/use-in-chatgpt-or-claude.feature` | The pilot's how-to page "Use in ChatGPT or Claude" (steps for ChatGPT and Claude, what an app sends and what is kept, 0056, 0057) and the landing's short section that links to it (HOWTO-01 to HOWTO-40); the council tools it describes are TOOLS-44 to TOOLS-72 in `pilot/area-tools.feature` | — |
-| `pilot/public-pages.feature` | The two public pages: How it works (HOW-01 to HOW-14), the Privacy notice, of only what is live (SE-13), with one placeholder left, the mail service (PRIV-01 to PRIV-25; the scenarios for features not yet open are kept, out of the e2e run) (the Accessibility page, A11Y-01 to A11Y-09, was retired on 13 Dec 2026, #606: those nine stay `@withdrawn`); the landing links to them are LAND-25 and LAND-26 (SE-07; pilot design batch) | — |
+| `pilot/public-pages.feature` | The two public pages: How it works (HOW-01 to HOW-14), the Privacy notice, of only what is live (SE-13), with one placeholder left, the mail service (PRIV-01 to PRIV-25; the scenarios for features not yet open are kept, out of the e2e run) (the Accessibility page, A11Y-01 to A11Y-09, was retired on 13 Dec 2026, #606; its nine scenarios were deleted on 15 Dec 2026, #654, and the IDs are not reused); the landing links to them are LAND-25 and LAND-26 (SE-07; pilot design batch) | — |
 | `stories/buyer.feature`, `stories/renter.feature` | The step-by-step story scripts | #69, #70 |
 | `mcp-tools.feature` | The MCP tool surface for AI assistants | #117 |
 
@@ -33,7 +33,7 @@ The design skills' working notes in `.design/<feature>/` (decision 0031) feed th
 1. **Every acceptance criterion is a Gherkin `Scenario:`** whose name starts with a permanent ID, for example `Scenario: COSTS-02 missing insurance is not zero`. Keep each scenario to one observable outcome. For an error state, the cause, the reassurance and the one action (register line B22) count as one outcome.
 2. **IDs:** a code for the screen or area plus a number, for example `COSTS-02`, `BUY-3.2` (buyer story, step 3, scenario 2) or `MCP-01`.
    - An ID is never reused or renumbered.
-   - A scenario that is no longer needed stays in the file, tagged `@withdrawn`.
+   - A scenario that is no longer needed stays in the file, tagged `@withdrawn`. The exception is a scenario the founder retires: it is deleted, and its ID is still never reused (FE-118, #654: A11Y-01 to A11Y-09, 15 Dec 2026).
 3. **Figures are cited by ID, in quotes, never typed** (AGENTS.md rule 2):
    - inputs by evidence ID from `packages/fixtures/data/`;
    - calculated values by figure ID from `packages/fixtures/generated/costs.json`;

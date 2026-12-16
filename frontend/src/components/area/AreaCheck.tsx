@@ -297,7 +297,7 @@ function renderState(
                         <p
                             tabIndex={-1}
                             data-state-heading=""
-                            className="type-lead whitespace-nowrap outline-none"
+                            className="type-lead whitespace-nowrap shadow-none outline-none"
                         >
                             Checking {state.postcode}…
                         </p>
