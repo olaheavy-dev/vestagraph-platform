@@ -1004,56 +1004,6 @@
       }
     },
     {
-      "id": "NB1-4XY-AREA-AIR-QUALITY-1",
-      "postcode": "NB1 4XY",
-      "topic": "air-quality",
-      "status": "recorded",
-      "label": "Annual mean nitrogen dioxide, 2024 (synthetic)",
-      "value": {
-        "pollutant": "no2",
-        "year": 2024,
-        "concentration": "21.4",
-        "unit": "µg/m³"
-      },
-      "level": {
-        "kind": "neighbourhood",
-        "areaName": "Northbridge Central 003 (synthetic)"
-      },
-      "coverage": "England",
-      "doesNotEstablish": "A yearly average for an area. It does not establish the air at this street on a given day or at busy times.",
-      "source": {
-        "origin": "official-dataset",
-        "label": "Synthetic sample, shaped like the Defra modelled background air pollution maps",
-        "date": "2026-10-23",
-        "synthetic": true
-      }
-    },
-    {
-      "id": "NB1-4XY-AREA-AIR-QUALITY-2",
-      "postcode": "NB1 4XY",
-      "topic": "air-quality",
-      "status": "recorded",
-      "label": "Annual mean fine particles (PM2.5), 2024 (synthetic)",
-      "value": {
-        "pollutant": "pm25",
-        "year": 2024,
-        "concentration": "9.8",
-        "unit": "µg/m³"
-      },
-      "level": {
-        "kind": "neighbourhood",
-        "areaName": "Northbridge Central 003 (synthetic)"
-      },
-      "coverage": "England",
-      "doesNotEstablish": "A yearly average for an area. It does not establish the air at this street on a given day or at busy times.",
-      "source": {
-        "origin": "official-dataset",
-        "label": "Synthetic sample, shaped like the Defra modelled background air pollution maps",
-        "date": "2026-10-23",
-        "synthetic": true
-      }
-    },
-    {
       "id": "NB1-4XY-AREA-RADON-1",
       "postcode": "NB1 4XY",
       "topic": "radon",
@@ -1484,25 +1434,6 @@
       "source": {
         "origin": "official-dataset",
         "label": "Synthetic sample, shaped like the Natural England Accessible Greenspace Standard data",
-        "date": "2026-10-23",
-        "synthetic": true
-      }
-    },
-    {
-      "id": "NB7-1RR-AREA-AIR-QUALITY-1",
-      "postcode": "NB7 1RR",
-      "topic": "air-quality",
-      "status": "no-record-in-source",
-      "label": "No air quality figure for this area in this source (synthetic)",
-      "level": {
-        "kind": "neighbourhood",
-        "areaName": "Northbridge Fells 001 (synthetic)"
-      },
-      "coverage": "England",
-      "doesNotEstablish": "No matching record in this source does not mean the air is clean.",
-      "source": {
-        "origin": "official-dataset",
-        "label": "Synthetic sample, shaped like the Defra modelled background air pollution maps",
         "date": "2026-10-23",
         "synthetic": true
       }

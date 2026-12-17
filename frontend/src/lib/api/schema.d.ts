@@ -267,7 +267,6 @@ export interface components {
           | "deprivation-rank"
           | "transport-connectivity"
           | "green-space"
-          | "air-quality"
           | "council-tax"
           | "affordability"
           | "flood-risk-postcode"
@@ -385,7 +384,6 @@ export interface components {
         unknown &
         unknown &
         unknown &
-        unknown &
         unknown))[];
     };
     /**
@@ -447,7 +445,6 @@ export interface components {
         | "bus-open-data-service"
         | "census-2021"
         | "council-school-admissions"
-        | "defra-air-quality"
         | "dft-transport-connectivity"
         | "environment-agency"
         | "get-information-about-schools"
@@ -479,7 +476,6 @@ export interface components {
         | "crime"
         | "sold-nearby"
         | "broadband"
-        | "air-quality"
         | "radon"
         | "council-tax-by-band"
         | "housing-affordability"

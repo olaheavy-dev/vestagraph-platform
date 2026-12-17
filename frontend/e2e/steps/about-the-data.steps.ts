@@ -372,7 +372,7 @@ const CHAPTER_KEYS: { [chapter: string]: string[] } = {
         "transport-connectivity",
         "green-space",
     ],
-    "Safety & flood": ["planning-nearby", "flood", "crime", "air-quality", "radon"],
+    "Safety & flood": ["planning-nearby", "flood", "crime", "radon"],
     "Homes & costs": ["sold-nearby", "broadband", "council-tax-by-band", "housing-affordability"],
     "Wider context": ["deprivation"],
 };
@@ -398,7 +398,8 @@ Then(
         const wanted = expectedTopics()
             .filter((entry) => CHAPTER_KEYS["Safety & flood"]!.includes(entry.topic.key))
             .map((entry) => entry.topic.name);
-        expect(wanted.length).toBe(5);
+        // Five in the approved design; four since air quality left Safety & flood (DA-52, #648).
+        expect(wanted.length).toBe(4);
         await expect(page.locator("details > summary h3")).toHaveText(wanted);
     },
 );

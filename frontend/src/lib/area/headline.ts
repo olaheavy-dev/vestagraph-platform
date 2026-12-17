@@ -68,8 +68,6 @@ function percentOf(value: unknown): string | null {
     return raw;
 }
 
-const SHORT_POLLUTANTS: { [key: string]: string } = { no2: "NO₂", pm25: "PM2.5", pm10: "PM10" };
-
 function lowerFirst(word: string): string {
     // "Pharmacy" reads "pharmacy"; "GP surgery" keeps its capitals.
     return /^[A-Z][a-z]/.test(word) ? word.charAt(0).toLowerCase() + word.slice(1) : word;
@@ -158,17 +156,6 @@ export function headlineFor(
         case "broadband": {
             const percent = percentOf(values("broadband-coverage")?.gigabitCapablePercent);
             return percent ? made(`${percent}%`, "coverage", { percent }) : null;
-        }
-        case "air-quality": {
-            // The first pollutant the records list (nitrogen dioxide in the samples), with its own unit.
-            const record = facts.find((entry) => entry.topic === "air-quality");
-            if (!record) return null;
-            const own = valuesOf(record);
-            const amount = text(own.concentration);
-            const unit = text(own.unit);
-            const pollutant = text(own.pollutant);
-            if (!amount || !unit || !pollutant) return null;
-            return made(amount, `${unit} ${SHORT_POLLUTANTS[pollutant] ?? pollutant}`);
         }
         case "radon": {
             const record = facts.find((entry) => entry.topic === "radon");

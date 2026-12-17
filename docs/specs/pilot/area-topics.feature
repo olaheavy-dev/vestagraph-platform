@@ -38,7 +38,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
       the energy certificate of a home row, which opens its own page and shows no result -> TOPIC-41
       the map layers each topic draws -> TOPIC-40
     Report a problem on each fact in a topic's detail, and never on a summary line -> TOPIC-42 (the behaviour is `report-a-problem.feature`, REPORT-01 to REPORT-30)
-    the pilot extras (buses per route, school demand, green space, flood by postcode, council tax by band, air quality and connectivity; audit P2-1, 19 Nov 2026) -> TOPIC-43 to TOPIC-54
+    the pilot extras (buses per route, school demand, green space, flood by postcode, council tax by band and connectivity; audit P2-1, 19 Nov 2026) -> TOPIC-43 to TOPIC-54
 
   @ui
   Scenario: TOPIC-01 every topic opens in the same order
@@ -442,22 +442,18 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     And it says the charges do not establish which band a home is in or the bill for it (in "How we got this", FE-34; the record's limit), and the band of a home is the "Check this" row of TOPIC-37
     And no band is picked for the postcode and no bill is worked out here
 
-  # Air quality and connectivity (0054, DA-15, DA-17): two separate official facts, never combined.
-  # fixture: packages/fixtures/data/postcode-area.json (air quality 1 and 2, connectivity 1)
-  Scenario: TOPIC-53 air quality and connectivity are separate records and the sparse postcode keeps its gaps
-    Then postcode record "NB1-4XY-AREA-AIR-QUALITY-1" has status "recorded"
-    And postcode record "NB1-4XY-AREA-AIR-QUALITY-2" has status "recorded"
-    And postcode record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" has status "recorded"
-    And postcode record "NB7-1RR-AREA-AIR-QUALITY-1" has status "no-record-in-source"
+  # Connectivity (0054, DA-15, DA-17): an official fact, never combined into a score of ours.
+  # 16 Dec 2026 (DA-52, #648): air quality was removed from the product everywhere, so its steps left TOPIC-53 and TOPIC-54; the IDs keep their numbers.
+  # fixture: packages/fixtures/data/postcode-area.json (connectivity 1)
+  Scenario: TOPIC-53 connectivity is a separate record and the sparse postcode keeps its gap
+    Then postcode record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" has status "recorded"
     And postcode record "NB7-1RR-AREA-TRANSPORT-CONNECTIVITY-1" has status "source-failed"
-    And area result "NB1 4XY" has topic "air-quality" with outcome "found"
     And area result "NB1 4XY" has topic "transport-connectivity" with outcome "found"
 
   @ui
-  Scenario: TOPIC-54 air quality and connectivity are never combined into one score or ranking
+  Scenario: TOPIC-54 connectivity is never combined into one score or ranking
     Given the result for "NB1 4XY" is open
-    When the visitor opens "Air quality" and then "Transport connectivity"
-    Then Air quality quotes the pollutant, year, concentration and unit of records "NB1-4XY-AREA-AIR-QUALITY-1" and "-2" for the neighbourhood, and says a yearly average does not establish the air at this street (in "How we got this", FE-34; the record's limit)
-    And Transport connectivity quotes the score ("<score> on a scale of 0 to 100", as the source publishes it) and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official figure, and says it does not establish journey times or frequency (in "How we got this", FE-34; the record's limit)
-    And the two are never added, averaged or merged into one score, grade or ranking of ours (decision 0054)
-    And a missing air quality figure reads "No air quality figure for this area in this source" and a failed connectivity lookup reads "Not known right now", never "clean", "good" or zero (rule 7)
+    When the visitor opens "Transport connectivity"
+    Then Transport connectivity quotes the score ("<score> on a scale of 0 to 100", as the source publishes it) and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official figure, and says it does not establish journey times or frequency (in "How we got this", FE-34; the record's limit)
+    And it is never added, averaged or merged into one score, grade or ranking of ours (decision 0054)
+    And a failed connectivity lookup reads "Not known right now", never "clean", "good" or zero (rule 7)

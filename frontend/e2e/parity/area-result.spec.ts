@@ -74,8 +74,8 @@ test.describe("the area result (v3)", () => {
         await expect(
             page.locator("[data-coverage-plaque]").getByRole("button", { name: "Share" }),
         ).toHaveCount(1);
-        // The bar has one segment per counted topic the answer reports (16 found for NB1 4XY), and it is a picture only.
-        await expect(page.locator('[data-coverage-bar] [data-segment="found"]')).toHaveCount(16);
+        // The bar has one segment per counted topic the answer reports (15 found for NB1 4XY), and it is a picture only.
+        await expect(page.locator('[data-coverage-bar] [data-segment="found"]')).toHaveCount(15);
         await expect(page.locator("[data-coverage-bar]")).toHaveAttribute("aria-hidden", "true");
     });
 
@@ -364,8 +364,8 @@ test.describe("the sparse result (NB7 1RR, v3)", () => {
         expect(
             parseFloat(await gap.evaluate((el) => getComputedStyle(el).borderTopWidth)),
         ).toBeGreaterThanOrEqual(1);
-        // The plaque: 12 of 15, with three amber segments for the three not known.
-        await expect(page.locator("[data-coverage-plaque]")).toContainText("12 of 15 topics");
+        // The plaque: 11 of 14, with three amber segments for the three not known.
+        await expect(page.locator("[data-coverage-plaque]")).toContainText("11 of 14 topics");
         await expect(page.locator('[data-coverage-bar] [data-segment="not-known"]')).toHaveCount(3);
     });
 });

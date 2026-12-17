@@ -1970,56 +1970,6 @@
                   "if": {
                     "properties": {
                       "topic": {
-                        "const": "air-quality"
-                      }
-                    },
-                    "required": [
-                      "topic"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "value": {
-                        "properties": {
-                          "pollutant": {
-                            "enum": [
-                              "no2",
-                              "pm25",
-                              "pm10"
-                            ]
-                          },
-                          "year": {
-                            "type": "integer",
-                            "maximum": 2100.0,
-                            "minimum": 2000.0
-                          },
-                          "concentration": {
-                            "type": "string",
-                            "pattern": "^[0-9]+(\\.[0-9]+)?$",
-                            "description": "Decimal string, as published."
-                          },
-                          "unit": {
-                            "type": "string",
-                            "minLength": 1
-                          }
-                        },
-                        "additionalProperties": false,
-                        "type": "object",
-                        "required": [
-                          "pollutant",
-                          "year",
-                          "concentration",
-                          "unit"
-                        ],
-                        "description": "A published annual mean concentration for one pollutant in one year. A figure, not a rating."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "topic": {
                         "const": "council-tax"
                       }
                     },
@@ -2390,7 +2340,6 @@
                     "deprivation-rank",
                     "transport-connectivity",
                     "green-space",
-                    "air-quality",
                     "council-tax",
                     "affordability",
                     "flood-risk-postcode",
@@ -2821,7 +2770,6 @@
               "bus-open-data-service",
               "census-2021",
               "council-school-admissions",
-              "defra-air-quality",
               "dft-transport-connectivity",
               "environment-agency",
               "get-information-about-schools",
@@ -2854,7 +2802,6 @@
               "crime",
               "sold-nearby",
               "broadband",
-              "air-quality",
               "radon",
               "council-tax-by-band",
               "housing-affordability",

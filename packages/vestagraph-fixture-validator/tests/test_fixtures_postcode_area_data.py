@@ -60,7 +60,6 @@ _NEW_TOPIC_LEVEL_KINDS = {
     "deprivation-rank": "neighbourhood",
     "transport-connectivity": "neighbourhood",
     "green-space": "neighbourhood",
-    "air-quality": "neighbourhood",
     "council-tax": "local-authority",
     "affordability": "local-authority",
     "radon": "grid-square",

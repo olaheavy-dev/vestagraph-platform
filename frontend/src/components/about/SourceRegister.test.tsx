@@ -20,9 +20,10 @@ describe("SourceRegister", () => {
             "aria-selected",
             "true",
         );
-        // The approved design's counts, for the sample data's 17 topics: 7, 5, 4 and 1.
-        expect(CHAPTERS.map((chapter) => inChapter(chapter).length)).toEqual([7, 5, 4, 1]);
-        expect(rows).toHaveLength(17);
+        // The approved design's counts were 7, 5, 4 and 1 for the sample data's 17 topics; air quality left Safety & flood
+        // (DA-52, #648), so 16 topics: 7, 4, 4 and 1.
+        expect(CHAPTERS.map((chapter) => inChapter(chapter).length)).toEqual([7, 4, 4, 1]);
+        expect(rows).toHaveLength(16);
     });
 
     it("register_chapterTabChosen_showsOnlyThatChaptersTopicsInTheDataOrder", () => {

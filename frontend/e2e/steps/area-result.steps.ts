@@ -47,7 +47,7 @@ const CHAPTERS: [string, string, string[]][] = [
     [
         "Safety, flood & environment",
         "Safety, flood & environment",
-        ["flood", "crime", "planning-nearby", "air-quality", "radon"],
+        ["flood", "crime", "planning-nearby", "radon"],
     ],
     [
         "Homes, costs & broadband",

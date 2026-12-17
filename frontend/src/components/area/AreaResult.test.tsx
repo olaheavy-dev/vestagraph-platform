@@ -30,7 +30,6 @@ const CHAPTER_ORDER = [
     "flood",
     "crime",
     "planning-nearby",
-    "air-quality",
     "radon",
     "sold-nearby",
     "council-tax-by-band",
@@ -94,15 +93,15 @@ describe("AreaResult: At a glance", () => {
     it("quotes NB7 1RR's counts and coverage line from the answer, on desktop (AREA-40)", () => {
         draw(foundAnswer("NB7 1RR"));
         const glance = screen.getByRole("region", { name: "At a glance" });
-        expect(within(glance).getByRole("button", { name: /12 found/ })).toBeInTheDocument();
+        expect(within(glance).getByRole("button", { name: /11 found/ })).toBeInTheDocument();
         expect(
             within(glance).getByRole("button", { name: /Not known: 3 topics/ }),
         ).toBeInTheDocument();
         expect(
-            within(glance).getByRole("button", { name: /Questions to ask: 11/ }),
+            within(glance).getByRole("button", { name: /Questions to ask: 10/ }),
         ).toBeInTheDocument();
         expect(glance).toHaveTextContent(
-            "12 of 15 topics returned facts. Topics we don't cover yet are listed at the end, with official links.",
+            "11 of 14 topics returned facts. Topics we don't cover yet are listed at the end, with official links.",
         );
         // "Things to check in person" shows no count (FE-41).
         expect(
@@ -548,7 +547,7 @@ describe("AreaResult: every source unavailable (AREA-31, AREA-34)", () => {
             );
         }
         expect(screen.getByRole("region", { name: "At a glance" })).toHaveTextContent(
-            "0 of 15 topics returned facts",
+            "0 of 14 topics returned facts",
         );
     });
 
@@ -582,7 +581,7 @@ describe("AreaResult: How we got this, Coming next and the right column", () => 
         ).toBeInTheDocument();
     });
 
-    it("holds the limits the specifications put here: buses, flood counts, council tax, air quality and connectivity (TOPIC-44, TOPIC-50, TOPIC-52, TOPIC-54)", () => {
+    it("holds the limits the specifications put here: buses, flood counts, council tax and connectivity (TOPIC-44, TOPIC-50, TOPIC-52, TOPIC-54)", () => {
         draw(foundAnswer("NB1 4XY"));
         const how = screen.getByRole("region", { name: "How we got this" });
         expect(how).toHaveTextContent("Departure times do not establish that a bus runs on time");
@@ -592,7 +591,6 @@ describe("AreaResult: How we got this, Coming next and the right column", () => 
         expect(how).toHaveTextContent(
             "Charges by band for the whole council. They do not establish which band any one home is in",
         );
-        expect(how).toHaveTextContent("A yearly average for an area.");
         expect(how).toHaveTextContent("A published position for an area.");
         // Not the limits of other topics.
         expect(how).not.toHaveTextContent("Counts of recorded incidents by category and month");
@@ -764,7 +762,7 @@ describe("AreaResult: wording and layout details", () => {
     it("draws an icon tile for each topic row and for each place, and the gap as a pill", () => {
         draw(foundAnswer("NB1 4XY"));
         expect(document.querySelectorAll("#topics li[id^='topic-'] > [data-tile] svg").length).toBe(
-            17,
+            16,
         );
         const places = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
         // Each place carries its category pin (v3 review, "Category-pinned").
@@ -781,12 +779,12 @@ describe("AreaResult: wording and layout details", () => {
         window.history.replaceState(null, "", "/area#postcode=NB7%201RR");
         Element.prototype.scrollIntoView = vi.fn();
         draw(foundAnswer("NB7 1RR"));
-        fireEvent.click(screen.getByRole("button", { name: /12 found/ }));
+        fireEvent.click(screen.getByRole("button", { name: /11 found/ }));
         const list = screen.getByRole("region", { name: "Topics with facts" });
         fireEvent.click(within(list).getByRole("link", { name: "Schools" }));
         expect(window.location.hash).toBe("#postcode=NB7%201RR");
         expect(document.activeElement?.textContent).toBe("Schools");
-        fireEvent.click(screen.getByRole("button", { name: /Questions to ask: 11/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Questions to ask: 10/ }));
         const questions = screen.getByRole("region", { name: "Questions to ask" });
         fireEvent.click(within(questions).getAllByRole("link")[0] as HTMLElement);
         expect(window.location.hash).toBe("#postcode=NB7%201RR");

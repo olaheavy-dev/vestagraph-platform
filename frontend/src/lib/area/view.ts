@@ -523,7 +523,6 @@ const LIMIT_IN_HOW_WE_GOT_THIS: readonly string[] = [
     "bus-departures",
     "flood-risk-postcode",
     "council-tax",
-    "air-quality",
     "transport-connectivity",
 ];
 

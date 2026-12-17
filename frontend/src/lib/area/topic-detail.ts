@@ -15,7 +15,6 @@ import {
     isFact,
     kindLabelOf,
     namedRecords,
-    POLLUTANTS,
     valuesOf,
     type Distance,
 } from "./summaries";
@@ -469,22 +468,6 @@ export function topicDetail(
                                 value: orNotKnown(text(values.publishedFigure)),
                             },
                             { label: "Edition", value: orNotKnown(text(values.edition)) },
-                        ],
-                    });
-                });
-            case "air-quality":
-                return group.map((record) => {
-                    const values = valuesOf(record);
-                    const pollutant = text(values.pollutant);
-                    const amount = text(values.concentration);
-                    const unit = text(values.unit);
-                    return base(record, {
-                        rows: [
-                            {
-                                label: pollutant ? (POLLUTANTS[pollutant] ?? pollutant) : NOT_KNOWN,
-                                value: amount ? `${amount}${unit ? ` ${unit}` : ""}` : NOT_KNOWN,
-                            },
-                            { label: "Year", value: orNotKnown(figure(values.year)) },
                         ],
                     });
                 });

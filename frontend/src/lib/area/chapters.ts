@@ -33,7 +33,7 @@ const CHAPTERS: { key: ChapterKey; title: string; short: string; topics: readonl
         key: "safety",
         title: "Safety, flood & environment",
         short: "Safety, flood & environment",
-        topics: ["flood", "crime", "planning-nearby", "air-quality", "radon"],
+        topics: ["flood", "crime", "planning-nearby", "radon"],
     },
     {
         key: "homes",

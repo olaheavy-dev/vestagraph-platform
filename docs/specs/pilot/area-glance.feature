@@ -39,7 +39,6 @@ Feature: At a glance (the first thing on an area result)
     Then area result "NB1 4XY" has topic "crime" with outcome "found"
     Then area result "NB1 4XY" has topic "sold-nearby" with outcome "found"
     Then area result "NB1 4XY" has topic "broadband" with outcome "found"
-    Then area result "NB1 4XY" has topic "air-quality" with outcome "found"
     Then area result "NB1 4XY" has topic "radon" with outcome "found"
     Then area result "NB1 4XY" has topic "council-tax-by-band" with outcome "found"
     Then area result "NB1 4XY" has topic "housing-affordability" with outcome "found"

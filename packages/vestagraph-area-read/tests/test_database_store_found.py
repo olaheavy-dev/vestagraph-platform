@@ -191,7 +191,6 @@ def test_found_sources_list_provenance(loaded: Conn, tmp_path: Path) -> None:
         "indices-of-deprivation-2025", "mhclg-council-tax", "natural-england-green-space",
         "naptan-stops", "ofcom-connected-nations", "ofsted-inspections", "ons-affordability",
         "ons-private-rents", "openstreetmap-england", "planning-data", "police-uk-crime",
-        "defra-air-quality",
     }  # fmt: skip
 
 
@@ -348,7 +347,7 @@ def test_found_error_while_building_the_answer_is_a_lookup_failure_without_the_p
 def test_found_neighbourhood_gap_names_the_lsoa_the_deprivation_record_names(
     loaded: Conn, tmp_path: Path
 ) -> None:
-    """A topic with no module and a neighbourhood level (green space, air quality) carries the same
+    """A topic with no module and a neighbourhood level (green space) carries the same
     published neighbourhood name as the deprivation record, not the LSOA code (review M7)."""
     load_batch_2(loaded, tmp_path)
     answer = _check(_store(loaded))
@@ -356,7 +355,6 @@ def test_found_neighbourhood_gap_names_the_lsoa_the_deprivation_record_names(
         "kind": "neighbourhood",
         "areaName": "Northbridge Central 003",
     }
-    assert _record(answer, "air-quality")["level"]["areaName"] == "Northbridge Central 003"
 
 
 def test_found_neighbourhood_gap_without_a_published_name_uses_the_code_only_as_a_last_resort(

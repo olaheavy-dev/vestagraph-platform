@@ -123,7 +123,6 @@ describe("aboutTheData", () => {
             "crime",
             "sold-nearby",
             "broadband",
-            "air-quality",
             "radon",
             "council-tax-by-band",
             "housing-affordability",

@@ -173,7 +173,6 @@
             "deprivation-rank",
             "transport-connectivity",
             "green-space",
-            "air-quality",
             "council-tax",
             "affordability",
             "flood-risk-postcode",
@@ -433,23 +432,6 @@
           "if": {
             "properties": {
               "topic": {
-                "const": "air-quality"
-              }
-            },
-            "required": ["topic"]
-          },
-          "then": {
-            "properties": {
-              "value": {
-                "$ref": "#/$defs/airQualityValue"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "topic": {
                 "const": "council-tax"
               }
             },
@@ -700,31 +682,6 @@
           "type": "string",
           "pattern": "^(100(\\.0+)?|[0-9]{1,2}(\\.[0-9]+)?)$",
           "description": "The published share of homes within the standard's distance of an accessible green space, 0 to 100, as a decimal string exactly as published: the figure publishedFigure quotes, recorded once as a number so the area package can draw the green-space bar (DA-48). Left out when the source gives no share; then no bar is drawn (rule 7)."
-        }
-      }
-    },
-    "airQualityValue": {
-      "type": "object",
-      "description": "A published annual mean concentration for one pollutant in one year. A figure, not a rating.",
-      "required": ["pollutant", "year", "concentration", "unit"],
-      "additionalProperties": false,
-      "properties": {
-        "pollutant": {
-          "enum": ["no2", "pm25", "pm10"]
-        },
-        "year": {
-          "type": "integer",
-          "minimum": 2000,
-          "maximum": 2100
-        },
-        "concentration": {
-          "type": "string",
-          "pattern": "^[0-9]+(\\.[0-9]+)?$",
-          "description": "Decimal string, as published."
-        },
-        "unit": {
-          "type": "string",
-          "minLength": 1
         }
       }
     },

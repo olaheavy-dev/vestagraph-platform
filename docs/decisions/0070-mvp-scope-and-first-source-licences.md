@@ -79,7 +79,7 @@ Only the founder sets a source to `cleared` (0061). These are the founder's answ
 | Deprivation, English Indices of Deprivation 2025 | OGL on the GOV.UK release, "licence to confirm" |
 | Ofsted inspections | "Licence unverified (gov.uk default OGL)" |
 | Planning applications (Planning Data) | The constraint datasets are OGL v3.0; the applications dataset's own licence is not read |
-| Defra air quality (background maps) | Only the general UK-AIR terms were read |
+| Defra air quality (background maps) | Only the general UK-AIR terms were read *16 Dec 2026 (DA-52, #648): air quality removed from the product everywhere.* |
 | Natural England green space | "OGL, except some layers with other terms", seen in a search snippet only |
 
 Already cleared before today (0061): BODS bus timetables, the DfT transport connectivity metric, and the map layers for flood zones and noise.

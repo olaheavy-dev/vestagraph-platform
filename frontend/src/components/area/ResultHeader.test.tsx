@@ -9,10 +9,10 @@ function noClipboard() {
     });
 }
 
-// The counts are NB1 4XY's and NB7 1RR's in packages/fixtures/generated/area-result.json (glance): 16 found, 0 not known, 16 counted;
-// 12 found, 3 not known, 15 counted.
-const NB1 = { coverageFound: 16, coverageTotal: 16, notKnown: 0 };
-const NB7 = { coverageFound: 12, coverageTotal: 15, notKnown: 3 };
+// The counts are NB1 4XY's and NB7 1RR's in packages/fixtures/generated/area-result.json (glance): 15 found, 0 not known, 15 counted;
+// 11 found, 3 not known, 14 counted.
+const NB1 = { coverageFound: 15, coverageTotal: 15, notKnown: 0 };
+const NB7 = { coverageFound: 11, coverageTotal: 14, notKnown: 3 };
 
 describe("ResultHeader (the v3 Forest Atlas header)", () => {
     afterEach(() => {
@@ -82,11 +82,11 @@ describe("ResultHeader (the v3 Forest Atlas header)", () => {
             />,
         );
         const plaque = container.querySelector("[data-coverage-plaque]") as HTMLElement;
-        expect(within(plaque).getByText("12 of 15 topics")).toBeInTheDocument();
+        expect(within(plaque).getByText("11 of 14 topics")).toBeInTheDocument();
         expect(within(plaque).getByText("returned facts")).toBeInTheDocument();
         const bar = plaque.querySelector("[data-coverage-bar]") as HTMLElement;
         expect(bar).toHaveAttribute("aria-hidden", "true");
-        expect(bar.querySelectorAll('[data-segment="found"]')).toHaveLength(12);
+        expect(bar.querySelectorAll('[data-segment="found"]')).toHaveLength(11);
         expect(bar.querySelectorAll('[data-segment="not-known"]')).toHaveLength(3);
         // The bar is never a score: the legend names the two kinds in words.
         expect(within(plaque).getByText("Found")).toBeInTheDocument();
@@ -103,7 +103,7 @@ describe("ResultHeader (the v3 Forest Atlas header)", () => {
                 glance={NB1}
             />,
         );
-        expect(container.querySelectorAll('[data-segment="found"]')).toHaveLength(16);
+        expect(container.querySelectorAll('[data-segment="found"]')).toHaveLength(15);
         expect(container.querySelectorAll('[data-segment="not-known"]')).toHaveLength(0);
     });
 

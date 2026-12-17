@@ -16,7 +16,7 @@ const headlines = (postcode: string) =>
 //   Schools: Millbrook Primary School, 450 m, phase "primary". Places of worship: St Anne's Church, 600 m.
 //   Planning: the one application, 40 m, status "granted". Sold nearby: the latest sale (2026-07) is 18,400,000 pence = £184,000.
 //   Council tax: band A "1440.00" and band H "4320.00". Affordability: ratio "8.44". Broadband: gigabitCapablePercent "86".
-//   Air quality: the first record, nitrogen dioxide "21.4" µg/m³. Radon: "Class 2 (synthetic example)" in a 1,000 m grid square.
+//   Radon: "Class 2 (synthetic example)" in a 1,000 m grid square.
 //   Deprivation: decile 3. Transport connectivity: score "61.07" (F1b: a score, so no decile ruler).
 describe("the topic headline (NB1 4XY)", () => {
     it("quotes one figure for each topic that has one", () => {
@@ -34,7 +34,6 @@ describe("the topic headline (NB1 4XY)", () => {
         expect(short("council-tax-by-band")).toEqual(["£1,440–£4,320", "per year"]);
         expect(short("housing-affordability")).toEqual(["8.44×", "price / earnings"]);
         expect(short("broadband")).toEqual(["86%", "coverage"]);
-        expect(short("air-quality")).toEqual(["21.4", "µg/m³ NO₂"]);
         expect(short("radon")).toEqual(["Class 2", "1 km square"]);
         expect(short("deprivation")).toEqual(["3/10", "decile"]);
         expect(short("transport-connectivity")).toEqual(["61.07", "score, 0 to 100"]);
@@ -68,7 +67,6 @@ describe("the topic headline (NB7 1RR, gaps)", () => {
             "broadband",
             "sold-nearby",
             "housing-affordability",
-            "air-quality",
             "transport-connectivity",
             "green-space",
         ])

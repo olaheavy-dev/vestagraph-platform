@@ -16,8 +16,8 @@
       "steps": [
         {
           "n": 1,
-          "description": "Counted topics, in registry order (family-view and the five route-only topics (six uncounted topics) are counted: false and ignored; working from pilot-topics.json: 22 topics - 6 uncounted = 16 counted): getting-around, everyday-places, places-of-worship, schools, planning-nearby, flood, crime, sold-nearby, broadband, air-quality, radon, council-tax-by-band, housing-affordability, deprivation, transport-connectivity, green-space.",
-          "value": 16
+          "description": "Counted topics, in registry order (family-view and the five route-only topics (six uncounted topics) are counted: false and ignored; working from pilot-topics.json: 21 topics - 6 uncounted = 15 counted): getting-around, everyday-places, places-of-worship, schools, planning-nearby, flood, crime, sold-nearby, broadband, radon, council-tax-by-band, housing-affordability, deprivation, transport-connectivity, green-space.",
+          "value": 15
         },
         {
           "n": 2,
@@ -41,12 +41,12 @@
         },
         {
           "n": 7,
-          "description": "The other eleven counted topics each have recorded records only, found (planning-nearby, crime, sold-nearby, broadband (its broadband-coverage record), air-quality, radon, council-tax-by-band, housing-affordability (its affordability and council-rent records, both recorded), deprivation, transport-connectivity, green-space). radon: NB1-4XY-AREA-RADON-1 is recorded, so found with no question."
+          "description": "The other ten counted topics each have recorded records only, found (planning-nearby, crime, sold-nearby, broadband (its broadband-coverage record), radon, council-tax-by-band, housing-affordability (its affordability and council-rent records, both recorded), deprivation, transport-connectivity, green-space). radon: NB1-4XY-AREA-RADON-1 is recorded, so found with no question."
         },
         {
           "n": 8,
-          "description": "found 16, not known 0, coverage 16 of 16. Questions: only the one no-record-in-source record (the childcare amenity, AMENITY-6); the recorded flood and radon records add none.",
-          "value": 16
+          "description": "found 15, not known 0, coverage 15 of 15. Questions: only the one no-record-in-source record (the childcare amenity, AMENITY-6); the recorded flood and radon records add none.",
+          "value": 15
         },
         {
           "n": 9,
@@ -54,8 +54,8 @@
         },
         {
           "n": 10,
-          "description": "Check in person, in registry order: the 16 counted topics (whatever their outcome) and the five route-only topics (council-tax-band-home, energy-certificate-home, mobile-by-network, noise, ground-and-mining). family-view is an uncounted grouping, not route-only, so it is left out. Working from pilot-topics.json: 22 topics, of which 16 counted, 5 route-only and 1 uncounted grouping (family-view); 16 + 5 = 21 lists; the lists are never counted (FE-41).",
-          "value": 21
+          "description": "Check in person, in registry order: the 15 counted topics (whatever their outcome) and the five route-only topics (council-tax-band-home, energy-certificate-home, mobile-by-network, noise, ground-and-mining). family-view is an uncounted grouping, not route-only, so it is left out. Working from pilot-topics.json: 21 topics, of which 15 counted, 5 route-only and 1 uncounted grouping (family-view); 15 + 5 = 20 lists; the lists are never counted (FE-41).",
+          "value": 20
         },
         {
           "n": 11,
@@ -63,10 +63,10 @@
         }
       ],
       "expected": {
-        "found": 16,
+        "found": 15,
         "notKnown": 0,
-        "coverageFound": 16,
-        "coverageTotal": 16,
+        "coverageFound": 15,
+        "coverageTotal": 15,
         "outcomes": {
           "getting-around": "found",
           "everyday-places": "found",
@@ -77,7 +77,6 @@
           "crime": "found",
           "sold-nearby": "found",
           "broadband": "found",
-          "air-quality": "found",
           "radon": "found",
           "council-tax-by-band": "found",
           "housing-affordability": "found",
@@ -102,7 +101,6 @@
           "crime",
           "sold-nearby",
           "broadband",
-          "air-quality",
           "radon",
           "council-tax-by-band",
           "housing-affordability",
@@ -131,8 +129,8 @@
       "steps": [
         {
           "n": 1,
-          "description": "Same 16 counted topics as NB1 4XY.",
-          "value": 16
+          "description": "Same 15 counted topics as NB1 4XY.",
+          "value": 15
         },
         {
           "n": 2,
@@ -160,12 +158,12 @@
         },
         {
           "n": 8,
-          "description": "sold-nearby, broadband, air-quality and housing-affordability each hold no-record-in-source records (housing-affordability holds two: affordability and council-rent) (broadband: NB7-1RR-AREA-BROADBAND-COVERAGE-1): found, one question each. planning-nearby, crime, council-tax-by-band, deprivation and places-of-worship are recorded: found."
+          "description": "sold-nearby, broadband and housing-affordability each hold no-record-in-source records (housing-affordability holds two: affordability and council-rent) (broadband: NB7-1RR-AREA-BROADBAND-COVERAGE-1): found, one question each. planning-nearby, crime, council-tax-by-band, deprivation and places-of-worship are recorded: found."
         },
         {
           "n": 9,
-          "description": "Found: getting-around, everyday-places, places-of-worship, schools, planning-nearby, crime, sold-nearby, broadband, air-quality, council-tax-by-band, housing-affordability, deprivation = 12 (broadband is found: no-record-in-source counts as found, FE-38). Not known = 3 (flood, radon, transport-connectivity). Coverage total 12 + 3 = 15. Gap records 12 (bus-departures 1, amenity 1, school-demand 1, flood-risk-postcode 1, sold-price 1, broadband-coverage 1, air-quality 1, radon 1, affordability 1, council-rent 1, transport-connectivity 1, green-space 1). One pair shares a (topic, text): affordability with council-rent (one housing-affordability template, no slot, so the rent gap is deduplicated with the affordability gap, which comes first in file order and keeps its id). So 12 - 1 = 11 questions.",
-          "value": 15
+          "description": "Found: getting-around, everyday-places, places-of-worship, schools, planning-nearby, crime, sold-nearby, broadband, council-tax-by-band, housing-affordability, deprivation = 11 (broadband is found: no-record-in-source counts as found, FE-38). Not known = 3 (flood, radon, transport-connectivity). Coverage total 11 + 3 = 14. Gap records 11 (bus-departures 1, amenity 1, school-demand 1, flood-risk-postcode 1, sold-price 1, broadband-coverage 1, radon 1, affordability 1, council-rent 1, transport-connectivity 1, green-space 1). One pair shares a (topic, text): affordability with council-rent (one housing-affordability template, no slot, so the rent gap is deduplicated with the affordability gap, which comes first in file order and keeps its id). So 11 - 1 = 10 questions.",
+          "value": 14
         },
         {
           "n": 10,
@@ -173,15 +171,15 @@
         },
         {
           "n": 11,
-          "description": "Check in person, in registry order: the 16 counted topics, including green-space (not covered: data can't show it, so checking in person matters most) and radon, and the five route-only topics (council-tax-band-home, energy-certificate-home, mobile-by-network, noise, ground-and-mining); family-view left out. Working from pilot-topics.json: 16 counted + 5 route-only = 21 lists, never counted.",
-          "value": 21
+          "description": "Check in person, in registry order: the 15 counted topics, including green-space (not covered: data can't show it, so checking in person matters most) and radon, and the five route-only topics (council-tax-band-home, energy-certificate-home, mobile-by-network, noise, ground-and-mining); family-view left out. Working from pilot-topics.json: 15 counted + 5 route-only = 20 lists, never counted.",
+          "value": 20
         }
       ],
       "expected": {
-        "found": 12,
+        "found": 11,
         "notKnown": 3,
-        "coverageFound": 12,
-        "coverageTotal": 15,
+        "coverageFound": 11,
+        "coverageTotal": 14,
         "outcomes": {
           "getting-around": "found",
           "everyday-places": "found",
@@ -192,7 +190,6 @@
           "crime": "found",
           "sold-nearby": "found",
           "broadband": "found",
-          "air-quality": "found",
           "radon": "not-known",
           "council-tax-by-band": "found",
           "housing-affordability": "found",
@@ -232,11 +229,6 @@
             "text": "Which broadband provider and speed do people living here use, and how reliable is it?"
           },
           {
-            "topicKey": "air-quality",
-            "recordId": "NB7-1RR-AREA-AIR-QUALITY-1",
-            "text": "What is the air like around the home on busy days and at busy times of day?"
-          },
-          {
             "topicKey": "radon",
             "recordId": "NB7-1RR-AREA-RADON-1",
             "text": "Has radon been measured in the home, and what was the result?"
@@ -267,7 +259,6 @@
           "crime",
           "sold-nearby",
           "broadband",
-          "air-quality",
           "radon",
           "council-tax-by-band",
           "housing-affordability",

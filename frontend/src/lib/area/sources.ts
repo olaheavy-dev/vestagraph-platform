@@ -21,7 +21,6 @@ const ICONS: { [topic: string]: SourceIcon } = {
     crime: "source-crime",
     "sold-price": "source-prices",
     "broadband-coverage": "source-broadband",
-    "air-quality": "source-green-space",
     radon: "source-map",
     "council-tax": "source-affordability",
     affordability: "source-affordability",

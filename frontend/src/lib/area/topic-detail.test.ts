@@ -389,7 +389,7 @@ describe("topicDetail: Sold nearby and Planning nearby", () => {
     });
 });
 
-describe("topicDetail: Broadband, Radon, Air quality, Connectivity, Green space", () => {
+describe("topicDetail: Broadband, Radon, Connectivity, Green space", () => {
     it("quotes broadband as the share of premises, with its limit and no speed", () => {
         const record = fact(nb1("broadband"), "NB1-4XY-AREA-BROADBAND-COVERAGE-1");
         expect(record.rows).toEqual([
@@ -442,20 +442,7 @@ describe("topicDetail: Broadband, Radon, Air quality, Connectivity, Green space"
         ]);
     });
 
-    it("keeps air quality and connectivity separate, each for the neighbourhood (TOPIC-54)", () => {
-        const air = nb1("air-quality");
-        expect(ids(air)).toEqual(["NB1-4XY-AREA-AIR-QUALITY-1", "NB1-4XY-AREA-AIR-QUALITY-2"]);
-        expect(fact(air, "NB1-4XY-AREA-AIR-QUALITY-1").rows).toEqual([
-            { label: "Nitrogen dioxide", value: "21.4 µg/m³" },
-            { label: "Year", value: "2024" },
-        ]);
-        expect(fact(air, "NB1-4XY-AREA-AIR-QUALITY-2").rows).toEqual([
-            { label: "PM2.5", value: "9.8 µg/m³" },
-            { label: "Year", value: "2024" },
-        ]);
-        expect(fact(air, "NB1-4XY-AREA-AIR-QUALITY-1").level).toBe(
-            "Neighbourhood: Northbridge Central 003",
-        );
+    it("quotes connectivity as the source's own score, never a score of ours (TOPIC-54)", () => {
         const connectivity = nb1("transport-connectivity");
         expect(ids(connectivity)).toEqual(["NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1"]);
         expect(connectivity.facts[0]?.rows).toEqual([
@@ -463,15 +450,12 @@ describe("topicDetail: Broadband, Radon, Air quality, Connectivity, Green space"
             { label: "Score", value: "61.07 on a scale of 0 to 100" },
             { label: "Edition", value: "2025" },
         ]);
-        expect(everyText(air) + everyText(connectivity)).not.toMatch(
+        expect(everyText(connectivity)).not.toMatch(
             /combined|\bgood\b|\bclean\b|\brank(ed|ing)?\b/i,
         );
     });
 
-    it("reads a missing air quality figure and a failed connectivity lookup as the spec words them, never clean or good (TOPIC-54)", () => {
-        expect(nb7("air-quality").gaps[0]?.label).toBe(
-            "No air quality figure for this area in this source (synthetic)",
-        );
+    it("reads a failed connectivity lookup as the spec words it, never clean or good (TOPIC-54)", () => {
         expect(nb7("transport-connectivity").gaps[0]).toMatchObject({
             label: "Not known right now",
             status: "source-failed",
@@ -719,20 +703,13 @@ describe("topicDetail: a record that lacks a field says Not known next to that v
         ]);
         nothingBroken(detail);
     });
-    it("sold nearby: the price; air quality: the concentration; broadband: the share", () => {
+    it("sold nearby: the price; broadband: the share", () => {
         const sold = without("NB1 4XY", "sold-nearby", "NB1-4XY-AREA-SOLD-PRICE-1", (v) => {
             delete v.pricePence;
         });
         expect(fact(sold, "NB1-4XY-AREA-SOLD-PRICE-1").lines[0]).toBe(
             "Not known · Leasehold flat · March 2026",
         );
-        const air = without("NB1 4XY", "air-quality", "NB1-4XY-AREA-AIR-QUALITY-1", (v) => {
-            delete v.concentration;
-        });
-        expect(fact(air, "NB1-4XY-AREA-AIR-QUALITY-1").rows[0]).toEqual({
-            label: "Nitrogen dioxide",
-            value: "Not known",
-        });
         const broadband = without(
             "NB1 4XY",
             "broadband",
@@ -745,7 +722,7 @@ describe("topicDetail: a record that lacks a field says Not known next to that v
             label: "Premises with gigabit-capable broadband available",
             value: "Not known",
         });
-        for (const detail of [sold, air, broadband]) nothingBroken(detail);
+        for (const detail of [sold, broadband]) nothingBroken(detail);
     });
 });
 

@@ -158,7 +158,7 @@ describe("AreaCheck: topic details (TOPIC-02, TOPIC-03, TOPIC-15, TOPIC-16)", ()
     it("each item of a count's list opens its topic (GLANCE-07)", async () => {
         await open("#postcode=NB1%204XY");
         const glance = screen.getByRole("region", { name: "At a glance" });
-        fireEvent.click(within(glance).getByRole("button", { name: /16 found/ }));
+        fireEvent.click(within(glance).getByRole("button", { name: /15 found/ }));
         const list = await screen.findByRole("region", { name: "Topics with facts" });
         const link = within(list).getByRole("link", { name: "Schools" });
         fireEvent.click(link);

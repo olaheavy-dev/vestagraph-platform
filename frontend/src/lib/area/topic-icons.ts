@@ -12,7 +12,6 @@ export const TOPIC_ICONS: { [topicKey: string]: IconName } = {
     crime: "source-crime",
     "sold-nearby": "source-prices",
     broadband: "source-broadband",
-    "air-quality": "park",
     radon: "source-map",
     "council-tax-by-band": "source-affordability",
     "housing-affordability": "source-affordability",

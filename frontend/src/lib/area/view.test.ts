@@ -28,20 +28,22 @@ const row = (view: ReturnType<typeof nb1>, key: string) => {
 
 describe("resultView: At a glance", () => {
     it("quotes the counts from the answer (NB1 4XY and NB7 1RR)", () => {
+        // Hand-worked in packages/fixtures/test-cases/area-glance.json (15 counted topics once air quality left, DA-52):
+        // NB1 4XY 15 found of 15; NB7 1RR 11 found, 3 not known, 11 of 14, 11 gap records give 10 questions.
         expect(nb1().glance).toMatchObject({
-            found: 16,
+            found: 15,
             notKnown: 0,
-            coverageFound: 16,
-            coverageTotal: 16,
+            coverageFound: 15,
+            coverageTotal: 15,
         });
         expect(nb1().glance.questions).toHaveLength(1);
         expect(nb7().glance).toMatchObject({
-            found: 12,
+            found: 11,
             notKnown: 3,
-            coverageFound: 12,
-            coverageTotal: 15,
+            coverageFound: 11,
+            coverageTotal: 14,
         });
-        expect(nb7().glance.questions).toHaveLength(11);
+        expect(nb7().glance.questions).toHaveLength(10);
     });
 
     it("gives each question the topic of its record", () => {
@@ -115,7 +117,6 @@ describe("resultView: topics", () => {
             "crime",
             "sold-nearby",
             "broadband",
-            "air-quality",
             "radon",
             "council-tax-by-band",
             "housing-affordability",
@@ -164,9 +165,6 @@ describe("resultView: topics", () => {
         expect(lines("sold-nearby")).toEqual(["Latest: £184,000 for a leasehold flat, July 2026"]);
         expect(lines("broadband")).toEqual([
             "Gigabit-capable broadband available at 86% of all premises (January 2026 snapshot)",
-        ]);
-        expect(lines("air-quality")).toEqual([
-            "Nitrogen dioxide 21.4 µg/m³ · PM2.5 9.8 µg/m³ (yearly averages, 2024)",
         ]);
         expect(lines("radon")).toEqual([
             "Radon potential: Class 2 (synthetic example), 2022 edition",
@@ -402,9 +400,6 @@ describe("resultView: the rest", () => {
         expect(limits("council-tax-by-band")).toEqual([
             "Charges by band for the whole council. They do not establish which band any one home is in or the bill for it.",
         ]);
-        expect(limits("air-quality")).toEqual([
-            "A yearly average for an area. It does not establish the air at this street on a given day or at busy times.",
-        ]);
         expect(limits("transport-connectivity")).toEqual([
             "A published position for an area. It does not establish journey times, frequency or whether a service runs when you need it.",
         ]);
@@ -450,7 +445,6 @@ describe("resultView: a real answer that differs from the sample (Review Focus 2
     it.each([
         ["NB1-4XY-AREA-SOLD-PRICE-2", "pricePence", "sold-nearby"],
         ["NB1-4XY-AREA-BROADBAND-COVERAGE-1", "gigabitCapablePercent", "broadband"],
-        ["NB1-4XY-AREA-AIR-QUALITY-1", "concentration", "air-quality"],
         ["NB1-4XY-AREA-RADON-1", "classLabel", "radon"],
         ["NB1-4XY-AREA-AFFORDABILITY-1", "ratio", "housing-affordability"],
         ["NB1-4XY-AREA-DEPRIVATION-RANK-1", "decile", "deprivation"],

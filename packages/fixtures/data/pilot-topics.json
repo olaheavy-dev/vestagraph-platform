@@ -206,22 +206,6 @@
       "reviewStatus": "reviewed"
     },
     {
-      "key": "air-quality",
-      "name": "Air quality",
-      "kind": "area-figures",
-      "counted": true,
-      "recordTopics": [
-        "air-quality"
-      ],
-      "gapQuestionTemplate": "What is the air like around the home on busy days and at busy times of day?",
-      "checkInPerson": [
-        "Visit at rush hour and note traffic and smell.",
-        "Look at how close the home is to main roads or industrial sites.",
-        "Check whether the windows can be opened comfortably on the road side."
-      ],
-      "reviewStatus": "reviewed"
-    },
-    {
       "key": "radon",
       "name": "Radon",
       "kind": "area-figures",

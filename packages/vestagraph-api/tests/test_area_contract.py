@@ -58,20 +58,19 @@ async def test_sample_found_place_from_place_name_and_council(client: httpx.Asyn
 async def test_sample_found_sources_confirmed_and_freshness_null(
     client: httpx.AsyncClient,
 ) -> None:
-    """One entry per source the answer's records use, sorted by id. NB7 1RR's 19 records come
-    from the 18 sources below (two share one source; record-sources.json maps each record topic
+    """One entry per source the answer's records use, sorted by id. NB7 1RR's 18 records come
+    from the 17 sources below (two share one source; record-sources.json maps each record topic
     to one source id); every record's source date is 2026-10-23. A sample is never fetched, so
     `confirmedOn` and `freshness` are null, never "fresh". NB7 1RR's flood risk, transport
     connectivity and radon records are all `source-failed` (each from its own source), so those
     three sources are "unavailable" with no edition date: a failed source is never "cached"
-    with a date (rule 7). NB1 4XY has a 19th source, Ofsted, whose
+    with a date (rule 7). NB1 4XY has an 18th source, Ofsted, whose
     two records are dated 2025-01 and 2026-10-23: the later date is the edition date."""
     nb7 = await _found(client, "NB7 1RR")
     ids = [
         "bgs-ukhsa-radon",
         "bus-open-data-service",
         "council-school-admissions",
-        "defra-air-quality",
         "dft-transport-connectivity",
         "environment-agency",
         "get-information-about-schools",

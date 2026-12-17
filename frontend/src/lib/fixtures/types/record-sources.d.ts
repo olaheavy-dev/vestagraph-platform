@@ -18,7 +18,6 @@ export interface RecordSources {
       | "bus-open-data-service"
       | "census-2021"
       | "council-school-admissions"
-      | "defra-air-quality"
       | "dft-transport-connectivity"
       | "environment-agency"
       | "get-information-about-schools"

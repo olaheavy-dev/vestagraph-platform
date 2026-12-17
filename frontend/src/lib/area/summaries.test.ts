@@ -80,18 +80,6 @@ describe("summarise", () => {
         ]);
     });
 
-    it("says Not known for a pollutant it has no name for rather than dropping it", () => {
-        const facts = [
-            record("a", "air-quality", {
-                pollutant: "o3",
-                year: 2024,
-                concentration: "30",
-                unit: "µg/m³",
-            }),
-        ];
-        expect(lines("air-quality", facts)).toEqual(["o3 30 µg/m³ (yearly averages, 2024)"]);
-    });
-
     it("gives no line when there are no facts", () => {
         expect(lines("getting-around", [])).toEqual([]);
         expect(lines("sold-nearby", [])).toEqual([]);

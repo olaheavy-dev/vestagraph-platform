@@ -257,28 +257,6 @@ function broadband(facts: AreaRecord[]): string[] {
     ];
 }
 
-export const POLLUTANTS: { [key: string]: string } = {
-    no2: "Nitrogen dioxide",
-    pm25: "PM2.5",
-    pm10: "PM10",
-};
-
-function airQuality(facts: AreaRecord[]): string[] {
-    const list = facts.filter((record) => record.topic === "air-quality");
-    if (list.length === 0) return [];
-    const parts = list.map((record) => {
-        const values = valuesOf(record);
-        const pollutant = text(values.pollutant);
-        const name = pollutant ? (POLLUTANTS[pollutant] ?? pollutant) : NOT_KNOWN;
-        const amount = text(values.concentration);
-        const unit = text(values.unit);
-        return `${name} ${amount ? `${amount}${unit ? ` ${unit}` : ""}` : NOT_KNOWN}`;
-    });
-    const years = [...new Set(list.map((record) => numberText(valuesOf(record).year)))];
-    const when = years.every((year) => year !== undefined) ? years.join(", ") : NOT_KNOWN;
-    return [`${parts.join(" · ")} (yearly averages, ${when})`];
-}
-
 function radon(facts: AreaRecord[]): string[] {
     const record = facts.find((entry) => entry.topic === "radon");
     if (!record) return [];
@@ -393,8 +371,6 @@ export function summarise(
                 broadband(facts),
                 facts.find((r) => r.topic === "broadband-coverage")?.doesNotEstablish ?? null,
             );
-        case "air-quality":
-            return done(airQuality(facts));
         case "radon": {
             const record = facts.find((entry) => entry.topic === "radon");
             const link = record?.link;

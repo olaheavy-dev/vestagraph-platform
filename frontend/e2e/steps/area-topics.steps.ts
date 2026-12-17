@@ -843,33 +843,8 @@ Then(/^no band is picked for the postcode and no bill is worked out here$/, asyn
     );
 });
 
-// ---- TOPIC-54: air quality and connectivity ----
+// ---- TOPIC-54: connectivity (air quality removed, DA-52) ----
 
-Then(
-    /^Air quality quotes the pollutant, year, concentration and unit of records "NB1-4XY-AREA-AIR-QUALITY-1" and "-2" for the neighbourhood, and says a yearly average does not establish the air at this street \(in "How we got this", FE-34; the record's limit\)$/,
-    async ({ page }) => {
-        await openTopic(page, "Air quality");
-        const names: { [pollutant: string]: string } = {
-            no2: "Nitrogen dioxide",
-            pm25: "PM2.5",
-        };
-        for (const id of ["NB1-4XY-AREA-AIR-QUALITY-1", "NB1-4XY-AREA-AIR-QUALITY-2"]) {
-            const air = values(id);
-            const fact = factOf(page, id);
-            await expect(fact.getByRole("term").first()).toHaveText(names[text(air.pollutant)]!);
-            await expect(fact.getByRole("definition").first()).toHaveText(
-                `${text(air.concentration)} ${text(air.unit)}`,
-            );
-            await expect(fact).toContainText(text(air.year));
-            await expect(fact).toContainText(
-                `Neighbourhood: ${untagged(record(id).level.areaName)}`,
-            );
-        }
-        await expect(page.locator("#how-we-got-this")).toContainText(
-            record("NB1-4XY-AREA-AIR-QUALITY-1").doesNotEstablish,
-        );
-    },
-);
 Then(
     /^Transport connectivity quotes the score \("<score> on a scale of 0 to 100", as the source publishes it\) and edition of record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" for the neighbourhood as the official figure, and says it does not establish journey times or frequency \(in "How we got this", FE-34; the record's limit\)$/,
     async ({ page }) => {
@@ -887,11 +862,9 @@ Then(
     },
 );
 Then(
-    /^the two are never added, averaged or merged into one score, grade or ranking of ours \(decision 0054\)$/,
+    /^it is never added, averaged or merged into one score, grade or ranking of ours \(decision 0054\)$/,
     async ({ page }) => {
         const merged = /\bscore\b|\bgrade\b|combined|overall|\brank(ed|ing)?\b/;
-        await openTopic(page, "Air quality");
-        expect((await detail(page).innerText()).toLowerCase(), "Air quality").not.toMatch(merged);
         // Connectivity quotes the source's own score and measure name (the record's words, not a score of ours). Only those, and the single
         // "Score" row label, are taken out; the score must appear exactly twice (the headline and the fact row), exactly as the record holds it, and nothing else may read as a score.
         await openTopic(page, "Transport connectivity");
@@ -906,19 +879,12 @@ Then(
             .replace(untagged(connectivity.measure).toLowerCase(), "")
             .replace(/^score$/m, "");
         expect(ours, "Transport connectivity").not.toMatch(merged);
-        // Each topic is its own detail: the air quality detail holds no connectivity figure and the other way round.
-        await expect(detail(page).getByText(/nitrogen dioxide|PM2\.5/i)).toHaveCount(0);
     },
 );
 Then(
-    /^a missing air quality figure reads "No air quality figure for this area in this source" and a failed connectivity lookup reads "Not known right now", never "clean", "good" or zero \(rule 7\)$/,
+    /^a failed connectivity lookup reads "Not known right now", never "clean", "good" or zero \(rule 7\)$/,
     async ({ page }) => {
         await open(page, NB7);
-        await openTopic(page, "Air quality");
-        await expect(detail(page)).toContainText(
-            "No air quality figure for this area in this source",
-        );
-        expect(await detail(page).innerText()).not.toMatch(/\b(clean|good|0)\b/i);
         await openTopic(page, "Transport connectivity");
         await expect(
             detail(page).getByText("Not known right now", { exact: true }).first(),

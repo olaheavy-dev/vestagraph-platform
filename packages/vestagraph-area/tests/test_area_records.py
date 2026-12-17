@@ -74,8 +74,9 @@ def test_read_postcode_area_committed_data_returns_postcodes_and_records() -> No
     assert area.postcodes == ("NB1 4XY", "NB7 1RR", "NB4 2WL")
     assert area.unknown_postcodes == ("NB9 9ZZ",)
     # Counted by hand: 61 records before decision 0061, less the two flood warning records
-    # (NB1-4XY-AREA-FLOOD-1 and NB7-1RR-AREA-FLOOD-1) = 59.
-    assert len(area.records) == 59
+    # (NB1-4XY-AREA-FLOOD-1 and NB7-1RR-AREA-FLOOD-1) = 59, less the three air quality records
+    # (NB1-4XY-AREA-AIR-QUALITY-1 and -2, NB7-1RR-AREA-AIR-QUALITY-1; DA-52) = 56.
+    assert len(area.records) == 56
     childcare = next(r for r in area.records if r.id == "NB1-4XY-AREA-AMENITY-6")
     assert (childcare.subtype, childcare.status, childcare.value) == (
         "childcare",

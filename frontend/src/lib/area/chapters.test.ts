@@ -29,10 +29,7 @@ describe("chaptersOf", () => {
                     "transport-connectivity",
                 ],
             ],
-            [
-                "Safety, flood & environment",
-                ["flood", "crime", "planning-nearby", "air-quality", "radon"],
-            ],
+            ["Safety, flood & environment", ["flood", "crime", "planning-nearby", "radon"]],
             [
                 "Homes, costs & broadband",
                 ["sold-nearby", "council-tax-by-band", "housing-affordability", "broadband"],
