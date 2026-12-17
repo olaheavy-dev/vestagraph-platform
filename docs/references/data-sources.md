@@ -213,7 +213,7 @@ The ranking is a planning judgement, not a measured fact, and the founder can re
 | 15 | 3 | Leasehold: is the managing agent or freeholder active? | Companies House API | Medium (leasehold buyers) | Moderate (licence unverified) | Status facts only |
 | 16 | 3 | Bus timetables | Bus Open Data Service | Medium | Moderate (key; limits unverified) | Before #13, or replaced by the routing provider. Timetabled buses per hour moved into the pilot (13 Nov 2026; one pilot phase since 14 Nov 2026, PD-16) |
 | 17 | 4 | GPs, dentists and pharmacy services | NHS directory | Medium | Deferred (terms unverified) | |
-| 18 | 4 | Air quality | Defra UK-AIR | Low-medium | Easy | Context, not a health judgement **Dated note, 17 Dec 2026 (DA-52, #648):** air quality removed from the product. |
+| 18 | 4 | Air quality | Defra UK-AIR | Low-medium | Easy | Context, not a health judgement. *17 Dec 2026 (DA-52, #648): air quality removed from the product.* |
 | 19 | 4 | Rail and London transport detail | National Rail, TfL | Medium (London, rail commuters) | Deferred (terms unverified) | |
 | 20 | 4 | Radon | UKHSA | Low | Deferred (terms unverified; address report paid) *16 Nov 2026: no longer deferred, now DA-23 ([research](../reviews/2026-11-16-data-gaps-research.md)).* | |
 | — | — | Council tax band | User enters it, with a link to the VOA checker | High (cost) | Not available as data | Already a cost-engine input; no lookup is built (decision 0028) |
