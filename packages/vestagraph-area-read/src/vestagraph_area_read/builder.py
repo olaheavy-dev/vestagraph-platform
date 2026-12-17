@@ -22,7 +22,9 @@ What a record is made of (design, "What a real record is made of"):
   `doesNotEstablishBySubtype` entry for its subtype where there is one (places of worship).
 - Amenity (7C): the topic is read once and split into one row set per subtype
   (`amenity.by_subtype`), so each subtype is its own category with its own outcome; a real
-  postcode has no `childcare` row (DA-51).
+  postcode has no `childcare` row (DA-51). A subtype with no place inside the limit reads the
+  wording's `subtypeLabel` with the subtype's name from the registry's `subtypeNames` ("No
+  supermarket recorded in this source", 7D); the page adds the search distance (TOPIC-09).
   A place topic whose register record holds no attribution line, or whose source is late, is
   `source-failed`: never shown without its licence line, and never as stale places (6C: a late
   source leaves its category out, so the page hides it and the places-held count).
@@ -169,6 +171,16 @@ def _place_value(entry: Entry, words: Mapping[str, Any]) -> dict[str, Any]:
     return value
 
 
+def _gap_label(gap: Mapping[str, str], subtype: str | None, names: Mapping[str, str]) -> str:
+    """A gap's label: the wording's `subtypeLabel` with the subtype's name where the wording has
+    one and the subtype is named ("No park recorded in this source"), else its plain `label`."""
+    template = gap.get("subtypeLabel")
+    name = names.get(subtype) if subtype is not None else None
+    if template is None or name is None:
+        return gap["label"]
+    return template.replace("{subtype}", name)
+
+
 def _outcome(
     module: TopicModule | None, read: TopicRows, place: Place, edition: Edition | None
 ) -> tuple[str, list[Entry]]:
@@ -195,10 +207,13 @@ def build_records(
     checked_on: date,
     neighbourhood_name: str | None = None,
     late_sources: Collection[str] = (),
+    subtype_names: Mapping[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """`late_sources` are the sources more than their allowed age past their last confirmation,
     worked out for this request (R8): a record of a late source that has a value is `stale`, and
-    keeps it; a gap stays a gap (a `stale` record needs a value, rule 7)."""
+    keeps it; a gap stays a gap (a `stale` record needs a value, rule 7). `subtype_names` is the
+    registry's `subtypeNames`, which fills a gap's `subtypeLabel` (7D); without a name the gap
+    keeps its plain `label`."""
     records: list[dict[str, Any]] = []
     numbers: dict[str, int] = {}
     split = [
@@ -254,7 +269,12 @@ def build_records(
             ]
         else:
             gap = words["gapLabels"][status]
-            shaped = [{"label": gap["label"], "doesNotEstablish": gap["doesNotEstablish"]}]
+            shaped = [
+                {
+                    "label": _gap_label(gap, read.subtype, subtype_names or {}),
+                    "doesNotEstablish": gap["doesNotEstablish"],
+                }
+            ]
 
         for content in shaped:
             number = numbers[read.topic] = numbers.get(read.topic, 0) + 1

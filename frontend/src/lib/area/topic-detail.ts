@@ -128,6 +128,28 @@ const NOTES: { [topicKey: string]: string[] } = {
     ],
 };
 
+// The health places (as the landing card groups them, vestagraph_area.hero_places): a location is not a service guarantee, so their
+// topic carries their records' own limit once ("does not establish that the place is open ... or accepting new ... patients"; 7D).
+const HEALTH_SUBTYPES: readonly string[] = [
+    "pharmacy",
+    "gp-surgery",
+    "hospital",
+    "clinic",
+    "dentist",
+];
+
+/** The health places' own limit lines, each once, quoted from the records shown. */
+function healthLimits(facts: AreaRecord[]): string[] {
+    const lines = facts
+        .filter(
+            (record) =>
+                record.topic === "amenity" && HEALTH_SUBTYPES.includes(record.subtype ?? ""),
+        )
+        .map((record) => record.doesNotEstablish)
+        .filter((line) => line.trim() !== "");
+    return [...new Set(lines)];
+}
+
 const DEPRIVATION_DECILE_HINT = "Decile 1 is the most deprived tenth of neighbourhoods in England";
 const DEPRIVATION_RANK_HINT = "Rank 1 is the most deprived";
 
@@ -339,12 +361,17 @@ export function topicDetail(
             case "school-demand":
                 return group.filter((record) => !used.has(record.id)).map((r) => demandFact(r));
             case "amenity":
-                return [...group].sort(nearestFirst).map((record) =>
-                    base(record, {
+                return [...group].sort(nearestFirst).map((record) => {
+                    // A park measured to its nearest edge says so, quoted from its record (DA-51, 7D).
+                    const method = places.get(record.id)?.method ?? null;
+                    return base(record, {
                         title: tidy(text(valuesOf(record).name) ?? record.label),
-                        lines: [placeLine(record)],
-                    }),
-                );
+                        lines: [
+                            placeLine(record),
+                            ...(method === null ? [] : [`Measured ${method}`]),
+                        ],
+                    });
+                });
             case "crime":
                 return crimeFacts(group);
             case "sold-price":
@@ -594,7 +621,7 @@ export function topicDetail(
         headline: row.lines,
         facts: factViews,
         gaps,
-        notes: factViews.length > 0 ? (NOTES[key] ?? []) : [],
+        notes: factViews.length > 0 ? [...(NOTES[key] ?? []), ...healthLimits(facts)] : [],
         leadLinks,
         links,
         whatToDoNext: {

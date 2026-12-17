@@ -157,6 +157,7 @@
       "gapLabels": {
         "no-record-in-source": {
           "label": "None found in this source",
+          "subtypeLabel": "No {subtype} recorded in this source",
           "doesNotEstablish": "No matching record in this source does not mean none exists."
         },
         "source-failed": {

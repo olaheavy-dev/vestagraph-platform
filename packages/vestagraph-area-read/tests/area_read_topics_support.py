@@ -19,6 +19,7 @@ import psycopg
 from psycopg import sql
 from vestagraph_api.contract_schemas import RECORD_SCHEMA
 from vestagraph_area.grid import GridPoint
+from vestagraph_area.records import read_registry
 from vestagraph_area_read.builder import build_records
 from vestagraph_area_read.editions import read_live_editions
 from vestagraph_area_read.reference import RegisterEntry, read_register, read_wording
@@ -56,6 +57,7 @@ FETCHED_ON = date(2026, 12, 9)
 
 REGISTER = read_register(REGISTER_FILE)
 WORDING = read_wording(REFERENCE / "area-record-wording.json")
+SUBTYPE_NAMES = read_registry(REFERENCE.parent / "data" / "pilot-topics.json").subtype_names
 
 _runs = itertools.count(1)
 # The indexes each adapter declares for its edition tables (what the read queries need).
@@ -227,6 +229,7 @@ def check_topic(
         WORDING,
         checked_on=FETCHED_ON,
         late_sources=late_sources,
+        subtype_names=SUBTYPE_NAMES,
     )
     for record in records:
         assert_valid_record(record)

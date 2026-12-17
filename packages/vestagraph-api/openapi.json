@@ -1625,21 +1625,6 @@
                             "minLength": 1,
                             "description": "How the distance was measured, for example 'straight-line distance, synthetic'. Required with every distance; a distance is never a walking time."
                           },
-                          "religion": {
-                            "enum": [
-                              "christian",
-                              "muslim",
-                              "jewish",
-                              "sikh",
-                              "hindu",
-                              "buddhist",
-                              "jain",
-                              "multifaith",
-                              "other",
-                              "not-recorded"
-                            ],
-                            "description": "Places of worship only, mapped from the source's religion tag (OpenStreetMap `religion=*`; 'multifaith' covers shared prayer rooms, 'other' any faith not listed, 'not-recorded' when the source has no tag). Every faith is shown alike, as the nearest places by distance; never counts, densities or an area's religious makeup (register PD-13)."
-                          },
                           "walkingMinutes": {
                             "type": "integer",
                             "minimum": 1.0,
@@ -1666,7 +1651,7 @@
                             "walkingMethod"
                           ]
                         },
-                        "description": "A place (the subtype is on the item). A location is not opening hours, availability or whether a surgery accepts new patients. In the sample, places of worship also carry 'religion'; no other amenity does. A real record (7C, OpenStreetMap) carries no 'religion' (name and position only, DA-51)."
+                        "description": "A place (the subtype is on the item). A location is not opening hours, availability or whether a surgery accepts new patients. A place of worship carries its name and position only: no religion or denomination, in the sample or a real record (DA-51), and an amenity value with any other field is rejected."
                       }
                     }
                   }
@@ -2454,7 +2439,8 @@
                     "place-of-worship",
                     "rivers-and-sea",
                     "groundwater"
-                  ]
+                  ],
+                  "description": "'childcare' appears only in the sample: a real postcode has no childcare record at all (DA-51, founder 15 Dec 2026: \"Leave it out\"), and its absence is expected, never a gap, a zero or a reason to hide the places-held count."
                 },
                 "status": {
                   "enum": [

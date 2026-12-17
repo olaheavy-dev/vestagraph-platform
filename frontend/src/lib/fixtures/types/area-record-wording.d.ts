@@ -76,6 +76,10 @@ export interface Entry {
   gapLabels?: {
     [k: string]: {
       label: Words;
+      /**
+       * Amenity only (7D, DA-51): the label of one subtype's gap, with '{subtype}' replaced by that subtype's name from pilot-topics.json subtypeNames ('No supermarket recorded in this source'). A record with no subtype, or a subtype with no name, keeps label. A draft for the founder's wording review, not approved wording.
+       */
+      subtypeLabel?: string;
       doesNotEstablish: Words;
     };
   };

@@ -477,7 +477,6 @@
         "name": "St Anne’s Church (synthetic)",
         "distanceMetres": 600,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "christian",
         "walkingMinutes": 9,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -504,7 +503,6 @@
         "name": "Quay Street Mosque (synthetic)",
         "distanceMetres": 950,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "muslim",
         "walkingMinutes": 13,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -530,8 +528,7 @@
       "value": {
         "name": "Northbridge Gurdwara (synthetic)",
         "distanceMetres": 1300,
-        "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "sikh"
+        "distanceMethod": "straight-line from the postcode centre, synthetic"
       },
       "level": {
         "kind": "from-postcode-centre"
@@ -1194,8 +1191,7 @@
       "value": {
         "name": "St Bega’s Church (synthetic)",
         "distanceMetres": 3100,
-        "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "christian"
+        "distanceMethod": "straight-line from the postcode centre, synthetic"
       },
       "level": {
         "kind": "from-postcode-centre"

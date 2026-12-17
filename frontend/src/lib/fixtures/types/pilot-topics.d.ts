@@ -29,6 +29,8 @@ export type Topic = {
     | "council-rent"
   )[];
   /**
+   * The amenity subtypes this topic reads. A listed subtype may have no record: a real postcode has no childcare record (DA-51, founder 15 Dec 2026: "Leave it out"), so 'everyday-places' and 'family-view' read the subtypes that are there, and a missing one is never a gap, a zero or a reason to hide the places-held count. Sample postcodes keep their childcare records.
+   *
    * @minItems 1
    */
   recordSubtypes?: [string, ...string[]];
@@ -109,6 +111,8 @@ export type Topic = {
     | "council-rent"
   )[];
   /**
+   * The amenity subtypes this topic reads. A listed subtype may have no record: a real postcode has no childcare record (DA-51, founder 15 Dec 2026: "Leave it out"), so 'everyday-places' and 'family-view' read the subtypes that are there, and a missing one is never a gap, a zero or a reason to hide the places-held count. Sample postcodes keep their childcare records.
+   *
    * @minItems 1
    */
   recordSubtypes?: [string, ...string[]];

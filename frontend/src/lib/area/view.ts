@@ -85,6 +85,11 @@ export type PlaceView = {
     stamp: SourceStamp;
     /** The place's distance bar as a whole percent of the farthest held place, quoted from the answer (DA-48), or null with none. */
     bar: number | null;
+    /**
+     * How this place's distance was measured, quoted from its record, only when it is not the straight line from the postcode centre
+     * that the panel says for every place (a park measured to its nearest edge, DA-51); null otherwise.
+     */
+    method: string | null;
 };
 export type CouncilRef = { name: string; code: string | null };
 export type ResultView = {
@@ -124,6 +129,8 @@ export type ResultView = {
      * sample, whose records carry none: the page never types a licence line itself.
      */
     placesAttribution: string[];
+    /** The places' own distance methods that are not the straight line the page says (`PlaceView.method`), each once (DA-51, 7D). */
+    otherDistanceMethods: string[];
 };
 
 // The area figures the answer carries (DA-48). The contract requires them, but an older answer may not hold them, so they are read as
@@ -401,6 +408,18 @@ function figuresFor(records: AreaRecord[], distances: Distances): GlanceFigure[]
     });
 }
 
+// The page says every distance is "straight-line from the postcode centre" (the Places panel, How we got this). A record whose own method
+// starts with those words (the sample's adds ", synthetic") is that method; any other (a park measured to its nearest edge, 7C) is quoted
+// as the record holds it. Words are compared, nothing is measured (rule 2).
+const SAID_METHOD = "straight-line from the postcode centre";
+
+/** A place's own distance method when it is not the one the page already says, quoted from the record; otherwise null. */
+export function otherMethodOf(record: AreaRecord): string | null {
+    const method = valuesOf(record).distanceMethod;
+    if (typeof method !== "string" || method.trim() === "") return null;
+    return method.startsWith(SAID_METHOD) ? null : method.trim();
+}
+
 const STOP_KINDS: { [type: string]: string } = {
     "bus-stop": "Bus stop",
     "rail-station": "Railway station",
@@ -478,8 +497,28 @@ function placesFor(
                     minutes === undefined ? "Walking time not recorded" : `${minutes} min walk`,
                 stamp: sourceStamp(record),
                 bar: bars.get(record.id) ?? null,
+                method: otherMethodOf(record),
             };
         });
+}
+
+export type TextPart = { text: string; url: string | null };
+
+/**
+ * A licence line in parts, so each web address in it can be a link: the OpenStreetMap credit ends with its copyright page (DA-49, 7R).
+ * Only an https address becomes a link, and a full stop or comma after it stays text. The words are the answer's; nothing is added.
+ */
+export function attributionParts(line: string): TextPart[] {
+    const parts: TextPart[] = [];
+    for (const piece of line.split(/(https:\/\/\S+)/)) {
+        if (piece === "") continue;
+        const link = /^(https:\/\/\S*?)([.,;:]*)$/.exec(piece);
+        if (link?.[1] && link[1].length > "https://".length) {
+            parts.push({ text: link[1], url: link[1] });
+            if (link[2]) parts.push({ text: link[2], url: null });
+        } else parts.push({ text: piece, url: null });
+    }
+    return parts;
 }
 
 function placesAttributionOf(records: AreaRecord[]): string[] {
@@ -547,6 +586,7 @@ export function resultView(
     const distances: Distances = new Map(
         result.distances.map((distance) => [distance.recordId, distance]),
     );
+    const places = placesFor(records, distances, registry, figures);
     const topics = shownTopics(registry).map((topic) =>
         rowFor(topic, registry, records, distances, result),
     );
@@ -597,7 +637,7 @@ export function resultView(
         notYetCovered,
         gaps,
         showGapsSection: gaps.some((gap) => !inlineIds.has(gap.recordId)),
-        places: placesFor(records, distances, registry, figures),
+        places,
         checkInPerson: counted.flatMap((topic) =>
             topic.checkInPerson
                 ? [{ topicKey: topic.key, topicName: topic.name, items: [...topic.checkInPerson] }]
@@ -634,5 +674,8 @@ export function resultView(
         crossesBorder: result.crossesBorder,
         placesHeld: placesHeldOf(answer.records, figures),
         placesAttribution: placesAttributionOf(records),
+        otherDistanceMethods: [
+            ...new Set(places.flatMap((place) => (place.method === null ? [] : [place.method]))),
+        ],
     };
 }

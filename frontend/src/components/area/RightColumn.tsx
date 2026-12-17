@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import type { PlaceView } from "@/lib/area/view";
+import { attributionParts, type PlaceView } from "@/lib/area/view";
 import { DistanceBar } from "@/components/DistanceBar";
+import { OutboundLink } from "./OutboundLink";
 import { categoryOf, PinBadge, type PinCategory } from "./PinBadge";
 import { SourceStampLink } from "./SourceStampLink";
 
@@ -38,6 +39,8 @@ export function RightColumn({
     // The panel stays in view as the page scrolls (it scrolls inside itself), so opening a lower row does not move the page away from it.
     // (AreaResult moves Remember postcodes under How we got this while a panel is open, so the panel has the whole column to stick in.)
     if (detail) return <div className="sticky top-4">{detail}</div>;
+    // A place measured another way (a park to its nearest edge, DA-51) says so on its own row, quoted from its record (7D).
+    const otherMethod = places.some((place) => place.method !== null);
     return (
         <div className="flex flex-col gap-4">
             <aside
@@ -48,8 +51,9 @@ export function RightColumn({
                     Places near <span className="whitespace-nowrap">{postcode}</span>
                 </h2>
                 <p className="text-secondary m-0 text-sm">
-                    Nearest first. Distances are straight-line from the postcode centre; a walking
-                    time shows only where we hold one.
+                    {otherMethod
+                        ? "Nearest first. Distances are straight-line from the postcode centre unless a place says otherwise; a walking time shows only where we hold one."
+                        : "Nearest first. Distances are straight-line from the postcode centre; a walking time shows only where we hold one."}
                     {/* The bars are hidden from screen readers (the distance says it in words), so their caption is too. */}
                     {places.some((place) => place.bar !== null) ? (
                         <span aria-hidden="true"> The bar shows relative distance.</span>
@@ -68,6 +72,11 @@ export function RightColumn({
                                 <span className="text-secondary text-xs">
                                     {place.kind} — {place.walking}
                                 </span>
+                                {place.method === null ? null : (
+                                    <span data-place-method="" className="text-secondary text-xs">
+                                        Measured {place.method}
+                                    </span>
+                                )}
                                 {place.bar === null ? null : (
                                     <DistanceBar
                                         percent={place.bar}
@@ -87,7 +96,20 @@ export function RightColumn({
                 </ul>
                 {attribution.map((line) => (
                     <p key={line} data-places-attribution="" className="text-secondary m-0 text-xs">
-                        {line}
+                        {attributionParts(line).map((part, index) =>
+                            part.url === null ? (
+                                part.text
+                            ) : (
+                                // The credit's own link (the OpenStreetMap copyright page), in a new tab like every outbound link (AREA-18).
+                                <OutboundLink
+                                    key={`${index}-${part.url}`}
+                                    href={part.url}
+                                    className="text-link font-medium break-all"
+                                >
+                                    {part.text}
+                                </OutboundLink>
+                            ),
+                        )}
                     </p>
                 ))}
             </aside>

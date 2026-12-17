@@ -399,8 +399,7 @@
       "value": {
         "name": "St Anne’s Church (synthetic)",
         "distanceMetres": 600,
-        "distanceMethod": "straight-line distance, synthetic",
-        "religion": "christian"
+        "distanceMethod": "straight-line distance, synthetic"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -421,8 +420,7 @@
       "value": {
         "name": "Quay Street Mosque (synthetic)",
         "distanceMetres": 950,
-        "distanceMethod": "straight-line distance, synthetic",
-        "religion": "muslim"
+        "distanceMethod": "straight-line distance, synthetic"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -443,8 +441,7 @@
       "value": {
         "name": "Northbridge Gurdwara (synthetic)",
         "distanceMetres": 1300,
-        "distanceMethod": "straight-line distance, synthetic",
-        "religion": "sikh"
+        "distanceMethod": "straight-line distance, synthetic"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -997,8 +994,7 @@
       "value": {
         "name": "Orchard Row Methodist Church (synthetic)",
         "distanceMetres": 450,
-        "distanceMethod": "straight-line distance, synthetic",
-        "religion": "christian"
+        "distanceMethod": "straight-line distance, synthetic"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -1019,8 +1015,7 @@
       "value": {
         "name": "Northbridge Synagogue (synthetic)",
         "distanceMetres": 1600,
-        "distanceMethod": "straight-line distance, synthetic",
-        "religion": "jewish"
+        "distanceMethod": "straight-line distance, synthetic"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -1432,8 +1427,7 @@
       "value": {
         "name": "Station Road Hindu Temple (synthetic)",
         "distanceMetres": 800,
-        "distanceMethod": "straight-line distance, synthetic",
-        "religion": "hindu"
+        "distanceMethod": "straight-line distance, synthetic"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",

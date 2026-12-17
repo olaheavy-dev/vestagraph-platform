@@ -860,3 +860,32 @@ describe("topicDetail: real-data shapes (F1b, FE-110)", () => {
         ]);
     });
 });
+
+// 7D: the health places' own limit, and a park measured to its nearest edge (DA-51). The limit line is the records' doesNotEstablish
+// (postcode-area.json, the same words as area-record-wording.json's amenity entry); the method is the wording's edgeDistanceMethod.
+describe("topicDetail: Everyday places on OpenStreetMap places (7D)", () => {
+    const HEALTH_LIMIT =
+        "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.";
+    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+
+    it("says once that a health place's location is not a service guarantee", () => {
+        const notes = nb1("everyday-places").notes;
+        expect(notes.filter((note) => note === HEALTH_LIMIT)).toHaveLength(1);
+    });
+
+    it("leaves the line out of a topic with no health place (Places of worship)", () => {
+        expect(nb1("places-of-worship").notes).not.toContain(HEALTH_LIMIT);
+    });
+
+    it("says how a park measured to its nearest edge was measured, under its distance", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        const park = answer.records.find((entry) => entry.id === "NB1-4XY-AREA-AMENITY-2");
+        if (!park) throw new Error("no park");
+        (park.value as Record<string, unknown>).distanceMethod = EDGE;
+        const lines = fact(detailOf(answer, "everyday-places"), "NB1-4XY-AREA-AMENITY-2").lines;
+        expect(lines).toHaveLength(2);
+        expect(lines[1]).toBe(`Measured ${EDGE}`);
+        // The sample's straight-line parks say nothing more than the page already says.
+        expect(fact(nb1("everyday-places"), "NB1-4XY-AREA-AMENITY-2").lines).toHaveLength(1);
+    });
+});

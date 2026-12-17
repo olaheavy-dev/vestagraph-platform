@@ -186,26 +186,22 @@ def test_validate_instance_area_amenity_subtype_outside_the_list_is_rejected() -
     assert _mentions(item, "/subtype")
 
 
-def test_validate_instance_area_place_of_worship_with_no_religion_is_rejected() -> None:
+# DA-51: no religion anywhere. A place of worship carries its name and position only, so a religion
+# (or any field the amenity value does not list) is rejected on it as on any other amenity.
+@pytest.mark.parametrize("status", ["recorded", "stale"])
+def test_validate_instance_area_place_of_worship_with_religion_is_rejected(status: str) -> None:
     item = area_item("B1-AREA-AMENITY-7")
-    del item["value"]["religion"]
+    item["status"] = status
+    item["value"]["religion"] = "christian"
 
     assert _mentions(item, "religion")
 
 
-def test_validate_instance_area_stale_place_of_worship_with_no_religion_is_rejected() -> None:
+def test_validate_instance_area_place_of_worship_without_religion_is_accepted() -> None:
     item = area_item("B1-AREA-AMENITY-7")
-    item["status"] = "stale"
-    del item["value"]["religion"]
 
-    assert _mentions(item, "religion")
-
-
-def test_validate_instance_area_place_of_worship_religion_outside_the_list_is_rejected() -> None:
-    item = area_item("B1-AREA-AMENITY-7")
-    item["value"]["religion"] = "unknown-faith"
-
-    assert _mentions(item, "/value/religion")
+    assert "religion" not in item["value"]
+    assert _problems(item) == []
 
 
 def test_validate_instance_area_religion_on_a_non_worship_amenity_is_rejected() -> None:

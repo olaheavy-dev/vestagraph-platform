@@ -25,6 +25,10 @@ export function HowWeGotThis({ view }: { view: ResultView }) {
             <p className="type-body m-0">
                 Distances are straight-line from the centre of{" "}
                 <span className="whitespace-nowrap">{view.postcode}</span>.
+                {/* A place measured another way says so (a park to its nearest edge, DA-51), in its record's own words (7D). */}
+                {view.otherDistanceMethods.length === 0
+                    ? null
+                    : ` Some distances are measured ${joined(view.otherDistanceMethods)}.`}
                 {widerAreas.length === 0
                     ? null
                     : ` Some figures are published for a wider area, named under each fact: ${joined(widerAreas)}.`}
