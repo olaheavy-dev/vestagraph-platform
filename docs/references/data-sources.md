@@ -33,7 +33,7 @@ OGL = Open Government Licence v3.0 (allows commercial reuse with attribution). R
 | Ofcom API | Broadband and mobile availability | Ofcom API terms (PDF, not read) | Unverified | Signup and key | Limits unverified; mobile v1 API ends 30 Nov 2026 | UK | Conditions |
 | Bank of England Database | Bank Rate | OGL (some series excluded) | Yes | None | Excessive use may be restricted | UK | Use |
 | Companies House API | Management company or freeholder lookup | Not stated on page read | Unverified | Account and API key | 600 req / 5 min | UK companies | Conditions |
-| Defra UK-AIR | Air quality | OGL | Yes | None | Free | UK | Use with conditions. *14 Dec 2026 (DA-50): dropped for the MVP; the data page says the background maps are "specifically for LAQM purposes only".* *16 Dec 2026 (DA-52, #648): air quality removed from the product everywhere.* |
+| Defra UK-AIR | Air quality | OGL | Yes | None | Free | UK | Use with conditions. *14 Dec 2026 (DA-50): dropped for the MVP; the data page says the background maps are "specifically for LAQM purposes only".* *17 Dec 2026 (DA-52, #648): air quality removed from the product everywhere.* |
 | UKHSA radon | Radon-affected area | Unverified | Unverified | None | Address report is paid | UK | Defer *16 Nov 2026: the BGS and UKHSA 1 km Indicative Atlas of Radon is published under OGL; added as an area band (DA-23, [research](../reviews/2026-11-16-data-gaps-research.md)).* |
 | VOA council tax bands | Band for an address | Non-commercial, view only | No | None | Copying prohibited | England, Wales | Not suitable |
 | MHCLG council tax levels (added 13 Nov 2026) | Each council's charge per band (pilot) | OGL v3.0 (on the publication) | Yes | None | Yearly ODS; free | England | Use |

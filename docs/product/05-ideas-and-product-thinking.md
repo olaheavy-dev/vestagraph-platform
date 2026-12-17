@@ -89,7 +89,7 @@ These are well covered by free or established products. Where we still show them
 | Idea | Where it stands |
 |---|---|
 | **Compare two postcodes** (d) | A page feature in the pilot (pilot design, builder-check answer 7); otherwise only inside Compare for homes, not as a separate tool |
-| **Environment pack** (i) | Facts with limits where sources allow (air quality assessed; radon as a link; noise to check), feeding "Go and check in person"; never a score |
+| **Environment pack** (i) | Facts with limits where sources allow (air quality assessed; radon as a link; noise to check), feeding "Go and check in person"; never a score *17 Dec 2026 (DA-52, #648):* air quality removed from the product. |
 | **Area history** (o) | Not planned on its own; dated series could support the watch feed later |
 | **Area panel on property sites** (r) | Not pursued; any business use goes through #151 |
 | **Priorities as a score** (l) | Not pursued. Doc 02 §5 D's user-selected priorities stay inside Compare and, since FE-22 (13 Nov 2026), the area check, highlighting matches and gaps without a total; a worship priority is faith-neutral and is never stored or logged (PD-13, 0014; since 0053 the limit is sent to the server to work out meets or misses) |

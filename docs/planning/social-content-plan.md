@@ -44,7 +44,7 @@ Each series keeps the same look every time, so viewers recognise it.
 
 ### 2. "Before you book the viewing": one area topic per episode
 The camera drives into one topic panel: the fact, its source and what to ask. Episode names follow the product's own topic names (`packages/fixtures/data/pilot-topics.json`) when each is made; some topics may become a link only (doc 05, "Answer or link").
-11. Flood risk · 12. Recorded crime · 13. Schools and inspections · 14. Broadband · 15. Transport and bus stops · 16. Radon · 17. Air quality · 18. Green space · 19. Planning nearby · 20. Council tax band · 21. Sold nearby · 22. Rents in the council area (within housing affordability) · 23. Deprivation ranking · 24. Housing affordability
+11. Flood risk · 12. Recorded crime · 13. Schools and inspections · 14. Broadband · 15. Transport and bus stops · 16. Radon · 17. Air quality · 18. Green space · 19. Planning nearby · 20. Council tax band · 21. Sold nearby · 22. Rents in the council area (within housing affordability) · 23. Deprivation ranking · 24. Housing affordability *17 Dec 2026 (DA-52, #648):* air quality removed from the product.
 
 ### 3. "The costs nobody mentions": money explainers
 Each one animated from the cost engine's output, so these wait for the home workspace. **Stamp duty, first-time buyer relief and legal fees are not calculated by the engine yet** (`upfront_cash.py` marks them "not calculated"): episodes 25, 26, 52 and the fees part of 31 first need a cited, versioned rule table in the engine (rules 2 and 3; a founder merge), and are left out until then. Service charge, ground rent, deposit, council tax, bills and the mortgage repayment are engine lines already.

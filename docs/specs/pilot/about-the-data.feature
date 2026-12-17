@@ -85,7 +85,7 @@ Feature: About the data (batch 1: the sample data's sources)
   @ui
   Scenario: ABOUT-10 the chapter tabs filter the register by keyboard
     # Added 13 Dec 2026 (#590). Chapters as the approved design groups them: Daily life 7, Safety & flood 5, Homes & costs 4, Wider context 1.
-    # 16 Dec 2026 (DA-52, #648): air quality left the product, so Safety & flood holds 4.
+    # 17 Dec 2026 (DA-52, #648): air quality left the product, so Safety & flood holds 4.
     Given the user has opened "About the data"
     When the user chooses the "Safety & flood" tab with the keyboard
     Then the tab says it is selected and the register lists only the topics of that chapter, in the data's order
