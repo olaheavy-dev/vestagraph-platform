@@ -59,11 +59,19 @@ test.describe("a topic's detail", () => {
         );
     });
 
-    test("a source stamp is 12 px at 500 with a target at least 44 px tall", async ({ page }) => {
+    // FE-127 (founder, 16 Dec 2026: "Remove everywhere (Recommended)"): a stamp is text, not a control (FE-107), so it has no 44 px
+    // target any more; it is 12 px at 500 on a 16 px line, never a Tab stop and never a link.
+    test("a source stamp is 12 px at 500 on a 16 px line, not focusable and not a link", async ({
+        page,
+    }) => {
         const stamp = detail(page).locator("[data-stamp]").first();
         expect(await stamp.evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
         expect(await stamp.evaluate((el) => getComputedStyle(el).fontWeight)).toBe("500");
-        expect((await stamp.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        expect(await stamp.evaluate((el) => getComputedStyle(el).lineHeight)).toBe("16px");
+        expect(await stamp.evaluate((el) => el.closest("a, button") === null)).toBe(true);
+        expect(await stamp.locator("a, button, [tabindex]").count()).toBe(0);
+        await stamp.focus();
+        expect(await stamp.evaluate((el) => document.activeElement === el)).toBe(false);
     });
 
     test("on a phone it is a sheet at the bottom of the screen, with rounded top corners", async ({

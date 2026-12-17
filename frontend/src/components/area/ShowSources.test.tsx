@@ -79,7 +79,9 @@ describe("StampGroup (FE-122: two or more stamps fold, one stays in view)", () =
                 subject="for Getting around"
             />,
         );
-        expect(screen.getByText("Synthetic sample, shaped like NaPTAN")).toBeInTheDocument();
+        expect(document.querySelector("[data-stamp]")).toHaveTextContent(
+            "Synthetic sample, shaped like NaPTAN",
+        );
         expect(document.querySelector("details")).toBeNull();
     });
 

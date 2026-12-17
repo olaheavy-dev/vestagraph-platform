@@ -617,10 +617,10 @@ Then(
     },
 );
 Then(
-    /^the source stamp is "BGS and UKHSA" \(the short name was approved by the founder on 18 Nov 2026, FE-69\)$/,
+    /^the source stamp is the record's own source label, "Synthetic sample, shaped like the BGS and UKHSA Indicative Atlas of Radon" in the sample, with no link \(FE-107; it replaced FE-69's short name "BGS and UKHSA"\)$/,
     async ({ page }) => {
-        // FE-107 (founder, 6 Dec 2026) supersedes the short name: a stamp is the record's own source label, with no link, until the
-        // licence register records each source. The scenario's words are left as written (AREA-26 is handled the same way).
+        // FE-107 (founder, 6 Dec 2026): a stamp is the record's own source label, with no link, until the licence register records each
+        // source. The label is read from the record, not typed here.
         const stamp = detail(page).locator("[data-stamp]");
         await expect(stamp).toHaveCount(1);
         await expect(stamp).toHaveText(record("NB1-4XY-AREA-RADON-1").source.label);

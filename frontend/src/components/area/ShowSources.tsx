@@ -74,7 +74,9 @@ export function ShowSources({
 
 /**
  * A group of source stamps under the fold rule (FE-122; founder, 14 Dec 2026: "Only rows with 2+ stamps (Recommended)" and "All
- * stamps"): two or more stamps fold behind "Show sources", and a single stamp stays in view, because folding one saves no space.
+ * stamps"): two or more stamps fold behind "Show sources", and a single stamp stays in view, because folding one saves no space. Since
+ * FE-127 (16 Dec 2026) only the topic details panel uses it: a topic row's stamps sit on its level line with no fold (LevelLine), and How
+ * we got this keeps its own fold.
  */
 export function StampGroup({ stamps, subject }: { stamps: SourceStamp[]; subject: string }) {
     if (stamps.length === 0) return null;

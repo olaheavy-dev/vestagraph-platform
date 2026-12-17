@@ -222,6 +222,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     Then postcode record "NB1-4XY-AREA-RADON-1" has status "recorded"
     And area result "NB1 4XY" has topic "radon" with outcome "found"
 
+  # Changed 17 Dec 2026 (#636): the stamp line names FE-107's sample label, which the page has shown since 6 Dec 2026, instead of FE-69's short name.
   @ui @ai03
   Scenario: TOPIC-27 the Radon topic quotes the band as published for the 1 km square
     Given the result for "NB1 4XY" is open
@@ -230,7 +231,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     And the area it covers reads "The 1 km square around this postcode"
     And the limit reads "Indicative, not definitive: the class is the highest found anywhere in this 1 km square, not a test of this home. Only a measurement in the home gives its radon level. A low class does not mean no radon."
     And the link "Get a radon report for an address from UKradon (paid) ↗" is shown
-    And the source stamp is "BGS and UKHSA" (the short name was approved by the founder on 18 Nov 2026, FE-69)
+    And the source stamp is the record's own source label, "Synthetic sample, shaped like the BGS and UKHSA Indicative Atlas of Radon" in the sample, with no link (FE-107; it replaced FE-69's short name "BGS and UKHSA")
     And no per-home radon level, verdict or "safe" or "low risk" label is shown
 
   @ui
@@ -269,6 +270,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     And postcode record "NB7-1RR-AREA-COUNCIL-RENT-1" has status "no-record-in-source"
 
   # 12 Dec 2026 (FE-109, founder: "Leave out until pages exist (Recommended)"): the link part of this scenario waits for its page, so the scenario stays out of `frontend/e2e/in-scope.ts`; the link is added when City Explorer's page for a council is built. The rest is built and covered by Vitest.
+  # Changed 17 Dec 2026 (#636): the stamp line names FE-107's two sample labels, which the page has shown since 6 Dec 2026, instead of "Office for National Statistics".
   @ui
   Scenario: TOPIC-33 Housing affordability shows the council-wide rent, labelled, with a City Explorer link
     Given the result for "NB1 4XY" is open
@@ -277,7 +279,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     And the area it covers reads "Council area: " followed by the council's name
     And it says "A council-wide average, not this street. It does not say what any one home would rent for."
     And the link "See " followed by the council's name and " in City Explorer →" opens that council's City Explorer page (DA-29)
-    And the source stamp is "Office for National Statistics"
+    And the source stamps are the records' own source labels, "Synthetic sample, shaped like the ONS house price to workplace-based earnings ratio" and "Synthetic sample, shaped like the ONS Price Index of Private Rents" in the sample, with no link (FE-107)
 
   @ui
   Scenario: TOPIC-34 a missing council rent reads as a gap, never zero

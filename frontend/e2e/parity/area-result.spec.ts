@@ -165,16 +165,19 @@ test.describe("the area result (v3)", () => {
         }
     });
 
-    test("a source stamp: 12 px at 500, a target at least 44 px tall", async ({ page }) => {
-        // FE-122: a row with two or more stamps folds them; open the first row's fold, if it has one, to measure a stamp.
-        const fold = page.locator("#topic-getting-around summary");
-        if ((await fold.count()) > 0) await fold.click();
+    // FE-127 (founder, 16 Dec 2026: "Remove everywhere (Recommended)"): the stamp is text, not a control (FE-107), so the 44 px target
+    // check is gone; it stays 12 px at 500, on a 16 px line, and is never focusable or a link.
+    test("a source stamp: 12 px at 500 on a 16 px line, not focusable and not a link", async ({
+        page,
+    }) => {
         const stamp = "#topic-getting-around [data-stamp]";
         expect(await px(page, stamp, "font-size")).toBe(12);
         expect(await style(page, stamp, "font-weight")).toBe("500");
-        expect((await page.locator(stamp).first().boundingBox())!.height).toBeGreaterThanOrEqual(
-            44,
-        );
+        expect(await style(page, stamp, "line-height")).toBe("16px");
+        const first = page.locator(stamp).first();
+        await expect(first).toBeVisible();
+        expect(await first.evaluate((el) => el.closest("a, button, summary") === null)).toBe(true);
+        expect(await first.locator("a, button, [tabindex]").count()).toBe(0);
     });
 
     test("Coming next is a full-width linen band with the illustration on it and no middot", async ({
@@ -232,58 +235,34 @@ test.describe("the area result (v3)", () => {
     });
 });
 
-// FE-122 (founder, 14 Dec 2026: "Fold the long lists", nothing removed; then "Only rows with 2+ stamps (Recommended)", "All stamps" and
-// "'Show sources' (Recommended)"): How we got this's line per topic and every group of two or more source stamps sit behind "Show
-// sources" folds (ShowSources.tsx, a native <details>); a single stamp stays in view. The per-topic "Topics in <chapter>" links are gone
-// ("Remove them").
-// A row with two or more stamps, found from the page so the test follows the sample data.
-const foldedRow = (page: Page) =>
-    page
-        .locator("#topics li[id^='topic-']")
-        .filter({ has: page.locator("details[data-sources-fold]") })
-        .first();
-
-test.describe("the long lists fold behind Show sources (FE-122)", () => {
+// FE-122 (founder, 14 Dec 2026: "Fold the long lists", nothing removed; "'Show sources' (Recommended)"): How we got this's line per
+// topic sits behind a "Show sources" fold (ShowSources.tsx, a native <details>), and so does the topic details panel's group of two or
+// more stamps. FE-127 (founder, 16 Dec 2026: "Approve, inline everywhere (Recommended)") amends FE-122 for topic rows: a row's stamps sit
+// on its level line, all in view, with no fold. The per-topic "Topics in <chapter>" links are gone ("Remove them").
+test.describe("How we got this folds behind Show sources; topic rows do not (FE-122, FE-127)", () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("/area#sample");
         await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
     });
 
-    test("every fold is closed at first, with its content still in the page; a single stamp is not folded", async ({
+    test("only How we got this folds, closed at first, with its content still in the page; no stamp outside it is folded", async ({
         page,
     }) => {
         const folds = page.locator("[data-area-found] details[data-sources-fold]");
-        expect(await folds.count()).toBeGreaterThan(1);
+        await expect(folds).toHaveCount(1);
+        await expect(page.locator("#how-we-got-this details[data-sources-fold]")).toHaveCount(1);
         expect(
             await folds.evaluateAll((all) => all.filter((d) => d.hasAttribute("open")).length),
         ).toBe(0);
-        // The folded stamps are in the document, each with its label, and hidden until opened.
-        const folded = foldedRow(page).locator("[data-stamp]");
-        expect(await folded.count()).toBeGreaterThanOrEqual(2);
-        await expect(folded.first()).toBeHidden();
-        expect(((await folded.first().textContent()) ?? "").trim()).toMatch(
-            /^Synthetic sample, shaped like /,
-        );
-        // A row with one stamp shows it, with no fold.
-        const single = page
-            .locator("#topics li[id^='topic-']")
-            .filter({ hasNot: page.locator("details") })
-            .filter({ has: page.locator("[data-stamp]") })
-            .first();
-        await expect(single.locator("[data-stamp]")).toBeVisible();
-        // At a glance and the Places list: one stamp per item, never folded.
-        await expect(page.locator("[data-area-found] [data-stamp]").first()).toBeVisible();
+        await expect(page.locator("#topics details")).toHaveCount(0);
+        // At a glance, the topic rows and the Places list: every stamp in view, none folded.
         expect(
             await page
                 .locator("[data-area-found] [data-stamp]")
                 .evaluateAll(
                     (all) =>
-                        all.filter(
-                            (el) =>
-                                !el.closest("#topics") &&
-                                !el.closest("#how-we-got-this") &&
-                                el.closest("details"),
-                        ).length,
+                        all.filter((el) => !el.closest("#how-we-got-this") && el.closest("details"))
+                            .length,
                 ),
         ).toBe(0);
         const how = page.getByRole("region", { name: "How we got this", exact: true });
@@ -293,7 +272,7 @@ test.describe("the long lists fold behind Show sources (FE-122)", () => {
         await expect(how.getByRole("link", { name: /About the data →/ })).toBeVisible();
     });
 
-    test("a fold opens and closes by keyboard, says Hide sources while open, and its toggle is at least 44 px", async ({
+    test("the fold opens and closes by keyboard, says Hide sources while open, and its toggle is at least 44 px", async ({
         page,
     }) => {
         const how = page.getByRole("region", { name: "How we got this", exact: true });
@@ -313,23 +292,13 @@ test.describe("the long lists fold behind Show sources (FE-122)", () => {
         await page.keyboard.press("Space");
         await expect(line).toBeHidden();
         await expect(toggle).toHaveAccessibleName("Show sources and limits for each topic");
-        // A row's fold works the same way, and its stamps sit above the row's own open-the-topic area.
-        const row = foldedRow(page);
-        const name = (await row.getByRole("heading", { level: 3 }).textContent()) ?? "";
-        const rowToggle = row.locator("summary");
-        await expect(rowToggle).toHaveAccessibleName(`Show sources for ${name}`);
-        await rowToggle.focus();
-        await page.keyboard.press("Enter");
-        await expect(row.locator("[data-stamp]").first()).toBeVisible();
-        await expect(page.locator("[data-topic-detail]")).toHaveCount(0);
     });
 
-    test("in print every folded list shows although the folds are closed, and the toggles do not", async ({
+    test("in print the folded list shows although the fold is closed, the toggle does not, and every topic-row stamp prints", async ({
         page,
     }) => {
         // Emulated print media fires no beforeprint event, so this proves the print rule in atlas.css on its own.
         await page.emulateMedia({ media: "print" });
-        await expect(foldedRow(page).locator("[data-stamp]").first()).toBeVisible();
         const how = page.getByRole("region", { name: "How we got this", exact: true });
         await expect(how.getByText("Getting around", { exact: true })).toBeVisible();
         await expect(
@@ -340,6 +309,9 @@ test.describe("the long lists fold behind Show sources (FE-122)", () => {
                 .locator("[data-area-found] details[data-sources-fold]")
                 .evaluateAll((all) => all.filter((d) => d.hasAttribute("open")).length),
         ).toBe(0);
+        const stamps = page.locator("#topics [data-stamp]");
+        expect(await stamps.count()).toBe(TOPIC_ROW_STAMPS);
+        for (const stamp of await stamps.all()) await expect(stamp).toBeVisible();
     });
 
     test("no chapter lists links to its topics (Topics in <chapter>, removed)", async ({
@@ -347,6 +319,164 @@ test.describe("the long lists fold behind Show sources (FE-122)", () => {
     }) => {
         await expect(page.getByRole("list", { name: /^Topics in / })).toHaveCount(0);
         await expect(page.locator("[data-topic-links]")).toHaveCount(0);
+    });
+});
+
+// Sources inline on each fact line (#636, FE-127). Worked by hand for NB1 4XY, not read from the view code (rule 2's test exception):
+// each topic row's sources are its records' `source.label` values in packages/fixtures/data/postcode-area.json, once each, in the
+// topic's record order (Getting around: TRANSPORT-STOP-1 to 3, then BUS-DEPARTURES-1 to 4; Schools: SCHOOL-1 and 2, SCHOOL-INSPECTION-1
+// and 2, SCHOOL-DEMAND-1 and 2; Family view: SCHOOL, AMENITY, SCHOOL-DEMAND; Housing affordability: AFFORDABILITY-1, COUNCIL-RENT-1;
+// each other topic one record kind). 16 rows (air quality was removed in batch 7, #678), 22 stamps.
+const S = "Synthetic sample, shaped like ";
+const ROW_SOURCES: { [key: string]: string[] } = {
+    "getting-around": [`${S}the NaPTAN stop data`, `${S}the Bus Open Data Service timetable data`],
+    "everyday-places": [`${S}an OpenStreetMap extract`],
+    "places-of-worship": [`${S}an OpenStreetMap extract`],
+    schools: [
+        `${S}the Get Information about Schools register`,
+        `${S}the Ofsted inspection outcomes data`,
+        `${S}the council school admissions statistics`,
+    ],
+    "family-view": [
+        `${S}the Get Information about Schools register`,
+        `${S}an OpenStreetMap extract`,
+        `${S}the council school admissions statistics`,
+    ],
+    "planning-nearby": [`${S}the Planning Data Platform`],
+    flood: [`${S}the Environment Agency postcodes-in-areas-at-risk download`],
+    crime: [`${S}the police.uk crime data`],
+    "sold-nearby": [`${S}the HM Land Registry Price Paid Data`],
+    broadband: [`${S}the Ofcom Connected Nations postcode data`],
+    radon: [`${S}the BGS and UKHSA Indicative Atlas of Radon`],
+    "council-tax-by-band": [`${S}the council tax levels set by local authorities`],
+    "housing-affordability": [
+        `${S}the ONS house price to workplace-based earnings ratio`,
+        `${S}the ONS Price Index of Private Rents`,
+    ],
+    deprivation: [`${S}the English Indices of Deprivation 2025`],
+    "transport-connectivity": [`${S}a published transport connectivity measure`],
+    "green-space": [`${S}the Natural England Accessible Greenspace Standard data`],
+};
+// 2 + 1 + 1 + 3 + 3 + 1 × 9 + 2 + 1 + 1 + 1 = 22 (the brief's inventory, less air quality's one).
+const TOPIC_ROW_STAMPS = 22;
+// The page's `[data-stamp]` count before this change, measured on 17 Dec 2026 on feat/osm-places-page at 60ffe8c (the parent of #636's
+// branch), NB1 4XY, no panel open, light at 1440 and 390 px (both 62): At a glance 4, Places near NB1 4XY 14, topic rows 22 (12 in view
+// and 10 in four "Show sources" folds), How we got this 22 (one fold). Nothing may be dropped (rule 1, FE-122).
+const STAMPS_BEFORE = 62;
+// The page height before this change at 1440 px, measured in the same run (document scroll height, light): 6,207 px. The approved
+// render is 4,088 px; the rest of the gap is a follow-up (founder, 16 Dec 2026: "Accept, measure, follow up (Recommended)").
+const HEIGHT_BEFORE_1440 = 6207;
+
+test.describe("sources inline on each fact line (#636, FE-127)", () => {
+    test.beforeEach(async ({ page }) => {
+        await page.goto("/area#sample");
+        await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
+    });
+
+    test("every source stamp is still in the page, and every topic-row stamp is in view without pressing anything", async ({
+        page,
+    }) => {
+        await expect(page.locator("[data-stamp]")).toHaveCount(STAMPS_BEFORE);
+        const rowStamps = page.locator("#topics [data-stamp]");
+        await expect(rowStamps).toHaveCount(TOPIC_ROW_STAMPS);
+        for (const stamp of await rowStamps.all()) await expect(stamp).toBeVisible();
+    });
+
+    test("each topic row's level line carries its sources, verbatim and in order, in a list named for the topic", async ({
+        page,
+    }) => {
+        const rows = page.locator("#topics li[id^='topic-']");
+        await expect(rows).toHaveCount(Object.keys(ROW_SOURCES).length);
+        for (const [key, labels] of Object.entries(ROW_SOURCES)) {
+            const row = page.locator(`#topic-${key}`);
+            const name = (
+                (await row.getByRole("heading", { level: 3 }).textContent()) ?? ""
+            ).trim();
+            const list = row.getByRole("list", { name: `Sources for ${name}` });
+            const texts = (await list.locator("[data-stamp]").allTextContents()).map((t) =>
+                t.trim(),
+            );
+            expect(texts, key).toEqual(labels);
+            // The list sits on the level line, after the area words where the row has them (Recorded crime has none).
+            await expect(row.locator("[data-level-line]")).toContainText(labels[0]!);
+        }
+        await expect(page.locator("#topic-crime [data-level-line] p")).toHaveCount(0);
+        await expect(page.locator("#topic-schools [data-level-line] p")).toHaveText(
+            "From the postcode centre",
+        );
+    });
+
+    test("the level line runs the full width of the row, past the headline figure, and wraps with no 44 px box", async ({
+        page,
+    }) => {
+        const row = page.locator("#topic-schools");
+        const line = (await row.locator("[data-level-line]").boundingBox())!;
+        const metric = (await row.locator("[data-headline]").boundingBox())!;
+        const li = (await row.boundingBox())!;
+        // It starts under the name (indented past the tile) and ends at the row's right edge, past the figure's left edge.
+        expect(line.x + line.width).toBeGreaterThan(metric.x);
+        expect(line.x + line.width).toBeLessThanOrEqual(li.x + li.width + 1);
+        expect(line.y).toBeGreaterThanOrEqual(metric.y);
+        // Three sources wrap like a sentence on 16 px lines: never a 44 px line per stamp.
+        expect(line.height % 16, `level line ${line.height} px`).toBeLessThan(1);
+        expect(line.height).toBeLessThan(3 * 44);
+    });
+
+    test("the stamps are in the secondary text colour, in both themes", async ({ page }) => {
+        const { stamp, secondary } = await page
+            .locator("#topic-schools [data-stamp]")
+            .first()
+            .evaluate((el) => {
+                const probe = document.createElement("span");
+                probe.style.color = "var(--color-text-secondary)";
+                el.parentElement!.appendChild(probe);
+                const value = getComputedStyle(probe).color;
+                probe.remove();
+                return { stamp: getComputedStyle(el).color, secondary: value };
+            });
+        expect(stamp).toBe(secondary);
+    });
+
+    test("Tab moves through the topics with no fold toggle, and no stamp takes focus", async ({
+        page,
+    }) => {
+        await page.locator("#topic-getting-around [data-topic-open]").focus();
+        const seen: string[] = [];
+        for (let i = 0; i < 60; i++) {
+            await page.keyboard.press("Tab");
+            const where = await page.evaluate(() => {
+                const el = document.activeElement!;
+                return {
+                    inTopics: el.closest("#topics") !== null,
+                    tag: el.tagName,
+                    stamp: el.closest("[data-stamp]") !== null,
+                    topic: el.hasAttribute("data-topic-open") ? (el.textContent ?? "") : null,
+                };
+            });
+            if (!where.inTopics) break;
+            expect(where.tag).not.toBe("SUMMARY");
+            expect(where.stamp).toBe(false);
+            if (where.topic !== null) seen.push(where.topic);
+        }
+        // Getting around has no link of its own, so the next Tab stop is the next topic's name.
+        expect(seen[0]).toBe("Everyday places");
+        expect(seen).toContain("Schools");
+    });
+
+    test("the page height at 1440 px is recorded, and is lower than before", async ({
+        page,
+    }, info) => {
+        test.skip(width(page) !== 1440 || (await dark(page)), "measured once, light at 1440 px");
+        await page.waitForLoadState("networkidle");
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        info.annotations.push({
+            type: "page height at 1440 px (NB1 4XY)",
+            description: `${height} px (before: ${HEIGHT_BEFORE_1440} px; approved render: 4,088 px)`,
+        });
+        console.log(
+            `NB1 4XY page height at 1440 px: ${height} px (before ${HEIGHT_BEFORE_1440} px)`,
+        );
+        expect(height).toBeLessThan(HEIGHT_BEFORE_1440);
     });
 });
 

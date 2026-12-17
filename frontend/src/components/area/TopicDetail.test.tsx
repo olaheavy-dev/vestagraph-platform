@@ -42,8 +42,11 @@ describe("TopicDetail: the parts, in the order of the design (B29, TOPIC-01 with
         const gap = screen.getByText("No childcare found nearby in this source");
         const next = screen.getByRole("heading", { name: "What to do next" });
         const explain = screen.getByRole("heading", { name: "Explain this" });
+        // A stamp's label is split around its icon (FE-127: the icon and the first word stay together), so it is found by its whole text.
         const stamp = screen.getAllByText(
-            "Synthetic sample, shaped like an OpenStreetMap extract",
+            (_, el) =>
+                el?.hasAttribute("data-stamp") === true &&
+                el.textContent === "Synthetic sample, shaped like an OpenStreetMap extract",
         )[0] as HTMLElement;
         expect(follows(title, fact)).toBe(true);
         expect(follows(fact, gap)).toBe(true);

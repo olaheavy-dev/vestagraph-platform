@@ -6,7 +6,7 @@ import type { ResultView } from "@/lib/area/view";
 import { NOT_KNOWN } from "@/lib/area/format";
 import type { GlanceListKind } from "./GlanceList";
 import { PinBadge } from "./PinBadge";
-import { SourceStampLink } from "./SourceStampLink";
+import { LevelLine } from "./SourceStampLink";
 
 const SLOTS = {
     "bus-stop": { label: "Nearest bus stop", icon: "bus" },
@@ -225,14 +225,11 @@ export function AtAGlance({ view, open, onOpen }: Props) {
                                 {figure.name === null ? null : (
                                     <span className="text-sm font-medium">{figure.name}</span>
                                 )}
-                                {figure.name === null ? null : (
-                                    <span className="text-secondary text-xs">
-                                        From the postcode centre
-                                    </span>
-                                )}
-                                {figure.stamp === null ? null : (
-                                    <SourceStampLink stamp={figure.stamp} />
-                                )}
+                                {/* The level and its source stamp on one line (FE-127), as the topic rows draw them. */}
+                                <LevelLine
+                                    level={figure.name === null ? null : "From the postcode centre"}
+                                    stamps={figure.stamp === null ? [] : [figure.stamp]}
+                                />
                             </li>
                         );
                     })}

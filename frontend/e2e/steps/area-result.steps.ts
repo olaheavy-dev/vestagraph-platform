@@ -300,31 +300,28 @@ Then(
 );
 
 Then(
-    /^no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show sources" when it has two or more$/,
+    /^no topic carries its own "How we got this", and each topic shows its sources on the line that says which area it covers, every one in view with no "Show sources" fold$/,
     async ({ page }) => {
         await expect(page.getByRole("heading", { name: "How we got this" })).toHaveCount(1);
         await expect(page.locator("#topics").getByText("How we got this")).toHaveCount(0);
-        // FE-122: a row with one stamp shows it; a row with two or more folds them, and one press on "Show sources" shows them.
+        // FE-127: every row's stamps sit on its level line, in a list named for the topic, all in view; no topic row folds.
+        await expect(page.locator("#topics details")).toHaveCount(0);
         const rows = page.locator("#topics li[id^='topic-']");
-        let single = 0;
-        let folded = 0;
+        let withSources = 0;
         for (const item of await rows.all()) {
-            const stamps = await item.locator("[data-stamp]").count();
-            const fold = item.locator("details[data-sources-fold]");
-            if (stamps === 1) {
-                single++;
-                await expect(fold).toHaveCount(0);
-                await expect(item.locator("[data-stamp]")).toBeVisible();
-            } else if (stamps >= 2) {
-                folded++;
-                await expect(fold).toHaveCount(1);
-                await expect(item.locator("[data-stamp]").first()).toBeHidden();
-                await fold.locator("summary").click();
-                await expect(item.locator("[data-stamp]").first()).toBeVisible();
-            }
+            const stamps = item.locator("[data-stamp]");
+            if ((await stamps.count()) === 0) continue;
+            withSources++;
+            const name = (
+                (await item.getByRole("heading", { level: 3 }).textContent()) ?? ""
+            ).trim();
+            const list = item.locator("[data-level-line]").getByRole("list", {
+                name: `Sources for ${name}`,
+            });
+            await expect(list.locator("[data-stamp]")).toHaveCount(await stamps.count());
+            for (const stamp of await stamps.all()) await expect(stamp).toBeVisible();
         }
-        expect(single, "rows with one stamp").toBeGreaterThan(0);
-        expect(folded, "rows with two or more stamps").toBeGreaterThan(0);
+        expect(withSources, "rows with sources").toBeGreaterThan(0);
     },
 );
 Then(

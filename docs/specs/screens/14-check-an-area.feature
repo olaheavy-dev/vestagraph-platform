@@ -246,6 +246,7 @@ Feature: Check an area
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
   # Dated note, 6 Dec 2026 (FE-107; founder, prompt window: "Sample label, no link (Recommended)"): until the licence register (DA-05, group B) records each real source, a stamp shows the sample record's own source label and no official link or "↗", so made-up figures are never presented as coming from a real dataset (rule 1). The scenario's link and "↗" come back with the register.
   # Dated note, 14 Dec 2026 (FE-122; founder: "Fold the long lists", then in a prompt window the same day "Only rows with 2+ stamps (Recommended)", "All stamps" and "'Show sources' (Recommended)"): wherever two or more stamps sit together (a topic row, an open topic, and At a glance or the Places list if one of their items ever holds two), they fold behind "Show sources", closed at first; a single stamp stays in view.
+  # Dated note, 17 Dec 2026 (FE-127, #636; founder, 16 Dec 2026, prompt window: "Approve, inline everywhere (Recommended)", "Remove everywhere (Recommended)", "Keep verbatim (Recommended)"): a topic row's stamps sit on its level line, after the area it covers, all in view with no fold, and an At a glance card's stamp joins its "From the postcode centre" line; a stamp is text with no 44 px minimum height anywhere, and keeps its FE-107 label word for word. The open topic's group of two or more stamps and How we got this keep their folds.
   @ui
   Scenario: AREA-26 a fact's source stamp is the source's icon, name and link only
     Given the user is on Check an area and has checked a postcode
@@ -276,12 +277,14 @@ Feature: Check an area
   # closed at first; a single stamp stays in view (founder, 14 Dec 2026: "Only rows with 2+ stamps (Recommended)", "All stamps",
   # "'Show sources' (Recommended)"). Nothing is removed: a folded list stays in the document and prints in full, and in current browsers
   # the browser's Find opens a fold that holds a match (older browsers may not search a closed fold; MDN, the details element).
+  # Changed 17 Dec 2026 (FE-127, #636; founder, 16 Dec 2026: "Approve, inline everywhere (Recommended)"): topic rows no longer fold their
+  # stamps; each row's sources sit on its level line, all in view. How we got this keeps its fold.
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY)
   @ui
   Scenario: AREA-27 the postcode result ends with a short "How we got this" and a link to About the data
     Given the user has checked a sample postcode in England
     When the results are shown
-    Then no topic carries its own "How we got this", each topic ends with its source links only, behind its "Show sources" when it has two or more
+    Then no topic carries its own "How we got this", and each topic shows its sources on the line that says which area it covers, every one in view with no "Show sources" fold
     And a short "How we got this" sits at the bottom of the result, reachable by keyboard, with a short paragraph on what is specific to this search (distances are straight-line from the centre of this postcode, the wider areas some figures are published for (the neighbourhood and the council area, and the 1 km square around the postcode for radon), that rows marked "Check this" link to an official service and this address has not been looked up there, that counts and priority results come from tested rules and never AI, and a sample-data note where relevant)
     And its "Show sources" then shows one line per topic with its icon, name and source links (route-only and "Check this" topics show their official link), and the link "How each source works and what it can't tell you: About the data →" sits under it
 

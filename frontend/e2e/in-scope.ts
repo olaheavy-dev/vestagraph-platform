@@ -118,8 +118,8 @@ export const IN_SCOPE: readonly string[] = [
     "TOPIC-39",
     "TOPIC-41",
     // Check an area, B3 (#153): each topic's sheet or panel. The scenarios that assert a map (TOPIC-01, TOPIC-03, TOPIC-14) and those that
-    // wait on the answer or on other tickets stay out (the design's "Scenario coverage"). TOPIC-27's stamp step asserts FE-107's label,
-    // not the scenario's "BGS and UKHSA", as AREA-26's step does.
+    // wait on the answer or on other tickets stay out (the design's "Scenario coverage"). TOPIC-27's stamp line names FE-107's label
+    // (changed 17 Dec 2026, #636), and its step reads that label from the record.
     "GLANCE-07",
     "TOPIC-02",
     "TOPIC-04",

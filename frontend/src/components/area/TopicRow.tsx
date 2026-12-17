@@ -5,7 +5,7 @@ import { TOPIC_ICONS } from "@/lib/area/topic-icons";
 import type { TopicRowView } from "@/lib/area/view";
 import { CheckThisRow } from "./CheckThisRow";
 import { OutboundLink } from "./OutboundLink";
-import { StampGroup } from "./ShowSources";
+import { LevelLine } from "./SourceStampLink";
 
 /**
  * The right-aligned headline figure (v3 review, "Factual Right-Aligned Metrics"): one figure the row's summary already quotes, with its
@@ -51,12 +51,23 @@ function Metric({ headline }: { headline: Headline }) {
     );
 }
 
+/** Whether a row has anything under its head: a level line, a source, a gap, a note, a link or a Check this row. */
+const hasBody = (row: TopicRowView): boolean =>
+    row.level !== null ||
+    row.stamps.length > 0 ||
+    row.gaps.length > 0 ||
+    row.note !== null ||
+    row.links.length > 0 ||
+    row.checkThis.length > 0;
+
 /**
  * One topic's summary row (v3 ledger): an icon tile, its name, the summary lines quoted from the records, the area each fact covers, any
- * gap under it (an amber cue), the sentence that says what the figure does not show, its links, the slate "Check this" rows and its source
- * stamps (two or more fold behind "Show sources", FE-122), with the headline figure on the right. The name is the row's heading. With `onOpen` (the
- * topic details, B3) the name is a button whose hit area covers the whole row, and the row draws its chevron; without it the row is not
- * a button and draws none.
+ * gap under it (an amber cue), the sentence that says what the figure does not show, its links and the slate "Check this" rows, with the
+ * headline figure on the right. The row's source stamps sit on its level line, after the area words, every one in view (FE-127; founder,
+ * 16 Dec 2026: "Approve, inline everywhere (Recommended)", amending FE-122's fold for topic rows). The head (tile, name, summary, figure,
+ * chevron) is one line of boxes; the body under it (level line and sources, gaps, note, links, Check this) runs the row's full width,
+ * indented to the text (the 36 px tile and its 12 px gap). The name is the row's heading. With `onOpen` (the topic details, B3) the name
+ * is a button whose hit area covers the whole row, and the row draws its chevron; without it the row is not a button and draws none.
  */
 export function TopicRow({
     row,
@@ -68,77 +79,79 @@ export function TopicRow({
     return (
         <li
             id={`topic-${row.key}`}
-            className="atlas-row relative flex flex-wrap items-start gap-3 border-t border-(--color-divider) px-2 py-4 sm:px-3"
+            className="atlas-row relative flex flex-col gap-1 border-t border-(--color-divider) px-2 py-4 sm:px-3"
         >
-            <span
-                data-tile=""
-                aria-hidden="true"
-                className="flex size-9 flex-none items-center justify-center rounded-(--border-radius-md) bg-(--color-bg-tertiary) text-(--color-accent-primary)"
-            >
-                <Icon name={TOPIC_ICONS[row.key] ?? "document"} size={18} />
-            </span>
-            <div className="flex min-w-[8rem] flex-1 flex-col gap-1">
-                <h3 className="m-0 text-base font-medium">
-                    <span tabIndex={-1} data-jump-heading="" className="outline-none">
-                        {onOpen ? (
-                            // The button's own box is the name, but its hit area covers the whole row; the links inside the row sit
-                            // above it (`relative z-10`) so they stay separate controls.
-                            <button
-                                type="button"
-                                data-topic-open=""
-                                className="text-link inline-flex min-h-11 min-w-11 items-center text-left font-medium no-underline after:absolute after:inset-0 after:content-[''] hover:underline"
-                                onClick={(event) => onOpen(row.key, event.currentTarget)}
-                            >
-                                {row.name}
-                            </button>
-                        ) : (
-                            row.name
-                        )}
-                    </span>
-                </h3>
-                {row.lines.map((line) => (
-                    <p key={line} className="m-0 text-sm leading-snug">
-                        {line}
-                    </p>
-                ))}
-                {row.level === null ? null : (
-                    <p className="text-secondary m-0 text-xs">{row.level}</p>
-                )}
-                {row.gaps.map((gap) => (
-                    <p key={gap.recordId} className="m-0">
-                        <span
-                            data-gap-pill=""
-                            className="inline-block rounded-(--border-radius-sm) border border-(--color-status-warning) bg-(--color-status-warning-bg) px-2 py-0.5 text-xs font-medium text-(--color-status-warning)"
-                        >
-                            {gap.label}
-                        </span>
-                    </p>
-                ))}
-                {row.note === null ? null : (
-                    <p className="text-secondary m-0 text-sm">{row.note}</p>
-                )}
-                {row.links.map((link) => (
-                    <span key={link.url} className="relative z-10 self-start">
-                        <OutboundLink href={link.url}>{link.text}</OutboundLink>
-                    </span>
-                ))}
-                {row.checkThis.map((item) => (
-                    <div key={item.id} className="relative z-10">
-                        <CheckThisRow item={item} />
-                    </div>
-                ))}
-                {row.stamps.length === 0 ? null : (
-                    // Two or more stamps fold behind "Show sources"; one stays in view (FE-122). Folded stamps stay in the page.
-                    <div className="relative z-10 self-start">
-                        <StampGroup stamps={row.stamps} subject={`for ${row.name}`} />
-                    </div>
-                )}
-            </div>
-            {row.headline === null ? null : <Metric headline={row.headline} />}
-            {onOpen ? (
-                <span aria-hidden="true" className="text-secondary mt-3 flex-none">
-                    <Icon name="chevron-right" size={18} />
+            <div className="flex flex-wrap items-start gap-3">
+                <span
+                    data-tile=""
+                    aria-hidden="true"
+                    className="flex size-9 flex-none items-center justify-center rounded-(--border-radius-md) bg-(--color-bg-tertiary) text-(--color-accent-primary)"
+                >
+                    <Icon name={TOPIC_ICONS[row.key] ?? "document"} size={18} />
                 </span>
+                <div className="flex min-w-[8rem] flex-1 flex-col gap-1">
+                    <h3 className="m-0 text-base font-medium">
+                        <span tabIndex={-1} data-jump-heading="" className="outline-none">
+                            {onOpen ? (
+                                // The button's own box is the name, but its hit area covers the whole row; the links inside the row sit
+                                // above it (`relative z-10`) so they stay separate controls.
+                                <button
+                                    type="button"
+                                    data-topic-open=""
+                                    className="text-link inline-flex min-h-11 min-w-11 items-center text-left font-medium no-underline after:absolute after:inset-0 after:content-[''] hover:underline"
+                                    onClick={(event) => onOpen(row.key, event.currentTarget)}
+                                >
+                                    {row.name}
+                                </button>
+                            ) : (
+                                row.name
+                            )}
+                        </span>
+                    </h3>
+                    {row.lines.map((line) => (
+                        <p key={line} className="m-0 text-sm leading-snug">
+                            {line}
+                        </p>
+                    ))}
+                </div>
+                {row.headline === null ? null : <Metric headline={row.headline} />}
+                {onOpen ? (
+                    <span aria-hidden="true" className="text-secondary mt-3 flex-none">
+                        <Icon name="chevron-right" size={18} />
+                    </span>
+                ) : null}
+            </div>
+            {hasBody(row) ? (
+                <div data-row-body="" className="flex flex-col gap-1 pl-12">
+                    <LevelLine
+                        level={row.level}
+                        stamps={row.stamps}
+                        label={`Sources for ${row.name}`}
+                    />
+                    {row.gaps.map((gap) => (
+                        <p key={gap.recordId} className="m-0">
+                            <span
+                                data-gap-pill=""
+                                className="inline-block rounded-(--border-radius-sm) border border-(--color-status-warning) bg-(--color-status-warning-bg) px-2 py-0.5 text-xs font-medium text-(--color-status-warning)"
+                            >
+                                {gap.label}
+                            </span>
+                        </p>
+                    ))}
+                    {row.note === null ? null : (
+                        <p className="text-secondary m-0 text-sm">{row.note}</p>
+                    )}
+                    {row.links.map((link) => (
+                        <span key={link.url} className="relative z-10 self-start">
+                            <OutboundLink href={link.url}>{link.text}</OutboundLink>
+                        </span>
+                    ))}
+                    {row.checkThis.map((item) => (
+                        <div key={item.id} className="relative z-10">
+                            <CheckThisRow item={item} />
+                        </div>
+                    ))}
+                </div>
             ) : null}
         </li>
     );

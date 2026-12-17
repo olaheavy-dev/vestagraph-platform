@@ -254,32 +254,48 @@ describe("AreaResult: the Chapters bar (v3 review; replaces the Jump to row of A
     });
 });
 
-describe("AreaResult: the long lists fold behind Show sources (FE-122)", () => {
-    it("folds a topic row's stamps only when it has two or more, closed at first, and leaves a single stamp in view", () => {
+describe("AreaResult: sources inline on each fact line (FE-127), and How we got this folds (FE-122)", () => {
+    it("puts every topic row's stamps on its level line, after the area words, in a list named for the topic, with no fold", () => {
         draw(foundAnswer("NB1 4XY"));
-        let single = 0;
-        let folded = 0;
+        let several = 0;
         for (const topic of topicRows()) {
-            const stamps = topic.querySelectorAll("[data-stamp]");
-            const folds = topic.querySelectorAll<HTMLDetailsElement>("details[data-sources-fold]");
             const name = within(topic).getByRole("heading", { level: 3 }).textContent ?? "";
-            if (stamps.length === 1) {
-                single++;
-                expect(folds, name).toHaveLength(0);
-            } else if (stamps.length >= 2) {
-                folded++;
-                expect(folds, name).toHaveLength(1);
-                expect(folds[0]!.open).toBe(false);
-                // Every stamp sits in the fold, still in the page.
-                for (const stamp of stamps) expect(folds[0]).toContainElement(stamp as HTMLElement);
-                expect(folds[0]!.querySelector("summary")).toHaveAccessibleName(
-                    `Show sources for ${name}`,
-                );
-            }
+            const stamps = [...topic.querySelectorAll("[data-stamp]")];
+            // No topic row folds its sources (FE-127, amending FE-122 for topic rows).
+            expect(topic.querySelectorAll("details"), name).toHaveLength(0);
+            if (stamps.length === 0) continue;
+            if (stamps.length >= 2) several++;
+            const line = topic.querySelector("[data-level-line]")!;
+            const list = within(topic).getByRole("list", { name: `Sources for ${name}` });
+            expect(line).toContainElement(list);
+            for (const stamp of stamps) expect(list).toContainElement(stamp as HTMLElement);
+            // The area words come first on the same line, and the line sits above the row's open-the-topic area.
+            const level = line.querySelector("p");
+            if (level !== null) expect(line.firstElementChild).toBe(level);
+            expect(line.className).toContain("z-10");
         }
-        // The sample has both kinds of row, so both branches are proven.
-        expect(single).toBeGreaterThan(0);
-        expect(folded).toBeGreaterThan(0);
+        // The sample has rows with two and three sources (Getting around, Schools, Family view, Housing affordability).
+        expect(several).toBe(4);
+    });
+
+    it("shows Recorded crime's stamp as a line of its own, since the row has no level words", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const crime = document.getElementById("topic-crime")!;
+        const line = crime.querySelector("[data-level-line]")!;
+        expect(line.querySelector("p")).toBeNull();
+        expect(line).toHaveTextContent("Synthetic sample, shaped like the police.uk crime data");
+    });
+
+    it("puts each At a glance card's stamp on its From the postcode centre line, with no list of one", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const cards = document.querySelectorAll("#at-a-glance li[data-glance-slot]");
+        expect(cards).toHaveLength(4);
+        for (const card of cards) {
+            const line = card.querySelector("[data-level-line]")!;
+            expect(line.querySelector("p")).toHaveTextContent("From the postcode centre");
+            expect(line.querySelectorAll("[data-stamp]")).toHaveLength(1);
+            expect(line.querySelector("ul")).toBeNull();
+        }
     });
 
     it("never folds the single stamp of an At a glance figure or a nearby place", () => {
@@ -761,7 +777,7 @@ describe("AreaResult: wording and layout details", () => {
 
     it("draws an icon tile for each topic row and for each place, and the gap as a pill", () => {
         draw(foundAnswer("NB1 4XY"));
-        expect(document.querySelectorAll("#topics li[id^='topic-'] > [data-tile] svg").length).toBe(
+        expect(document.querySelectorAll("#topics li[id^='topic-'] [data-tile] svg").length).toBe(
             16,
         );
         const places = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
