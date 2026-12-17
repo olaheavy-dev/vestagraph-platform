@@ -1085,6 +1085,19 @@ describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
         expect(attributionParts("See http://example.org")).toEqual([
             { text: "See http://example.org", url: null },
         ]);
+        // Pre-push review P3-4: a closing bracket after the address stays text; one the address opened stays in it.
+        expect(attributionParts("(see https://example.org/terms).")).toEqual([
+            { text: "(see ", url: null },
+            { text: "https://example.org/terms", url: "https://example.org/terms" },
+            { text: ").", url: null },
+        ]);
+        expect(attributionParts("See https://en.wikipedia.org/wiki/Foo_(bar)")).toEqual([
+            { text: "See ", url: null },
+            {
+                text: "https://en.wikipedia.org/wiki/Foo_(bar)",
+                url: "https://en.wikipedia.org/wiki/Foo_(bar)",
+            },
+        ]);
     });
 
     it("says a park's own method when it is measured to its nearest edge, and only then", () => {

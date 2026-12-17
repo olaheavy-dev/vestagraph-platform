@@ -78,7 +78,7 @@ export const IN_SCOPE: readonly string[] = [
     "AREA-56",
     "AREA-57",
     // OpenStreetMap places on a real postcode, batch 7 7D (#133, DA-51): steps/area-osm-places.steps.ts, with a mocked real answer.
-    ...ids("AREA", 59, 64),
+    ...ids("AREA", 59, 65),
     "AREA-28",
     "AREA-35",
     "TOPIC-09",
@@ -232,7 +232,7 @@ export const IMPLEMENTED: readonly string[] = [
     "AREA-56",
     "AREA-57",
     // OpenStreetMap places on a real postcode, batch 7 7D (#133, DA-51): steps/area-osm-places.steps.ts, with a mocked real answer.
-    ...ids("AREA", 59, 64),
+    ...ids("AREA", 59, 65),
     "AREA-28",
     "AREA-35",
     "TOPIC-09",

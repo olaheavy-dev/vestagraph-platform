@@ -12,7 +12,7 @@ import {
     type Result,
 } from "../support/osm-answer";
 
-// The OpenStreetMap places on a real postcode (batch 7, 7D; #133, DA-51): AREA-59 to AREA-64 in docs/specs/screens/14-check-an-area.feature.
+// The OpenStreetMap places on a real postcode (batch 7, 7D; #133, DA-51): AREA-59 to AREA-65 in docs/specs/screens/14-check-an-area.feature.
 // The API is mocked (there is none in the e2e run), as batch 6's area-places-real.spec.ts does: the answer is the sample's under another
 // postcode, with the amenity records changed to look like the reader's (7C): the register's credit line on each (7R), no childcare row,
 // one park measured to its nearest edge and with no name, and a hospital with none inside the limit. Every figure below is an input to the

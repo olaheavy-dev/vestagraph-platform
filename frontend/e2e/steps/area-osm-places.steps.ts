@@ -12,7 +12,7 @@ import {
     type Result,
 } from "../support/osm-answer";
 
-// Check an area, batch 7 7D (#133, DA-51): AREA-59 to AREA-64, the OpenStreetMap places on a real postcode. Every scenario mocks one
+// Check an area, batch 7 7D (#133, DA-51): AREA-59 to AREA-65, the OpenStreetMap places on a real postcode. Every scenario mocks one
 // real-looking answer (support/osm-answer.ts: the sample's places as the area reader sends them, with the register's credit, no childcare
 // row, a park with no name measured to its nearest edge and a hospital with none inside the limit) for NON_SAMPLE_POSTCODE. Every figure
 // checked is an input to the mock; the page quotes it.
@@ -52,6 +52,9 @@ Given(
 Given(
     "a postcode's answer holds a pharmacy, GP surgery, hospital, clinic or dentist",
     async ({ page, areaApi }) => openReal(page, areaApi),
+);
+Given("a real postcode's answer holds OpenStreetMap places of worship", async ({ page, areaApi }) =>
+    openReal(page, areaApi),
 );
 
 // ---- Whens ----
@@ -222,5 +225,28 @@ Then(
     /^the topic quotes the records' own limit once: "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients\."$/,
     async ({ page }) => {
         await expect(detail(page).getByText(HEALTH_LIMIT, { exact: true })).toHaveCount(1);
+    },
+);
+
+// ---- AREA-65: every topic listing OpenStreetMap places says the source is not complete ----
+
+const WORSHIP_LIMIT =
+    "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.";
+
+When("the user opens Places of worship", async ({ page }) => {
+    const row = page.locator("#topic-places-of-worship").getByRole("button").first();
+    await row.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator('[data-topic-detail="places-of-worship"]')).toBeVisible();
+});
+
+Then(
+    /^the topic quotes the places of worship's own limit once: "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete\."$/,
+    async ({ page }) => {
+        await expect(
+            page
+                .locator('[data-topic-detail="places-of-worship"]')
+                .getByText(WORSHIP_LIMIT, { exact: true }),
+        ).toHaveCount(1);
     },
 );

@@ -128,23 +128,14 @@ const NOTES: { [topicKey: string]: string[] } = {
     ],
 };
 
-// The health places (as the landing card groups them, vestagraph_area.hero_places): a location is not a service guarantee, so their
-// topic carries their records' own limit once ("does not establish that the place is open ... or accepting new ... patients"; 7D).
-const HEALTH_SUBTYPES: readonly string[] = [
-    "pharmacy",
-    "gp-surgery",
-    "hospital",
-    "clinic",
-    "dentist",
-];
+// OpenStreetMap is volunteer-mapped, so a topic that lists amenity places carries their records' own limit once (7D; design Goal 4's
+// "not complete" line): the health places' "does not establish that the place is open, complete, or accepting new ... patients", a
+// place of worship's "... or that the list of places is complete". Quoted from the records shown, never typed; each line once per topic.
 
-/** The health places' own limit lines, each once, quoted from the records shown. */
-function healthLimits(facts: AreaRecord[]): string[] {
+/** The amenity places' own limit lines, each once, quoted from the records shown. */
+function placeLimits(facts: AreaRecord[]): string[] {
     const lines = facts
-        .filter(
-            (record) =>
-                record.topic === "amenity" && HEALTH_SUBTYPES.includes(record.subtype ?? ""),
-        )
+        .filter((record) => record.topic === "amenity")
         .map((record) => record.doesNotEstablish)
         .filter((line) => line.trim() !== "");
     return [...new Set(lines)];
@@ -621,7 +612,7 @@ export function topicDetail(
         headline: row.lines,
         facts: factViews,
         gaps,
-        notes: factViews.length > 0 ? [...(NOTES[key] ?? []), ...healthLimits(facts)] : [],
+        notes: factViews.length > 0 ? [...(NOTES[key] ?? []), ...placeLimits(facts)] : [],
         leadLinks,
         links,
         whatToDoNext: {

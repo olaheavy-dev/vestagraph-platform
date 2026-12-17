@@ -62,7 +62,7 @@ Feature: Check an area
     About the data's entry for the energy certificate register -> AREA-50
     About the data with the design pass's new sources, dates only -> AREA-44, AREA-45
     the sparse area's gaps and not-known rows for radon, broadband coverage and council rent -> AREA-46, AREA-47 (radon: TOPIC-29; questions: GLANCE-04)
-    a real postcode's OpenStreetMap places (batch 7, #133, DA-51): the credit line and its link, the plain label of a place with no name, no childcare row with the count kept, a subtype with none inside the limit, a park measured to its nearest edge, and the health places' limit -> AREA-59 to AREA-64 (draft wording, for the founder's wording review)
+    a real postcode's OpenStreetMap places (batch 7, #133, DA-51): the credit line and its link, the plain label of a place with no name, no childcare row with the count kept, a subtype with none inside the limit, a park measured to its nearest edge, the health places' limit, and every topic listing OpenStreetMap places saying the source is not complete -> AREA-59 to AREA-65 (draft wording, for the founder's wording review)
     (each of these states gives its cause, a line of reassurance and one action, B22)
   Free and paid: the area check is free and needs no account. Saving a home needs an account that
     doesn't exist yet, so it appears only as "Coming next — not available yet" (the v3 review, #585, drops the middot) (AREA-11; decision 0046).
@@ -589,3 +589,11 @@ Feature: Check an area
     Given a postcode's answer holds a pharmacy, GP surgery, hospital, clinic or dentist
     When the user opens Everyday places
     Then the topic quotes the records' own limit once: "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients."
+
+  # Added 17 Dec 2026 (7D pre-push review P2-1; design Goal 4's "not complete" line): every topic that lists OpenStreetMap places quotes its
+  # records' own limit once, so a postcode with no health place, and Places of worship, still say the source is volunteer-mapped.
+  @ui
+  Scenario: AREA-65 every topic that lists OpenStreetMap places says the source is not complete
+    Given a real postcode's answer holds OpenStreetMap places of worship
+    When the user opens Places of worship
+    Then the topic quotes the places of worship's own limit once: "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete."

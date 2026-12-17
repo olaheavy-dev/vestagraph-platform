@@ -507,13 +507,15 @@ export type TextPart = { text: string; url: string | null };
 
 /**
  * A licence line in parts, so each web address in it can be a link: the OpenStreetMap credit ends with its copyright page (DA-49, 7R).
- * Only an https address becomes a link, and a full stop or comma after it stays text. The words are the answer's; nothing is added.
+ * Only an https address becomes a link, and a full stop, comma or closing bracket after it stays text. The words are the answer's; nothing is added.
  */
 export function attributionParts(line: string): TextPart[] {
     const parts: TextPart[] = [];
     for (const piece of line.split(/(https:\/\/\S+)/)) {
         if (piece === "") continue;
-        const link = /^(https:\/\/\S*?)([.,;:]*)$/.exec(piece);
+        // A closing bracket after an address belongs to the text when the address opens none ("(see https://example.org/terms)").
+        const trailing = piece.includes("(") ? "[.,;:]*" : "[.,;:)]*";
+        const link = new RegExp(`^(https:\\/\\/\\S*?)(${trailing})$`).exec(piece);
         if (link?.[1] && link[1].length > "https://".length) {
             parts.push({ text: link[1], url: link[1] });
             if (link[2]) parts.push({ text: link[2], url: null });

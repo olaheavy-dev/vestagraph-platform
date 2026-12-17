@@ -2,7 +2,7 @@ import { foundAnswerFor, NON_SAMPLE_POSTCODE } from "./area-answers";
 import type { FoundAnswer } from "./area-api";
 
 // A real-postcode answer with OpenStreetMap places (batch 7, 7D; #133, DA-51), for the parity spec area-osm-places-real.spec.ts and the
-// AREA-59 to AREA-64 steps (steps/area-osm-places.steps.ts). The answer is the sample's under another postcode, with the amenity records
+// AREA-59 to AREA-65 steps (steps/area-osm-places.steps.ts). The answer is the sample's under another postcode, with the amenity records
 // changed to look like the area reader's (7C): the register's credit line on each (7R), no childcare row, one park with no name measured
 // to its nearest edge (`measuredTo: "nearest-edge"`), and a hospital with none inside the limit. Every figure is an input to the mock.
 
