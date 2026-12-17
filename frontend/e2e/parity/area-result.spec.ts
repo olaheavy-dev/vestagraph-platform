@@ -357,12 +357,16 @@ const ROW_SOURCES: { [key: string]: string[] } = {
     "transport-connectivity": [`${S}a published transport connectivity measure`],
     "green-space": [`${S}the Natural England Accessible Greenspace Standard data`],
 };
-// 2 + 1 + 1 + 3 + 3 + 1 × 9 + 2 + 1 + 1 + 1 = 22 (the brief's inventory, less air quality's one).
+// Getting around 2, Everyday places 1, Places of worship 1, Schools 3, Family view 3, seven one-source rows (Planning, Flood, Recorded
+// crime, Sold nearby, Broadband, Radon, Council tax) 7, Housing affordability 2, Deprivation 1, Transport connectivity 1, Green space 1:
+// 2 + 1 + 1 + 3 + 3 + 7 + 2 + 1 + 1 + 1 = 22 (the brief's inventory, less air quality's one).
 const TOPIC_ROW_STAMPS = 22;
 // The page's `[data-stamp]` count before this change, measured on 17 Dec 2026 on feat/osm-places-page at 60ffe8c (the parent of #636's
 // branch), NB1 4XY, no panel open, light at 1440 and 390 px (both 62): At a glance 4, Places near NB1 4XY 14, topic rows 22 (12 in view
 // and 10 in four "Show sources" folds), How we got this 22 (one fold). Nothing may be dropped (rule 1, FE-122).
-const STAMPS_BEFORE = 62;
+// EXPECTED_STAMPS_NB1_4XY is the sample page's full stamp count (At a glance, Places, topic rows and How we got this) after the change.
+// It must equal that count measured before #636 (62 on 17 Dec 2026), so no source is dropped.
+const EXPECTED_STAMPS_NB1_4XY = 62;
 // The page height before this change at 1440 px, measured in the same run (document scroll height, light): 6,207 px. The approved
 // render is 4,088 px; the rest of the gap is a follow-up (founder, 16 Dec 2026: "Accept, measure, follow up (Recommended)").
 const HEIGHT_BEFORE_1440 = 6207;
@@ -376,7 +380,7 @@ test.describe("sources inline on each fact line (#636, FE-127)", () => {
     test("every source stamp is still in the page, and every topic-row stamp is in view without pressing anything", async ({
         page,
     }) => {
-        await expect(page.locator("[data-stamp]")).toHaveCount(STAMPS_BEFORE);
+        await expect(page.locator("[data-stamp]")).toHaveCount(EXPECTED_STAMPS_NB1_4XY);
         const rowStamps = page.locator("#topics [data-stamp]");
         await expect(rowStamps).toHaveCount(TOPIC_ROW_STAMPS);
         for (const stamp of await rowStamps.all()) await expect(stamp).toBeVisible();
