@@ -101,7 +101,7 @@ export const COPY = {
     dropped: "The connection dropped. The part already shown stays.",
     /** new: the reassurance under "Chat unavailable right now" (WCHAT-91 asks for one); it reuses the daily line's approved sentence. */
     stillWorks: "The area check still works.",
-    /** new: the panel's coverage line, in the area page's own words (the render's "16 of 16 covered" differs). */
+    /** new: the panel's coverage line, in the area page's own words (the render's "15 of 15 covered" differs). */
     coverage: (found: number, total: number) => `${found} of ${total} topics returned facts`,
     sampleTown: "Sample data: a made-up town",
     sources: "Sources:",
