@@ -87,9 +87,9 @@ jobs:
 
       # Writes plain data files into a new review-input/ folder through the GitHub API:
       # the pull request's details, its diff (pinned: base...head commit), its changed-file
-      # list, and up to 200 changed text files at the head commit. Paths with "..", "." or
-      # empty parts, absolute paths and control characters are refused. Entries the contents
-      # API reports as symlinks (those pointing outside the repository or at a folder) and
+      # list, and changed text files at the head commit (at most 200 contents API calls).
+      # Paths with "..", "." or empty parts, absolute paths and control characters are refused.
+      # Entries the contents API reports as symlinks (those pointing outside the repository or at a folder) and
       # submodules are skipped; a symlink to a file in the repository comes back as that
       # file's text, which is harmless (same commit; the diff shows the link). Binaries and
       # files over the size caps are skipped. Everything skipped is listed with its reason.
@@ -150,12 +150,14 @@ jobs:
           printf 'file\tpath\n' > review-input/files/index.tsv
           total=0
           count=0
+          calls=0
           per_file_cap=300000
           total_cap=5000000
-          file_cap=200
+          call_cap=200
           while IFS= read -r path; do
-            if [ "$count" -ge "$file_cap" ] || [ "$total" -ge "$total_cap" ]; then
-              echo "$path: skipped (file count or total size cap reached)" >> review-input/skipped-files.txt
+            # The cap counts every contents API call, whether the file is then saved or skipped.
+            if [ "$calls" -ge "$call_cap" ] || [ "$total" -ge "$total_cap" ]; then
+              echo "$path: skipped (cap of $call_cap fetches or total size cap reached)" >> review-input/skipped-files.txt
               continue
             fi
             case "/$path/" in
@@ -165,6 +167,7 @@ jobs:
                 ;;
             esac
             encoded="$(jq -rn --arg p "$path" '$p | split("/") | map(@uri) | join("/")')"
+            calls=$((calls + 1))
             if ! gh api "repos/$GH_REPO/contents/$encoded?ref=$sha" > "$RUNNER_TEMP/entry.json"; then
               echo "$path: could not fetch" >> review-input/skipped-files.txt
               continue
@@ -318,5 +321,7 @@ jobs:
             exit 1
           fi
           # Neutralise @mentions: a zero-width space after "@" stops GitHub notifying anyone.
-          perl -CSD -pe 's/\@(?=[A-Za-z0-9_-])/\@\x{200B}/g' "$review" > "$RUNNER_TEMP/review-body.md"
+          # HTML entities for "@" (&#64;, &#x40;, &commat;, any case) become a plain "@" first.
+          perl -CSD -pe 's/&(?:\#0*64|\#x0*40|commat);/\@/gi; s/\@(?=[A-Za-z0-9_-])/\@\x{200B}/g' \
+            "$review" > "$RUNNER_TEMP/review-body.md"
           gh pr review "$PR" --comment --body-file "$RUNNER_TEMP/review-body.md"
