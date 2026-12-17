@@ -269,10 +269,11 @@ describe("AreaResult: sources inline on each fact line (FE-127), and How we got 
             const list = within(topic).getByRole("list", { name: `Sources for ${name}` });
             expect(line).toContainElement(list);
             for (const stamp of stamps) expect(list).toContainElement(stamp as HTMLElement);
-            // The area words come first on the same line, and the line sits above the row's open-the-topic area.
+            // The area words come first on the same line; its text (not its blank space) sits above the row's open-the-topic area.
             const level = line.querySelector("p");
             if (level !== null) expect(line.firstElementChild).toBe(level);
-            expect(line.className).toContain("z-10");
+            expect(line.className).not.toContain("z-10");
+            for (const stamp of stamps) expect(stamp.closest(".z-10")).not.toBeNull();
         }
         // The sample has rows with two and three sources (Getting around, Schools, Family view, Housing affordability).
         expect(several).toBe(4);

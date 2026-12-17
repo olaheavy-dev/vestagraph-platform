@@ -43,6 +43,13 @@ describe("SourceStampLink (FE-107, FE-127)", () => {
 });
 
 describe("StampList inline and LevelLine (FE-127)", () => {
+    it("test_render_stacked_wrapsWithARowGapSoStampsDoNotTouch", () => {
+        render(<StampList stamps={[naptan, bods]} />);
+        const list = screen.getByRole("list");
+        expect(list.className).toContain("flex-wrap");
+        expect(list.className).toContain("gap-y-1");
+    });
+
     it("test_render_inlineWithLabel_isAListNamedForTheTopicWithEveryStamp", () => {
         render(<StampList stamps={[naptan, bods]} inline label="Sources for Getting around" />);
         const list = screen.getByRole("list", { name: "Sources for Getting around" });
@@ -64,7 +71,10 @@ describe("StampList inline and LevelLine (FE-127)", () => {
         expect(line.firstElementChild?.className).toContain("text-xs");
         expect(line.querySelectorAll("[data-stamp]")).toHaveLength(2);
         expect(line.querySelector("details")).toBeNull();
-        expect(line.className).toContain("z-10");
+        // Only the text is raised above a row's open-the-topic area, never the full-width line (its blank space opens the topic).
+        expect(line.className).not.toContain("z-10");
+        expect(line.firstElementChild?.className).toContain("z-10");
+        expect(line.querySelector("ul")?.className).toContain("z-10");
     });
 
     it("test_render_noLevel_showsTheStampsAsALineOfTheirOwn", () => {

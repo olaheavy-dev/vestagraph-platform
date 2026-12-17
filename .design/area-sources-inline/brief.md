@@ -1,6 +1,8 @@
 # Design Brief: sources inline on each fact line (Check an area)
 
-**Issue #636, batch 7, step 7S part 1 (decision 0031). Written 16 Dec 2026. Status: proposed, waiting for the founder's approval of the board.** Nothing is built until the founder approves the boards on the design canvas (page "Pilot · public area check", title "Pilot 12 · Sources inline on each fact line"):
+**Issue #636, batch 7, step 7S part 1 (decision 0031). Written 16 Dec 2026. Status: approved (founder, 16 Dec 2026, FE-127), built in PR 7S.**
+
+*Dated note, 17 Dec 2026: Air quality was removed before the build (DA-52, #678), so the built page has 62 stamps, 16 topic rows and 22 topic-row stamps (How we got this 22). The numbers below (64, 17, 23) are kept as the design-time record. Measured heights are in FE-127 and #679.* Nothing is built until the founder approves the boards on the design canvas (page "Pilot · public area check", title "Pilot 12 · Sources inline on each fact line"):
 
 - `AreaSourcesInline.dc.html` and `AreaSourcesInlineDark.dc.html` (1440 px);
 - `AreaSourcesInlinePhone.dc.html` and `AreaSourcesInlinePhoneDark.dc.html` (390 px).

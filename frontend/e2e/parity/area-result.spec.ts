@@ -422,6 +422,41 @@ test.describe("sources inline on each fact line (#636, FE-127)", () => {
         expect(line.height).toBeLessThan(3 * 44);
     });
 
+    test("a click on a stamp does not open the topic, and a click on the level line's blank space does", async ({
+        page,
+    }) => {
+        // Only the line's text is raised above the row's open-the-topic area (P3-1, 7S review): no dead strip across the row.
+        await page.locator("#topic-flood [data-stamp] > span").first().click();
+        await expect(page.locator("[data-topic-detail]")).toHaveCount(0);
+        // Find a point on a level line to the right of its last line of text, at least 16 px clear of it.
+        const point = await page.evaluate(() => {
+            const measure = (line: Element) => {
+                const box = line.getBoundingClientRect();
+                const rects = [...line.querySelectorAll("p, [data-stamp]")].flatMap((el) => [
+                    ...el.getClientRects(),
+                ]);
+                const last = rects.reduce((a, b) =>
+                    b.bottom > a.bottom || (b.bottom === a.bottom && b.right > a.right) ? b : a,
+                );
+                return {
+                    gap: box.right - last.right,
+                    x: (last.right + box.right) / 2,
+                    y: (last.top + last.bottom) / 2,
+                };
+            };
+            for (const line of document.querySelectorAll("#topics [data-level-line]")) {
+                if (measure(line).gap < 32) continue;
+                line.scrollIntoView({ block: "center" });
+                const { x, y } = measure(line);
+                return { x, y };
+            }
+            return null;
+        });
+        expect(point, "a level line with blank space after its text").not.toBeNull();
+        await page.mouse.click(point!.x, point!.y);
+        await expect(page.locator("[data-topic-detail]")).toBeVisible();
+    });
+
     test("the stamps are in the secondary text colour, in both themes", async ({ page }) => {
         const { stamp, secondary } = await page
             .locator("#topic-schools [data-stamp]")
