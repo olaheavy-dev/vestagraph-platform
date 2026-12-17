@@ -86,7 +86,12 @@ jobs:
           mkdir review-input
           gh pr view "$PR" --json number,title,body,author,baseRefName,headRefName,headRefOid,url \
             > review-input/pull-request.json
-          gh pr diff "$PR" > review-input/diff.patch
+          if ! gh pr diff "$PR" > review-input/diff.patch 2> review-input/diff-error.txt; then
+            reason="$(tr '\n' ' ' < review-input/diff-error.txt)"
+            echo "::error::Could not get the pull request's diff (GitHub may refuse a diff that is too large): $reason"
+            exit 1
+          fi
+          rm -f review-input/diff-error.txt
           gh pr diff "$PR" --name-only > review-input/changed-files.txt
           printf '%s\n' "$sha" > review-input/head-commit.txt
           current="$(gh pr view "$PR" --json headRefOid --jq .headRefOid)"
@@ -192,10 +197,10 @@ jobs:
             echo "::error::The review is $size bytes, over the 60000-byte cap."
             exit 1
           fi
-          if ! grep -Fqx "## Claude review (Codex unavailable)" "$review" \
-            || ! grep -Fqx "Reviewed commit: $EXPECTED_SHA" "$review" \
-            || ! grep -Fqx "Run: $RUN_URL" "$review"; then
-            echo "::error::The review is missing its heading, reviewed commit or run line."
+          expected="$(printf '%s\n' "## Claude review (Codex unavailable)" \
+            "Reviewed commit: $EXPECTED_SHA" "Run: $RUN_URL")"
+          if [ "$(head -n 3 "$review")" != "$expected" ]; then
+            echo "::error::The review's first three lines are not the heading, reviewed commit and run line."
             exit 1
           fi
           current="$(gh pr view "$PR" --json headRefOid --jq .headRefOid)"
