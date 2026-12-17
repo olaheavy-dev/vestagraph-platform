@@ -443,7 +443,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     And no band is picked for the postcode and no bill is worked out here
 
   # Connectivity (0054, DA-15, DA-17): an official fact, never combined into a score of ours.
-  # 16 Dec 2026 (DA-52, #648): air quality was removed from the product everywhere, so its steps left TOPIC-53 and TOPIC-54; the IDs keep their numbers.
+  # 17 Dec 2026 (DA-52, #648): air quality was removed from the product everywhere, so its steps left TOPIC-53 and TOPIC-54; the IDs keep their numbers.
   # fixture: packages/fixtures/data/postcode-area.json (connectivity 1)
   Scenario: TOPIC-53 connectivity is a separate record and the sparse postcode keeps its gap
     Then postcode record "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1" has status "recorded"
