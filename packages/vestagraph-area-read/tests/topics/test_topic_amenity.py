@@ -96,6 +96,7 @@ def test_amenity_nearest_per_subtype_kept(loaded: Conn, tmp_path: Path) -> None:
         "name": "Place way/7",
         "distanceMetres": 500,
         "distanceMethod": WORDING["amenity"]["distanceMethod"],
+        "measuredTo": "postcode-centre",
     }
     assert first["doesNotEstablish"] == WORDING["amenity"]["doesNotEstablish"]
     assert first["level"] == {"kind": "from-postcode-centre"}
@@ -155,6 +156,8 @@ def test_amenity_park_inside_distance_zero(loaded: Conn, tmp_path: Path) -> None
     assert {r["status"] for r in parks} == {"recorded"}
     edge = WORDING["amenity"]["edgeDistanceMethod"]
     assert {r["value"]["distanceMethod"] for r in parks} == {edge}
+    # 7D: the structural field the page reads, whatever the method's words say.
+    assert {r["value"]["measuredTo"] for r in parks} == {"nearest-edge"}
 
 
 def test_amenity_park_without_outline_measured_as_point(loaded: Conn, tmp_path: Path) -> None:
@@ -177,14 +180,17 @@ def test_amenity_park_without_outline_measured_as_point(loaded: Conn, tmp_path: 
         words["edgeDistanceMethod"],
         words["distanceMethod"],
     ]
+    # 7D: the outline is measured to its nearest edge; the point park in a straight line.
+    assert [r["value"]["measuredTo"] for r in parks] == ["nearest-edge", "postcode-centre"]
 
 
 def test_amenity_none_within_limit_no_record_in_source(loaded: Conn, tmp_path: Path) -> None:
     """One shop 6,000 m east, one 3,000 east and 4,001 north (d^2 = 9,000,000 + 16,008,001 =
     25,008,001 > 25,000,000, just beyond): neither is within the limit, so the shop category
-    reads none recorded in this source (the wording's gap label; the page adds the search
-    distance, TOPIC-09), never "none nearby" and never a zero. A shop exactly at 3,000 east and
-    4,000 north (d^2 = 25,000,000) would count: see the next subtype, the supermarket."""
+    reads "No shop recorded in this source" (the wording's `subtypeLabel` with the registry's
+    name for `shop`, "shop", 7D; the page adds the search distance, TOPIC-09), never "none
+    nearby" and never a zero. A shop exactly at 3,000 east and 4,000 north (d^2 = 25,000,000)
+    would count: see the next subtype, the supermarket."""
     load_osm(
         loaded,
         tmp_path,
@@ -199,7 +205,7 @@ def test_amenity_none_within_limit_no_record_in_source(loaded: Conn, tmp_path: P
     (shop,) = by_subtype["shop"]
     gap = WORDING["amenity"]["gapLabels"]["no-record-in-source"]
     assert shop["status"] == "no-record-in-source"
-    assert shop["label"] == gap["label"]
+    assert shop["label"] == "No shop recorded in this source"
     assert shop["doesNotEstablish"] == gap["doesNotEstablish"]
     assert "value" not in shop
     assert _places(by_subtype["supermarket"]) == [("node/3", 5000)]
@@ -324,7 +330,8 @@ def test_amenity_place_of_worship_has_no_religion_field(loaded: Conn, tmp_path: 
     load_osm(loaded, tmp_path, [osm_row("node/8", "place-of-worship", 0, 300)])
     records, _ = check_topic(loaded, amenity, place())
     (worship,) = _by_subtype(records)["place-of-worship"]
-    assert set(worship["value"]) == {"name", "distanceMetres", "distanceMethod"}
+    assert set(worship["value"]) == {"name", "distanceMetres", "distanceMethod", "measuredTo"}
+    assert worship["value"]["measuredTo"] == "postcode-centre"
     assert worship["value"]["distanceMetres"] == 300
     by_subtype = WORDING["amenity"]["doesNotEstablishBySubtype"]
     assert worship["doesNotEstablish"] == by_subtype["place-of-worship"]
@@ -386,3 +393,25 @@ def test_outline_of_other_text_refused(text: object) -> None:
     guessed."""
     with pytest.raises(InvalidAreaDataError):
         amenity.outline_of(text)
+
+
+@pytest.mark.parametrize(
+    ("subtype", "label"),
+    [
+        # The registry's subtypeNames (pilot-topics.json), put in the wording's template as written.
+        ("park", "No park recorded in this source"),
+        ("gp-surgery", "No GP surgery recorded in this source"),
+        ("police-station", "No police station recorded in this source"),
+        ("place-of-worship", "No place of worship recorded in this source"),
+    ],
+)
+def test_amenity_none_within_limit_label_names_subtype(
+    loaded: Conn, tmp_path: Path, subtype: str, label: str
+) -> None:
+    """Only a supermarket 100 m east is loaded, so every other subtype has no place inside the
+    limit and reads its own name in the gap label (7D)."""
+    load_osm(loaded, tmp_path, [osm_row("node/1", "supermarket", 100, 0)])
+    records, _ = check_topic(loaded, amenity, place())
+    (gap,) = _by_subtype(records)[subtype]
+    assert gap["status"] == "no-record-in-source"
+    assert gap["label"] == label

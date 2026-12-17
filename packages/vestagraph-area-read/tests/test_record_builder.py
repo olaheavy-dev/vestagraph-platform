@@ -179,6 +179,7 @@ def test_build_records_place_label_value_and_attribution() -> None:
         "stopType": "bus-stop",
         "distanceMetres": 120,
         "distanceMethod": "straight-line from the postcode centre",
+        "measuredTo": "postcode-centre",
         "kindLabel": "Bus stop",
     }
     assert record["source"]["attribution"] == OGL_LINE
@@ -349,3 +350,42 @@ def test_wording_place_topic_failed_label_claims_no_failure(topic: str) -> None:
     assert "fail" not in gap["label"].lower()
     assert "fail" not in gap["doesNotEstablish"].lower()
     assert gap["label"].endswith("not known right now")
+
+
+def test_build_records_amenity_gap_label_names_subtype_when_named() -> None:
+    """7D: a subtype with no place inside the limit reads the wording's `subtypeLabel` with the
+    registry's name put in ("No {subtype} recorded in this source" with "dentist"); without the
+    registry's names, and for a failed source (whose wording has no `subtypeLabel`), the gap keeps
+    its plain label."""
+    editions = {"openstreetmap-england": Edition("openstreetmap-england", 1, None, FETCHED_ON, 1)}
+    rows = [TopicRows("amenity", "openstreetmap-england", "covered", (), subtype="dentist")]
+    names = {"dentist": "dentist"}
+    (named,) = build_records(
+        HERE, rows, REGISTER, editions, WORDING, checked_on=FETCHED_ON, subtype_names=names
+    )
+    (plain,) = build_records(HERE, rows, REGISTER, editions, WORDING, checked_on=FETCHED_ON)
+    failed = [TopicRows("amenity", "openstreetmap-england", "source-failed", (), "dentist")]
+    (gone,) = build_records(
+        HERE, failed, REGISTER, editions, WORDING, checked_on=FETCHED_ON, subtype_names=names
+    )
+    assert named["status"] == "no-record-in-source"
+    assert named["label"] == "No dentist recorded in this source"
+    assert plain["label"] == "None found in this source"
+    assert gone["label"] == "Nearby places not known right now"
+    for record in (named, plain, gone):
+        assert_valid_record(record)
+
+
+def test_place_value_measured_to_follows_method_key_not_words() -> None:
+    """7D: `measuredTo` comes from which wording key the topic chose, so new words for either
+    method (here the straight-line words changed) never change it."""
+    words = {"distanceMethod": "straight line, any new words", "edgeDistanceMethod": "edge words"}
+    point = builder._place_value(Entry(value={"name": "A"}), words)
+    edge = builder._place_value(
+        Entry(value={"name": "B"}, method_words="edgeDistanceMethod"), words
+    )
+    assert (point["distanceMethod"], point["measuredTo"]) == (
+        "straight line, any new words",
+        "postcode-centre",
+    )
+    assert (edge["distanceMethod"], edge["measuredTo"]) == ("edge words", "nearest-edge")

@@ -38,6 +38,7 @@
         "stopType": "bus-stop",
         "distanceMetres": 120,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 2,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -64,6 +65,7 @@
         "stopType": "rail-station",
         "distanceMetres": 900,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 12,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -90,6 +92,7 @@
         "stopType": "bus-stop",
         "distanceMetres": 350,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 5,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -117,6 +120,7 @@
         "schoolType": "state-funded",
         "distanceMetres": 450,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 7,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -144,6 +148,7 @@
         "schoolType": "state-funded",
         "distanceMetres": 1100,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 16,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -330,6 +335,7 @@
         "name": "Mill Road supermarket (synthetic)",
         "distanceMetres": 400,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 6,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -356,6 +362,7 @@
         "name": "Quay Gardens (synthetic)",
         "distanceMetres": 550,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 8,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -382,6 +389,7 @@
         "name": "Mill Court pharmacy (synthetic)",
         "distanceMetres": 250,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 4,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -407,7 +415,8 @@
       "value": {
         "name": "Quay Street surgery (synthetic)",
         "distanceMetres": 700,
-        "distanceMethod": "straight-line from the postcode centre, synthetic"
+        "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "level": {
         "kind": "from-postcode-centre"
@@ -432,6 +441,7 @@
         "name": "Northbridge Central police station (synthetic)",
         "distanceMetres": 1100,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 16,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -477,7 +487,7 @@
         "name": "St Anne’s Church (synthetic)",
         "distanceMetres": 600,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "christian",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 9,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -504,7 +514,7 @@
         "name": "Quay Street Mosque (synthetic)",
         "distanceMetres": 950,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "muslim",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 13,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -531,7 +541,7 @@
         "name": "Northbridge Gurdwara (synthetic)",
         "distanceMetres": 1300,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "sikh"
+        "measuredTo": "postcode-centre"
       },
       "level": {
         "kind": "from-postcode-centre"
@@ -556,6 +566,7 @@
         "name": "Mill Lane medical centre (synthetic)",
         "distanceMetres": 650,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre",
         "walkingMinutes": 9,
         "walkingMethod": "routing over paths, synthetic"
       },
@@ -1145,7 +1156,8 @@
         "stopName": "Fell Lane bus stop (synthetic)",
         "stopType": "bus-stop",
         "distanceMetres": 2400,
-        "distanceMethod": "straight-line from the postcode centre, synthetic"
+        "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "level": {
         "kind": "from-postcode-centre"
@@ -1170,7 +1182,8 @@
         "phase": "primary",
         "schoolType": "state-funded",
         "distanceMetres": 4600,
-        "distanceMethod": "straight-line from the postcode centre, synthetic"
+        "distanceMethod": "straight-line from the postcode centre, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "level": {
         "kind": "from-postcode-centre"
@@ -1195,7 +1208,7 @@
         "name": "St Bega’s Church (synthetic)",
         "distanceMetres": 3100,
         "distanceMethod": "straight-line from the postcode centre, synthetic",
-        "religion": "christian"
+        "measuredTo": "postcode-centre"
       },
       "level": {
         "kind": "from-postcode-centre"

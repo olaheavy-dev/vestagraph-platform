@@ -85,6 +85,11 @@ export type PlaceView = {
     stamp: SourceStamp;
     /** The place's distance bar as a whole percent of the farthest held place, quoted from the answer (DA-48), or null with none. */
     bar: number | null;
+    /**
+     * How this place's distance was measured, quoted from its record, only when it is not the straight line from the postcode centre
+     * that the panel says for every place (a park measured to its nearest edge, DA-51); null otherwise.
+     */
+    method: string | null;
 };
 export type CouncilRef = { name: string; code: string | null };
 export type ResultView = {
@@ -124,6 +129,8 @@ export type ResultView = {
      * sample, whose records carry none: the page never types a licence line itself.
      */
     placesAttribution: string[];
+    /** The places' own distance methods that are not the straight line the page says (`PlaceView.method`), each once (DA-51, 7D). */
+    otherDistanceMethods: string[];
 };
 
 // The area figures the answer carries (DA-48). The contract requires them, but an older answer may not hold them, so they are read as
@@ -401,6 +408,19 @@ function figuresFor(records: AreaRecord[], distances: Distances): GlanceFigure[]
     });
 }
 
+// The page says every distance is a straight line from the postcode centre (the Places panel, How we got this). The record says what its
+// distance is measured to in a structural field, `measuredTo` (7D): "postcode-centre", or "nearest-edge" for a park measured to its
+// outline (7C, DA-51). Only "nearest-edge" makes a place say its own method, quoted from the record's `distanceMethod`; a change to the
+// method's words never changes which places say it. Nothing is measured here (rule 2).
+
+/** A place's own distance method when its record says it is measured to its nearest edge, quoted from the record; otherwise null. */
+export function otherMethodOf(record: AreaRecord): string | null {
+    const values = valuesOf(record);
+    if (values.measuredTo !== "nearest-edge") return null;
+    const method = values.distanceMethod;
+    return typeof method === "string" && method.trim() !== "" ? method.trim() : null;
+}
+
 const STOP_KINDS: { [type: string]: string } = {
     "bus-stop": "Bus stop",
     "rail-station": "Railway station",
@@ -478,8 +498,30 @@ function placesFor(
                     minutes === undefined ? "Walking time not recorded" : `${minutes} min walk`,
                 stamp: sourceStamp(record),
                 bar: bars.get(record.id) ?? null,
+                method: otherMethodOf(record),
             };
         });
+}
+
+export type TextPart = { text: string; url: string | null };
+
+/**
+ * A licence line in parts, so each web address in it can be a link: the OpenStreetMap credit ends with its copyright page (DA-49, 7R).
+ * Only an https address becomes a link, and a full stop, comma or closing bracket after it stays text. The words are the answer's; nothing is added.
+ */
+export function attributionParts(line: string): TextPart[] {
+    const parts: TextPart[] = [];
+    for (const piece of line.split(/(https:\/\/\S+)/)) {
+        if (piece === "") continue;
+        // A closing bracket after an address belongs to the text when the address opens none ("(see https://example.org/terms)").
+        const trailing = piece.includes("(") ? "[.,;:]*" : "[.,;:)]*";
+        const link = new RegExp(`^(https:\\/\\/\\S*?)(${trailing})$`).exec(piece);
+        if (link?.[1] && link[1].length > "https://".length) {
+            parts.push({ text: link[1], url: link[1] });
+            if (link[2]) parts.push({ text: link[2], url: null });
+        } else parts.push({ text: piece, url: null });
+    }
+    return parts;
 }
 
 function placesAttributionOf(records: AreaRecord[]): string[] {
@@ -547,6 +589,7 @@ export function resultView(
     const distances: Distances = new Map(
         result.distances.map((distance) => [distance.recordId, distance]),
     );
+    const places = placesFor(records, distances, registry, figures);
     const topics = shownTopics(registry).map((topic) =>
         rowFor(topic, registry, records, distances, result),
     );
@@ -597,7 +640,7 @@ export function resultView(
         notYetCovered,
         gaps,
         showGapsSection: gaps.some((gap) => !inlineIds.has(gap.recordId)),
-        places: placesFor(records, distances, registry, figures),
+        places,
         checkInPerson: counted.flatMap((topic) =>
             topic.checkInPerson
                 ? [{ topicKey: topic.key, topicName: topic.name, items: [...topic.checkInPerson] }]
@@ -634,5 +677,8 @@ export function resultView(
         crossesBorder: result.crossesBorder,
         placesHeld: placesHeldOf(answer.records, figures),
         placesAttribution: placesAttributionOf(records),
+        otherDistanceMethods: [
+            ...new Set(places.flatMap((place) => (place.method === null ? [] : [place.method]))),
+        ],
     };
 }

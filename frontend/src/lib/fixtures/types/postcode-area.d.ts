@@ -32,6 +32,9 @@ export type PostcodeAreaItem = {
     | "broadband-coverage"
     | "council-rent";
   level: Level;
+  /**
+   * 'childcare' appears only in the sample: a real postcode has no childcare record at all (DA-51, founder 15 Dec 2026: "Leave it out"), and its absence is expected, never a gap, a zero or a reason to hide the places-held count.
+   */
   subtype?:
     | "supermarket"
     | "shop"
@@ -97,6 +100,9 @@ export type PostcodeAreaItem = {
     | "broadband-coverage"
     | "council-rent";
   level: Level;
+  /**
+   * 'childcare' appears only in the sample: a real postcode has no childcare record at all (DA-51, founder 15 Dec 2026: "Leave it out"), and its absence is expected, never a gap, a zero or a reason to hide the places-held count.
+   */
   subtype?:
     | "supermarket"
     | "shop"

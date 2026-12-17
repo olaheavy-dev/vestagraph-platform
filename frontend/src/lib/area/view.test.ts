@@ -1,7 +1,7 @@
 import pilotTopicsJson from "@/lib/generated/pilot-topics.json";
 import { sampleAnswer } from "./sample-answers";
 import type { Found, TopicRegistry } from "./types";
-import { resultView } from "./view";
+import { attributionParts, resultView } from "./view";
 
 const registry = pilotTopicsJson as unknown as TopicRegistry;
 
@@ -971,5 +971,237 @@ describe("resultView: real kinds in the summary lines (6D review fixes)", () => 
 
     it("the Schools line keeps the sample's words where there is no kindLabel", () => {
         expect(lineOf(answerOf(), "schools")).toContain("Primary 450 m");
+    });
+});
+
+// OpenStreetMap places on a real postcode (batch 7, 7D; #133). These tests change a copy of the sample answer to look like the API's real
+// answer (7C): every amenity record carries the register's credit line (7R), a park measured to its outline carries the wording's edge
+// method, and there is no childcare row (DA-51, founder: "Leave it out"). Every expected string is written from those inputs and the
+// wording files (area-record-wording.json, pilot-topics.json subtypeNames, source-register.json attribution), not from the code under test.
+describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
+    const OSM =
+        "© OpenStreetMap contributors. The data is available under the Open Database Licence (ODbL). https://www.openstreetmap.org/copyright";
+    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+    const STRAIGHT = "straight-line from the postcode centre";
+    const CHILDCARE = "NB1-4XY-AREA-AMENITY-6";
+    const PARK = "NB1-4XY-AREA-AMENITY-2";
+    type Loose = { value?: Record<string, unknown>; source: { attribution?: string } };
+    const viewOf = (answer: Found) =>
+        resultView(answer, registry, { sample: false, placeName: null });
+    /** The sample answer as the API would send it for a real postcode: no childcare row, the credit on each amenity, real methods. */
+    const real = (): Found => {
+        const answer = structuredClone(found("NB1 4XY"));
+        answer.records = answer.records.filter((record) => record.id !== CHILDCARE);
+        for (const record of answer.records) {
+            if (record.topic !== "amenity") continue;
+            const loose = record as unknown as Loose;
+            loose.source.attribution = OSM;
+            if (loose.value)
+                Object.assign(loose.value, {
+                    distanceMethod: STRAIGHT,
+                    measuredTo: "postcode-centre",
+                });
+        }
+        return answer;
+    };
+    const record = (answer: Found, id: string) => {
+        const found = answer.records.find((entry) => entry.id === id);
+        if (!found) throw new Error(`no record ${id}`);
+        return found as unknown as Loose & { label: string; status: string };
+    };
+    const place = (view: ReturnType<typeof viewOf>, id: string) => {
+        const found = view.places.find((entry) => entry.recordId === id);
+        if (!found) throw new Error(`no place ${id}`);
+        return found;
+    };
+
+    it("real postcode without childcare keeps the count", () => {
+        // The count is the answer's input (heldPlaces.count); the missing childcare row is expected on a real postcode (DA-51), so every
+        // place record left says its source answered and the count is shown as given, never hidden and never 0.
+        const answer = real();
+        const view = viewOf(answer);
+        expect(answer.result.heldPlaces.count).toBeGreaterThan(0);
+        expect(view.placesHeld).toBe(answer.result.heldPlaces.count);
+        // No childcare line anywhere: the Everyday places and Family view rows draw no gap for it.
+        for (const key of ["everyday-places", "family-view"])
+            expect(row(view, key).gaps.map((gap) => gap.label)).toEqual([]);
+        expect(JSON.stringify(view)).not.toMatch(/childcare: /i);
+    });
+
+    it("unnamed place shows the plain label", () => {
+        // The job's plain label for a park with no name, brand, operator or official name (DA-51: "<Subtype> (no name recorded)").
+        const answer = real();
+        const park = record(answer, PARK);
+        park.label = "Park (no name recorded)";
+        if (park.value) park.value.name = "Park (no name recorded)";
+        const shown = place(viewOf(answer), PARK);
+        expect(shown.name).toBe("Park (no name recorded)");
+        expect(shown.kind).toBe("Park");
+    });
+
+    it("names each new subtype from the registry and draws its own icon", () => {
+        const view = viewOf(real());
+        // subtypeNames: "police station", "place of worship", "park", "supermarket", "GP surgery", capitalised as the page does.
+        expect(place(view, "NB1-4XY-AREA-AMENITY-5")).toMatchObject({
+            kind: "Police station",
+            icon: "police",
+        });
+        expect(place(view, "NB1-4XY-AREA-AMENITY-7")).toMatchObject({
+            kind: "Place of worship",
+            icon: "worship",
+        });
+        expect(place(view, PARK)).toMatchObject({ kind: "Park", icon: "park" });
+        expect(place(view, "NB1-4XY-AREA-AMENITY-1")).toMatchObject({
+            kind: "Supermarket",
+            icon: "shop",
+        });
+        expect(place(view, "NB1-4XY-AREA-AMENITY-4")).toMatchObject({
+            kind: "GP surgery",
+            icon: "health",
+        });
+    });
+
+    it("quotes the OpenStreetMap credit once, under the places", () => {
+        expect(viewOf(real()).placesAttribution).toEqual([OSM]);
+    });
+
+    it("splits the credit so its copyright page is a link and the words stay as given", () => {
+        expect(attributionParts(OSM)).toEqual([
+            {
+                text: "© OpenStreetMap contributors. The data is available under the Open Database Licence (ODbL). ",
+                url: null,
+            },
+            {
+                text: "https://www.openstreetmap.org/copyright",
+                url: "https://www.openstreetmap.org/copyright",
+            },
+        ]);
+        // A full stop after an address stays text; an http address and a line with none stay text.
+        expect(attributionParts("See https://example.org/terms.")).toEqual([
+            { text: "See ", url: null },
+            { text: "https://example.org/terms", url: "https://example.org/terms" },
+            { text: ".", url: null },
+        ]);
+        expect(attributionParts("See http://example.org")).toEqual([
+            { text: "See http://example.org", url: null },
+        ]);
+        // Pre-push review P3-4: a closing bracket after the address stays text; one the address opened stays in it.
+        expect(attributionParts("(see https://example.org/terms).")).toEqual([
+            { text: "(see ", url: null },
+            { text: "https://example.org/terms", url: "https://example.org/terms" },
+            { text: ").", url: null },
+        ]);
+        expect(attributionParts("See https://en.wikipedia.org/wiki/Foo_(bar)")).toEqual([
+            { text: "See ", url: null },
+            {
+                text: "https://en.wikipedia.org/wiki/Foo_(bar)",
+                url: "https://en.wikipedia.org/wiki/Foo_(bar)",
+            },
+        ]);
+    });
+
+    it("says a park's own method when it is measured to its nearest edge, and only then", () => {
+        const answer = real();
+        const park = record(answer, PARK);
+        if (park.value)
+            Object.assign(park.value, { distanceMethod: EDGE, measuredTo: "nearest-edge" });
+        const view = viewOf(answer);
+        expect(place(view, PARK).method).toBe(EDGE);
+        expect(view.places.filter((entry) => entry.method !== null)).toHaveLength(1);
+        expect(view.otherDistanceMethods).toEqual([EDGE]);
+        // A place measured to the postcode centre (the wording's straight line, or the sample's) says nothing more.
+        expect(viewOf(real()).otherDistanceMethods).toEqual([]);
+        expect(nb1().places.every((entry) => entry.method === null)).toBe(true);
+        expect(nb1().otherDistanceMethods).toEqual([]);
+    });
+
+    it("words a subtype with no place by its own label, with the distance searched (TOPIC-09)", () => {
+        // 7C's record for a subtype with none inside the limit: the wording's subtypeLabel with "hospital" put in; the search distance
+        // is the answer's own display string for that record (an input here).
+        const answer = real();
+        const gap = structuredClone(record(answer, "NB1-4XY-AREA-AMENITY-1")) as unknown as {
+            id: string;
+            subtype: string;
+            status: string;
+            label: string;
+            value?: unknown;
+        };
+        gap.id = "REAL-HOSPITAL-GAP";
+        gap.subtype = "hospital";
+        gap.status = "no-record-in-source";
+        gap.label = "No hospital recorded in this source";
+        delete gap.value;
+        answer.records.push(gap as unknown as Found["records"][number]);
+        answer.result.searchDistances.push({ recordId: gap.id, display: "3.1 miles" } as never);
+        const view = viewOf(answer);
+        expect(view.gaps.find((entry) => entry.recordId === gap.id)?.label).toBe(
+            "No hospital recorded within 3.1 miles in this source",
+        );
+        expect(row(view, "everyday-places").gaps.map((entry) => entry.label)).toEqual([
+            "Hospital: no record in this source",
+        ]);
+        expect(JSON.stringify(view)).not.toMatch(/none nearby|\b0 (m|places)\b/i);
+    });
+
+    it("hides the places and the count when the OpenStreetMap source is missing (each subtype source-failed)", () => {
+        const answer = real();
+        for (const entry of answer.records) {
+            if (entry.topic !== "amenity") continue;
+            entry.status = "source-failed";
+            entry.label = "Nearby places not known right now";
+            delete (entry as unknown as Loose).value;
+            delete (entry as unknown as Loose).source.attribution;
+        }
+        const view = viewOf(answer);
+        expect(view.placesHeld).toBeNull();
+        expect(view.places.some((entry) => entry.recordId.includes("AMENITY"))).toBe(false);
+        expect(view.placesAttribution).toEqual([]);
+    });
+});
+
+// Review I1 (7D fix round 1): which places say their own method follows the record's `measuredTo`, never the method's words. The wording
+// review may change "straight-line" to "straight line" (or anything else); no row, caption or How we got this line may change with it.
+describe("resultView: a place's own method follows measuredTo, not the words (7D, I1)", () => {
+    const viewOf = (answer: Found) =>
+        resultView(answer, registry, { sample: false, placeName: null });
+    const withMethods = (words: string) => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            const value = record.value as Record<string, unknown> | undefined;
+            if (!value || typeof value.distanceMethod !== "string") continue;
+            if (!["transport-stop", "school", "amenity"].includes(record.topic)) continue;
+            Object.assign(value, { distanceMethod: words, measuredTo: "postcode-centre" });
+        }
+        return answer;
+    };
+
+    it.each([
+        "straight-line from the postcode centre",
+        "straight line from the postcode centre",
+        "as the crow flies from the middle of the postcode",
+    ])(
+        "shows no method line on any place when every place is measured to the postcode centre (%s)",
+        (words) => {
+            const view = viewOf(withMethods(words));
+            expect(view.places.length).toBeGreaterThan(0);
+            expect(view.places.every((place) => place.method === null)).toBe(true);
+            expect(view.otherDistanceMethods).toEqual([]);
+        },
+    );
+
+    it("shows the method line on a nearest-edge park whatever its words", () => {
+        const answer = withMethods("straight line from the postcode centre");
+        const park = answer.records.find((r) => r.id === "NB1-4XY-AREA-AMENITY-2");
+        Object.assign(park?.value as Record<string, unknown>, {
+            distanceMethod: "straight-line from the postcode centre to the park's edge",
+            measuredTo: "nearest-edge",
+        });
+        const view = viewOf(answer);
+        expect(view.places.filter((place) => place.method !== null).map((p) => p.recordId)).toEqual(
+            ["NB1-4XY-AREA-AMENITY-2"],
+        );
+        expect(view.otherDistanceMethods).toEqual([
+            "straight-line from the postcode centre to the park's edge",
+        ]);
     });
 });

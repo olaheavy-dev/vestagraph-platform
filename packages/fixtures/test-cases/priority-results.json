@@ -1168,7 +1168,7 @@
     },
     {
       "id": "subtype-and-filter-keep-a-matching-gap",
-      "description": "Place of worship, religion christian, 1,000 m: a christian place at 2,000 m and a source-failed place-of-worship record.",
+      "description": "Place of worship named St Anne's Church, 1,000 m: that place at 2,000 m and a source-failed place-of-worship record. (The filter field was a place's religion until DA-51 removed religion from every record; any value field shows the same rule.)",
       "rule": {
         "source": "FE-40 priority result rules, in order: (1) a recorded or stale record at or under the limit meets; (2) otherwise a distance limit over 5,000 m is not-known-beyond-search, whether or not a record matched; (3) otherwise no matching record is not-known; (4) a recorded or stale record lacking the measure is not-known; (5) a source-failed matching record is not-known; (6) all recorded or stale over the limit misses; (7) otherwise not-known. 1 mile = 1,609.344 m exactly.",
         "url": "docs/superpowers/plans/2026-11-14-first-design-batch.md"
@@ -1183,8 +1183,8 @@
           },
           "subtype": "place-of-worship",
           "filter": {
-            "field": "religion",
-            "equals": "christian"
+            "field": "name",
+            "equals": "St Anne's Church"
           }
         },
         "records": [
@@ -1194,7 +1194,7 @@
             "status": "recorded",
             "subtype": "place-of-worship",
             "value": {
-              "religion": "christian",
+              "name": "St Anne's Church",
               "distanceMetres": 2000
             }
           },

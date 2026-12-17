@@ -860,3 +860,59 @@ describe("topicDetail: real-data shapes (F1b, FE-110)", () => {
         ]);
     });
 });
+
+// 7D: the health places' own limit, and a park measured to its nearest edge (DA-51). The limit line is the records' doesNotEstablish
+// (postcode-area.json, the same words as area-record-wording.json's amenity entry); the method is the wording's edgeDistanceMethod.
+describe("topicDetail: the places' own limits and the park method (7D)", () => {
+    const HEALTH_LIMIT =
+        "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.";
+    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+
+    it("says once that a health place's location is not a service guarantee", () => {
+        const notes = nb1("everyday-places").notes;
+        expect(notes.filter((note) => note === HEALTH_LIMIT)).toHaveLength(1);
+    });
+
+    // Pre-push review P2-1: every topic that lists OpenStreetMap places says the source is volunteer-mapped and not complete, in its records'
+    // own words (postcode-area.json: the places of worship's doesNotEstablish), once.
+    const WORSHIP_LIMIT =
+        "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.";
+
+    it("gives Places of worship its own records' limit once, not the health line", () => {
+        const notes = nb1("places-of-worship").notes;
+        expect(notes.filter((note) => note === WORSHIP_LIMIT)).toHaveLength(1);
+        expect(notes).not.toContain(HEALTH_LIMIT);
+    });
+
+    it("keeps the not-complete line on a real postcode with shops and parks but no health place", () => {
+        // Only the supermarket, the shop-like places and the park stay among the amenity records: no pharmacy, GP surgery, hospital,
+        // clinic or dentist. Their records carry the same volunteer-mapped limit, which the topic still quotes once.
+        const answer = structuredClone(found("NB1 4XY"));
+        const kept = ["supermarket", "shop", "park", "police-station"];
+        answer.records = answer.records.filter(
+            (record) => record.topic !== "amenity" || kept.includes(record.subtype ?? ""),
+        );
+        const detail = detailOf(answer, "everyday-places");
+        expect(detail.facts.length).toBeGreaterThan(0);
+        expect(detail.notes.filter((note) => note === HEALTH_LIMIT)).toHaveLength(1);
+    });
+
+    it("gives Family view its park's limit once", () => {
+        expect(nb1("family-view").notes.filter((note) => note === HEALTH_LIMIT)).toHaveLength(1);
+    });
+
+    it("says how a park measured to its nearest edge was measured, under its distance", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        const park = answer.records.find((entry) => entry.id === "NB1-4XY-AREA-AMENITY-2");
+        if (!park) throw new Error("no park");
+        Object.assign(park.value as Record<string, unknown>, {
+            distanceMethod: EDGE,
+            measuredTo: "nearest-edge",
+        });
+        const lines = fact(detailOf(answer, "everyday-places"), "NB1-4XY-AREA-AMENITY-2").lines;
+        expect(lines).toHaveLength(2);
+        expect(lines[1]).toBe(`Measured ${EDGE}`);
+        // The sample's straight-line parks say nothing more than the page already says.
+        expect(fact(nb1("everyday-places"), "NB1-4XY-AREA-AMENITY-2").lines).toHaveLength(1);
+    });
+});

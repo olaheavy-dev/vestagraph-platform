@@ -846,3 +846,28 @@ describe("AreaResult: the border notice (AREA-32, AREA-35)", () => {
         expect(screen.queryByText("Some places may be missing")).toBeNull();
     });
 });
+
+// 7D: a park measured to its nearest edge (DA-51) makes How we got this say so, in the record's own method words; the sample says nothing more.
+describe("AreaResult: How we got this names a distance measured another way (7D)", () => {
+    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+    it("adds the park's method after the straight-line sentence", () => {
+        const answer = structuredClone(foundAnswer("NB1 4XY"));
+        const park = answer.records.find((record) => record.id === "NB1-4XY-AREA-AMENITY-2");
+        if (!park) throw new Error("no park");
+        Object.assign(park.value as Record<string, unknown>, {
+            distanceMethod: EDGE,
+            measuredTo: "nearest-edge",
+        });
+        draw(answer, { sample: false });
+        const how = screen.getByRole("region", { name: "How we got this" });
+        expect(how).toHaveTextContent(
+            `Distances are straight-line from the centre of NB1 4XY. Some distances are measured ${EDGE}.`,
+        );
+    });
+
+    it("says nothing more for the sample, whose distances are all straight lines", () => {
+        draw(foundAnswer("NB1 4XY"));
+        const how = screen.getByRole("region", { name: "How we got this" });
+        expect(how).not.toHaveTextContent("Some distances are measured");
+    });
+});

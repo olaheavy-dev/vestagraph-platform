@@ -46,7 +46,7 @@ _AMENITY_CATEGORIES = [
     ["place-of-worship"],
 ]
 _LIVE_FLOOD_HOMES = ["B2"]
-_WORSHIP_VALUE_FIELDS = ["name", "distanceMetres", "distanceMethod", "religion"]
+_WORSHIP_VALUE_FIELDS = ["name", "distanceMetres", "distanceMethod", "measuredTo"]
 _WORSHIP_LIMIT = (
     "does not establish service times, which community it serves, "
     "or that the list of places is complete."
@@ -304,8 +304,9 @@ def test_area_school_inspections_point_at_a_school_of_the_same_home() -> None:
 
 
 # Places of worship are listed as the nearest places only, every faith alike: never counts,
-# densities or an area's religious makeup (founder decision, 11 Nov 2026; register PD-13).
-def test_area_places_of_worship_are_single_places_with_a_religion_and_one_shared_limit() -> None:
+# densities or an area's religious makeup (founder decision, 11 Nov 2026; register PD-13), and
+# with a name and position only: no religion (DA-51).
+def test_area_places_of_worship_are_single_places_with_no_religion_and_one_shared_limit() -> None:
     worship = [
         i
         for home_id in _ENGLAND_HOMES

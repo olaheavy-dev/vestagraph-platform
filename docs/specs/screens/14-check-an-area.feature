@@ -62,6 +62,7 @@ Feature: Check an area
     About the data's entry for the energy certificate register -> AREA-50
     About the data with the design pass's new sources, dates only -> AREA-44, AREA-45
     the sparse area's gaps and not-known rows for radon, broadband coverage and council rent -> AREA-46, AREA-47 (radon: TOPIC-29; questions: GLANCE-04)
+    a real postcode's OpenStreetMap places (batch 7, #133, DA-51): the credit line and its link, the plain label of a place with no name, no childcare row with the count kept, a subtype with none inside the limit, a park measured to its nearest edge, the health places' limit, and every topic listing OpenStreetMap places saying the source is not complete -> AREA-59 to AREA-65 (draft wording, for the founder's wording review)
     (each of these states gives its cause, a line of reassurance and one action, B22)
   Free and paid: the area check is free and needs no account. Saving a home needs an account that
     doesn't exist yet, so it appears only as "Coming next — not available yet" (the v3 review, #585, drops the middot) (AREA-11; decision 0046).
@@ -537,3 +538,62 @@ Feature: Check an area
     When the user reads the place header
     Then it shows the postcode and "<council>, England", with the council's name from the council list and never typed, and no town name
     And the link "About <council> →" opens that council's City Explorer page without the postcode in the address (decision 0014), as AREA-48 does for the sample
+
+  # Added 17 Dec 2026 (batch 7, 7D; #133, DA-51). On a real postcode the Places panel lists the nearest OpenStreetMap places of each
+  # amenity subtype (supermarket, shop, park, pharmacy, GP surgery, hospital, clinic, dentist, police station, place of worship), named
+  # from `pilot-topics.json` `subtypeNames`, with the batch 6 pattern (6D). Every distance, count and bar is the answer's (rule 2).
+  # New sentences here are drafts for the founder's wording review: "Measured <method>", "unless a place says otherwise", "Some distances
+  # are measured <method>." and "No <subtype> recorded in this source" (area-record-wording.json `subtypeLabel`).
+  # Sample postcodes are unchanged: their places carry no credit line and every sample distance is a straight line.
+  # These scenarios run in the @ui suite (`frontend/e2e/steps/area-osm-places.steps.ts`, listed in `frontend/e2e/in-scope.ts`) with a
+  # mocked real answer (`frontend/e2e/support/osm-answer.ts`); Vitest (view, topic-detail, RightColumn, AreaResult) and the parity spec
+  # `frontend/e2e/parity/area-osm-places-real.spec.ts` cover them too.
+  @ui
+  Scenario: AREA-59 the OpenStreetMap credit sits under the Places list with a link to its copyright page
+    Given the user has checked a real postcode whose answer holds OpenStreetMap places
+    When the user reads Places near the postcode
+    Then the credit line is quoted from the answer once, under the list, as the source register records it for "openstreetmap-england": "© OpenStreetMap contributors", that the data is available under the Open Database Licence (ODbL), and "https://www.openstreetmap.org/copyright"
+    And the address is a link that opens https://www.openstreetmap.org/copyright in a new tab, reachable by keyboard
+    And a sample postcode shows no credit line
+
+  @ui
+  Scenario: AREA-60 a place with no name shows the plain label
+    Given a real postcode's answer holds a place that OpenStreetMap records with no name, brand, operator or official name
+    When the user reads Places near the postcode
+    Then the place is listed with the plain label "<Subtype> (no name recorded)", for example "Park (no name recorded)", and its kind "Park", never left out
+
+  @ui
+  Scenario: AREA-61 a real postcode has no childcare row and still shows the places held
+    Given a real postcode's answer holds no childcare record (DA-51, founder: "Leave it out")
+    When the user reads the result
+    Then no childcare line is shown under Everyday places or Family view
+    And the places-held count is quoted from the answer, never hidden and never shown as 0 because childcare is missing
+
+  @ui
+  Scenario: AREA-62 a subtype with no place inside the search limit says none is recorded in this source
+    Given a real postcode's answer holds no hospital inside the search limit
+    When the user opens Everyday places
+    Then it reads "No hospital recorded within <search distance> in this source", with the answer's search distance (TOPIC-09)
+    And it never reads "none nearby" or "0"
+
+  @ui
+  Scenario: AREA-63 a park measured to its nearest edge says so
+    Given a real postcode's answer holds a park measured to the nearest edge of its outline (DA-51)
+    When the user reads Places near the postcode, the park's topic and How we got this
+    Then the park's row and its fact read "Measured to the nearest edge of the park, straight line from the postcode centre", quoted from the record's distance method
+    And the Places caption reads "Distances are straight-line from the postcode centre unless a place says otherwise"
+    And How we got this adds "Some distances are measured to the nearest edge of the park, straight line from the postcode centre."
+
+  @ui
+  Scenario: AREA-64 the health places say a location is not a service guarantee
+    Given a postcode's answer holds a pharmacy, GP surgery, hospital, clinic or dentist
+    When the user opens Everyday places
+    Then the topic quotes the records' own limit once: "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients."
+
+  # Added 17 Dec 2026 (7D pre-push review P2-1; design Goal 4's "not complete" line): every topic that lists OpenStreetMap places quotes its
+  # records' own limit once, so a postcode with no health place, and Places of worship, still say the source is volunteer-mapped.
+  @ui
+  Scenario: AREA-65 every topic that lists OpenStreetMap places says the source is not complete
+    Given a real postcode's answer holds OpenStreetMap places of worship
+    When the user opens Places of worship
+    Then the topic quotes the places of worship's own limit once: "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete."

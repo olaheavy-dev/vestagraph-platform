@@ -17,6 +17,7 @@ const place = (
     walking: "2 min walk",
     stamp,
     bar,
+    method: null,
     ...overrides,
 });
 
@@ -113,5 +114,56 @@ describe("RightColumn: the licence line (DA-49, 6D)", () => {
         const column = ledger(rows);
         expect(within(column).getAllByRole("listitem")).toHaveLength(11);
         expect(within(column).getAllByText(/^Hail-and-ride section — /)).toHaveLength(11);
+    });
+});
+
+// 7D: the OpenStreetMap credit (the register's attribution line for `openstreetmap-england`, 7R) and a park measured to its nearest edge.
+describe("RightColumn: the OpenStreetMap credit and a place's own method (7D)", () => {
+    const OSM =
+        "© OpenStreetMap contributors. The data is available under the Open Database Licence (ODbL). https://www.openstreetmap.org/copyright";
+    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+
+    it("quotes the credit under the list, with its copyright page as a link in a new tab", () => {
+        render(<RightColumn postcode="NB1 4XY" places={[place("A", 9)]} attribution={[OSM]} />);
+        const column = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
+        const line = column.querySelector("[data-places-attribution]");
+        expect(line).toHaveTextContent(OSM);
+        const link = within(line as HTMLElement).getByRole("link", {
+            name: "https://www.openstreetmap.org/copyright",
+        });
+        expect(link).toHaveAttribute("href", "https://www.openstreetmap.org/copyright");
+        expect(link).toHaveAttribute("target", "_blank");
+        expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    });
+
+    it("keeps a line with no address as plain text (the OGL line)", () => {
+        const OGL =
+            "Contains public sector information licensed under the Open Government Licence v3.0.";
+        render(<RightColumn postcode="NB1 4XY" places={[place("A", 9)]} attribution={[OGL]} />);
+        const line = screen
+            .getByRole("complementary", { name: "Places near NB1 4XY" })
+            .querySelector("[data-places-attribution]");
+        expect(line).toHaveTextContent(OGL);
+        expect(within(line as HTMLElement).queryByRole("link")).toBeNull();
+    });
+
+    it("says a park's own method on its row, and the caption says a place may say otherwise", () => {
+        const column = ledger([
+            place("P", 50, { name: "Quay Gardens", kind: "Park", method: EDGE }),
+            place("A", 9),
+        ]);
+        expect(itemOf(column, "Quay Gardens")).toHaveTextContent(`Measured ${EDGE}`);
+        expect(itemOf(column, "Place A").querySelector("[data-place-method]")).toBeNull();
+        expect(column).toHaveTextContent(
+            "Distances are straight-line from the postcode centre unless a place says otherwise",
+        );
+    });
+
+    it("keeps the caption as it was when every place is a straight line (the sample)", () => {
+        const column = ledger([place("A", 9)]);
+        expect(column).toHaveTextContent(
+            "Nearest first. Distances are straight-line from the postcode centre; a walking time shows only where we hold one.",
+        );
+        expect(column.querySelector("[data-place-method]")).toBeNull();
     });
 });

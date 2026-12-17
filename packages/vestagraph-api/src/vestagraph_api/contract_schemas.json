@@ -600,6 +600,7 @@
         ]
       },
       "subtype": {
+        "description": "'childcare' appears only in the sample: a real postcode has no childcare record at all (DA-51, founder 15 Dec 2026: \"Leave it out\"), and its absence is expected, never a gap, a zero or a reason to hide the places-held count.",
         "enum": [
           "supermarket",
           "shop",
@@ -833,7 +834,8 @@
                 "stopName",
                 "stopType",
                 "distanceMetres",
-                "distanceMethod"
+                "distanceMethod",
+                "measuredTo"
               ],
               "properties": {
                 "stopName": {
@@ -863,6 +865,13 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "Metres. In the sample a synthetic INPUT. In a real record (6C) the straight-line distance from the postcode's point, worked out by vestagraph_area (grid.straight_line_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point)."
+                },
+                "measuredTo": {
+                  "enum": [
+                    "postcode-centre",
+                    "nearest-edge"
+                  ],
+                  "description": "What the distance is measured to (7D, DA-51): 'postcode-centre' is a straight line from the postcode centre to the place's point; 'nearest-edge' is a park measured to the nearest edge of its outline (0 inside or on the edge). The page reads this field, never the words of distanceMethod, to decide whether a place says its own method."
                 },
                 "distanceMethod": {
                   "type": "string",
@@ -914,7 +923,8 @@
                 "phase",
                 "schoolType",
                 "distanceMetres",
-                "distanceMethod"
+                "distanceMethod",
+                "measuredTo"
               ],
               "properties": {
                 "name": {
@@ -952,6 +962,13 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "Metres. In the sample a synthetic INPUT. In a real record (6C) the straight-line distance from the postcode's point, worked out by vestagraph_area (grid.straight_line_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point)."
+                },
+                "measuredTo": {
+                  "enum": [
+                    "postcode-centre",
+                    "nearest-edge"
+                  ],
+                  "description": "What the distance is measured to (7D, DA-51): 'postcode-centre' is a straight line from the postcode centre to the place's point; 'nearest-edge' is a park measured to the nearest edge of its outline (0 inside or on the edge). The page reads this field, never the words of distanceMethod, to decide whether a place says its own method."
                 },
                 "distanceMethod": {
                   "type": "string",
@@ -1261,11 +1278,12 @@
           "properties": {
             "value": {
               "type": "object",
-              "description": "A place (the subtype is on the item). A location is not opening hours, availability or whether a surgery accepts new patients. In the sample, places of worship also carry 'religion'; no other amenity does. A real record (7C, OpenStreetMap) carries no 'religion' (name and position only, DA-51).",
+              "description": "A place (the subtype is on the item). A location is not opening hours, availability or whether a surgery accepts new patients. A place of worship carries its name and position only: no religion or denomination, in the sample or a real record (DA-51), and an amenity value with any other field is rejected.",
               "required": [
                 "name",
                 "distanceMetres",
-                "distanceMethod"
+                "distanceMethod",
+                "measuredTo"
               ],
               "properties": {
                 "name": {
@@ -1277,25 +1295,17 @@
                   "minimum": 0,
                   "description": "Metres. In the sample a synthetic INPUT. In a real record (7C) the straight-line distance from the postcode's point, or for a park with an outline the distance to its nearest edge (DA-51; a park mapped as a single point is measured to that point), worked out by vestagraph_area (nearest.nearest_places, edges.edge_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point, or a postcode inside or on the edge of a park)."
                 },
+                "measuredTo": {
+                  "enum": [
+                    "postcode-centre",
+                    "nearest-edge"
+                  ],
+                  "description": "What the distance is measured to (7D, DA-51): 'postcode-centre' is a straight line from the postcode centre to the place's point; 'nearest-edge' is a park measured to the nearest edge of its outline (0 inside or on the edge). The page reads this field, never the words of distanceMethod, to decide whether a place says its own method."
+                },
                 "distanceMethod": {
                   "type": "string",
                   "minLength": 1,
                   "description": "How the distance was measured, for example 'straight-line distance, synthetic'. Required with every distance; a distance is never a walking time."
-                },
-                "religion": {
-                  "enum": [
-                    "christian",
-                    "muslim",
-                    "jewish",
-                    "sikh",
-                    "hindu",
-                    "buddhist",
-                    "jain",
-                    "multifaith",
-                    "other",
-                    "not-recorded"
-                  ],
-                  "description": "Places of worship only, mapped from the source's religion tag (OpenStreetMap `religion=*`; 'multifaith' covers shared prayer rooms, 'other' any faith not listed, 'not-recorded' when the source has no tag). Every faith is shown alike, as the nearest places by distance; never counts, densities or an area's religious makeup (register PD-13)."
                 },
                 "walkingMinutes": {
                   "type": "integer",

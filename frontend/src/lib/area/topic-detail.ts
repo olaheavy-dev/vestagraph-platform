@@ -128,6 +128,19 @@ const NOTES: { [topicKey: string]: string[] } = {
     ],
 };
 
+// OpenStreetMap is volunteer-mapped, so a topic that lists amenity places carries their records' own limit once (7D; design Goal 4's
+// "not complete" line): the health places' "does not establish that the place is open, complete, or accepting new ... patients", a
+// place of worship's "... or that the list of places is complete". Quoted from the records shown, never typed; each line once per topic.
+
+/** The amenity places' own limit lines, each once, quoted from the records shown. */
+function placeLimits(facts: AreaRecord[]): string[] {
+    const lines = facts
+        .filter((record) => record.topic === "amenity")
+        .map((record) => record.doesNotEstablish)
+        .filter((line) => line.trim() !== "");
+    return [...new Set(lines)];
+}
+
 const DEPRIVATION_DECILE_HINT = "Decile 1 is the most deprived tenth of neighbourhoods in England";
 const DEPRIVATION_RANK_HINT = "Rank 1 is the most deprived";
 
@@ -339,12 +352,17 @@ export function topicDetail(
             case "school-demand":
                 return group.filter((record) => !used.has(record.id)).map((r) => demandFact(r));
             case "amenity":
-                return [...group].sort(nearestFirst).map((record) =>
-                    base(record, {
+                return [...group].sort(nearestFirst).map((record) => {
+                    // A park measured to its nearest edge says so, quoted from its record (DA-51, 7D).
+                    const method = places.get(record.id)?.method ?? null;
+                    return base(record, {
                         title: tidy(text(valuesOf(record).name) ?? record.label),
-                        lines: [placeLine(record)],
-                    }),
-                );
+                        lines: [
+                            placeLine(record),
+                            ...(method === null ? [] : [`Measured ${method}`]),
+                        ],
+                    });
+                });
             case "crime":
                 return crimeFacts(group);
             case "sold-price":
@@ -594,7 +612,7 @@ export function topicDetail(
         headline: row.lines,
         facts: factViews,
         gaps,
-        notes: factViews.length > 0 ? (NOTES[key] ?? []) : [],
+        notes: factViews.length > 0 ? [...(NOTES[key] ?? []), ...placeLimits(facts)] : [],
         leadLinks,
         links,
         whatToDoNext: {

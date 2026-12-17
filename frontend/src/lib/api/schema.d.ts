@@ -290,7 +290,10 @@ export interface components {
           /** @description The length of the grid square's side in metres (1000 for a 1 km square), not its area. */
           sideMetres?: number;
         } & (unknown & unknown & unknown);
-        /** @enum {unknown} */
+        /**
+         * @description 'childcare' appears only in the sample: a real postcode has no childcare record at all (DA-51, founder 15 Dec 2026: "Leave it out"), and its absence is expected, never a gap, a zero or a reason to hide the places-held count.
+         * @enum {unknown}
+         */
         subtype?:
           | "supermarket"
           | "shop"

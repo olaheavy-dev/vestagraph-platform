@@ -453,6 +453,7 @@ class DatabaseAreaStore:
                     checked_on=today,
                     neighbourhood_name=neighbourhood_name,
                     late_sources=late,
+                    subtype_names=reference.registry.subtype_names,
                 )
             except Exception:
                 built = None
@@ -468,6 +469,7 @@ class DatabaseAreaStore:
                     reference.wording,
                     checked_on=today,
                     neighbourhood_name=neighbourhood_name,
+                    subtype_names=reference.registry.subtype_names,
                 )
             records += built
         order = {topic: index for index, topic in enumerate(RECORD_TOPIC_ORDER)}

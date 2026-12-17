@@ -11,7 +11,8 @@
         "stopName": "Mill Court bus stop (synthetic)",
         "stopType": "bus-stop",
         "distanceMetres": 120,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -32,7 +33,8 @@
         "stopName": "Northbridge Central station (synthetic)",
         "stopType": "rail-station",
         "distanceMetres": 900,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -53,7 +55,8 @@
         "stopName": "Quay Street bus stop (synthetic)",
         "stopType": "bus-stop",
         "distanceMetres": 350,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -75,7 +78,8 @@
         "phase": "primary",
         "schoolType": "state-funded",
         "distanceMetres": 450,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -97,7 +101,8 @@
         "phase": "secondary",
         "schoolType": "state-funded",
         "distanceMetres": 1100,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -278,7 +283,8 @@
       "value": {
         "name": "Mill Road supermarket (synthetic)",
         "distanceMetres": 400,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -299,7 +305,8 @@
       "value": {
         "name": "Quay Gardens (synthetic)",
         "distanceMetres": 550,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -320,7 +327,8 @@
       "value": {
         "name": "Mill Court pharmacy (synthetic)",
         "distanceMetres": 250,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -341,7 +349,8 @@
       "value": {
         "name": "Quay Street surgery (synthetic)",
         "distanceMetres": 700,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -362,7 +371,8 @@
       "value": {
         "name": "Northbridge Central police station (synthetic)",
         "distanceMetres": 1100,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -400,7 +410,7 @@
         "name": "St Anne’s Church (synthetic)",
         "distanceMetres": 600,
         "distanceMethod": "straight-line distance, synthetic",
-        "religion": "christian"
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -422,7 +432,7 @@
         "name": "Quay Street Mosque (synthetic)",
         "distanceMetres": 950,
         "distanceMethod": "straight-line distance, synthetic",
-        "religion": "muslim"
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -444,7 +454,7 @@
         "name": "Northbridge Gurdwara (synthetic)",
         "distanceMetres": 1300,
         "distanceMethod": "straight-line distance, synthetic",
-        "religion": "sikh"
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -635,7 +645,8 @@
         "stopName": "Orchard Row bus stop (synthetic)",
         "stopType": "bus-stop",
         "distanceMetres": 200,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -656,7 +667,8 @@
         "stopName": "Orchard Halt station (synthetic)",
         "stopType": "rail-station",
         "distanceMetres": 1800,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -678,7 +690,8 @@
         "phase": "primary",
         "schoolType": "state-funded",
         "distanceMetres": 600,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -700,7 +713,8 @@
         "phase": "secondary",
         "schoolType": "state-funded",
         "distanceMetres": 1500,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -881,7 +895,8 @@
       "value": {
         "name": "Orchard Row convenience shop (synthetic)",
         "distanceMetres": 150,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -902,7 +917,8 @@
       "value": {
         "name": "Northbridge East police station (synthetic)",
         "distanceMetres": 1200,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -923,7 +939,8 @@
       "value": {
         "name": "Northbridge General Hospital (synthetic)",
         "distanceMetres": 3200,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -944,7 +961,8 @@
       "value": {
         "name": "Elm Close dental practice (synthetic)",
         "distanceMetres": 500,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -998,7 +1016,7 @@
         "name": "Orchard Row Methodist Church (synthetic)",
         "distanceMetres": 450,
         "distanceMethod": "straight-line distance, synthetic",
-        "religion": "christian"
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -1020,7 +1038,7 @@
         "name": "Northbridge Synagogue (synthetic)",
         "distanceMetres": 1600,
         "distanceMethod": "straight-line distance, synthetic",
-        "religion": "jewish"
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -1150,7 +1168,8 @@
         "stopName": "Station Road bus stop (synthetic)",
         "stopType": "bus-stop",
         "distanceMetres": 90,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -1171,7 +1190,8 @@
         "stopName": "Northbridge Central station (synthetic)",
         "stopType": "rail-station",
         "distanceMetres": 700,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -1193,7 +1213,8 @@
         "phase": "primary",
         "schoolType": "state-funded",
         "distanceMetres": 800,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -1215,7 +1236,8 @@
         "phase": "all-through",
         "schoolType": "independent",
         "distanceMetres": 1300,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -1332,7 +1354,8 @@
       "value": {
         "name": "Station Road supermarket (synthetic)",
         "distanceMetres": 300,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -1353,7 +1376,8 @@
       "value": {
         "name": "Station Road walk-in clinic (synthetic)",
         "distanceMetres": 450,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -1374,7 +1398,8 @@
       "value": {
         "name": "Station Gardens (synthetic)",
         "distanceMetres": 600,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -1411,7 +1436,8 @@
       "value": {
         "name": "Station Road nursery (synthetic)",
         "distanceMetres": 350,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "Does not establish places, ages taken, fees, funded hours or registration status.",
@@ -1433,7 +1459,7 @@
         "name": "Station Road Hindu Temple (synthetic)",
         "distanceMetres": 800,
         "distanceMethod": "straight-line distance, synthetic",
-        "religion": "hindu"
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete.",
@@ -1571,7 +1597,8 @@
         "stopName": "Canal Street bus stop (synthetic)",
         "stopType": "bus-stop",
         "distanceMetres": 260,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -1592,7 +1619,8 @@
         "stopName": "Canal Street tram stop (synthetic)",
         "stopType": "tram-stop",
         "distanceMetres": 640,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Great Britain (not Northern Ireland)",
       "doesNotEstablish": "Stop locations do not establish timetables, frequency, journey times, fares or step-free access.",
@@ -1614,7 +1642,8 @@
         "phase": "primary",
         "schoolType": "state-funded",
         "distanceMetres": 500,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -1636,7 +1665,8 @@
         "phase": "secondary",
         "schoolType": "state-funded",
         "distanceMetres": 2100,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "England",
       "doesNotEstablish": "Does not establish school quality, admission chances or catchment areas. Admissions information is not an admissions promise.",
@@ -1756,7 +1786,8 @@
       "value": {
         "name": "Canal Street shop (synthetic)",
         "distanceMetres": 180,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -1777,7 +1808,8 @@
       "value": {
         "name": "Canal Street pharmacy (synthetic)",
         "distanceMetres": 320,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
@@ -1798,7 +1830,8 @@
       "value": {
         "name": "Northbridge South police station (synthetic)",
         "distanceMetres": 1500,
-        "distanceMethod": "straight-line distance, synthetic"
+        "distanceMethod": "straight-line distance, synthetic",
+        "measuredTo": "postcode-centre"
       },
       "coverage": "Volunteer-mapped; completeness varies",
       "doesNotEstablish": "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.",
