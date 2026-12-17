@@ -461,6 +461,40 @@ test.describe("sources inline on each fact line (#636, FE-127)", () => {
         await expect(page.locator("[data-topic-detail]")).toBeVisible();
     });
 
+    test("on a phone and a tablet the chevron stays beside the headline figure, never on a line of its own", async ({
+        page,
+    }) => {
+        // 7S visual review P2-1: the 390 px board keeps the chevron on the head line, to the right of a 96 px figure.
+        for (const size of [320, 390, 768]) {
+            await page.setViewportSize({ width: size, height: 900 });
+            await page.waitForTimeout(150);
+            const rows = page
+                .locator("#topics li[id^='topic-']")
+                .filter({ has: page.locator("[data-headline]") });
+            expect(await rows.count()).toBeGreaterThan(5);
+            for (const row of await rows.all()) {
+                const id = await row.getAttribute("id");
+                const metric = (await row.locator("[data-headline]").boundingBox())!;
+                const chevron = (await row
+                    .locator("svg[data-icon='chevron-right']")
+                    .boundingBox())!;
+                // Beside the figure: the chevron's top is within the figure's height, and it is to the figure's right.
+                expect(chevron.y, `${size} px ${id}`).toBeGreaterThanOrEqual(metric.y - 1);
+                expect(chevron.y, `${size} px ${id}`).toBeLessThan(metric.y + metric.height);
+                expect(chevron.x, `${size} px ${id}`).toBeGreaterThanOrEqual(
+                    metric.x + metric.width - 1,
+                );
+                if (size >= 390) {
+                    // From 390 px the figure is on the name's line, so the chevron is too.
+                    const name = (await row.locator("h3").boundingBox())!;
+                    expect(chevron.y, `${size} px ${id} head line`).toBeLessThan(
+                        name.y + name.height,
+                    );
+                }
+            }
+        }
+    });
+
     test("the stamps are in the secondary text colour, in both themes", async ({ page }) => {
         const { stamp, secondary } = await page
             .locator("#topic-schools [data-stamp]")

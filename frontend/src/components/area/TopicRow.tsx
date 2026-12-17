@@ -11,14 +11,16 @@ import { LevelLine } from "./SourceStampLink";
  * The right-aligned headline figure (v3 review, "Factual Right-Aligned Metrics"): one figure the row's summary already quotes, with its
  * short caption, a 10-segment ruler only for a published decile and a bar only for a published percentage. Both the ruler and the bar are
  * drawn from the record's own number (headline.ts), never worked out, and never animate. The row's own lines say the same figure in
- * words, so this block is hidden from screen readers rather than read twice.
+ * words, so this block is hidden from screen readers rather than read twice. It is 96 px wide below `md` (as the 390 px board draws it) and
+ * 128 px from `md`: at 128 px on a phone the row's head could not hold the chevron, which then wrapped onto a line of its own (7S visual
+ * review P2-1).
  */
 function Metric({ headline }: { headline: Headline }) {
     return (
         <div
             aria-hidden="true"
             data-headline=""
-            className="ml-auto flex w-24 flex-none flex-col items-end gap-1 pt-2.5 text-right sm:w-32"
+            className="ml-auto flex w-24 flex-none flex-col items-end gap-1 pt-2.5 text-right md:w-32"
         >
             <span className="font-display text-lg leading-tight font-semibold tabular-nums">
                 {headline.value}

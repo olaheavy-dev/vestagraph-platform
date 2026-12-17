@@ -59,6 +59,8 @@ The same stamp component is used in At a glance, Places near NB1 4XY and the top
 
 Same rule; only tokens change. The level line and the stamps use `--color-text-secondary` (dark: about #9AA1A8 on the card #161B22, about 6.9:1; light: #56655E on white, about 6.2:1). The icons use the same colour. No new colour.
 
+*Correction, 17 Dec 2026 (7S visual review P3-2): the figures above were estimates and do not match the tokens. The page draws `--color-text-secondary` as #4A5A53 (light) and #B1B7BD (dark). Measured contrast (WCAG relative luminance): light 6.87:1 on the paper #FAF8F2 and 6.24:1 on the linen #F1EDE3 (the Places panel, the lowest); dark 9.35:1 on #0D1117 and 8.74:1 on the linen #121922 (the lowest). Every pairing is above 4.5:1.*
+
 ## Print
 
 With no fold on the topic rows, every stamp prints in place with no help from `beforeprint`. Printed stamps keep PRINT-18 (no arrow, not styled as a button) and PRINT-17's 12 pt minimum. The How we got this fold keeps its print rule.
