@@ -300,7 +300,7 @@ Then(
 );
 
 Then(
-    /^no topic carries its own "How we got this", and each topic shows its sources on the line that says which area it covers, every one in view with no "Show sources" fold$/,
+    /^no topic carries its own "How we got this", and each topic shows its sources on the line that says which area it covers \(Recorded crime, which has no such line, shows its stamp as a line of its own\), every one in view with no "Show sources" fold$/,
     async ({ page }) => {
         await expect(page.getByRole("heading", { name: "How we got this" })).toHaveCount(1);
         await expect(page.locator("#topics").getByText("How we got this")).toHaveCount(0);
@@ -322,6 +322,10 @@ Then(
             for (const stamp of await stamps.all()) await expect(stamp).toBeVisible();
         }
         expect(withSources, "rows with sources").toBeGreaterThan(0);
+        // Recorded crime has no level words: its sources line holds only its stamp.
+        const crime = page.locator("#topic-crime [data-level-line]");
+        await expect(crime.locator("p")).toHaveCount(0);
+        await expect(crime.locator("[data-stamp]")).toHaveCount(1);
     },
 );
 Then(

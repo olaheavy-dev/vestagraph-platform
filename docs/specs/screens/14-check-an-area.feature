@@ -284,7 +284,7 @@ Feature: Check an area
   Scenario: AREA-27 the postcode result ends with a short "How we got this" and a link to About the data
     Given the user has checked a sample postcode in England
     When the results are shown
-    Then no topic carries its own "How we got this", and each topic shows its sources on the line that says which area it covers, every one in view with no "Show sources" fold
+    Then no topic carries its own "How we got this", and each topic shows its sources on the line that says which area it covers (Recorded crime, which has no such line, shows its stamp as a line of its own), every one in view with no "Show sources" fold
     And a short "How we got this" sits at the bottom of the result, reachable by keyboard, with a short paragraph on what is specific to this search (distances are straight-line from the centre of this postcode, the wider areas some figures are published for (the neighbourhood and the council area, and the 1 km square around the postcode for radon), that rows marked "Check this" link to an official service and this address has not been looked up there, that counts and priority results come from tested rules and never AI, and a sample-data note where relevant)
     And its "Show sources" then shows one line per topic with its icon, name and source links (route-only and "Check this" topics show their official link), and the link "How each source works and what it can't tell you: About the data →" sits under it
 
