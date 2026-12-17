@@ -545,8 +545,9 @@ Feature: Check an area
   # New sentences here are drafts for the founder's wording review: "Measured <method>", "unless a place says otherwise", "Some distances
   # are measured <method>." and "No <subtype> recorded in this source" (area-record-wording.json `subtypeLabel`).
   # Sample postcodes are unchanged: their places carry no credit line and every sample distance is a straight line.
-  # These scenarios are built and covered by Vitest (view, topic-detail, RightColumn, AreaResult) and the mocked-API browser test
-  # `frontend/e2e/parity/area-osm-places-real.spec.ts`, which names each ID; they stay out of `frontend/e2e/in-scope.ts` (no BDD steps).
+  # These scenarios run in the @ui suite (`frontend/e2e/steps/area-osm-places.steps.ts`, listed in `frontend/e2e/in-scope.ts`) with a
+  # mocked real answer (`frontend/e2e/support/osm-answer.ts`); Vitest (view, topic-detail, RightColumn, AreaResult) and the parity spec
+  # `frontend/e2e/parity/area-osm-places-real.spec.ts` cover them too.
   @ui
   Scenario: AREA-59 the OpenStreetMap credit sits under the Places list with a link to its copyright page
     Given the user has checked a real postcode whose answer holds OpenStreetMap places

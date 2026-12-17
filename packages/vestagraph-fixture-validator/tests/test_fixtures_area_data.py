@@ -46,7 +46,7 @@ _AMENITY_CATEGORIES = [
     ["place-of-worship"],
 ]
 _LIVE_FLOOD_HOMES = ["B2"]
-_WORSHIP_VALUE_FIELDS = ["name", "distanceMetres", "distanceMethod"]
+_WORSHIP_VALUE_FIELDS = ["name", "distanceMetres", "distanceMethod", "measuredTo"]
 _WORSHIP_LIMIT = (
     "does not establish service times, which community it serves, "
     "or that the list of places is complete."

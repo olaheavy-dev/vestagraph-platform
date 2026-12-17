@@ -834,7 +834,8 @@
                 "stopName",
                 "stopType",
                 "distanceMetres",
-                "distanceMethod"
+                "distanceMethod",
+                "measuredTo"
               ],
               "properties": {
                 "stopName": {
@@ -864,6 +865,13 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "Metres. In the sample a synthetic INPUT. In a real record (6C) the straight-line distance from the postcode's point, worked out by vestagraph_area (grid.straight_line_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point)."
+                },
+                "measuredTo": {
+                  "enum": [
+                    "postcode-centre",
+                    "nearest-edge"
+                  ],
+                  "description": "What the distance is measured to (7D, DA-51): 'postcode-centre' is a straight line from the postcode centre to the place's point; 'nearest-edge' is a park measured to the nearest edge of its outline (0 inside or on the edge). The page reads this field, never the words of distanceMethod, to decide whether a place says its own method."
                 },
                 "distanceMethod": {
                   "type": "string",
@@ -915,7 +923,8 @@
                 "phase",
                 "schoolType",
                 "distanceMetres",
-                "distanceMethod"
+                "distanceMethod",
+                "measuredTo"
               ],
               "properties": {
                 "name": {
@@ -953,6 +962,13 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "Metres. In the sample a synthetic INPUT. In a real record (6C) the straight-line distance from the postcode's point, worked out by vestagraph_area (grid.straight_line_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point)."
+                },
+                "measuredTo": {
+                  "enum": [
+                    "postcode-centre",
+                    "nearest-edge"
+                  ],
+                  "description": "What the distance is measured to (7D, DA-51): 'postcode-centre' is a straight line from the postcode centre to the place's point; 'nearest-edge' is a park measured to the nearest edge of its outline (0 inside or on the edge). The page reads this field, never the words of distanceMethod, to decide whether a place says its own method."
                 },
                 "distanceMethod": {
                   "type": "string",
@@ -1266,7 +1282,8 @@
               "required": [
                 "name",
                 "distanceMetres",
-                "distanceMethod"
+                "distanceMethod",
+                "measuredTo"
               ],
               "properties": {
                 "name": {
@@ -1277,6 +1294,13 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "Metres. In the sample a synthetic INPUT. In a real record (7C) the straight-line distance from the postcode's point, or for a park with an outline the distance to its nearest edge (DA-51; a park mapped as a single point is measured to that point), worked out by vestagraph_area (nearest.nearest_places, edges.edge_metres), never typed (AGENTS.md rule 2). 0 is a real distance (a place on the postcode's own point, or a postcode inside or on the edge of a park)."
+                },
+                "measuredTo": {
+                  "enum": [
+                    "postcode-centre",
+                    "nearest-edge"
+                  ],
+                  "description": "What the distance is measured to (7D, DA-51): 'postcode-centre' is a straight line from the postcode centre to the place's point; 'nearest-edge' is a park measured to the nearest edge of its outline (0 inside or on the edge). The page reads this field, never the words of distanceMethod, to decide whether a place says its own method."
                 },
                 "distanceMethod": {
                   "type": "string",

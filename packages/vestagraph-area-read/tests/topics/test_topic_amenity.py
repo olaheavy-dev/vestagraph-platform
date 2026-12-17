@@ -96,6 +96,7 @@ def test_amenity_nearest_per_subtype_kept(loaded: Conn, tmp_path: Path) -> None:
         "name": "Place way/7",
         "distanceMetres": 500,
         "distanceMethod": WORDING["amenity"]["distanceMethod"],
+        "measuredTo": "postcode-centre",
     }
     assert first["doesNotEstablish"] == WORDING["amenity"]["doesNotEstablish"]
     assert first["level"] == {"kind": "from-postcode-centre"}
@@ -155,6 +156,8 @@ def test_amenity_park_inside_distance_zero(loaded: Conn, tmp_path: Path) -> None
     assert {r["status"] for r in parks} == {"recorded"}
     edge = WORDING["amenity"]["edgeDistanceMethod"]
     assert {r["value"]["distanceMethod"] for r in parks} == {edge}
+    # 7D: the structural field the page reads, whatever the method's words say.
+    assert {r["value"]["measuredTo"] for r in parks} == {"nearest-edge"}
 
 
 def test_amenity_park_without_outline_measured_as_point(loaded: Conn, tmp_path: Path) -> None:
@@ -177,6 +180,8 @@ def test_amenity_park_without_outline_measured_as_point(loaded: Conn, tmp_path: 
         words["edgeDistanceMethod"],
         words["distanceMethod"],
     ]
+    # 7D: the outline is measured to its nearest edge; the point park in a straight line.
+    assert [r["value"]["measuredTo"] for r in parks] == ["nearest-edge", "postcode-centre"]
 
 
 def test_amenity_none_within_limit_no_record_in_source(loaded: Conn, tmp_path: Path) -> None:
@@ -325,7 +330,8 @@ def test_amenity_place_of_worship_has_no_religion_field(loaded: Conn, tmp_path: 
     load_osm(loaded, tmp_path, [osm_row("node/8", "place-of-worship", 0, 300)])
     records, _ = check_topic(loaded, amenity, place())
     (worship,) = _by_subtype(records)["place-of-worship"]
-    assert set(worship["value"]) == {"name", "distanceMetres", "distanceMethod"}
+    assert set(worship["value"]) == {"name", "distanceMetres", "distanceMethod", "measuredTo"}
+    assert worship["value"]["measuredTo"] == "postcode-centre"
     assert worship["value"]["distanceMetres"] == 300
     by_subtype = WORDING["amenity"]["doesNotEstablishBySubtype"]
     assert worship["doesNotEstablish"] == by_subtype["place-of-worship"]

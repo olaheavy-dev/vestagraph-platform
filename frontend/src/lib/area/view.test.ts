@@ -996,7 +996,11 @@ describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
             if (record.topic !== "amenity") continue;
             const loose = record as unknown as Loose;
             loose.source.attribution = OSM;
-            if (loose.value) loose.value.distanceMethod = STRAIGHT;
+            if (loose.value)
+                Object.assign(loose.value, {
+                    distanceMethod: STRAIGHT,
+                    measuredTo: "postcode-centre",
+                });
         }
         return answer;
     };
@@ -1086,12 +1090,13 @@ describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
     it("says a park's own method when it is measured to its nearest edge, and only then", () => {
         const answer = real();
         const park = record(answer, PARK);
-        if (park.value) park.value.distanceMethod = EDGE;
+        if (park.value)
+            Object.assign(park.value, { distanceMethod: EDGE, measuredTo: "nearest-edge" });
         const view = viewOf(answer);
         expect(place(view, PARK).method).toBe(EDGE);
         expect(view.places.filter((entry) => entry.method !== null)).toHaveLength(1);
         expect(view.otherDistanceMethods).toEqual([EDGE]);
-        // A straight-line method (the wording's, or the sample's with ", synthetic") is the one the page already says.
+        // A place measured to the postcode centre (the wording's straight line, or the sample's) says nothing more.
         expect(viewOf(real()).otherDistanceMethods).toEqual([]);
         expect(nb1().places.every((entry) => entry.method === null)).toBe(true);
         expect(nb1().otherDistanceMethods).toEqual([]);
@@ -1138,5 +1143,52 @@ describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
         expect(view.placesHeld).toBeNull();
         expect(view.places.some((entry) => entry.recordId.includes("AMENITY"))).toBe(false);
         expect(view.placesAttribution).toEqual([]);
+    });
+});
+
+// Review I1 (7D fix round 1): which places say their own method follows the record's `measuredTo`, never the method's words. The wording
+// review may change "straight-line" to "straight line" (or anything else); no row, caption or How we got this line may change with it.
+describe("resultView: a place's own method follows measuredTo, not the words (7D, I1)", () => {
+    const viewOf = (answer: Found) =>
+        resultView(answer, registry, { sample: false, placeName: null });
+    const withMethods = (words: string) => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            const value = record.value as Record<string, unknown> | undefined;
+            if (!value || typeof value.distanceMethod !== "string") continue;
+            if (!["transport-stop", "school", "amenity"].includes(record.topic)) continue;
+            Object.assign(value, { distanceMethod: words, measuredTo: "postcode-centre" });
+        }
+        return answer;
+    };
+
+    it.each([
+        "straight-line from the postcode centre",
+        "straight line from the postcode centre",
+        "as the crow flies from the middle of the postcode",
+    ])(
+        "shows no method line on any place when every place is measured to the postcode centre (%s)",
+        (words) => {
+            const view = viewOf(withMethods(words));
+            expect(view.places.length).toBeGreaterThan(0);
+            expect(view.places.every((place) => place.method === null)).toBe(true);
+            expect(view.otherDistanceMethods).toEqual([]);
+        },
+    );
+
+    it("shows the method line on a nearest-edge park whatever its words", () => {
+        const answer = withMethods("straight line from the postcode centre");
+        const park = answer.records.find((r) => r.id === "NB1-4XY-AREA-AMENITY-2");
+        Object.assign(park?.value as Record<string, unknown>, {
+            distanceMethod: "straight-line from the postcode centre to the park's edge",
+            measuredTo: "nearest-edge",
+        });
+        const view = viewOf(answer);
+        expect(view.places.filter((place) => place.method !== null).map((p) => p.recordId)).toEqual(
+            ["NB1-4XY-AREA-AMENITY-2"],
+        );
+        expect(view.otherDistanceMethods).toEqual([
+            "straight-line from the postcode centre to the park's edge",
+        ]);
     });
 });

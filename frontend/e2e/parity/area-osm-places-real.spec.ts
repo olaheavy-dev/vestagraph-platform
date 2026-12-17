@@ -1,6 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { foundAnswerFor, NON_SAMPLE_POSTCODE } from "../support/area-answers";
 import { installAreaApi, type FoundAnswer } from "../support/area-api";
+import {
+    COPYRIGHT,
+    EDGE,
+    HEALTH_LIMIT,
+    OSM,
+    PARK_ID,
+    realOsmAnswer as realAnswer,
+    type Loose,
+    type Result,
+} from "../support/osm-answer";
 
 // The OpenStreetMap places on a real postcode (batch 7, 7D; #133, DA-51): AREA-59 to AREA-64 in docs/specs/screens/14-check-an-area.feature.
 // The API is mocked (there is none in the e2e run), as batch 6's area-places-real.spec.ts does: the answer is the sample's under another
@@ -8,93 +18,6 @@ import { installAreaApi, type FoundAnswer } from "../support/area-api";
 // one park measured to its nearest edge and with no name, and a hospital with none inside the limit. Every figure below is an input to the
 // mock (the count, the distances and the search distance the answer gives), and the checks say the page draws exactly those. Light at
 // 390 px is what `make check-fast` runs; the other variants run in CI.
-
-// The register's attribution for `openstreetmap-england` (packages/fixtures/reference/source-register.json), as the reader sends it.
-const OSM =
-    "© OpenStreetMap contributors. The data is available under the Open Database Licence (ODbL). https://www.openstreetmap.org/copyright";
-const COPYRIGHT = "https://www.openstreetmap.org/copyright";
-// The wording file's amenity methods (packages/fixtures/reference/area-record-wording.json).
-const STRAIGHT = "straight-line from the postcode centre";
-const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
-// The records' own limit for health places (the same wording file's amenity doesNotEstablish).
-const HEALTH_LIMIT =
-    "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.";
-
-type Loose = {
-    id: string;
-    topic: string;
-    subtype?: string;
-    status: string;
-    label: string;
-    value?: Record<string, unknown>;
-    source: Record<string, unknown>;
-    [key: string]: unknown;
-};
-type Result = {
-    topics: { key: string; outcome: string }[];
-    distances: { recordId: string }[];
-    searchDistances: { recordId: string; metres: number | string; display: string }[];
-    glance: { questions: { recordId: string }[] };
-    heldPlaces?: { count: number };
-};
-
-const PARK_ID = "REAL-OSM-PARK";
-const HOSPITAL_GAP = "REAL-OSM-HOSPITAL-GAP";
-
-/** A real-looking answer: the sample's amenity records as the reader sends them, with no childcare row. */
-function realAnswer(): FoundAnswer {
-    const answer = foundAnswerFor(NON_SAMPLE_POSTCODE);
-    const records = answer.records as unknown as Loose[];
-    const result = answer.result as unknown as Result;
-    const kept = records.filter((r) => !(r.topic === "amenity" && r.subtype === "childcare"));
-    for (const record of kept) {
-        if (record.topic !== "amenity") continue;
-        record.source = {
-            origin: "official-dataset",
-            label: "OpenStreetMap places (England extract)",
-            date: "2026-12-01",
-            synthetic: false,
-            citationUrl: COPYRIGHT,
-            attribution: OSM,
-        };
-        if (record.value) {
-            record.value.distanceMethod = STRAIGHT;
-            record.label = String(record.value.name).replace(/ \(synthetic\)$/, "");
-            record.value.name = record.label;
-        }
-    }
-    // The park: no name in OpenStreetMap (the job's plain label, DA-51) and measured to its nearest edge (7C).
-    const park = kept.find((r) => r.subtype === "park")!;
-    const oldParkId = park.id;
-    park.id = PARK_ID;
-    park.label = "Park (no name recorded)";
-    park.value = { ...park.value, name: "Park (no name recorded)", distanceMethod: EDGE };
-    for (const list of [
-        result.distances,
-        (result.heldPlaces as { bars?: { recordId: string }[] })?.bars ?? [],
-    ])
-        for (const entry of list) if (entry.recordId === oldParkId) entry.recordId = PARK_ID;
-    // A hospital with none inside the limit: the reader's per-subtype label (7D), and the answer's own search distance (an input).
-    const template = kept.find((r) => r.subtype === "supermarket")!;
-    const gap: Loose = {
-        ...structuredClone(template),
-        id: HOSPITAL_GAP,
-        subtype: "hospital",
-        status: "no-record-in-source",
-        label: "No hospital recorded in this source",
-        doesNotEstablish: "No matching record in this source does not mean none exists.",
-    };
-    delete gap.value;
-    kept.push(gap);
-    const ids = new Set(kept.map((r) => r.id));
-    result.searchDistances = [
-        ...result.searchDistances.filter((entry) => ids.has(entry.recordId)),
-        { recordId: HOSPITAL_GAP, metres: 5000, display: "3.1 miles" },
-    ];
-    result.glance.questions = result.glance.questions.filter((q) => ids.has(q.recordId));
-    answer.records = kept as unknown as FoundAnswer["records"];
-    return answer;
-}
 
 async function open(page: Page, answer: FoundAnswer) {
     const { api, finish } = installAreaApi(page);

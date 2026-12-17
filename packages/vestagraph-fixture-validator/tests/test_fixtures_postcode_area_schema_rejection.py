@@ -22,6 +22,7 @@ def _valid_item() -> Json:
             "stopType": "bus-stop",
             "distanceMetres": 100,
             "distanceMethod": "straight-line from the postcode centre, synthetic",
+            "measuredTo": "postcode-centre",
         },
         "level": {"kind": "from-postcode-centre"},
         "coverage": "England",

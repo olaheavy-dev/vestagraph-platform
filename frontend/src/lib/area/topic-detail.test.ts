@@ -881,7 +881,10 @@ describe("topicDetail: Everyday places on OpenStreetMap places (7D)", () => {
         const answer = structuredClone(found("NB1 4XY"));
         const park = answer.records.find((entry) => entry.id === "NB1-4XY-AREA-AMENITY-2");
         if (!park) throw new Error("no park");
-        (park.value as Record<string, unknown>).distanceMethod = EDGE;
+        Object.assign(park.value as Record<string, unknown>, {
+            distanceMethod: EDGE,
+            measuredTo: "nearest-edge",
+        });
         const lines = fact(detailOf(answer, "everyday-places"), "NB1-4XY-AREA-AMENITY-2").lines;
         expect(lines).toHaveLength(2);
         expect(lines[1]).toBe(`Measured ${EDGE}`);

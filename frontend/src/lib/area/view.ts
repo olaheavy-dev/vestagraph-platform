@@ -408,16 +408,17 @@ function figuresFor(records: AreaRecord[], distances: Distances): GlanceFigure[]
     });
 }
 
-// The page says every distance is "straight-line from the postcode centre" (the Places panel, How we got this). A record whose own method
-// starts with those words (the sample's adds ", synthetic") is that method; any other (a park measured to its nearest edge, 7C) is quoted
-// as the record holds it. Words are compared, nothing is measured (rule 2).
-const SAID_METHOD = "straight-line from the postcode centre";
+// The page says every distance is a straight line from the postcode centre (the Places panel, How we got this). The record says what its
+// distance is measured to in a structural field, `measuredTo` (7D): "postcode-centre", or "nearest-edge" for a park measured to its
+// outline (7C, DA-51). Only "nearest-edge" makes a place say its own method, quoted from the record's `distanceMethod`; a change to the
+// method's words never changes which places say it. Nothing is measured here (rule 2).
 
-/** A place's own distance method when it is not the one the page already says, quoted from the record; otherwise null. */
+/** A place's own distance method when its record says it is measured to its nearest edge, quoted from the record; otherwise null. */
 export function otherMethodOf(record: AreaRecord): string | null {
-    const method = valuesOf(record).distanceMethod;
-    if (typeof method !== "string" || method.trim() === "") return null;
-    return method.startsWith(SAID_METHOD) ? null : method.trim();
+    const values = valuesOf(record);
+    if (values.measuredTo !== "nearest-edge") return null;
+    const method = values.distanceMethod;
+    return typeof method === "string" && method.trim() !== "" ? method.trim() : null;
 }
 
 const STOP_KINDS: { [type: string]: string } = {

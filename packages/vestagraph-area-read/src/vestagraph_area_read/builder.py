@@ -18,8 +18,10 @@ What a record is made of (design, "What a real record is made of"):
   own name; the value adds the wording's `distanceMethod` and the kind's words (`kindLabel`, from
   the wording file's lists the module names); the source carries the register's `attribution`
   line (DA-49). A park measured to its outline carries the wording's `edgeDistanceMethod`
-  instead (7C). A recorded amenity record's `doesNotEstablish` is the wording's
-  `doesNotEstablishBySubtype` entry for its subtype where there is one (places of worship).
+  instead (7C), and `measuredTo` says which: "postcode-centre" (a straight line to the place's
+  point) or "nearest-edge" (a park measured to its outline), 7D. A recorded amenity record's
+  `doesNotEstablish` is the wording's `doesNotEstablishBySubtype` entry for its subtype where
+  there is one (places of worship).
 - Amenity (7C): the topic is read once and split into one row set per subtype
   (`amenity.by_subtype`), so each subtype is its own category with its own outcome; a real
   postcode has no `childcare` row (DA-51). A subtype with no place inside the limit reads the
@@ -163,9 +165,22 @@ def _source(
     return source
 
 
+# What a place's distance is measured to, by the wording key of its method (7D): a structural
+# field the page reads, so a change to the method's words never changes what the page shows.
+MEASURED_TO: dict[str, str] = {
+    "distanceMethod": "postcode-centre",
+    "edgeDistanceMethod": "nearest-edge",
+}
+
+
 def _place_value(entry: Entry, words: Mapping[str, Any]) -> dict[str, Any]:
-    """A place's value with the wording's distance method and its kind's words."""
-    value = {**entry.value, "distanceMethod": words[entry.method_words]}
+    """A place's value with the wording's distance method, what it is measured to
+    (`measuredTo`) and its kind's words."""
+    value = {
+        **entry.value,
+        "distanceMethod": words[entry.method_words],
+        "measuredTo": MEASURED_TO[entry.method_words],
+    }
     if entry.kind_words:
         value["kindLabel"] = ", ".join(words[group][key] for group, key in entry.kind_words)
     return value

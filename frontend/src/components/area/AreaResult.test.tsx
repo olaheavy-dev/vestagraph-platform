@@ -854,7 +854,10 @@ describe("AreaResult: How we got this names a distance measured another way (7D)
         const answer = structuredClone(foundAnswer("NB1 4XY"));
         const park = answer.records.find((record) => record.id === "NB1-4XY-AREA-AMENITY-2");
         if (!park) throw new Error("no park");
-        (park.value as Record<string, unknown>).distanceMethod = EDGE;
+        Object.assign(park.value as Record<string, unknown>, {
+            distanceMethod: EDGE,
+            measuredTo: "nearest-edge",
+        });
         draw(answer, { sample: false });
         const how = screen.getByRole("region", { name: "How we got this" });
         expect(how).toHaveTextContent(
