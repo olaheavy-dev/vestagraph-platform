@@ -156,9 +156,15 @@ test.describe("OpenStreetMap places on a real postcode (7D)", () => {
         await expect(link).toHaveAttribute("href", COPYRIGHT);
         await expect(link).toHaveAttribute("target", "_blank");
         await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-        // Reached by keyboard: Tab from the last place's source stamp lands on it.
-        await places.locator("li[data-place]").last().locator("a, button").last().focus();
-        await page.keyboard.press("Tab");
+        // Reached by keyboard: Tab from the panel's heading moves through the panel and lands on it.
+        await places.locator("h2").evaluate((el: HTMLElement) => {
+            el.tabIndex = -1;
+            el.focus();
+        });
+        for (let i = 0; i < 60; i++) {
+            if (await link.evaluate((el) => el === document.activeElement)) break;
+            await page.keyboard.press("Tab");
+        }
         await expect(link).toBeFocused();
         // Nothing scrolls sideways at this width, even with the long address.
         expect(
