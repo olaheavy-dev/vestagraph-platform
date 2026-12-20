@@ -376,7 +376,8 @@ Feature: How it works and Privacy (the pilot's two public pages)
     Given the user has opened "Privacy notice"
     When the user reads "Checking an area", "Report a problem counts", "The bot check", "Rate limits", "Hosting and security" and "Contact"
     Then each has a "Why, and on what basis." line naming its purpose and its lawful basis (Article 13(1)(c)): the area result you asked for, finding facts that may be wrong, out of date or missing, stopping one actor flooding the counts, blocking abuse and keeping the site available and secure, and delivering the pages and keeping them secure are on legitimate interests (0069 assessments 2, 3 and 1); answering a privacy request is on legal obligation (0063 point 9)
-    And no basis is stated that 0069 or 0063 does not decide (rule 1)
+    And keeping a privacy request email for 12 months after the answer is on legitimate interests (0071's assessment; added 20 Dec 2026, founder: "Add one sentence (Recommended)")
+    And no basis is stated that 0069, 0063 or 0071 does not decide (rule 1)
 
   # SE-13 (mailbox: "Not set up yet"). Changed 20 Dec 2026 (decision 0071, SE-15; founder: "Point it at hello@", "As drafted", "12 months (Recommended)"): the address is hello@vestagraph.com, and the mail-service sentence the founder approved ("As drafted", over "Add transfer details (Recommended)") replaces the placeholder box. Transfer details for Google and Resend are not added; revisit them before the chat or sign-in launches (0071).
   @ui
@@ -384,7 +385,7 @@ Feature: How it works and Privacy (the pilot's two public pages)
     Given the user has opened "Privacy notice"
     When the user reads "Contact"
     Then it gives hello@vestagraph.com (PRIV-14)
-    And a paragraph reads exactly "Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them." (0071)
+    And a paragraph reads exactly "Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them. We keep them on legitimate interests, to show how we handled a request." (0071)
     And no section of the notice has a placeholder (PRIV-03)
 
   # Article 13(2)(a): the period for which data is stored. As PRIV-21 does for the chat.

@@ -65,7 +65,7 @@ describe("Privacy notice page", () => {
         }
     });
 
-    it("page_rendered_statesTheLawfulBasesOnlyWhere0069And0063DecideThem_PRIV23", () => {
+    it("page_rendered_statesTheLawfulBasesOnlyWhere0069_0063And0071DecideThem_PRIV23", () => {
         render(<Privacy />);
         // The basis labels on the closed rows quote their section's basis and are checked on their own below.
         const copy = document.body.cloneNode(true) as HTMLElement;
@@ -83,6 +83,8 @@ describe("Privacy notice page", () => {
             "legitimate interests",
             "legitimate interests",
             "legitimate interests",
+            "legitimate interests",
+            // Keeping a privacy request for 12 months after the answer (0071's assessment).
             "legitimate interests",
         ]);
     });
@@ -113,7 +115,7 @@ describe("Privacy notice page", () => {
         expect(document.body.textContent).not.toContain("To be written before launch");
         const contact = screen.getByRole("region", { name: "Contact" });
         expect(contact).toHaveTextContent(
-            "Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them.",
+            "Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them. We keep them on legitimate interests, to show how we handled a request.",
         );
     });
 

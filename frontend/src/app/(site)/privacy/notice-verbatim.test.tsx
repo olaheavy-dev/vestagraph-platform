@@ -83,7 +83,7 @@ const SECTIONS: Record<string, readonly string[]> = {
     Contact: [
         "P: You can contact us at hello@vestagraph.com.",
         "P: Why, and on what basis. Answering a privacy request is on legal obligation.",
-        "P: Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them.",
+        "P: Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them. We keep them on legitimate interests, to show how we handled a request.",
     ],
 };
 

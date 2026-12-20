@@ -1473,17 +1473,30 @@ Then(
     },
 );
 
-Then(/^no basis is stated that 0069 or 0063 does not decide \(rule 1\)$/, async ({ page }) => {
-    // Only the bases the two records decide appear.
-    const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
-    const bases = [
-        ...text.matchAll(
-            /legitimate interests|legal obligation|contract|public task|vital interests/gi,
-        ),
-    ].map((match) => match[0].toLowerCase());
-    expect(bases.length).toBeGreaterThan(0);
-    for (const basis of bases) expect(basis).toMatch(/^(?:legitimate interests|legal obligation)$/);
-});
+Then(
+    /^keeping a privacy request email for 12 months after the answer is on legitimate interests \(0071's assessment; .+\)$/,
+    async ({ page }) => {
+        await expectSentences(page, "Contact", [
+            "We keep them on legitimate interests, to show how we handled a request.",
+        ]);
+    },
+);
+
+Then(
+    /^no basis is stated that 0069, 0063 or 0071 does not decide \(rule 1\)$/,
+    async ({ page }) => {
+        // Only the bases the three records decide appear.
+        const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+        const bases = [
+            ...text.matchAll(
+                /legitimate interests|legal obligation|contract|public task|vital interests/gi,
+            ),
+        ].map((match) => match[0].toLowerCase());
+        expect(bases.length).toBeGreaterThan(0);
+        for (const basis of bases)
+            expect(basis).toMatch(/^(?:legitimate interests|legal obligation)$/);
+    },
+);
 
 // PRIV-24
 Then(/^it gives (\S+@\S+) \(PRIV-14\)$/, async ({ page }, email: string) => {
@@ -1554,6 +1567,7 @@ Then(
     async ({ page }) => {
         await expectSentences(page, "Contact", [
             "We keep a privacy request email and our reply for 12 months after we answer, then delete them.",
+            "We keep them on legitimate interests, to show how we handled a request.",
         ]);
     },
 );
