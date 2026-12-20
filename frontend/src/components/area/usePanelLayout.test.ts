@@ -32,20 +32,19 @@ describe("usePanelLayout (P1)", () => {
         expect(renderHook(() => usePanelLayout()).result.current).toBe(true);
     });
 
-    it("follows a change of the text size or of the window", () => {
+    it("follows a change of the text size or of the window", async () => {
         window_(1280, 16);
         const { result } = renderHook(() => usePanelLayout());
         expect(result.current).toBe(true);
-        act(() => {
+        // The MutationObserver reports the style change in a microtask, so an async act waits for it and for React's update.
+        await act(async () => {
             document.documentElement.style.fontSize = "19px";
         });
-        return Promise.resolve().then(() => {
-            expect(result.current).toBe(false);
-            act(() => {
-                window_(1500, 19);
-                window.dispatchEvent(new Event("resize"));
-            });
-            expect(result.current).toBe(true);
+        expect(result.current).toBe(false);
+        act(() => {
+            window_(1500, 19);
+            window.dispatchEvent(new Event("resize"));
         });
+        expect(result.current).toBe(true);
     });
 });
