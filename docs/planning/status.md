@@ -84,7 +84,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **17 Dec 
 - Infrastructure: #151 (deploy allows the web service), then approve the secrets play and the deploy, then set `REPORT_PROBLEM_OPEN`; #198 (logs kept 30 days, then the notice wording changes); #200 (bigger sandbox: decide on infrastructure's cost).
 - Your PC: the launch blockers #512 to #515 (printable summary, photo policy, trade mark, batch 1 copy review). *20 Dec 2026 (0071): the printable summary no longer blocks launch, because How it works' step 3 is hidden until printing is built.*
 - At go-live (new, PD-22 amendment and FE-117, 13 Dec 2026): check `/chat`, `/energy-certificate` and `/use-in-chatgpt-or-claude` by hand and choose connect or hide; for each, also confirm that its "What Vestagraph keeps" wording agrees with the Privacy notice. The launch guard no longer catches these pages.
-- Older ones remain in "Founder to-dos" below (privacy@ mailbox, reject the queued web releases, delete `vestagraph-placeholder-live`, token renewals).
+- Older ones remain in "Founder to-dos" below (reject the queued web releases, delete `vestagraph-placeholder-live`, token renewals).
 
 ## Done on 9 Dec 2026
 - Batch 2 merged: #529 (B2-1 pipeline package and test database), #530 (B2-2 licence register with DA-39/DA-40), #533 (B2-4 raw file store), #534 (B2-3 editions, checks, switching live, rollback), #538 (B2-5 run a source end to end, freshness); #528 (real-data design approved); #532 (fewer permission prompts, WW-35); #509 and #488 (Dependabot).
