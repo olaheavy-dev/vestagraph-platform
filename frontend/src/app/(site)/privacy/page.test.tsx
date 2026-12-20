@@ -1,9 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
-import { PLACEHOLDERS } from "@/lib/placeholders";
 import Privacy from "./page";
 
-// Privacy notice (SE-13, decision 0069): only what is live. The board's touches stay (run-in leads, "Placeholder · <what it covers>"
-// labels inside the boxes); the Maps, ChatGPT and Claude, energy certificate and chat sections and the three "Remember" choices
+// Privacy notice (SE-13, decision 0069): only what is live. The board's run-in leads stay; no placeholder is left (0071); the Maps, ChatGPT and Claude, energy certificate and chat sections and the three "Remember" choices
 // return with their features (PRIV-11 to PRIV-13, PRIV-18, PRIV-20 and PRIV-21 in docs/specs/pilot/public-pages.feature).
 describe("Privacy notice page", () => {
     it("page_rendered_hasOnlyTheLiveSectionsInOrder_PRIV02", () => {
@@ -109,29 +107,21 @@ describe("Privacy notice page", () => {
         for (const period of periods) expect(period).toMatch(/^(?:31 days|12 months|90 days)$/);
     });
 
-    it("page_rendered_hasOneLabelledPlaceholderInContactAndNoOtherDraftText_PRIV24", () => {
+    it("page_rendered_hasNoPlaceholderAndWritesTheMailServiceSentenceInContact_PRIV24", () => {
         render(<Privacy />);
-        const boxes = Array.from(document.querySelectorAll("[data-placeholder]"));
-        expect(boxes).toHaveLength(1);
-        expect(boxes[0]!.textContent).toBe(PLACEHOLDERS.legalToWrite);
-        expect(boxes[0]!.hasAttribute("data-draft")).toBe(false);
-        const label = boxes[0]!
-            .closest("[data-placeholder-box]")!
-            .querySelector("[data-placeholder-label]")!;
-        expect(label.textContent).toBe(
-            "Placeholder · the mail service that receives privacy@ email and how long request emails are kept",
+        expect(document.querySelectorAll("[data-placeholder]")).toHaveLength(0);
+        expect(document.body.textContent).not.toContain("To be written before launch");
+        const contact = screen.getByRole("region", { name: "Contact" });
+        expect(contact).toHaveTextContent(
+            "Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them.",
         );
-        expect(screen.getByRole("region", { name: "Contact" }).contains(boxes[0]!)).toBe(true);
-        // The string is on the page twice: in the box and in the intro line (PRIV-01), which goes when the mailbox is set up.
-        const count = (document.body.textContent ?? "").split(PLACEHOLDERS.legalToWrite).length - 1;
-        expect(count).toBe(2);
     });
 
     it("page_rendered_namesTheControllerOnce_0065", () => {
         render(<Privacy />);
         const who = screen.getByRole("region", { name: "Who we are" });
         expect(who).toHaveTextContent(/The controller is .+, a private individual\./);
-        expect(who).toHaveTextContent("privacy@vestagraph.co.uk");
+        expect(who).toHaveTextContent("hello@vestagraph.com");
     });
 
     it("page_rendered_linksTheIcoComplaintPage_PRIV14", () => {

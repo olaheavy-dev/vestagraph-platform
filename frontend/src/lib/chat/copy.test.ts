@@ -13,12 +13,12 @@ describe("the chat's approved wording", () => {
             CONSENT.title("NB1 4XY"),
             CONSENT.answers,
             CONSENT.messages,
-            `${CONSENT.withdrawBefore}privacy@vestagraph.co.uk${CONSENT.withdrawAfter}${COPY.privacyLink}`,
+            `${CONSENT.withdrawBefore}hello@vestagraph.com${CONSENT.withdrawAfter}${COPY.privacyLink}`,
             CONSENT.limits,
         ]) {
             expect(scenario).toContain(`"${sentence}"`);
         }
-        expect(CONSENT.email).toBe("privacy@vestagraph.co.uk");
+        expect(CONSENT.email).toBe("hello@vestagraph.com");
     });
 
     it("test_disclaimer_isWchat08sTextWithThePrivacyLink", () => {

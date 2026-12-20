@@ -23,26 +23,21 @@ describe("HowItWorks", () => {
         expect(link).toHaveTextContent("More on how it works →");
     });
 
-    it("has three steps, each with its drawing and its number (L-11, L-12)", () => {
+    it("has two steps (step 3 is hidden until printing is built, 0071), each with its drawing and its number (L-11, L-12)", () => {
         render(<HowItWorks />);
         const steps = screen.getAllByRole("listitem");
-        expect(steps).toHaveLength(3);
+        expect(steps).toHaveLength(2);
         for (const [index, step] of steps.entries()) {
-            const n = (index + 1) as 1 | 2 | 3;
+            const n = (index + 1) as 1 | 2;
             expect(within(step).getAllByRole("img")[0]).toHaveAccessibleName(STEP_ART_LABELS[n]);
             expect(within(step).getByText(String(n), { exact: true })).toBeInTheDocument();
         }
     });
 
-    it("words step 3 as the board and the founder's answer have it (W4-2)", () => {
+    it("does not show the print step until printing is built (LAND-32 withdrawn, 0071)", () => {
         render(<HowItWorks />);
-        const step = screen.getAllByRole("listitem")[2]!;
-        expect(within(step).getByText("Print or save it")).toBeInTheDocument();
-        // Printing is not built yet, so the step says so (review P1; founder, W4-2).
-        expect(within(step).getByText("Coming next")).toBeInTheDocument();
-        expect(
-            within(step).getByText("A tidy summary with a map and every source."),
-        ).toBeInTheDocument();
+        expect(screen.queryByText("Print or save it")).toBeNull();
+        expect(screen.queryByText("Coming next")).toBeNull();
     });
 
     it("puts the park bench in two places by width and the terraced street below, all illustrative (#581)", () => {

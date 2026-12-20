@@ -16,7 +16,7 @@ export const CONSENT = {
         "Your messages, including any health or personal details you type, go to Claude, Anthropic's AI. Anthropic deletes them within 30 days (flagged content up to 2 years). Vestagraph keeps them 14 days to fix problems.",
     withdrawBefore:
         "Please don't share personal or health details. You can withdraw: stop, and email ",
-    email: "privacy@vestagraph.co.uk",
+    email: "hello@vestagraph.com",
     withdrawAfter: " and we'll delete what we can find. ",
     limits: "15 messages a day. A comparison uses up to 3.",
 } as const;

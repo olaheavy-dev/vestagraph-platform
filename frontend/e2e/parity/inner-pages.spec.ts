@@ -199,60 +199,6 @@ test("PR-1: Privacy's headings, lists and leads use the same column and sizes (l
     expect(await list.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("22px");
 });
 
-test.describe("the placeholder box (PR-2)", () => {
-    for (const path of ["/privacy"]) {
-        test(`${path}: a 2 px dashed 12 px box with hatching, and a mono capitals label inside it`, async ({
-            page,
-        }) => {
-            await page.goto(path);
-            const box = page.locator("[data-placeholder-box]").first();
-            const css = await box.evaluate((el) => {
-                const cs = getComputedStyle(el);
-                return {
-                    width: cs.borderTopWidth,
-                    style: cs.borderTopStyle,
-                    radius: cs.borderTopLeftRadius,
-                    colour: cs.borderTopColor,
-                    background: cs.backgroundColor,
-                    image: cs.backgroundImage,
-                };
-            });
-            expect(css.width).toBe("2px");
-            expect(css.style).toBe("dashed");
-            expect(css.radius).toBe("12px");
-            expect(css.image).toContain("repeating-linear-gradient");
-            const label = await box.locator("[data-placeholder-label]").evaluate((el) => {
-                const cs = getComputedStyle(el);
-                return {
-                    family: cs.fontFamily,
-                    size: cs.fontSize,
-                    transform: cs.textTransform,
-                    colour: cs.color,
-                };
-            });
-            expect(label.family.toLowerCase()).toContain("mono");
-            expect(label.size).toBe("12px");
-            expect(label.transform).toBe("uppercase");
-            const text = await box.locator("[data-placeholder]").evaluate((el) => {
-                const cs = getComputedStyle(el);
-                return { family: cs.fontFamily, size: cs.fontSize, colour: cs.color };
-            });
-            expect(text.family.toLowerCase()).toContain("mono");
-            expect(text.size).toBe("14px");
-            // The board's colours: slate border, tint and label; ink text (dark: #93B8CE, #1A2329, #E6E8EA).
-            if (await isDark(page)) {
-                expect(css.colour).toBe("rgb(147, 184, 206)");
-                expect(css.background).toBe("rgb(26, 35, 41)");
-                expect(label.colour).toBe("rgb(147, 184, 206)");
-                expect(text.colour).toBe("rgb(230, 232, 234)");
-            } else {
-                expect(css.colour).toBe("rgb(102, 133, 153)");
-                expect(css.background).toBe("rgb(230, 238, 242)");
-                expect(label.colour).toBe("rgb(58, 96, 121)");
-                expect(text.colour).toBe("rgb(24, 41, 35)");
-            }
-        });
-    }
-});
-
+// The placeholder box (PR-2) had no live page left once the Privacy notice's last placeholder was written (0071, 20 Dec 2026), so its
+// styling test went; the Placeholder component keeps its unit tests.
 // The 404 page left the inner column in #608 (the approved Recovery design); its checks are in recovery.spec.ts.
