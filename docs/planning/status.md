@@ -28,7 +28,13 @@ Overwritten at the end of every session (decision 0050). Last updated: **17 Dec 
 
 | PR | What | State | Who merges |
 |---|---|---|---|
-| None | No pull requests are open (17 Dec 2026). Merging `frontend/` changes queued web releases; each waits for the founder's `production` approval. |  |  |
+| FastAPI 0.168 (`chore/fastapi-0.168`) | Replaces Dependabot #691 (closed when this merges) | Codex review | Agent |
+| `fix/panel-layout-test-async-act` | The `usePanelLayout` test waits with an async `act`, for jsdom 31.2 in Dependabot #687 | Codex review | Agent |
+| #686 | Node 26.15 in `deploy/` | Green | Founder |
+| #685 | uv 0.14 in `deploy/`; its build fails against `required-version` below 0.14 | Hold | Founder |
+| #692 | Outside contributor's fix for #433 | CI run waits for the founder's approval | Founder |
+
+**20 Dec 2026:** Dependabot #684, #688, #689 and #690 merged on green checks; the open pull requests are in the table above. Founder, 20 Dec 2026 (prompt windows): a minimal public web deploy with the area check closed ("Public, check closed (Recommended)").
 
 **Merged 15 to 17 Dec 2026 (batch 7, OpenStreetMap places with four tidy-ups, WW-45; [plan](../superpowers/plans/2026-12-15-batch-7-osm-places.md)):** #660 (7P, the plan, WW-45, DA-51, DA-52), #662 (7T, withdrawn accessibility scenarios deleted and the dark focus halo, #654, #653), #663 (7G, nearest-edge distance with Shapely, BE-55), #664 (7J, the extraction job, BE-56, BE-57), #666 (7L, the loader, DA-53), #667 (7R, the register record), #671 (7O, ODbL publishing), #672 (7C, the reader), #676 (7A, air quality removed, #648), #678 (7D, the page), #681 (7S, sources inline, #636, FE-127). Also #665 and #674 (Dependabot alerts: semver, and a critical Vite alert) and #680 (the Claude review backup, WW-47). Codex hit its usage limit on 17 Dec 2026: #676, #678, #680 and #681 merged on fresh Opus fallback reviews and the founder's own "merge #N" (WW-46). New `noticed` issues: #661, #668 (late place sources: hide or show as stale, founder decision), #669, #670, #675, #677, #682; follow-up #679 (page height). Trial of pull request artifacts on #678 (#673; agent-workflows #128).
 
@@ -479,7 +485,7 @@ Domains `vestagraph.com` and `vestagraph.co.uk` were bought on 12 Nov 2026 (regi
 | (Optional) Back up the two WireGuard tunnel configs (`operator-laptop`, `operator-lon1`) in Apple Passwords | They exist only on this Mac; losing it means rebuilding VPN access through the providers' web consoles | Like the SOPS key on 22 Nov; the agent can guide you | Any time |
 | Renew the older Cloudflare DNS token ("Edit zone DNS") before **31 Dec 2026** | It expires then; the private infrastructure repository's main Terraform runs (DNS and the firewall) would fail | The agent drives the dashboard; you approve | Before 31 Dec 2026 |
 | Add the weekly `cron` line to the Cloudflare ranges check, from your own account | Failure emails go to whoever last changed that line | The agent gives you the one-line change for the private infrastructure repository | Any time |
-| Approve the newest waiting Images run (47447703385 for `main` at `9b8407c` as of 5 Dec 2026; 46317000349 has ended) | It updates the live API image to the newest `main` (uv tools, FastAPI 0.165); the 26 Nov release (45911871929) was approved and done on 29 Nov 2026 | GitHub, Actions, the run's "Review deployments" | Any time: cut-over step 4 is done |
+| Approve the newest waiting Images run (47447703385 for `main` at `9b8407c` as of 5 Dec 2026; 46317000349 has ended) | It updates the live API image to the newest `main` (uv tools, FastAPI 0.168); the 26 Nov release (45911871929) was approved and done on 29 Nov 2026 | GitHub, Actions, the run's "Review deployments" | Any time: cut-over step 4 is done |
 | Delete the old package `vestagraph-placeholder-live` | Nothing uses it after the cut-over; it is the rollback until then | GitHub, the package's settings | After the cut-over (step 6) |
 | ~~Decide when to open the area check (`AREA_CHECK_OPEN`)~~ Decided 8 Dec 2026: at go-live, with the web release and Report a problem ("At go-live, all together (Recommended)", SE-12) | Decision 0014: typed postcodes only once the Privacy notice covers them (SE-12); the Caddy body timeout must be in place first | Answer when the agent brings the Privacy notice | Before launch |
 | Revoke the outside keys of the app being wound down (AI key, sign-in client, mail password, bot token) and check its backup bucket holds no files | Launch blocker 1 ([review](../reviews/2026-11-23-group-a-launch-blockers.md)); its server and data are already removed | In each provider's dashboard | Before launch |
