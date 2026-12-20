@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Placeholder } from "@/components/Placeholder";
-import { PLACEHOLDERS } from "@/lib/placeholders";
 import { ArrowLink } from "@/components/layout/ArrowLink";
 import { PrintAllRows } from "./PrintAllRows";
 import "./privacy.css";
@@ -15,10 +13,10 @@ export const metadata: Metadata = { title: "Privacy notice" };
 // Your rights and Contact. The "Remember councils" and "Remember these" choices (PRIV-06's later parts), Maps (PRIV-18), ChatGPT and Claude (PRIV-11), energy certificate numbers
 // (PRIV-12) and the chat (PRIV-13, PRIV-20, PRIV-21) return, each in the pull request that opens that feature, with their
 // scenarios put back into e2e/in-scope.ts. Each live section ends with "Why, and on what basis" and how long (Article 13(1)(c) and
-// 13(2)(a)). The board's touches stay (founder, 30 Nov 2026, W6-2): run-in leads, the "Placeholder · <what it covers>" labels inside
-// the boxes, and stand-alone arrow links. A legal part that no record decides is the SE-02 placeholder (SE-07), never finished text:
-// one is left, the mail service behind privacy@ (SE-13). The controller's name is written here only because decision 0065 lets the
-// built Privacy notice carry it.
+// 13(2)(a)). The board's touches stay (founder, 30 Nov 2026, W6-2): run-in leads and stand-alone arrow links (the "Placeholder ·" boxes
+// went when the last placeholder was written, 0071). A legal part that no record decides would be the SE-02 placeholder (SE-07), never finished text:
+// none is left (decision 0071, 20 Dec 2026: the contact is hello@ and the mail-service sentence is written).
+// The controller's name is written here only because decision 0065 lets the built Privacy notice carry it.
 //
 // Layout: the approved ICO-style Layered Privacy Notice (docs/reviews/2026-12-13-privacy-review.md, #605). The forest header, then
 // three bands: the essentials (01, 02) and the rights and contact (10, 11) always open as cards, and the seven processing sections
@@ -29,7 +27,7 @@ export const metadata: Metadata = { title: "Privacy notice" };
 // Printed or saved as a PDF, every row prints open (privacy.css @media print, and PrintAllRows for browsers without ::details-content).
 
 const LINK = "text-link underline underline-offset-4";
-const EMAIL = "privacy@vestagraph.co.uk";
+const EMAIL = "hello@vestagraph.com";
 const ICO = "https://ico.org.uk/make-a-complaint/";
 const LEGITIMATE = "Legitimate interests";
 
@@ -87,12 +85,6 @@ function Row({ title, basis, children }: { title: string; basis?: string; childr
     );
 }
 
-// A legal part still to be written (SE-07): the SE-02 text in its dashed box, labelled inside it "Placeholder · <what it covers>"
-// (one box for the group where one scenario sentence lists several parts). The draft line is labelled "Draft".
-function Legal({ covers }: { covers: string }) {
-    return <Placeholder text={PLACEHOLDERS.legalToWrite} label={`Placeholder · ${covers}`} />;
-}
-
 function Email() {
     return (
         <a href={`mailto:${EMAIL}`} className={LINK}>
@@ -111,10 +103,6 @@ export default function Privacy() {
                         ← Back to Vestagraph
                     </Link>
                     <h1 className="priv-h1">Privacy notice</h1>
-                    <p className="priv-lead">
-                        This notice is not finished. The parts marked “{PLACEHOLDERS.legalToWrite}”
-                        are not yet written.
-                    </p>
                 </div>
             </div>
 
@@ -394,7 +382,13 @@ export default function Privacy() {
                             <strong>Why, and on what basis.</strong> Answering a privacy request is
                             on legal obligation.
                         </p>
-                        <Legal covers="the mail service that receives privacy@ email and how long request emails are kept" />
+                        <p>
+                            Email to hello@vestagraph.com reaches us through Cloudflare Email
+                            Routing, which forwards it to our Gmail inbox (Google). Our replies are
+                            sent through Resend. We keep a privacy request email and our reply for
+                            12 months after we answer, then delete them. We keep them on legitimate
+                            interests, to show how we handled a request.
+                        </p>
                     </Card>
                 </div>
             </div>

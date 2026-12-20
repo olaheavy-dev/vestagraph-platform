@@ -80,7 +80,8 @@ Then(
     },
 );
 
-// LAND-32 (12 Dec 2026, #581)
+// LAND-32 (12 Dec 2026, #581) is @withdrawn since 20 Dec 2026 (0071: step 3 is hidden until printing is built), so no run uses this step;
+// it stays for when the scenario returns with the step.
 Then(
     /^step 3, "([^"]+)", carries the mark "([^"]+)" and reads "([^"]+)"$/,
     async ({ page }, title: string, mark: string, text: string) => {
@@ -99,7 +100,7 @@ Then(
     },
 );
 
-// LAND-18 and LAND-26 (step 3, "Print or save it", is the board's launch wording, W4-2)
+// LAND-18 and LAND-26 (the two steps shown; the board's step 3, "Print or save it", is hidden, 0071)
 When(/^the user reads "([^"]+)"(?: \([A-Z]+-\d+\))?$/, async ({ page }, name: string) => {
     // Use in ChatGPT or Claude (HOWTO-03 and others) keeps its parts in tabs and closed disclosures, so the part is opened first (#603).
     if (new URL(page.url()).pathname === HOWTO_PATH && isHowtoPart(name)) {

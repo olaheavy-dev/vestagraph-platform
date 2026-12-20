@@ -47,7 +47,7 @@ test("the header is Forest Atlas (#103229 light, #0C211C dark) and the h1 keeps 
     }
 });
 
-test("the h1 has the clay-hearth underline and the unfinished-notice line is the h1's next paragraph", async ({
+test("the h1 has the clay-hearth underline and no unfinished-notice line follows it", async ({
     page,
 }) => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -55,9 +55,7 @@ test("the h1 has the clay-hearth underline and the unfinished-notice line is the
     expect(await style(page, "h1", "text-decoration-color")).toBe(
         (await isDark(page)) ? "rgb(232, 160, 122)" : "rgb(228, 154, 116)",
     );
-    await expect(page.locator("h1 + p")).toHaveText(
-        "This notice is not finished. The parts marked “To be written before launch (SE-02)” are not yet written.",
-    );
+    await expect(page.locator("h1 + p")).toHaveCount(0);
 });
 
 test("one h1 and the 11 h2s in order, the cards two columns from 1024 px and one on a phone", async ({
@@ -147,18 +145,6 @@ test("with every row open: axe (WCAG 2.2 A and AA, contrast included), 44 px sta
     ).toBeLessThanOrEqual(0);
 });
 
-test("the placeholder in Contact stays a hatched dashed box, never body text", async ({ page }) => {
-    const box = page
-        .getByRole("region", { name: "Contact", exact: true })
-        .locator("[data-placeholder-box]");
-    await expect(box).toHaveCount(1);
-    await expect(box).toBeVisible();
-    expect(await box.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("dashed");
-    expect(await box.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
-        "repeating-linear-gradient",
-    );
-});
-
 // P1-1 (#605 review): printed or saved as a PDF, the whole notice prints, as before the layered design. The rows stay closed (no
 // beforeprint here: emulated print media fires no event), so this proves the print rule in privacy.css on its own.
 test("in print every row's text shows although the rows are closed, and the chevrons do not", async ({
@@ -193,7 +179,7 @@ test("in print every row's text shows although the rows are closed, and the chev
 });
 
 // P3-2 (#605 review): the Larger text-size check the page had as an InnerPage, with every row open.
-test("at the Larger text size, with every row open, no heading, label, arrow link or placeholder label scrolls the page sideways or splits a word", async ({
+test("at the Larger text size, with every row open, no heading, label, arrow link or label scrolls the page sideways or splits a word", async ({
     page,
 }) => {
     await page.evaluate(() => document.documentElement.setAttribute("data-text-size", "larger"));
@@ -204,9 +190,7 @@ test("at the Larger text size, with every row open, no heading, label, arrow lin
         ),
     ).toBeLessThanOrEqual(0);
     for (const item of await page
-        .locator(
-            "main h1, main h2, main .arrow-link, main [data-basis-pill], main [data-placeholder-label]",
-        )
+        .locator("main h1, main h2, main .arrow-link, main [data-basis-pill]")
         .all()) {
         const fits = await item.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
         expect(fits, await item.innerText()).toBe(true);

@@ -1,18 +1,18 @@
 import { render } from "@testing-library/react";
 import Privacy from "./page";
-import { PLACEHOLDERS } from "@/lib/placeholders";
 
 // The notice's words, exactly as they were on main before the Layered Privacy Notice redesign (#605, c18cb6b): the redesign changes
 // layout only, so every paragraph, list item and link must still be on the page, in the same section and the same order. The
 // controller's name is read from the page (decision 0065 keeps it out of every other file), so "{controller}" stands for it here.
 // The basis labels on the closed rows (`data-basis-pill`) are left out: they quote a phrase from their section and are checked in page.test.tsx.
-const INTRO = `This notice is not finished. The parts marked “${PLACEHOLDERS.legalToWrite}” are not yet written.`;
+// Changed on 20 Dec 2026 (decision 0071): the contact is hello@vestagraph.com, the intro line "This notice is not finished…" and the
+// Contact placeholder are gone, and the mail-service sentence is written.
 
 const SECTIONS: Record<string, readonly string[]> = {
     "Who we are": [
         "P: Vestagraph shows facts about an area in England, each with where it came from and its date. You do not need an account to check an area.",
         "P: The controller is {controller}, a private individual.",
-        "P: You can contact the controller at privacy@vestagraph.co.uk.",
+        "P: You can contact the controller at hello@vestagraph.com.",
     ],
     "What we collect and what we never collect": [
         "P: The postcode you type is only used to show your result. It travels in the part of the link after the “#” or in the body of a request, never in a query string or an address that reaches a log.",
@@ -75,25 +75,25 @@ const SECTIONS: Record<string, readonly string[]> = {
     "Your rights": [
         "P: You can ask for a copy of the data we hold about you, to have it corrected or erased, or to have its use restricted. We answer without undue delay and at the latest within one month. If a request is complex, the law may let us take longer, and we would tell you.",
         "P: You can withdraw your consent to “Remember postcodes on this device” at any time by pressing “Turn off”, which deletes the list.",
-        "P: Your right to object. You can object to our use of your data, because we use it on legitimate interests. We will stop unless we can show compelling legitimate grounds that override your interests, rights and freedoms, or the use is for legal claims. To object, email privacy@vestagraph.co.uk.",
+        "P: Your right to object. You can object to our use of your data, because we use it on legitimate interests. We will stop unless we can show compelling legitimate grounds that override your interests, rights and freedoms, or the use is for legal claims. To object, email hello@vestagraph.com.",
         "P: We hold almost nothing that identifies you, so we act on a request when you give enough to find your data.",
         "P: We do not use your data for profiling.",
         "P: You have the right to complain to the ICO, using the ICO's complaint page.",
     ],
     Contact: [
-        "P: You can contact us at privacy@vestagraph.co.uk.",
+        "P: You can contact us at hello@vestagraph.com.",
         "P: Why, and on what basis. Answering a privacy request is on legal obligation.",
-        "SPAN: Placeholder · the mail service that receives privacy@ email and how long request emails are kept",
+        "P: Email to hello@vestagraph.com reaches us through Cloudflare Email Routing, which forwards it to our Gmail inbox (Google). Our replies are sent through Resend. We keep a privacy request email and our reply for 12 months after we answer, then delete them. We keep them on legitimate interests, to show how we handled a request.",
     ],
 };
 
 const LINKS = [
     "← Back to Vestagraph -> /",
-    "privacy@vestagraph.co.uk -> mailto:privacy@vestagraph.co.uk",
+    "hello@vestagraph.com -> mailto:hello@vestagraph.com",
     "About the data → -> /about-the-data",
-    "privacy@vestagraph.co.uk -> mailto:privacy@vestagraph.co.uk",
+    "hello@vestagraph.com -> mailto:hello@vestagraph.com",
     "the ICO's complaint page -> https://ico.org.uk/make-a-complaint/",
-    "privacy@vestagraph.co.uk -> mailto:privacy@vestagraph.co.uk",
+    "hello@vestagraph.com -> mailto:hello@vestagraph.com",
 ] as const;
 
 const clean = (el: Element) => {
@@ -109,9 +109,10 @@ function controller(): string {
 }
 
 describe("Privacy notice wording is unchanged by the redesign (#605)", () => {
-    it("page_rendered_keepsTheIntroLineUnderTheHeading_PRIV01", () => {
+    it("page_rendered_hasNoIntroLineUnderTheHeading_PRIV01", () => {
         render(<Privacy />);
-        expect(document.querySelector("h1 + p")?.textContent).toBe(INTRO);
+        expect(document.querySelector("h1 + p")).toBeNull();
+        expect(document.body.textContent).not.toContain("This notice is not finished");
     });
 
     it("page_rendered_keepsEveryParagraphListItemAndLinkOfEachSection_inOrder", () => {
@@ -124,11 +125,8 @@ describe("Privacy notice wording is unchanged by the redesign (#605)", () => {
         for (const region of regions) {
             const title = region.querySelector("h2")?.textContent ?? "";
             if (!(title in SECTIONS)) continue;
-            found[title] = Array.from(
-                region.querySelectorAll("p, li, a.arrow-link, [data-placeholder-label]"),
-            )
+            found[title] = Array.from(region.querySelectorAll("p, li, a.arrow-link"))
                 .filter((el) => !el.closest("[data-basis-pill]"))
-                .filter((el) => !(el.tagName === "P" && el.querySelector("[data-placeholder]")))
                 .map((el) => `${el.tagName}: ${clean(el)}`);
         }
         const expected = Object.fromEntries(
@@ -158,14 +156,12 @@ describe("Privacy notice wording is unchanged by the redesign (#605)", () => {
         const expected =
             "← Back to Vestagraph" +
             "Privacy notice" +
-            INTRO +
             Object.entries(SECTIONS)
                 .map(
                     ([title, lines]) =>
                         title + lines.map((line) => line.replace(/^[A-Z]+: /, "")).join(""),
                 )
-                .join("") +
-            PLACEHOLDERS.legalToWrite;
+                .join("");
         const squash = (text: string) => text.replace(/\s+/g, "");
         expect(squash(clean(container))).toBe(squash(expected.replace("{controller}", name)));
     });

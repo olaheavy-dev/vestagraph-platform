@@ -460,7 +460,7 @@ async function expectBoxes(page: Page, name: string, text: string, labels: reado
     }
 }
 
-// One placeholder is left in the notice: the mail service that receives privacy@ email, in "Contact" (PRIV-24, SE-13).
+// No placeholder is left in the notice (PRIV-03; the Contact sentence was written on 20 Dec 2026, 0071).
 const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
     "Who we are": 0,
     "What we collect and what we never collect": 0,
@@ -472,7 +472,7 @@ const PLACEHOLDERS_PER_SECTION: Record<string, number> = {
     "Links to other sites": 0,
     "Hosting and security": 0,
     "Your rights": 0,
-    Contact: 1,
+    Contact: 0,
 };
 
 Given('the user has opened "Privacy notice"', async ({ page }) => {
@@ -489,12 +489,11 @@ When('the user opens "Privacy notice" from the footer', async ({ page }) => {
 });
 
 Then(
-    /^a line under it says the notice is unfinished and that the parts marked "([^"]+)" are not yet written \(proposed wording\)$/,
-    async ({ page }, marker: string) => {
+    /^no line under it says the notice is unfinished, because no part of it is a placeholder \(PRIV-03\)$/,
+    async ({ page }) => {
         const heading = page.getByRole("heading", { level: 1 });
-        await expect(heading.locator("xpath=following-sibling::p[1]")).toHaveText(
-            `This notice is not finished. The parts marked “${marker}” are not yet written.`,
-        );
+        await expect(heading.locator("xpath=following-sibling::p")).toHaveCount(0);
+        await expect(page.getByRole("main")).not.toContainText("This notice is not finished");
     },
 );
 
@@ -511,7 +510,7 @@ Then(
 When(
     "the user looks for the controller details, the lawful basis, the retention wording and the rights wording",
     async ({ page }) => {
-        await expect(page.locator("[data-placeholder]").first()).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     },
 );
 
@@ -524,8 +523,9 @@ Then(/^each of them reads exactly "([^"]+)", except that .+$/, async ({ page }, 
 });
 
 Then(/^each is shown in a visibly different style from finished text .+$/, async ({ page }) => {
+    // No placeholder is left (0071), so there is no box to compare; the styling check stays for any later one.
     const boxes = page.getByRole("main").locator("[data-placeholder]");
-    expect(await boxes.count()).toBeGreaterThan(0);
+    await expect(page.getByRole("main")).not.toContainText("To be written before launch");
     for (const box of await boxes.all()) {
         await expect(box).toBeVisible();
         const style = await box.evaluate((el) => {
@@ -571,7 +571,7 @@ Then(
 );
 
 Then(
-    /^it gives (\S+@\S+) as the contact \(0063 point 6, 0065; Article 13\(1\)\(a\)\)$/,
+    /^it gives (\S+@\S+) as the contact \(0063 point 6, 0065 as amended by 0071; Article 13\(1\)\(a\)\)$/,
     async ({ page }, email: string) => {
         const body = privSection(page, "Who we are");
         await expectSentences(page, "Who we are", [`You can contact the controller at ${email}.`]);
@@ -1112,7 +1112,7 @@ Then(
         await expect(paragraph.locator("strong")).toHaveText(lead);
         const text = ((await paragraph.innerText()) as string).replace(/\s+/g, " ");
         expect(text).toBe(
-            `${lead} You can object to our use of your data, because we use it on legitimate interests. We will stop unless we can show compelling legitimate grounds that override your interests, rights and freedoms, or the use is for legal claims. To object, email privacy@vestagraph.co.uk.`,
+            `${lead} You can object to our use of your data, because we use it on legitimate interests. We will stop unless we can show compelling legitimate grounds that override your interests, rights and freedoms, or the use is for legal claims. To object, email hello@vestagraph.com.`,
         );
         // The other rights are not in that paragraph.
         expect(text).not.toMatch(/erased|restricted|copy of the data/);
@@ -1247,7 +1247,7 @@ Then(
     /^a placeholder box is read by a screen reader as text, with its words "([^"]+)" and not hidden behind a style$/,
     async ({ page }, text: string) => {
         const boxes = page.getByRole("main").locator("[data-placeholder]:not([data-draft])");
-        expect(await boxes.count()).toBeGreaterThan(0);
+        // None is left (0071); any later one must read as text.
         for (const box of await boxes.all()) {
             await expect(box).toHaveText(text);
             await expect(box).not.toHaveAttribute("aria-hidden", /.*/);
@@ -1473,17 +1473,30 @@ Then(
     },
 );
 
-Then(/^no basis is stated that 0069 or 0063 does not decide \(rule 1\)$/, async ({ page }) => {
-    // Only the bases the two records decide appear.
-    const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
-    const bases = [
-        ...text.matchAll(
-            /legitimate interests|legal obligation|contract|public task|vital interests/gi,
-        ),
-    ].map((match) => match[0].toLowerCase());
-    expect(bases.length).toBeGreaterThan(0);
-    for (const basis of bases) expect(basis).toMatch(/^(?:legitimate interests|legal obligation)$/);
-});
+Then(
+    /^keeping a privacy request email for 12 months after the answer is on legitimate interests \(0071's assessment; .+\)$/,
+    async ({ page }) => {
+        await expectSentences(page, "Contact", [
+            "We keep them on legitimate interests, to show how we handled a request.",
+        ]);
+    },
+);
+
+Then(
+    /^no basis is stated that 0069, 0063 or 0071 does not decide \(rule 1\)$/,
+    async ({ page }) => {
+        // Only the bases the three records decide appear.
+        const text = (await page.getByRole("main").innerText()).replace(/\s+/g, " ");
+        const bases = [
+            ...text.matchAll(
+                /legitimate interests|legal obligation|contract|public task|vital interests/gi,
+            ),
+        ].map((match) => match[0].toLowerCase());
+        expect(bases.length).toBeGreaterThan(0);
+        for (const basis of bases)
+            expect(basis).toMatch(/^(?:legitimate interests|legal obligation)$/);
+    },
+);
 
 // PRIV-24
 Then(/^it gives (\S+@\S+) \(PRIV-14\)$/, async ({ page }, email: string) => {
@@ -1492,16 +1505,13 @@ Then(/^it gives (\S+@\S+) \(PRIV-14\)$/, async ({ page }, email: string) => {
     ).toHaveAttribute("href", `mailto:${email}`);
 });
 
-Then(
-    /^the sentence on the mail service that receives it and how long request emails are kept reads exactly "([^"]+)" in a box labelled "([^"]+)" \(SE-13, PRIV-25\)$/,
-    async ({ page }, text: string, label: string) => {
-        await expectBoxes(page, "Contact", text, [label]);
-    },
-);
+Then(/^a paragraph reads exactly "([^"]+)" \(0071\)$/, async ({ page }, text: string) => {
+    await expect(privSection(page, "Contact").locator("p", { hasText: text })).toHaveText(text);
+});
 
-Then(/^no other section of the notice has a placeholder \(PRIV-03\)$/, async ({ page }) => {
-    await expect(page.getByRole("main").locator("[data-placeholder]")).toHaveCount(1);
-    await expect(privSection(page, "Contact").locator("[data-placeholder]")).toHaveCount(1);
+Then(/^no section of the notice has a placeholder \(PRIV-03\)$/, async ({ page }) => {
+    await expect(page.getByRole("main").locator("[data-placeholder]")).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText("To be written before launch");
 });
 
 // PRIV-25
@@ -1553,9 +1563,12 @@ Then(
 );
 
 Then(
-    /^the keeping period of request emails is in the placeholder in "Contact" until the mailbox is set up \(PRIV-24\)$/,
+    /^"Contact" gives the keeping period of request emails, 12 months after we answer \(PRIV-24, 0071\)$/,
     async ({ page }) => {
-        await expect(privSection(page, "Contact").locator("[data-placeholder]")).toHaveCount(1);
+        await expectSentences(page, "Contact", [
+            "We keep a privacy request email and our reply for 12 months after we answer, then delete them.",
+            "We keep them on legitimate interests, to show how we handled a request.",
+        ]);
     },
 );
 

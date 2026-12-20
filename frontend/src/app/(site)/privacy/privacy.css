@@ -96,20 +96,6 @@
     }
 }
 
-.priv-lead {
-    max-width: 42rem;
-    margin: 0.5rem 0 0;
-    color: var(--color-land-hero-text);
-    font-size: 1.0625rem;
-    line-height: 1.55;
-}
-
-@media (min-width: 768px) {
-    .priv-lead {
-        font-size: 1.125rem;
-    }
-}
-
 /* ---- The bands ---- */
 .priv-paper {
     background-color: var(--color-land-paper);

@@ -60,7 +60,8 @@ test("L-12: a step's number is 28 px in slate and the step has no card border", 
     const step = page
         .locator("ol", { has: page.getByText("Type a postcode or town") })
         .locator("> li");
-    await expect(step).toHaveCount(3);
+    // Two steps since 20 Dec 2026: step 3, the print step, is hidden until printing is built (0071, FE-99).
+    await expect(step).toHaveCount(2);
     const number = step.first().locator("span[aria-hidden]").first();
     const slate = await page.evaluate(() => {
         const probe = document.createElement("span");
