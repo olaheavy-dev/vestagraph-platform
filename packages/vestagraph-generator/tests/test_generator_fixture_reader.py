@@ -1,5 +1,6 @@
 """The fixture reader: real data in, the engine's own types out; anything else is an error."""
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -269,4 +270,26 @@ def test_read_fixtures_number_with_an_exponent_raises_invalid_data(
     path.write_text('{"homes": [' + number + "]}", encoding="utf-8")
 
     with pytest.raises(InvalidDataError, match=r"homes\.json.*exponent"):
+        read_fixtures(fixtures)
+
+
+def test_read_fixtures_deeply_nested_json_raises_invalid_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # How deep JSON must be before Python's parser gives up differs by platform and stack size (on
+    # Linux CI 100,000 levels still parse), so the parser is made to fail on this file as it does on
+    # a file that is too deep, and the test checks that the reader reports invalid data (#433).
+    fixtures = copy_data_to(tmp_path)
+    nested = "[" * 100_000 + "]" * 100_000
+    (fixtures / "data" / "homes.json").write_text(nested, encoding="utf-8")
+    real_loads = json.loads
+
+    def loads(text: str, *args: Any, **kwargs: Any) -> Any:
+        if text == nested:
+            raise RecursionError("maximum recursion depth exceeded while decoding a JSON array")
+        return real_loads(text, *args, **kwargs)
+
+    monkeypatch.setattr(json, "loads", loads)
+
+    with pytest.raises(InvalidDataError, match=r"homes\.json.*nested too deeply to read"):
         read_fixtures(fixtures)

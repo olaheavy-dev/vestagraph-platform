@@ -133,6 +133,9 @@ def _load(fixtures_directory: Path, name: str) -> Any:
     except InvalidDataError as exception:
         message = f"{path}: {exception}"
         raise InvalidDataError(message) from exception
+    except RecursionError as exception:
+        message = f"{path} is nested too deeply to read."
+        raise InvalidDataError(message) from exception
     except ValueError as exception:
         # Bad JSON, or a whole number with more digits than Python converts (4300).
         message = f"{path} is not valid JSON: {exception}"
