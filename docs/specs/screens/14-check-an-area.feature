@@ -571,6 +571,7 @@ Feature: Check an area
   Scenario: AREA-61 a real postcode has no childcare row and still shows the places held
     Given a real postcode's answer holds no childcare record (DA-51, founder: "Leave it out")
     When the user reads the result
+    # WORDING STATUS: PROPOSED (B7-11, FE-128; the agent's drafts, for the founder's check in the pull request): Family view's childcare note in `packages/fixtures/data/pilot-topics.json` ("... Childcare is not shown for real postcodes: we do not list childcare providers there.") and Family view's park summary "Park 550 m (measured to the nearest edge of the park, straight-line from the postcode centre)". Not approved copy yet.
     Then no childcare line is shown under Everyday places or Family view
     And the places-held count is quoted from the answer, never hidden and never shown as 0 because childcare is missing
 

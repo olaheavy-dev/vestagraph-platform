@@ -237,15 +237,17 @@ Then(
 
 // B7-12: the line comes from the wording data's edgeDistanceMethod (read here from the file, worked into the sentence B7-06 approved).
 Then(
-    /^a topic that lists parks, "([^"]+)", adds "([^"]+)", the method taken from the wording data/,
-    async ({ page }, name: string, sentence: string) => {
+    /^each topic that lists parks, "([^"]+)" and "([^"]+)", adds "([^"]+)", the method taken from the wording data/,
+    async ({ page }, first: string, second: string, sentence: string) => {
         const { topics } = read<{ topics: { amenity: { edgeDistanceMethod: string } } }>(
             "area-record-wording",
         );
         expect(sentence).toBe(`Some distances are measured ${topics.amenity.edgeDistanceMethod}.`);
-        const row = rowNamed(page, name);
-        await row.locator("summary").click();
-        await expect(row.getByText(sentence, { exact: true })).toBeVisible();
+        for (const name of [first, second]) {
+            const row = rowNamed(page, name);
+            await row.locator("summary").click();
+            await expect(row.getByText(sentence, { exact: true })).toBeVisible();
+        }
     },
 );
 

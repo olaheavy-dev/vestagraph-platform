@@ -44,7 +44,7 @@ Already decided before this batch (not reopened):
 
 ## Anti-goals (a failure even if it works)
 
-- A missing category shown as none or as zero (rule 7). A postcode where OSM has no supermarket mapped reads "No supermarket recorded in this source" with the search distance, never "none nearby".
+- A missing category shown as none or as zero (rule 7). A postcode where OSM has no supermarket mapped reads "No supermarket recorded in this source" (changed to "found" by the founder, 21 Dec 2026, FE-128) with the search distance, never "none nearby".
 - Any figure (distance, count, bar) worked out in SQL or in the job instead of `vestagraph_area`.
 - An OSM-derived table used publicly without being offered under the ODbL.
 - A religion shown, counted or stored. The extract keeps a place of worship's name and position only.

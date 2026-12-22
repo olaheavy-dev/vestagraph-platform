@@ -47,7 +47,7 @@ export interface Entry {
   recordedLabel?: string;
   distanceMethod?: Words;
   /**
-   * Amenity only (7C, DA-51): the distance method of a park measured to its outline's nearest edge (0 inside or on the edge). A park mapped as a single point keeps distanceMethod. A draft for the founder's wording review, not approved wording.
+   * Amenity only (7C, DA-51): the distance method of a park measured to its outline's nearest edge (0 inside or on the edge). A park mapped as a single point keeps distanceMethod. Approved by the founder on 21 Dec 2026 (FE-128, B7-04).
    */
   edgeDistanceMethod?: string;
   walkingMethod?: Words;
@@ -77,7 +77,7 @@ export interface Entry {
     [k: string]: {
       label: Words;
       /**
-       * Amenity only (7D, DA-51): the label of one subtype's gap, with '{subtype}' replaced by that subtype's name from pilot-topics.json subtypeNames ('No supermarket found in this source'). A record with no subtype, or a subtype with no name, keeps label. A draft for the founder's wording review, not approved wording.
+       * Amenity only (7D, DA-51): the label of one subtype's gap, with '{subtype}' replaced by that subtype's name from pilot-topics.json subtypeNames ('No supermarket found in this source'). A record with no subtype, or a subtype with no name, keeps label. Approved by the founder on 21 Dec 2026 (FE-128, B7-01 and B7-09).
        */
       subtypeLabel?: string;
       doesNotEstablish: Words;
