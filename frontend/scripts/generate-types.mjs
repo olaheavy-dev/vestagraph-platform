@@ -76,6 +76,7 @@ const copies = {
     "packages/fixtures/data/pilot-topics.json": "pilot-topics.json",
     "packages/fixtures/generated/area-result.json": "area-result.json",
     "packages/fixtures/data/record-sources.json": "record-sources.json",
+    "packages/fixtures/reference/area-record-wording.json": "area-record-wording.json",
     "packages/fixtures/generated/energy-certificate-result.json": "energy-certificate-result.json",
 };
 for (const [from, to] of Object.entries(copies)) {

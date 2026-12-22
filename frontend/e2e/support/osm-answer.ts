@@ -12,7 +12,7 @@ export const OSM =
 export const COPYRIGHT = "https://www.openstreetmap.org/copyright";
 // The wording file's amenity methods (packages/fixtures/reference/area-record-wording.json).
 export const STRAIGHT = "straight-line from the postcode centre";
-export const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+export const EDGE = "to the nearest edge of the park, straight-line from the postcode centre";
 // The records' own limit for health places (the same wording file's amenity doesNotEstablish).
 export const HEALTH_LIMIT =
     "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.";
@@ -84,7 +84,7 @@ export function realOsmAnswer(): FoundAnswer {
         id: HOSPITAL_GAP,
         subtype: "hospital",
         status: "no-record-in-source",
-        label: "No hospital recorded in this source",
+        label: "No hospital found in this source",
         doesNotEstablish: "No matching record in this source does not mean none exists.",
     };
     delete gap.value;

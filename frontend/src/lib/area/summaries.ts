@@ -167,6 +167,18 @@ function schools(facts: AreaRecord[], distances: Distances): string[] {
     return parts.length > 0 ? [parts.join(" · ")] : [];
 }
 
+/**
+ * DRAFT wording, for the founder's check (B7-11): a park measured to its nearest edge says so beside its distance, in the record's own
+ * words (`distanceMethod`, from the wording data's `edgeDistanceMethod`). A park measured from the postcode centre adds nothing.
+ */
+function edgeNote(record: AreaRecord): string {
+    const values = valuesOf(record);
+    const method = text(values.distanceMethod);
+    return values.measuredTo === "nearest-edge" && method !== undefined
+        ? ` (measured ${method})`
+        : "";
+}
+
 function familyView(facts: AreaRecord[], distances: Distances): string[] {
     const primary = nearest(
         facts.filter((record) => record.topic === "school" && valuesOf(record).phase === "primary"),
@@ -178,7 +190,7 @@ function familyView(facts: AreaRecord[], distances: Distances): string[] {
     );
     const parts = [
         ...(primary ? [`Primary school ${distanceOf(primary, distances)}`] : []),
-        ...(park ? [`Park ${distanceOf(park, distances)}`] : []),
+        ...(park ? [`Park ${distanceOf(park, distances)}${edgeNote(park)}`] : []),
     ];
     return parts.length > 0 ? [parts.join(" · ")] : [];
 }

@@ -149,7 +149,7 @@
         "kind": "from-postcode-centre"
       },
       "distanceMethod": "straight-line from the postcode centre",
-      "edgeDistanceMethod": "to the nearest edge of the park, straight line from the postcode centre",
+      "edgeDistanceMethod": "to the nearest edge of the park, straight-line from the postcode centre",
       "walkingMethod": "routing over paths",
       "doesNotEstablishBySubtype": {
         "place-of-worship": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete."
@@ -157,7 +157,7 @@
       "gapLabels": {
         "no-record-in-source": {
           "label": "None found in this source",
-          "subtypeLabel": "No {subtype} recorded in this source",
+          "subtypeLabel": "No {subtype} found in this source",
           "doesNotEstablish": "No matching record in this source does not mean none exists."
         },
         "source-failed": {

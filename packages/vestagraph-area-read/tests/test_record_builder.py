@@ -354,7 +354,7 @@ def test_wording_place_topic_failed_label_claims_no_failure(topic: str) -> None:
 
 def test_build_records_amenity_gap_label_names_subtype_when_named() -> None:
     """7D: a subtype with no place inside the limit reads the wording's `subtypeLabel` with the
-    registry's name put in ("No {subtype} recorded in this source" with "dentist"); without the
+    registry's name put in ("No {subtype} found in this source" with "dentist"); without the
     registry's names, and for a failed source (whose wording has no `subtypeLabel`), the gap keeps
     its plain label."""
     editions = {"openstreetmap-england": Edition("openstreetmap-england", 1, None, FETCHED_ON, 1)}
@@ -369,7 +369,7 @@ def test_build_records_amenity_gap_label_names_subtype_when_named() -> None:
         HERE, failed, REGISTER, editions, WORDING, checked_on=FETCHED_ON, subtype_names=names
     )
     assert named["status"] == "no-record-in-source"
-    assert named["label"] == "No dentist recorded in this source"
+    assert named["label"] == "No dentist found in this source"
     assert plain["label"] == "None found in this source"
     assert gone["label"] == "Nearby places not known right now"
     for record in (named, plain, gone):

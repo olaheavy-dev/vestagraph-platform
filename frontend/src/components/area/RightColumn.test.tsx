@@ -121,7 +121,7 @@ describe("RightColumn: the licence line (DA-49, 6D)", () => {
 describe("RightColumn: the OpenStreetMap credit and a place's own method (7D)", () => {
     const OSM =
         "© OpenStreetMap contributors. The data is available under the Open Database Licence (ODbL). https://www.openstreetmap.org/copyright";
-    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+    const EDGE = "to the nearest edge of the park, straight-line from the postcode centre";
 
     it("quotes the credit under the list, with its copyright page as a link in a new tab", () => {
         render(<RightColumn postcode="NB1 4XY" places={[place("A", 9)]} attribution={[OSM]} />);

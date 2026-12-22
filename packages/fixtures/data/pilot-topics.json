@@ -116,7 +116,7 @@
         "Walk the routes with a child at the time they would travel.",
         "Visit the nearest park at different times of day."
       ],
-      "note": "A grouping that reuses childcare, school and park records already counted under other topics. Never in the counts."
+      "note": "A grouping that reuses childcare, school and park records already counted under other topics. Never in the counts. Childcare is not shown for real postcodes: we do not list childcare providers there."
     },
     {
       "key": "planning-nearby",

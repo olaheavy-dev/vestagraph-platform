@@ -78,6 +78,15 @@ describe("aboutTheData", () => {
         ]);
     });
 
+    it("adds the nearest-edge method to the topics that list parks, quoted from the wording data (B7-12)", () => {
+        // area-record-wording.json topics.amenity.edgeDistanceMethod, put into the sentence "Some distances are measured <method>." (B7-06).
+        const sentence =
+            "Some distances are measured to the nearest edge of the park, straight-line from the postcode centre.";
+        expect(row("everyday-places").methods).toContain(sentence);
+        expect(row("family-view").methods).toContain(sentence);
+        expect(row("getting-around").methods).not.toContain(sentence);
+    });
+
     it("records no link, licence or attribution for any source without a register", () => {
         for (const entry of rows())
             for (const source of entry.sources) {
