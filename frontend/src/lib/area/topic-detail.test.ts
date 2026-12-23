@@ -866,7 +866,7 @@ describe("topicDetail: real-data shapes (F1b, FE-110)", () => {
 describe("topicDetail: the places' own limits and the park method (7D)", () => {
     const HEALTH_LIMIT =
         "A location in a volunteer-mapped source does not establish that the place is open, complete, or accepting new customers or patients.";
-    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+    const EDGE = "to the nearest edge of the park, straight-line from the postcode centre";
 
     it("says once that a health place's location is not a service guarantee", () => {
         const notes = nb1("everyday-places").notes;

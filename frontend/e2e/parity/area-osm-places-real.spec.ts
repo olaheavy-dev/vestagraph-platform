@@ -115,7 +115,7 @@ test.describe("OpenStreetMap places on a real postcode (7D)", () => {
     }) => {
         const { finish } = await open(page, realAnswer());
         const { row, detail } = await openTopic(page, "everyday-places");
-        await expect(detail).toContainText("No hospital recorded within 3.1 miles in this source");
+        await expect(detail).toContainText("No hospital found within 3.1 miles in this source");
         await expect(detail).not.toContainText(/none nearby/i);
         await expect(detail.getByText(HEALTH_LIMIT, { exact: true })).toHaveCount(1);
         // The park's fact says its method too.

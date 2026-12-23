@@ -54,6 +54,7 @@ Feature: About the data (batch 1: the sample data's sources)
     When the user opens the "Getting around" row with the keyboard
     Then it shows "What it can't tell you" and "Coverage", quoted from the records
     And it shows "Method" with the distance and walking methods quoted from the records
+    And each topic that lists parks, "Everyday places" and "Family view", adds "Some distances are measured to the nearest edge of the park, straight-line from the postcode centre.", the method taken from the wording data (`edgeDistanceMethod`, B7-12), not typed in the page
     And a row whose record carries a link shows that link, "Radon" showing the record's own link
 
   @ui

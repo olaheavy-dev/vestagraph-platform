@@ -26,7 +26,7 @@ What a record is made of (design, "What a real record is made of"):
   (`amenity.by_subtype`), so each subtype is its own category with its own outcome; a real
   postcode has no `childcare` row (DA-51). A subtype with no place inside the limit reads the
   wording's `subtypeLabel` with the subtype's name from the registry's `subtypeNames` ("No
-  supermarket recorded in this source", 7D); the page adds the search distance (TOPIC-09).
+  supermarket found in this source", 7D); the page adds the search distance (TOPIC-09).
   A place topic whose register record holds no attribution line, or whose source is late, is
   `source-failed`: never shown without its licence line, and never as stale places (6C: a late
   source leaves its category out, so the page hides it and the places-held count).
@@ -188,7 +188,7 @@ def _place_value(entry: Entry, words: Mapping[str, Any]) -> dict[str, Any]:
 
 def _gap_label(gap: Mapping[str, str], subtype: str | None, names: Mapping[str, str]) -> str:
     """A gap's label: the wording's `subtypeLabel` with the subtype's name where the wording has
-    one and the subtype is named ("No park recorded in this source"), else its plain `label`."""
+    one and the subtype is named ("No park found in this source"), else its plain `label`."""
     template = gap.get("subtypeLabel")
     name = names.get(subtype) if subtype is not None else None
     if template is None or name is None:

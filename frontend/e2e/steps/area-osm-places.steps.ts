@@ -163,14 +163,14 @@ Then(
 // ---- AREA-62: a subtype with none inside the limit ----
 
 Then(
-    /^it reads "No hospital recorded within <search distance> in this source", with the answer's search distance \(TOPIC-09\)$/,
+    /^it reads "No hospital found within <search distance> in this source", with the answer's search distance \(TOPIC-09\)$/,
     async ({ page }) => {
         const answer = realOsmAnswer().result as unknown as Result;
         const searched = answer.searchDistances.find((entry) =>
             entry.recordId.includes("HOSPITAL"),
         )!.display;
         await expect(detail(page)).toContainText(
-            `No hospital recorded within ${searched} in this source`,
+            `No hospital found within ${searched} in this source`,
         );
     },
 );
@@ -187,7 +187,7 @@ Then(/^it never reads "none nearby" or "0"$/, async ({ page }) => {
 // ---- AREA-63: a park measured to its nearest edge ----
 
 Then(
-    /^the park's row and its fact read "Measured to the nearest edge of the park, straight line from the postcode centre", quoted from the record's distance method$/,
+    /^the park's row and its fact read "Measured to the nearest edge of the park, straight-line from the postcode centre", quoted from the record's distance method$/,
     async ({ page }) => {
         const park = places(page).locator(`li[data-place="${PARK_ID}"]`);
         await expect(park.locator("[data-place-method]")).toHaveText(`Measured ${EDGE}`);
@@ -211,7 +211,7 @@ Then(
 );
 
 Then(
-    'How we got this adds "Some distances are measured to the nearest edge of the park, straight line from the postcode centre."',
+    'How we got this adds "Some distances are measured to the nearest edge of the park, straight-line from the postcode centre."',
     async ({ page }) => {
         await expect(page.locator("#how-we-got-this")).toContainText(
             `Some distances are measured ${EDGE}.`,

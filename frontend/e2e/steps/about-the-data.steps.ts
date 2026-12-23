@@ -235,6 +235,22 @@ Then(
     },
 );
 
+// B7-12: the line comes from the wording data's edgeDistanceMethod (read here from the file, worked into the sentence B7-06 approved).
+Then(
+    /^each topic that lists parks, "([^"]+)" and "([^"]+)", adds "([^"]+)", the method taken from the wording data/,
+    async ({ page }, first: string, second: string, sentence: string) => {
+        const { topics } = read<{ topics: { amenity: { edgeDistanceMethod: string } } }>(
+            "area-record-wording",
+        );
+        expect(sentence).toBe(`Some distances are measured ${topics.amenity.edgeDistanceMethod}.`);
+        for (const name of [first, second]) {
+            const row = rowNamed(page, name);
+            await row.locator("summary").click();
+            await expect(row.getByText(sentence, { exact: true })).toBeVisible();
+        }
+    },
+);
+
 Then(
     /^a row whose record carries a link shows that link, "Radon" showing the record's own link$/,
     async ({ page }) => {

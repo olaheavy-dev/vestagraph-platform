@@ -981,7 +981,7 @@ describe("resultView: real kinds in the summary lines (6D review fixes)", () => 
 describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
     const OSM =
         "© OpenStreetMap contributors. The data is available under the Open Database Licence (ODbL). https://www.openstreetmap.org/copyright";
-    const EDGE = "to the nearest edge of the park, straight line from the postcode centre";
+    const EDGE = "to the nearest edge of the park, straight-line from the postcode centre";
     const STRAIGHT = "straight-line from the postcode centre";
     const CHILDCARE = "NB1-4XY-AREA-AMENITY-6";
     const PARK = "NB1-4XY-AREA-AMENITY-2";
@@ -1100,6 +1100,20 @@ describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
         ]);
     });
 
+    it("Family view's park summary names a nearest-edge measure (draft wording, B7-11)", () => {
+        // Inputs: the sample park's distance reads "550 m" (line 153's sample expectation); the method is the wording's edge method.
+        const answer = real();
+        const park = record(answer, PARK);
+        if (park.value)
+            Object.assign(park.value, { distanceMethod: EDGE, measuredTo: "nearest-edge" });
+        const family = row(viewOf(answer), "family-view");
+        expect(family.lines).toEqual([`Primary school 450 m \u00b7 Park 550 m (measured ${EDGE})`]);
+        // Measured from the postcode centre, the park line stays as it was.
+        expect(row(viewOf(real()), "family-view").lines).toEqual([
+            "Primary school 450 m \u00b7 Park 550 m",
+        ]);
+    });
+
     it("says a park's own method when it is measured to its nearest edge, and only then", () => {
         const answer = real();
         const park = record(answer, PARK);
@@ -1129,13 +1143,13 @@ describe("resultView: OpenStreetMap places on a real postcode (7D)", () => {
         gap.id = "REAL-HOSPITAL-GAP";
         gap.subtype = "hospital";
         gap.status = "no-record-in-source";
-        gap.label = "No hospital recorded in this source";
+        gap.label = "No hospital found in this source";
         delete gap.value;
         answer.records.push(gap as unknown as Found["records"][number]);
         answer.result.searchDistances.push({ recordId: gap.id, display: "3.1 miles" } as never);
         const view = viewOf(answer);
         expect(view.gaps.find((entry) => entry.recordId === gap.id)?.label).toBe(
-            "No hospital recorded within 3.1 miles in this source",
+            "No hospital found within 3.1 miles in this source",
         );
         expect(row(view, "everyday-places").gaps.map((entry) => entry.label)).toEqual([
             "Hospital: no record in this source",

@@ -1,5 +1,7 @@
 import postcodeAreaJson from "./generated/postcode-area.json";
 import pilotTopicsJson from "./generated/pilot-topics.json";
+import wordingJson from "./generated/area-record-wording.json";
+import type { AreaRecordWording } from "./fixtures/types/area-record-wording";
 import type { PilotTopics } from "./fixtures/types/pilot-topics";
 import type { PostcodeArea } from "./fixtures/types/postcode-area";
 
@@ -8,6 +10,7 @@ import type { PostcodeArea } from "./fixtures/types/postcode-area";
 // The area result has its own source table (labels to real names and links); see the source-table decision issue before the two are joined.
 const postcodeArea = postcodeAreaJson as unknown as PostcodeArea;
 const pilotTopics = pilotTopicsJson as unknown as PilotTopics;
+const wording = wordingJson as unknown as AreaRecordWording;
 
 /** Where a source's link, licence and attribution come from. Today every value is "not-recorded"; group B's licence register (DA-05) will
  *  supply them through `SourceRegister` without changing the page. */
@@ -111,6 +114,16 @@ function methodsOf(records: readonly AreaRecord[]): string[] {
     return distinct(found);
 }
 
+/**
+ * The nearest-edge method (B7-12, DA-51): a topic that lists parks says that some distances are measured to a park's nearest edge, quoted
+ * from the wording data's `edgeDistanceMethod`, never typed here. About the data is the same for every postcode, so it states the general method.
+ */
+function edgeMethodOf(topic: PilotTopics["topics"][number]): string[] {
+    const subtypes: readonly string[] = topic.recordSubtypes ?? [];
+    const method = wording.topics.amenity?.edgeDistanceMethod;
+    return subtypes.includes("park") && method ? [`Some distances are measured ${method}.`] : [];
+}
+
 /** One row for each topic, in pilot-topics.json order, that has a record in the sample. A topic with none has no row. */
 export function aboutTheData(register: SourceRegister = new Map()): TopicRow[] {
     const rows: TopicRow[] = [];
@@ -126,7 +139,7 @@ export function aboutTheData(register: SourceRegister = new Map()): TopicRow[] {
             sources,
             doesNotEstablish: distinct(records.map((record) => record.doesNotEstablish)),
             coverage: distinct(records.map((record) => record.coverage)),
-            methods: methodsOf(records),
+            methods: distinct([...methodsOf(records), ...edgeMethodOf(topic)]),
             links: [...new Map(links.map((link) => [link.url + "\n" + link.text, link])).values()],
         });
     }
