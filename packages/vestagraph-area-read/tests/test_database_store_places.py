@@ -128,15 +128,49 @@ def test_found_places_not_in_state_file_not_shown(loaded: Conn, tmp_path: Path) 
     assert [r["status"] for r in _topic(answer, "school")] == ["source-failed"]
 
 
-def test_found_places_late_source_left_out(loaded: Conn, tmp_path: Path) -> None:
-    """GIAS's allowed age is 3 days (P3D). Last confirmed 4 days before the check, it is late:
-    the school category reads not known right now (left out, count hidden), never stale schools.
-    The stops, confirmed now, still show."""
+def test_found_places_late_source_shows_stale_and_counts(loaded: Conn, tmp_path: Path) -> None:
+    """DA-54. GIAS's allowed age is 3 days (P3D). Last confirmed 4 days before the check, it is
+    late: the school keeps its row, its distance and its bar, with the status `stale`. The stops,
+    confirmed now, stay `recorded`. Worked count, one late source and one live: places held (D1)
+    are the recorded or stale stop and school records, 2 stops + 1 school = 3. Farthest 1,000 m;
+    bars as the all-live case: 120 x 100 / 1,000 = 12, 450 x 100 / 1,000 = 45, 100."""
     _load_both(loaded, tmp_path)
     four_days = NOW - timedelta(days=4)
     answer = _check(loaded, states=lambda: live_states(loaded, dfe_schools__confirmed=four_days))
-    assert [r["status"] for r in _topic(answer, "school")] == ["source-failed"]
+    (school,) = _topic(answer, "school")
+    assert school["status"] == "stale"
+    assert school["value"]["distanceMetres"] == 450
     assert [r["status"] for r in _topic(answer, "transport-stop")] == ["recorded", "recorded"]
+    assert answer.result["heldPlaces"] == {
+        "count": 3,
+        "farthestMetres": 1000,
+        "bars": [
+            {"recordId": "NB1-4XY-AREA-SCHOOL-1", "percent": 45},
+            {"recordId": "NB1-4XY-AREA-TRANSPORT-STOP-1", "percent": 12},
+            {"recordId": "NB1-4XY-AREA-TRANSPORT-STOP-2", "percent": 100},
+        ],
+    }
+
+
+def test_found_places_missing_source_still_hidden_never_zero(loaded: Conn, tmp_path: Path) -> None:
+    """DA-54 keeps rule 7 for a source that is not loaded: with the schools never loaded and the
+    stops late, the school category is `source-failed` with no value, the late stops are `stale`,
+    and the count holds only the 2 stop records (the page hides the count while a place record
+    failed), never a 0 that reads as "no places"."""
+    load_places(
+        loaded,
+        tmp_path,
+        "naptan-stops",
+        [stop_row("490000001A", 120, 0), stop_row("490000002A", 300, 0)],
+        NAPTAN_DATE,
+    )
+    late = NOW - timedelta(days=60)
+    answer = _check(loaded, states=lambda: live_states(loaded, naptan_stops__confirmed=late))
+    (school,) = _topic(answer, "school")
+    assert school["status"] == "source-failed"
+    assert "value" not in school
+    assert [r["status"] for r in _topic(answer, "transport-stop")] == ["stale", "stale"]
+    assert answer.result["heldPlaces"]["count"] == 2
 
 
 def test_found_places_none_within_limit_none_recorded(loaded: Conn, tmp_path: Path) -> None:

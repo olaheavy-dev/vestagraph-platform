@@ -27,9 +27,11 @@ What a record is made of (design, "What a real record is made of"):
   postcode has no `childcare` row (DA-51). A subtype with no place inside the limit reads the
   wording's `subtypeLabel` with the subtype's name from the registry's `subtypeNames` ("No
   supermarket found in this source", 7D); the page adds the search distance (TOPIC-09).
-  A place topic whose register record holds no attribution line, or whose source is late, is
-  `source-failed`: never shown without its licence line, and never as stale places (6C: a late
-  source leaves its category out, so the page hides it and the places-held count).
+  A place topic whose register record holds no attribution line is `source-failed`: never shown
+  without its licence line. A place source that is late keeps its places as `stale`, with their
+  distances, bars and place in the places-held count (DA-54, #668; before that, 6C left a late
+  source's category out). A source not loaded or not live is still `source-failed`, and the page
+  hides the count (rule 7).
 - `id`: `POSTCODE-AREA-TOPIC-N`, numbered from 1 within each topic, topics in the record schema's
   order: the same postcode and editions always give the same ids.
 
@@ -247,7 +249,7 @@ def build_records(
         status, found = _outcome(module, read, place, edition)
         if read.topic in PLACE_TOPICS and status in ("recorded", "no-record-in-source"):
             attributed = register[read.source_id].attribution is not None
-            if not attributed or read.source_id in late_sources:
+            if not attributed:
                 status, found = "source-failed", []
         if status == "recorded" and read.source_id in late_sources:
             status = "stale"

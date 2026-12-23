@@ -187,6 +187,50 @@ def test_build_records_place_label_value_and_attribution() -> None:
     assert_valid_record(record)
 
 
+@pytest.mark.parametrize(("attributed", "expected"), [(True, "stale"), (False, "source-failed")])
+def test_build_records_late_place_source_stale_unless_unattributed(
+    attributed: bool, expected: str
+) -> None:
+    """DA-54: a late place source keeps its place as `stale` (value and source record id
+    kept); one with no attribution line is still `source-failed` (never shown without its
+    licence line), late or not."""
+    edition = Edition("naptan-stops", 1, date(2026, 12, 14), FETCHED_ON, 1)
+    rows = [TopicRows("transport-stop", "naptan-stops", "covered", (("490000001A",),))]
+    entry = Entry(
+        value={"stopName": "Mill Lane", "stopType": "bus-stop", "distanceMetres": 120},
+        source_record_id="490000001A",
+        label="Mill Lane",
+        kind_words=(("kindLabels", "bus-stop"),),
+    )
+
+    class _Module:
+        RECORD_TOPIC = "transport-stop"
+
+        @staticmethod
+        def entries(*_: Any) -> list[Entry]:
+            return [entry]
+
+        @staticmethod
+        def area_name(*_: Any) -> None:
+            return None
+
+    register = with_attribution(REGISTER, OGL_LINE if attributed else None)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setitem(builder._BY_TOPIC, "transport-stop", _Module)
+        (record,) = build_records(
+            HERE,
+            rows,
+            register,
+            {"naptan-stops": edition},
+            WORDING,
+            checked_on=FETCHED_ON,
+            late_sources=("naptan-stops",),
+        )
+    assert record["status"] == expected
+    assert ("value" in record) == attributed
+    assert_valid_record(record)
+
+
 def test_build_records_other_topics_carry_no_attribution() -> None:
     """Only the place topics carry the attribution line (6C's scope); affordability, whose
     register record has one, is unchanged."""
@@ -344,7 +388,7 @@ def test_build_records_place_not_covered_stays_not_covered(late: tuple[str, ...]
 
 @pytest.mark.parametrize("topic", PLACE_TOPICS)
 def test_wording_place_topic_failed_label_claims_no_failure(topic: str) -> None:
-    """6C review P2-1: a place topic's not-known label covers a late source and a missing
+    """6C review P2-1: a place topic's not-known label covers a source not loaded and a missing
     attribution line, where no lookup failed, so it never says "failed"."""
     gap = WORDING[topic]["gapLabels"]["source-failed"]
     assert "fail" not in gap["label"].lower()

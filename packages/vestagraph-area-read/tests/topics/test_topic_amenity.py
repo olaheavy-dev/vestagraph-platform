@@ -245,16 +245,18 @@ def test_amenity_source_not_live_hides_categories(loaded: Conn, tmp_path: Path) 
     assert {r["status"] for r in _amenity(unlisted)} == {"source-failed"}
 
 
-def test_amenity_late_source_left_out_as_stops_and_schools(loaded: Conn, tmp_path: Path) -> None:
-    """The register's allowed age is P120D. Last confirmed 121 days before the check, the source
-    is late: as for stops and schools (6C), every amenity category reads not known right now
-    (left out, count hidden), never stale places."""
+def test_amenity_late_source_shows_stale_and_counts(loaded: Conn, tmp_path: Path) -> None:
+    """DA-54. The register's allowed age is P120D. Last confirmed 121 days before the check, the
+    source is late: as for stops and schools, the shop keeps its row and its 120 m distance with
+    the status `stale`, and it counts as a place held (DA-48: the recorded or stale records)."""
     load_osm(loaded, tmp_path, [osm_row("node/1", "shop", 120, 0)])
     late = NOW - timedelta(days=121)
     answer = _store(
         loaded, states=lambda: live_states(loaded, openstreetmap_england__confirmed=late)
     )
-    assert {r["status"] for r in _amenity(answer)} == {"source-failed"}
+    shops = [r for r in _amenity(answer) if r.get("value", {}).get("distanceMetres") == 120]
+    assert [r["status"] for r in shops] == ["stale"]
+    assert answer.result["heldPlaces"]["count"] == 1
 
 
 def test_amenity_ties_stable_by_osm_ref(loaded: Conn, tmp_path: Path) -> None:
