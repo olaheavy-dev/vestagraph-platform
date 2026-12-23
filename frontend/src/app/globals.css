@@ -66,6 +66,22 @@
         box-shadow: var(--focus-halo);
     }
 
+    /* FE-130 (#661): text that only script focuses (`tabIndex={-1}`: headings, status lines, the main landmark) is not a control,
+       so it shows no ring and no dark halo in either theme, as the "Checking <postcode>…" line has since #653. Buttons, links,
+       inputs and the like keep the ring above. The energy certificate's answer line (`data-epc-focus`, ENERGY-50) keeps its own ring. */
+    [tabindex="-1"]:focus-visible:not(
+            a,
+            button,
+            input,
+            select,
+            textarea,
+            summary,
+            [data-epc-focus]
+        ) {
+        outline: none;
+        box-shadow: none;
+    }
+
     /* Headings follow the weight and colour tokens (570 and #F5F6F7 in dark). A Tailwind `font-semibold` would override
        the weight, so pages leave it off. */
     h1,

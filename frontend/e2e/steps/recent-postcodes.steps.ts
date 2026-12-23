@@ -691,13 +691,17 @@ When("the visitor works through the setting and the list by keyboard", async ({ 
     await tabTo(page, "link");
     await tabTo(page, "Clear");
     await page.keyboard.press("Enter");
-    // Focus moves to the panel's heading, so the next Tab reaches the next control, and the heading shows the focus ring.
+    // Focus moves to the panel's heading, so the next Tab reaches the next control. The heading is text that only script
+    // focuses, so it shows no ring and no halo (FE-130, #661); the controls keep theirs (measured below).
     await expect(panelOf(page).getByRole("heading")).toBeFocused();
     const ring = await page.locator(":focus").evaluate((el) => {
         const style = getComputedStyle(el);
-        return style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+        return (
+            (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) ||
+            style.boxShadow !== "none"
+        );
     });
-    expect(ring, "the heading's focus ring").toBe(true);
+    expect(ring, "the heading shows no focus ring").toBe(false);
     await tabTo(page, "Turn off");
     await page.keyboard.press("Enter");
     await expect(panelOf(page).getByRole("heading")).toBeFocused();
