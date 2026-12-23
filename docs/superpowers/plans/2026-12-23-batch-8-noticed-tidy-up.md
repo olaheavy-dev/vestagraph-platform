@@ -6,7 +6,7 @@
 
 **Decisions (founder, 23 Dec 2026, prompt windows; register lines DA-54, FE-129 and FE-130):**
 - Batch: "Noticed-issue tidy-up (Recommended)", while R10 (infra#218) waits on the founder's Neon steps.
-- #668, a late place source: "Show with a stale label (Recommended)". Stops, schools and OpenStreetMap places from a source past its allowed age still show, marked stale with the source's date, and count as held (DA-48's definition: "the recorded or stale" records). This replaces batch 6's ruling (6C: "a source that is not loaded, not live or stale leaves its category out") for stale only; a source that is not loaded or not live still hides its category and the count (rule 7).
+- #668, a late place source: "Show with a stale label (Recommended)". Stops, schools and OpenStreetMap places from a source past its allowed age still show with status `stale`, and count as held; as FE-33 sets, a stale row looks the same as a recorded one and its source stamp gives the data date (DA-48's definition: "the recorded or stale" records). This replaces batch 6's ruling (6C: "a source that is not loaded, not live or stale leaves its category out") for stale only; a source that is not loaded or not live still hides its category and the count (rule 7).
 - #677, the credit in topic panels: "No, keep one credit". The single credit line stays under the main Places list; each row's source stamp still names the source. No board or page change; #677 closes.
 - #661, script-focused text: "No halo on non-controls (Recommended)". Every element that receives focus only by script (`tabIndex={-1}`: headings, status lines) shows no focus box in either theme, as the "Checking <postcode>…" line does since #653; real controls keep their visible focus ring.
 
@@ -30,7 +30,7 @@
 ## Acceptance criteria
 
 **8A**
-- A place source past its allowed age: its places keep their rows with status `stale`, their distances and bars, and count towards places held, for stops, schools and amenity places alike. The page shows the stale wording that already exists for stale records (no new wording without the wording review page, FE-126).
+- A place source past its allowed age: its places keep their rows with status `stale`, their distances and bars, and count towards places held, for stops, schools and amenity places alike. The page treats them as facts, as it does every stale fact (FE-33); no new wording without the wording review page (FE-126).
 - A source not loaded or not live: unchanged (category `source-failed`, count hidden, never "0 places").
 - Tests: `test_found_places_late_source_left_out` and its amenity twin are replaced by tests that a late source's places show as `stale` and are counted; a test that a missing source still hides them; worked examples for the count with one late source and one live source.
 - `distanceMetres` 0 is valid for stops and schools in the schema and the API contract; a worked test for a stop exactly at the postcode point (0 m) passes the contract check.
