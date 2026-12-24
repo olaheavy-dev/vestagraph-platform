@@ -146,9 +146,11 @@ async def test_place_exactly_at_the_postcode_point_is_0_m_and_passes_the_contrac
     assert response.status_code == 200
     body = response.json()
     places = [r for r in body["records"] if r["topic"] in ("transport-stop", "school")]
-    # The editions are loaded at a fixed date (9 Dec 2026) and the app reads the real clock, so
-    # the 3-day schools source may read late (`stale`, DA-54) by the time the test runs: either
-    # way each place holds its value and its 0 m.
+    # The route reads the real clock and the editions are loaded at a fixed date (9 Dec 2026), so
+    # the 3-day schools source may read late (`stale`, DA-54) by the time this runs: statuses
+    # depend on the real clock. This test is the contract check; the area-read test
+    # `test_found_places_at_the_postcode_point_are_recorded_at_0_m` pins `recorded` with the
+    # clock fixed. Either way each place holds its value and its 0 m.
     assert [r["status"] in ("recorded", "stale") for r in places] == [True, True]
     assert [r["value"]["distanceMetres"] for r in places] == [0, 0]
     assert body["result"]["heldPlaces"]["count"] == 2

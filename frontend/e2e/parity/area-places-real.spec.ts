@@ -201,7 +201,10 @@ test.describe("the Places panel on a real postcode (6D)", () => {
         // DRAFT words for the founder's wording review (B8-01): the page quotes the line the answer's records carry.
         const line = "This list may be out of date. NaPTAN data is from 1 December 2026.";
         for (const record of answer.records as unknown as Loose[]) {
-            if (record.topic === "transport-stop") record.staleNote = line;
+            if (record.topic === "transport-stop") {
+                record.staleNote = line;
+                record.status = "stale";
+            }
         }
         const { finish, places } = await open(page, answer);
         // Once under the list, however many stops carry it, and still 11 stop rows with the count the answer gives.

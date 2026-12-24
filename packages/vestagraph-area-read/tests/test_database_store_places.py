@@ -187,6 +187,23 @@ def _long(iso: str) -> str:
     return f"{day} {names.split()[month - 1]} {year}"
 
 
+def test_found_places_at_the_postcode_point_are_recorded_at_0_m(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """#670: a stop and a school exactly on the postcode's grid point are 0 m away (two equal
+    points are 0 apart; whole-metre rounding keeps 0). With the clock pinned to `NOW` (the
+    editions are loaded at `NOW`, so no source is late), both are `recorded`, each with
+    `distanceMetres` 0, and the records validate against the schema (0 allowed)."""
+    load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000001A", 0, 0)], NAPTAN_DATE)
+    load_places(loaded, tmp_path, "dfe-schools", [school_row("900001", 0, 0)])
+    answer = _check(loaded)
+    (stop,) = _topic(answer, "transport-stop")
+    (school,) = _topic(answer, "school")
+    assert (stop["status"], stop["value"]["distanceMetres"]) == ("recorded", 0)
+    assert (school["status"], school["value"]["distanceMetres"]) == ("recorded", 0)
+    assert answer.result["heldPlaces"]["count"] == 2
+
+
 def test_found_places_missing_source_still_hidden_never_zero(loaded: Conn, tmp_path: Path) -> None:
     """DA-54 keeps rule 7 for a source that is not loaded: with the schools never loaded and the
     stops late, the school category is `source-failed` with no value, the late stops are `stale`,
