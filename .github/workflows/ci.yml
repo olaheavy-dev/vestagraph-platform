@@ -8,8 +8,10 @@ on:
 permissions:
   contents: read
 
+# A newer push cancels the older run of the same pull request. On main every commit keeps its own run,
+# because the releases wait for CI on their exact commit (#706).
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:

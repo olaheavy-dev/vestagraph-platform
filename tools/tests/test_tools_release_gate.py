@@ -1,0 +1,190 @@
+"""Tests for tools/release_gate.py and the release workflows' safety steps (#706). No network."""
+
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+import release_gate
+
+ROOT = Path(__file__).parents[2]
+WORKFLOWS = ROOT / ".github" / "workflows"
+NEW = "a" * 40
+OLD = "b" * 40
+
+
+def _run(**changes: object) -> dict[str, object]:
+    run: dict[str, object] = {
+        "head_sha": NEW,
+        "event": "push",
+        "head_branch": "main",
+        "run_number": 7,
+        "status": "completed",
+        "conclusion": "success",
+    }
+    return run | changes
+
+
+def test_ci_result_passed_run_returns_success() -> None:
+    assert release_gate.ci_result({"workflow_runs": [_run()]}, NEW) == "success"
+
+
+@pytest.mark.parametrize("conclusion", ["failure", "cancelled", "timed_out", "skipped"])
+def test_ci_result_other_conclusion_is_not_success(conclusion: str) -> None:
+    data = {"workflow_runs": [_run(conclusion=conclusion)]}
+    assert release_gate.ci_result(data, NEW) == conclusion
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"head_sha": OLD},
+        {"event": "pull_request"},
+        {"head_branch": "feature"},
+        {"status": "in_progress", "conclusion": None},
+    ],
+)
+def test_ci_result_run_that_does_not_count_returns_none(change: dict[str, object]) -> None:
+    assert release_gate.ci_result({"workflow_runs": [_run(**change)]}, NEW) is None
+
+
+def test_ci_result_newest_run_wins() -> None:
+    runs = [_run(run_number=9, conclusion="failure"), _run(run_number=10)]
+    assert release_gate.ci_result({"workflow_runs": runs}, NEW) == "success"
+
+
+@pytest.mark.parametrize("data", [{}, [], None, {"workflow_runs": []}])
+def test_ci_result_no_runs_returns_none(data: Any) -> None:
+    assert release_gate.ci_result(data, NEW) is None
+
+
+def test_wait_for_ci_error_then_running_then_passed_returns_success() -> None:
+    answers: list[Any] = [
+        OSError("reset"),
+        {"workflow_runs": [_run(status="queued", conclusion=None)]},
+        {"workflow_runs": [_run()]},
+    ]
+
+    def fetch() -> Any:
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert release_gate.wait_for_ci(fetch, NEW, 60, 0) == "success"
+
+
+def test_wait_for_ci_never_finished_returns_none() -> None:
+    assert release_gate.wait_for_ci(lambda: {"workflow_runs": []}, NEW, 0, 0) is None
+
+
+@pytest.mark.parametrize("answer", [{"commit": "unknown"}, {"commit": "a" * 39}, [], {}])
+def test_live_commit_not_a_full_commit_returns_none(answer: Any) -> None:
+    assert release_gate.live_commit(lambda: answer) is None
+
+
+def test_live_commit_page_down_returns_none() -> None:
+    def fetch() -> Any:
+        raise OSError("connection refused")
+
+    assert release_gate.live_commit(fetch) is None
+
+
+def test_refusal_push_newer_than_live_goes_on() -> None:
+    assert release_gate.refusal(NEW, OLD, manual=False, ancestor=lambda *_: True) is None
+
+
+def test_refusal_push_older_than_live_stops() -> None:
+    reason = release_gate.refusal(OLD, NEW, manual=False, ancestor=lambda *_: False)
+    assert reason is not None
+    assert "older" in reason
+
+
+def test_refusal_push_live_unknown_stops() -> None:
+    assert release_gate.refusal(NEW, None, manual=False, ancestor=lambda *_: True) is not None
+
+
+@pytest.mark.parametrize("live", [NEW, None])
+def test_refusal_manual_run_may_go_back(live: str | None) -> None:
+    assert release_gate.refusal(OLD, live, manual=True, ancestor=lambda *_: False) is None
+
+
+def test_is_ancestor_real_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+        monkeypatch.delenv(name, raising=False)
+
+    def git(*args: str) -> str:
+        identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        command = ["git", *identity, "-c", "commit.gpgsign=false", *args]
+        done = subprocess.run(command, cwd=tmp_path, check=True, capture_output=True, text=True)  # noqa: S603
+        return done.stdout.strip()
+
+    git("init", "-q")
+    git("commit", "-q", "--no-verify", "--allow-empty", "-m", "one")
+    first = git("rev-parse", "HEAD")
+    git("commit", "-q", "--no-verify", "--allow-empty", "-m", "two")
+    second = git("rev-parse", "HEAD")
+    monkeypatch.chdir(tmp_path)
+    assert release_gate.is_ancestor(first, second)
+    assert release_gate.is_ancestor(first, first)
+    assert not release_gate.is_ancestor(second, first)
+    assert not release_gate.is_ancestor(NEW, second)
+
+
+def test_main_order_writes_live_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    output = tmp_path / "output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setattr(release_gate, "fetch_json", lambda *_: {"commit": OLD})
+    monkeypatch.setattr(release_gate, "is_ancestor", lambda *_: True)
+    assert release_gate.main(["order", "--url", "https://example.invalid", "--commit", NEW]) == 0
+    assert output.read_text(encoding="utf-8") == f"live_commit={OLD}\n"
+
+
+@pytest.mark.parametrize(("conclusion", "code"), [("success", 0), ("cancelled", 1)])
+def test_main_ci_exit_code(conclusion: str, code: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    data = {"workflow_runs": [_run(conclusion=conclusion)]}
+    monkeypatch.setattr(release_gate, "fetch_json", lambda *_: data)
+    assert release_gate.main(["ci", "--repo", "o/r", "--commit", NEW]) == code
+
+
+@pytest.mark.parametrize("name", ["images.yml", "images-web.yml"])
+def test_release_steps_are_in_the_safe_order(name: str) -> None:
+    text = (WORKFLOWS / name).read_text(encoding="utf-8")
+    release = text[text.index("\n  release:\n") :]
+    assert "needs: [build, ci-passed]" in release
+    assert "needs.ci-passed.result == 'success'" in release
+    steps = [
+        "- name: Never replace the live commit with an older one",
+        "- name: Build the image from the commit",
+        "- name: Check the new image",
+        "- name: Log in to GHCR with the release token",
+        "- name: Note the image that is live now",
+        "- name: Push the live image",
+        "- name: Wait for the live health page to report the commit",
+        "- name: Put the previous image back",
+        "- name: Log out of GHCR",
+    ]
+    places = [release.index(step) for step in steps]
+    assert places == sorted(places)
+
+
+def test_ci_never_cancels_a_run_on_main() -> None:
+    text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+    assert "github.event_name == 'push' && github.sha || github.ref" in text
+
+
+def test_api_run_flags_match_compose() -> None:
+    compose = (ROOT / "deploy" / "compose.yml").read_text(encoding="utf-8")
+    api = compose[compose.index("\n  api:\n") : compose.index("\n  web:\n")]
+    images = (WORKFLOWS / "images.yml").read_text(encoding="utf-8")
+    flags = images[images.index("RUN_FLAGS:") :].split("\n", 1)[0]
+    for setting, flag in {
+        "read_only: true": "--read-only",
+        "- no-new-privileges:true": "--security-opt no-new-privileges:true",
+        "mem_limit: 128m": "--memory 128m",
+        "pids_limit: 64": "--pids-limit 64",
+        "- ALL": "--cap-drop ALL",
+        "APP_ENV: production": "-e APP_ENV=production",
+    }.items():
+        assert setting in api
+        assert flag in flags

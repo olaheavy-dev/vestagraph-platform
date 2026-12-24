@@ -1,11 +1,11 @@
 name: Images (web)
 
-# Builds the web app's image (`deploy/web.Dockerfile`, #86) and, after the founder approves the
-# `production` environment, builds it again from the approved commit, runs the launch guard (OP-06)
+# Builds the web app's image (`deploy/web.Dockerfile`, #86) and, after CI has passed on main for the
+# commit (#706), builds it again from that commit, runs the launch guard (OP-06)
 # and the smoke check against it, and writes it as the live image (`vestagraph-web-live`) that the
 # server's Watchtower pulls. The API has its own release, images.yml; each runs only on its own paths.
 #   pull_request:      build and smoke-check only (nothing is pushed), when a web or release path changes
-#   push to main:      build, then release (waits for approval), when a web or release path changes
+#   push to main:      build, then release (waits for CI on that commit), when a web or release path changes
 #   workflow_dispatch: release only, from main, for a re-release or a rollback: it rebuilds the earlier commit
 # Design: docs/superpowers/specs/2026-12-04-web-deploy-design.md. Until the server has the web
 # service and Caddy's split, a release that passes the guard times out at its last step, once
@@ -23,6 +23,7 @@ on:
       - "deploy/web.Dockerfile"
       - "deploy/compose.yml"
       - "tools/release_check.py"
+      - "tools/release_gate.py"
       - "tools/launch_guard.py"
       - "tools/launch_placeholders.json"
       - "tools/web_smoke_check.py"
@@ -37,9 +38,15 @@ on:
         required: true
         type: string
 
-# One package, written only by the approved release with the production environment's own token.
+# One package, written only by the release job with the production environment's own token.
 # No job here has `packages: write`.
 permissions: {}
+
+# One push run at a time, in push order: a newer push replaces the one that waits, never the one that runs.
+# Pull requests and manual runs have a group of their own; the release job's group below still covers manual runs.
+concurrency:
+  group: images-web-${{ github.event_name == 'push' && 'main' || github.run_id }}
+  cancel-in-progress: false
 
 env:
   LIVE_IMAGE: ghcr.io/olaheavy-dev/vestagraph-web-live
@@ -82,6 +89,28 @@ jobs:
           fi
           exit "$status"
 
+  ci-passed:
+    name: CI passed on main
+    # A manual run skips this: it releases a commit that is already on main, usually to go back.
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wait until CI has passed for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: python3 tools/release_gate.py ci --repo "$REPO" --commit "$COMMIT"
+
   wrong-branch:
     name: manual run must use main
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
@@ -97,12 +126,12 @@ jobs:
 
   release:
     name: release
-    needs: build
-    # On a push this waits for build. On a manual run build is skipped, so release runs alone (main only).
-    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
+    needs: [build, ci-passed]
+    # On a push this waits for build and for CI. On a manual run both are skipped, so release runs alone (main only).
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # The founder approves this environment before the job starts.
+    timeout-minutes: 45
+    # Only main may use this environment, which holds the release token. The gate is in the steps and in ci-passed (#706).
     environment: production
     # A newer web release waits in the queue and replaces an older waiting one (which shows as cancelled).
     # Its own group, so a web release never replaces a waiting API release or the reverse.
@@ -131,7 +160,7 @@ jobs:
       # Keep the main branch's own copies of the tools and the guard's list: the commit being released
       # may be an old one, and a rollback to a commit with draft text must also stop.
       - name: Keep this run's release check, launch guard and smoke check
-        run: cp tools/release_check.py tools/launch_guard.py tools/launch_placeholders.json tools/web_smoke_check.py "$RUNNER_TEMP/"
+        run: cp tools/release_check.py tools/release_gate.py tools/launch_guard.py tools/launch_placeholders.json tools/web_smoke_check.py "$RUNNER_TEMP/"
 
       - name: Check the commit is on main
         run: |
@@ -141,6 +170,12 @@ jobs:
             exit 1
           fi
           git checkout --detach "$COMMIT"
+
+      - name: Never replace the live commit with an older one
+        id: order
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
+        run: python3 "$RUNNER_TEMP/release_gate.py" order --url https://vestagraph.com/health/live --commit "$COMMIT" ${MANUAL:+--manual}
 
       - name: Check the release token is set
         env:
@@ -152,7 +187,7 @@ jobs:
           fi
 
       # A commit from before #86's deploy has no deploy/web.Dockerfile: the build fails and nothing is pushed.
-      - name: Build the image from the approved commit
+      - name: Build the image from the commit
         run: docker build -f deploy/web.Dockerfile --build-arg "GIT_COMMIT=${COMMIT}" -t "${LIVE_IMAGE}:sha-${COMMIT}" -t "${LIVE_IMAGE}:production" frontend
 
       # Launch guard (OP-06; design docs/superpowers/specs/2026-11-26-launch-guard-design.md) and the
@@ -185,6 +220,14 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: echo "$RELEASE_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
 
+      # The first release of an image has nothing to go back to: the digest is then empty.
+      - name: Note the image that is live now
+        id: previous
+        run: |
+          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${LIVE_IMAGE}:production" || true)
+          echo "live before this release: ${digest:-none}"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
       - name: Push the live image
         id: push
         run: |
@@ -206,9 +249,28 @@ jobs:
             exit 1
           fi
 
+      # The server looks for a new image every 5 minutes; past releases were live after 162 to 263 seconds (24 Dec 2026).
+      - name: Wait for the live health page to report the commit
+        run: python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/health/live --commit "$COMMIT" --timeout 600
+
+      # Runs only when a step failed (or the run was cancelled) after the push began. The run still ends as failed.
+      - name: Put the previous image back
+        if: ${{ (failure() || cancelled()) && steps.push.outcome != 'skipped' && steps.previous.outputs.digest != '' }}
+        env:
+          PREVIOUS_DIGEST: ${{ steps.previous.outputs.digest }}
+          PREVIOUS_COMMIT: ${{ steps.order.outputs.live_commit }}
+        run: |
+          docker buildx imagetools create --prefer-index=false -t "${LIVE_IMAGE}:production" "${LIVE_IMAGE}@${PREVIOUS_DIGEST}"
+          now=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${LIVE_IMAGE}:production")
+          if [ "$now" != "$PREVIOUS_DIGEST" ]; then
+            echo "::error::The previous image could not be put back. Run this workflow by hand with an earlier commit."
+            exit 1
+          fi
+          echo "::error::The release of $COMMIT failed. The previous image is back in the registry; fix or revert the change on main, or the next release brings it back."
+          if [ -n "$PREVIOUS_COMMIT" ]; then
+            python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/health/live --commit "$PREVIOUS_COMMIT" --timeout 600
+          fi
+
       - name: Log out of GHCR
         if: ${{ always() }}
         run: docker logout ghcr.io
-
-      - name: Wait for the live health page to report the commit
-        run: python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/health/live --commit "$COMMIT"
