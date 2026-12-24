@@ -914,7 +914,7 @@ describe("topicDetail: a late place source's stale line (DA-54)", () => {
             ...answer.records.find((record) => record.topic === "transport-stop"),
             id: "NB1-4XY-AREA-TRANSPORT-STOP-1",
             status: "no-record-in-source",
-            label: "No stops recorded in this source",
+            label: "No stops found in this source",
             staleNote: LINE,
         } as unknown as Found["records"][number];
         delete (gap as unknown as { value?: unknown }).value;

@@ -23,7 +23,7 @@
       "staleNote": "This list may be out of date. {source} data is from {date}.",
       "gapLabels": {
         "no-record-in-source": {
-          "label": "No stops recorded in this source",
+          "label": "No stops found in this source",
           "doesNotEstablish": "No matching record in this source does not mean there is no stop nearby."
         },
         "source-failed": {
@@ -79,7 +79,7 @@
       "staleNote": "This list may be out of date. {source} data is from {date}.",
       "gapLabels": {
         "no-record-in-source": {
-          "label": "No schools recorded in this source",
+          "label": "No schools found in this source",
           "doesNotEstablish": "No matching record in this source does not mean there is no school nearby."
         },
         "source-failed": {
