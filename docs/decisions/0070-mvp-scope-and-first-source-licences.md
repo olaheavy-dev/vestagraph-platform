@@ -6,6 +6,7 @@
 **Stage:** 5b (batch 2)  
 **Applies, without changing:** [0046](0046-public-area-check-first.md) (the free public area check comes first), [0052](0052-pilot-only-gate.md) (the pilot gate), [0061](0061-pilot-data-pipeline-postcodes-and-walking-times.md) (the pipeline; only the founder sets a source to `cleared`, case by case), [0060](0060-pilot-foundation-hosting-and-database.md) and [0067](0067-own-server-in-london-and-neon-london.md) (Neon in London).  
 **Amends (no older text is rewritten):** [0051](0051-ai-in-the-public-pilot.md), so the public ChatGPT and Claude connection comes after the first public version, not with it; and PD-16, so a source that fails its licence check now blocks launch instead of being switched off for launch, because the MVP needs every pilot topic real.  
+*24 Dec 2026 (PD-24, founder, prompt windows): green space is out of the MVP ("Drop green space from the MVP"), and compare two postcodes, priorities, the printable summary and the full share link are in ("All four in the MVP"). The rest of this record stands.*  
 **Plan:** [`2026-12-08-batch-2-pipeline.md`](../superpowers/plans/2026-12-08-batch-2-pipeline.md).
 
 ## Context
