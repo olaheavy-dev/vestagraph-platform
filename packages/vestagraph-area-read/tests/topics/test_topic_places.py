@@ -301,16 +301,6 @@ def test_place_topic_register_without_attribution_source_failed(
     assert "value" not in record
 
 
-def test_place_topic_late_source_left_out_not_stale(loaded: Conn, tmp_path: Path) -> None:
-    """A late (stale) stop source is not shown as stale places: its category reads not known
-    right now, so the page hides it and the places-held count (DA-48 "Hide the count"; 6C)."""
-    load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000001A", 120, 0)], NAPTAN_DATE)
-    (record,) = check_topic(
-        loaded, transport_stop, place(), register=ATTRIBUTED, late_sources=("naptan-stops",)
-    )[0]
-    assert record["status"] == "source-failed"
-
-
 def test_place_topics_read_postcode_point_only(loaded: Conn, tmp_path: Path) -> None:
     """The same rows read from another point give that point's distances: the topic reads the
     postcode's own point (NB1 4XY's neighbour 1,000 m east sees the stop at 120 east as 880 m)."""

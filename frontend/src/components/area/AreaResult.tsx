@@ -107,6 +107,7 @@ export function AreaResult({
             postcode={view.postcode}
             places={view.places}
             attribution={view.placesAttribution}
+            stale={view.placesStale}
             detail={panelOpen ? detail : undefined}
             after={panelOpen ? undefined : afterPlaces}
         />

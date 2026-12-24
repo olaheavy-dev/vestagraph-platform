@@ -46,7 +46,7 @@
 
 **6C area reader**
 - For a real postcode, the reader returns the nearest stops and schools within the existing search limit (`SEARCH_LIMIT_METRES`), using a PostGIS spatial index (as crime does). Distances, the places-held count and the bar percentages come from `vestagraph_area` (rule 2), with the D1 rules unchanged.
-- A source that is not loaded, not live or stale leaves its category out and hides the count (DA-48 note: "Hide the count"), never "0 places" (rule 7).
+- A source that is not loaded, not live or stale leaves its category out and hides the count (DA-48 note: "Hide the count"), never "0 places" (rule 7). *23 Dec 2026 (DA-54, #668): for a stale source only, this is replaced: its places stay as `stale` rows and count as held. A source not loaded or not live still leaves its category out and hides the count.*
 - Each place carries its source stamp: source name, data date, the attribution line, and its source identifier (URN or ATCO code) for Report a problem (#349).
 - Tests: a postcode with places of both kinds; a postcode with none within the limit (says none recorded in this source, not none nearby); one source missing; ties in distance (stable order by identifier); a place exactly at the limit.
 

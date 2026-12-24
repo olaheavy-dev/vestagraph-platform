@@ -128,15 +128,101 @@ def test_found_places_not_in_state_file_not_shown(loaded: Conn, tmp_path: Path) 
     assert [r["status"] for r in _topic(answer, "school")] == ["source-failed"]
 
 
-def test_found_places_late_source_left_out(loaded: Conn, tmp_path: Path) -> None:
-    """GIAS's allowed age is 3 days (P3D). Last confirmed 4 days before the check, it is late:
-    the school category reads not known right now (left out, count hidden), never stale schools.
-    The stops, confirmed now, still show."""
+def test_found_places_late_source_shows_stale_and_counts(loaded: Conn, tmp_path: Path) -> None:
+    """DA-54. GIAS's allowed age is 3 days (P3D). Last confirmed 4 days before the check, it is
+    late: the school keeps its row, its distance and its bar, with the status `stale`. The stops,
+    confirmed now, stay `recorded`. Worked count, one late source and one live: places held (D1)
+    are the recorded or stale stop and school records, 2 stops + 1 school = 3. Farthest 1,000 m;
+    bars as the all-live case: 120 x 100 / 1,000 = 12, 450 x 100 / 1,000 = 45, 100."""
     _load_both(loaded, tmp_path)
     four_days = NOW - timedelta(days=4)
     answer = _check(loaded, states=lambda: live_states(loaded, dfe_schools__confirmed=four_days))
-    assert [r["status"] for r in _topic(answer, "school")] == ["source-failed"]
+    (school,) = _topic(answer, "school")
+    assert school["status"] == "stale"
+    assert school["value"]["distanceMetres"] == 450
     assert [r["status"] for r in _topic(answer, "transport-stop")] == ["recorded", "recorded"]
+    # The school's source is late: its record carries the one stale line (DA-54), with the
+    # source's name and the date of its data. The live stops carry none.
+    assert school["staleNote"] == (
+        "This list may be out of date. "
+        f"{school['source']['label']} data is from {_long(school['source']['date'])}."
+    )
+    assert all("staleNote" not in r for r in _topic(answer, "transport-stop"))
+    assert answer.result["heldPlaces"] == {
+        "count": 3,
+        "farthestMetres": 1000,
+        "bars": [
+            {"recordId": "NB1-4XY-AREA-SCHOOL-1", "percent": 45},
+            {"recordId": "NB1-4XY-AREA-TRANSPORT-STOP-1", "percent": 12},
+            {"recordId": "NB1-4XY-AREA-TRANSPORT-STOP-2", "percent": 100},
+        ],
+    }
+
+
+def test_found_places_late_source_no_place_in_range_answered_with_stale_line(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """DA-54: a late stops source with no stop within 5,000 m (6,000 m east) reads
+    `no-record-in-source` ("No stops recorded in this source"), not `source-failed`, with the
+    same stale line, dated by the edition (14 Dec 2026: "14 December 2026"). It counts as
+    answered: the schools (live, 450 m) give a held count of 1, and no place record failed."""
+    load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000009Z", 6000, 0)], NAPTAN_DATE)
+    load_places(loaded, tmp_path, "dfe-schools", [school_row("900001", 0, -450)])
+    late = NOW - timedelta(days=60)
+    answer = _check(loaded, states=lambda: live_states(loaded, naptan_stops__confirmed=late))
+    (stops,) = _topic(answer, "transport-stop")
+    assert stops["status"] == "no-record-in-source"
+    assert "value" not in stops
+    assert stops["label"] == "No stops recorded in this source"
+    assert stops["source"]["date"] == "2026-12-14"
+    assert stops["staleNote"] == (
+        f"This list may be out of date. {stops['source']['label']} data is from 14 December 2026."
+    )
+    assert answer.result["heldPlaces"]["count"] == 1
+
+
+def _long(iso: str) -> str:
+    year, month, day = (int(part) for part in iso.split("-"))
+    names = "January February March April May June July August September October November December"
+    return f"{day} {names.split()[month - 1]} {year}"
+
+
+def test_found_places_at_the_postcode_point_are_recorded_at_0_m(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """#670: a stop and a school exactly on the postcode's grid point are 0 m away (two equal
+    points are 0 apart; whole-metre rounding keeps 0). With the clock pinned to `NOW` (the
+    editions are loaded at `NOW`, so no source is late), both are `recorded`, each with
+    `distanceMetres` 0, and the records validate against the schema (0 allowed)."""
+    load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000001A", 0, 0)], NAPTAN_DATE)
+    load_places(loaded, tmp_path, "dfe-schools", [school_row("900001", 0, 0)])
+    answer = _check(loaded)
+    (stop,) = _topic(answer, "transport-stop")
+    (school,) = _topic(answer, "school")
+    assert (stop["status"], stop["value"]["distanceMetres"]) == ("recorded", 0)
+    assert (school["status"], school["value"]["distanceMetres"]) == ("recorded", 0)
+    assert answer.result["heldPlaces"]["count"] == 2
+
+
+def test_found_places_missing_source_still_hidden_never_zero(loaded: Conn, tmp_path: Path) -> None:
+    """DA-54 keeps rule 7 for a source that is not loaded: with the schools never loaded and the
+    stops late, the school category is `source-failed` with no value, the late stops are `stale`,
+    and the count holds only the 2 stop records (the page hides the count while a place record
+    failed), never a 0 that reads as "no places"."""
+    load_places(
+        loaded,
+        tmp_path,
+        "naptan-stops",
+        [stop_row("490000001A", 120, 0), stop_row("490000002A", 300, 0)],
+        NAPTAN_DATE,
+    )
+    late = NOW - timedelta(days=60)
+    answer = _check(loaded, states=lambda: live_states(loaded, naptan_stops__confirmed=late))
+    (school,) = _topic(answer, "school")
+    assert school["status"] == "source-failed"
+    assert "value" not in school
+    assert [r["status"] for r in _topic(answer, "transport-stop")] == ["stale", "stale"]
+    assert answer.result["heldPlaces"]["count"] == 2
 
 
 def test_found_places_none_within_limit_none_recorded(loaded: Conn, tmp_path: Path) -> None:

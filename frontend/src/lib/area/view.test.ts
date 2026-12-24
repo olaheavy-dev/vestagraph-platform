@@ -863,6 +863,28 @@ describe("resultView: real places with their own kind words (6D)", () => {
         expect(viewOf(answer).placesAttribution).toEqual([OGL, "Another line."]);
     });
 
+    it("keeps a stale place as a row with its distance, its attribution line and its place in the count (DA-54)", () => {
+        const answer = copy();
+        const record = setTransport(answer, BUS, {});
+        record.source.attribution = OGL;
+        (record as unknown as { status: string }).status = "stale";
+        const view = viewOf(answer);
+        expect(place(view, BUS).display).toBe(place(viewOf(copy()), BUS).display);
+        expect(place(view, BUS).bar).not.toBeNull();
+        expect(view.placesAttribution).toEqual([OGL]);
+        expect(view.placesHeld).toBe(answer.result.heldPlaces.count);
+    });
+
+    it("gathers the one stale line of a late place source from its records, once (DA-54)", () => {
+        const answer = copy();
+        const line = "This list may be out of date. NaPTAN data is from 14 December 2026.";
+        for (const id of [BUS, "NB1-4XY-AREA-TRANSPORT-STOP-2"]) {
+            (setTransport(answer, id, {}) as unknown as { staleNote: string }).staleNote = line;
+        }
+        expect(viewOf(answer).placesStale).toEqual([line]);
+        expect(nb1().placesStale).toEqual([]);
+    });
+
     it("leaves out the line of a place that is not a fact (a gap shows no line)", () => {
         const answer = copy();
         const record = setTransport(answer, BUS, {});

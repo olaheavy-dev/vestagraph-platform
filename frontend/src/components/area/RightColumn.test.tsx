@@ -167,3 +167,23 @@ describe("RightColumn: the OpenStreetMap credit and a place's own method (7D)", 
         expect(column.querySelector("[data-place-method]")).toBeNull();
     });
 });
+
+describe("RightColumn: the stale line (DA-54)", () => {
+    // DRAFT words for the founder's wording review (B8-01); the column shows whatever the answer's records carry.
+    const LINE = "This list may be out of date. NaPTAN data is from 14 December 2026.";
+    it("shows the answer's stale line once, under the list", () => {
+        render(<RightColumn postcode="NB1 4XY" places={[place("A", 9)]} stale={[LINE]} />);
+        const column = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
+        const lines = column.querySelectorAll("[data-places-stale]");
+        expect(lines).toHaveLength(1);
+        expect(lines[0]).toHaveTextContent(LINE);
+        expect(lines[0]?.compareDocumentPosition(within(column).getByRole("list"))).toBe(
+            Node.DOCUMENT_POSITION_PRECEDING,
+        );
+    });
+
+    it("shows no stale line when no source is late", () => {
+        const column = ledger([place("A", 9)]);
+        expect(column.querySelector("[data-places-stale]")).toBeNull();
+    });
+});

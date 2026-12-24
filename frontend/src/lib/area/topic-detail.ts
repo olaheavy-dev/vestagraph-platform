@@ -19,7 +19,14 @@ import {
     type Distance,
 } from "./summaries";
 import type { AreaRecord, Found, TopicRegistry } from "./types";
-import { recordsFor, type CouncilRef, type GapLine, type Link, type ResultView } from "./view";
+import {
+    recordsFor,
+    staleNotesOf,
+    type CouncilRef,
+    type GapLine,
+    type Link,
+    type ResultView,
+} from "./view";
 
 // One topic's detail (B3): what a sheet or panel draws, built from the answer, the result view and the topic registry by tested pure
 // functions. Every figure is quoted from a record or an engine-made distance or count; nothing is calculated here (rule 2), and a value a
@@ -612,7 +619,11 @@ export function topicDetail(
         headline: row.lines,
         facts: factViews,
         gaps,
-        notes: factViews.length > 0 ? [...(NOTES[key] ?? []), ...placeLimits(facts)] : [],
+        notes: [
+            ...(factViews.length > 0 ? [...(NOTES[key] ?? []), ...placeLimits(facts)] : []),
+            // DA-54: a late place source's one stale line, also where its only record is a "none found" gap.
+            ...staleNotesOf(own),
+        ],
         leadLinks,
         links,
         whatToDoNext: {
