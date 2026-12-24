@@ -134,6 +134,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
+    # GitHub keeps this result when only a later job is re-run, so release checks that it is from the same attempt.
+    outputs:
+      attempt: ${{ steps.attempt.outputs.attempt }}
     steps:
       - name: Stop if releases are paused
         env:
@@ -144,6 +147,10 @@ jobs:
             exit 1
           fi
 
+      - name: Note the attempt
+        id: attempt
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
   approve:
     name: founder approves a manual release
     # Its own job, outside the release queue, so a run that waits here holds up no other release.
@@ -153,17 +160,24 @@ jobs:
     # The founder is this environment's required reviewer.
     environment: production
     permissions: {}
+    # GitHub keeps this result when only a later job is re-run, so release checks that it is from the same attempt.
+    outputs:
+      attempt: ${{ steps.attempt.outputs.attempt }}
     steps:
       - name: Say what was approved
         env:
           COMMIT: ${{ inputs.commit }}
         run: echo "Approved for release, without a check of CI or of the order - $COMMIT"
 
+      - name: Note the attempt
+        id: attempt
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
   release:
     name: release
     needs: [build, ci-passed, not-paused, approve]
     # On a push this waits for build, CI and the pause check. On a manual run those are skipped, and it waits for approve (main only).
-    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success' && needs.not-paused.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.approve.result == 'success')) }}
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success' && needs.not-paused.result == 'success' && needs.not-paused.outputs.attempt == format('{0}', github.run_attempt)) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.approve.result == 'success' && needs.approve.outputs.attempt == format('{0}', github.run_attempt))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # production-auto holds the release token and allows only main (#706). It has no reviewer: for a push, ci-passed and
@@ -303,3 +317,18 @@ jobs:
       - name: Log out of GHCR
         if: ${{ always() }}
         run: docker logout ghcr.io
+
+  partial-rerun:
+    name: repeat a release with Re-run all jobs
+    # Re-running one job would skip the founder's approval and the pause check. release does not run then; this job makes
+    # that visible. It needs release so that GitHub runs it again whenever release is re-run.
+    needs: [not-paused, approve, release]
+    if: ${{ !cancelled() && ((needs.not-paused.result == 'success' && needs.not-paused.outputs.attempt != format('{0}', github.run_attempt)) || (needs.approve.result == 'success' && needs.approve.outputs.attempt != format('{0}', github.run_attempt))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail so the run does not look successful
+        run: |
+          echo "::error::Nothing was released. Use Re-run all jobs, so that the approval and the pause are checked again."
+          exit 1

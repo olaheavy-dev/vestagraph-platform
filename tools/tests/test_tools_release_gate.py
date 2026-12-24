@@ -277,6 +277,11 @@ def test_workflow_release_steps_are_in_the_safe_order(name: str) -> None:
     assert "needs: [build, ci-passed, not-paused, approve]" in release
     assert "needs.ci-passed.result == 'success'" in release
     assert "needs.not-paused.result == 'success'" in release
+    # A re-run of one job keeps the old approval and pause check: they count for one attempt only.
+    same_attempt = "outputs.attempt == format('{0}', github.run_attempt)"
+    assert f"needs.approve.result == 'success' && needs.approve.{same_attempt}" in release
+    assert f"needs.not-paused.result == 'success' && needs.not-paused.{same_attempt}" in release
+    assert "needs: [not-paused, approve, release]" in release
     # The pause must be checked before the job joins the queue, or it cancels a waiting rollback.
     assert "RELEASES_PAUSED" not in release
     paused = text[text.index("\n  not-paused:\n") : text.index("\n  approve:\n")]

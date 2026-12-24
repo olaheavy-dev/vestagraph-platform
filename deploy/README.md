@@ -41,11 +41,12 @@ What to know:
 
 - **After an undo or a rollback, fix or revert the change on `main`.** The next release contains everything on `main`, the bad change too.
 - An undo puts back the image only, not any data.
-- The check cannot tell a broken release from a page it cannot reach. If Cloudflare blocks the runner for 10 minutes, a good release is undone; re-run it.
+- The check cannot tell a broken release from a page it cannot reach. If Cloudflare blocks the runner for 10 minutes, a good release is undone; repeat it.
 - A change can stay unreleased until the next change to the same image, or a release by hand: when CI failed on its commit and the fix touched no image file, or when two quick pushes were queued in the wrong order (GitHub does not promise the order).
 - **A release started by hand** waits for the founder's approval in the environment `production`, outside the queue. It may go back to an older commit, or build the live commit again (a new build then replaces `sha-<commit>`). It checks neither CI nor the order, and it is never undone by itself.
+- **To repeat a release, choose "Re-run all jobs", never one job:** GitHub keeps the old approval and pause check when only one job is re-run, so such a run releases nothing and fails.
 
-**For a rollback, pause first:** a change that is already queued would go live right after it and bring the bad change back. (1) Set the repository variable `RELEASES_PAUSED` to `true` (Settings, Secrets and variables, Actions, Variables); a paused release stops before the queue, so it cannot cancel your rollback. (2) Run the workflow by hand with the good commit; the founder approves it. (3) Revert or fix the bad change on `main`. (4) Set the variable to `false`, then re-run the release of the newest commit if it stopped while paused.
+**For a rollback, pause first:** a change that is already queued would go live right after it and bring the bad change back. (1) Set the repository variable `RELEASES_PAUSED` to `true` (Settings, Secrets and variables, Actions, Variables); a paused release stops before the queue, so it cannot cancel your rollback. (2) Run the workflow by hand with the good commit; the founder approves it. (3) Revert or fix the bad change on `main`. (4) Set the variable to `false`, then re-run all jobs of the newest commit's release if it stopped while paused.
 
 **Rollback:** run that image's workflow by hand with an earlier `main` commit (if a failed release could not be undone: the commit that was live before it); it rebuilds that commit. It works for API commits from #93 on and web commits from #86's deploy on: older commits have no Dockerfile, so the build fails safely and pushes nothing.
 

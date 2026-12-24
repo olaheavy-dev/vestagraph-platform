@@ -198,7 +198,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "The live image cannot be read, so a failed release could not be undone.",
                 error=True,
             )
-            _say("Nothing was released. Re-run this job.", error=True)
+            _say("Nothing was released. Re-run all jobs of this run.", error=True)
             return 1
         _say(f"To go back to, if this release fails: {digest}")
         _output("digest", digest)
