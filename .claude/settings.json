@@ -78,6 +78,7 @@
     ],
     "ask": [
       "Bash(gh api *environments*)",
+      "Bash(gh api *graphql*nvironment*)",
       "Bash(uv pip *)",
       "Bash(uv tool *)",
       "Bash(uvx *)",
