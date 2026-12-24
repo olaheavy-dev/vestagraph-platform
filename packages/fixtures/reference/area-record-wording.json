@@ -228,23 +228,6 @@
         }
       }
     },
-    "green-space": {
-      "coverage": "England",
-      "doesNotEstablish": "A published figure for an area. It does not establish that a particular green space is open, safe, clean or pleasant to use.",
-      "level": {
-        "kind": "neighbourhood"
-      },
-      "gapLabels": {
-        "not-covered": {
-          "label": "Accessible Greenspace Standard not covered for this area",
-          "doesNotEstablish": "This source does not cover the area. It does not establish whether green space is nearby."
-        },
-        "source-failed": {
-          "label": "Green space lookup failed; not known right now",
-          "doesNotEstablish": "A failed lookup does not mean there is no green space nearby."
-        }
-      }
-    },
     "council-tax": {
       "coverage": "England",
       "doesNotEstablish": "Charges by band for the whole council. They do not establish which band any one home is in or the bill for it.",

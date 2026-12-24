@@ -341,9 +341,13 @@ def test_then_area_result_topic_left_out_of_coverage_counted_topic_fails(
 
 
 def test_then_area_result_topic_left_out_of_coverage_not_covered_topic_passes(
-    steps: DataSteps,
+    steps: DataSteps, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    steps.then_area_result_leaves_topic_out_of_coverage("NB7 1RR", "green-space")
+    # Green space was the sample's one not-covered topic until DA-58 (24 Dec 2026), so the result
+    # is stubbed here: a counted topic whose outcome is not-covered is left out of the total.
+    stub = {"topics": [{"key": "radon", "outcome": "not-covered"}]}
+    monkeypatch.setattr(data, "_require_area_result", lambda _postcode: stub)
+    steps.then_area_result_leaves_topic_out_of_coverage("NB7 1RR", "radon")
 
 
 def test_then_area_result_topic_left_out_of_coverage_unknown_key_fails_naming_the_key(

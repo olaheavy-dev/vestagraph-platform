@@ -38,12 +38,12 @@ const isBar = (value: unknown): boolean =>
 
 /**
  * The area figures the page draws (DA-48), when the answer carries them: the places held (a whole count, the farthest held distance as
- * a number, decimal text or null, and one bar per place with a whole percent from 0 to 100) and the green-space bar (a bar or null). An
+ * a number, decimal text or null, and one bar per place with a whole percent from 0 to 100). An
  * answer without them (an older answer) is still drawn, with no count and no bars (rule 7); an answer whose figures are malformed is
  * not, so a broken figure is never drawn as a bar.
  */
 function hasValidFigures(result: Record<string, unknown>): boolean {
-    const { heldPlaces, greenSpaceBar } = result;
+    const { heldPlaces } = result;
     if (heldPlaces !== undefined) {
         if (!isObject(heldPlaces)) return false;
         const { count, farthestMetres, bars } = heldPlaces;
@@ -56,7 +56,7 @@ function hasValidFigures(result: Record<string, unknown>): boolean {
             return false;
         if (!Array.isArray(bars) || !bars.every(isBar)) return false;
     }
-    return greenSpaceBar === undefined || greenSpaceBar === null || isBar(greenSpaceBar);
+    return true;
 }
 
 /**

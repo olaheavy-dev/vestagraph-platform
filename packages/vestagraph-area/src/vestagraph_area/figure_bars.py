@@ -1,6 +1,6 @@
 """The area figures the batch 4 designs draw as bars and counts (register line DA-48).
 
-Rules (worked cases: ``test-cases/area-held-places.json`` and ``area-green-space-bar.json``):
+Rules (worked cases: ``test-cases/area-held-places.json``):
 
 - **Places held**: the recorded or stale records of topic ``transport-stop``, ``amenity`` or
   ``school`` (the records the Places ledger lists). A gap record is not held. A held place
@@ -10,8 +10,8 @@ Rules (worked cases: ``test-cases/area-held-places.json`` and ``area-green-space
   100. A place with no distance has no bar (never 0, rule 7). When the farthest is 0 m, every bar
   is 0: no place is any distance away. Source: the approved Check an area render ("bar shows
   relative distance"; the farthest place drawn full width).
-- **Green-space bar**: the green-space record's published share of homes
-  (``homesWithinPercent``), as a whole percent (halves away from zero). No held figure, no bar.
+
+The green-space bar DA-48 also defined left with green space (DA-58, 24 Dec 2026).
 
 Only exact ``Fraction`` arithmetic is used; no ``float`` is made (rule 2).
 """
@@ -21,7 +21,6 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Final
 
-from vestagraph_area.json_reader import PLAIN_DECIMAL, InvalidAreaDataError
 from vestagraph_area.records import AreaRecord
 
 PLACE_TOPICS: Final = ("transport-stop", "amenity", "school")
@@ -49,14 +48,6 @@ class HeldPlaces:
     count: int
     farthest_metres: Fraction | None
     bars: tuple[PlaceBar, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class GreenSpaceBar:
-    """The green-space record and its published share as a whole percent."""
-
-    record_id: str
-    percent: int
 
 
 def bar_percent(metres: Fraction, farthest: Fraction) -> int:
@@ -92,34 +83,3 @@ def held_places(records: Sequence[AreaRecord]) -> HeldPlaces:
         for record_id, metres in sorted(distances.items())
     )
     return HeldPlaces(count=len(held), farthest_metres=farthest, bars=bars)
-
-
-def _percent(record: AreaRecord, text: object) -> Fraction:
-    if not isinstance(text, str) or PLAIN_DECIMAL.fullmatch(text) is None:
-        message = f"{record.id}: homesWithinPercent {text!r} is not a plain decimal."
-        raise InvalidAreaDataError(message)
-    percent = Fraction(text)
-    if percent > _FULL:
-        message = f"{record.id}: homesWithinPercent {text} is more than 100."
-        raise InvalidAreaDataError(message)
-    return percent
-
-
-def green_space_bar(records: Sequence[AreaRecord]) -> GreenSpaceBar | None:
-    """The green-space bar for one postcode's records, or ``None`` when no share is held."""
-    found = [
-        (record, record.value["homesWithinPercent"])
-        for record in records
-        if record.topic == "green-space"
-        and record.status in _HAS_VALUE
-        and record.value is not None
-        and "homesWithinPercent" in record.value
-    ]
-    if not found:
-        return None
-    if len(found) > 1:
-        ids = ", ".join(record.id for record, _ in found)
-        message = f"More than one green-space share is held for one postcode: {ids}."
-        raise InvalidAreaDataError(message)
-    record, text = found[0]
-    return GreenSpaceBar(record.id, _round_half_away(_percent(record, text)))

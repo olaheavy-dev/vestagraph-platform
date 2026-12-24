@@ -5,10 +5,10 @@
     {
       "postcode": "NB1 4XY",
       "glance": {
-        "found": 15,
+        "found": 14,
         "notKnown": 0,
-        "coverageFound": 15,
-        "coverageTotal": 15,
+        "coverageFound": 14,
+        "coverageTotal": 14,
         "questions": [
           {
             "recordId": "NB1-4XY-AREA-AMENITY-6",
@@ -161,18 +161,6 @@
             "text": "Look at how easy it is to reach the stop or station on foot."
           },
           {
-            "topicKey": "green-space",
-            "text": "Walk to the nearest green space and see how it is kept."
-          },
-          {
-            "topicKey": "green-space",
-            "text": "Check the entrances, paths and opening times."
-          },
-          {
-            "topicKey": "green-space",
-            "text": "Visit at a weekend to see how busy it is."
-          },
-          {
             "topicKey": "council-tax-band-home",
             "text": "Ask for the latest council tax bill for the home."
           },
@@ -277,10 +265,6 @@
         },
         {
           "key": "transport-connectivity",
-          "outcome": "found"
-        },
-        {
-          "key": "green-space",
           "outcome": "found"
         }
       ],
@@ -566,10 +550,6 @@
           }
         ]
       },
-      "greenSpaceBar": {
-        "recordId": "NB1-4XY-AREA-GREEN-SPACE-1",
-        "percent": 94
-      },
       "searchDistances": [
         {
           "recordId": "NB1-4XY-AREA-AMENITY-6",
@@ -638,10 +618,6 @@
           {
             "recordId": "NB7-1RR-AREA-TRANSPORT-CONNECTIVITY-1",
             "text": "How do people living here usually travel for work and school?"
-          },
-          {
-            "recordId": "NB7-1RR-AREA-GREEN-SPACE-1",
-            "text": "Which green spaces can the public use near the home, and what are they like?"
           }
         ],
         "checkInPerson": [
@@ -790,18 +766,6 @@
             "text": "Look at how easy it is to reach the stop or station on foot."
           },
           {
-            "topicKey": "green-space",
-            "text": "Walk to the nearest green space and see how it is kept."
-          },
-          {
-            "topicKey": "green-space",
-            "text": "Check the entrances, paths and opening times."
-          },
-          {
-            "topicKey": "green-space",
-            "text": "Visit at a weekend to see how busy it is."
-          },
-          {
             "topicKey": "council-tax-band-home",
             "text": "Ask for the latest council tax bill for the home."
           },
@@ -907,10 +871,6 @@
         {
           "key": "transport-connectivity",
           "outcome": "not-known"
-        },
-        {
-          "key": "green-space",
-          "outcome": "not-covered"
         }
       ],
       "distances": [
@@ -1000,7 +960,6 @@
           }
         ]
       },
-      "greenSpaceBar": null,
       "searchDistances": [
         {
           "recordId": "NB7-1RR-AREA-AMENITY-2",

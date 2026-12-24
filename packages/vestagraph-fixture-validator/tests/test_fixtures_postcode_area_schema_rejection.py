@@ -121,24 +121,23 @@ def test_validate_instance_postcode_area_commute_topic_is_rejected() -> None:
 _ARABIC_INDIC_FIFTEEN = "\u0661\u0665"
 
 
-def test_validate_instance_postcode_area_green_space_non_ascii_digits_are_rejected() -> None:
-    # Was the air-quality concentration until air quality was removed (DA-52, #648); the green
-    # space share is a decimal string under the same ASCII-digits rule.
+def test_validate_instance_postcode_area_connectivity_score_non_ascii_digits_are_rejected() -> None:
+    # Was the air-quality concentration until DA-52 (#648), then the green-space share until
+    # DA-58 (#704); the transport connectivity score is a decimal string under the same rule.
     item = _valid_item()
-    item["id"] = "NB1-4XY-AREA-GREEN-SPACE-1"
-    item["topic"] = "green-space"
+    item["id"] = "NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1"
+    item["topic"] = "transport-connectivity"
     item["value"] = {
-        "standardName": "Accessible Greenspace Standard (synthetic example)",
-        "publishedFigure": "15% of homes within 300 metres, as published (synthetic)",
-        "edition": "2024 (synthetic)",
-        "homesWithinPercent": "15",
+        "measure": "Overall (public transport)",
+        "edition": "2025 (synthetic)",
+        "score": "15",
     }
     item["level"] = {"kind": "neighbourhood", "areaName": "Northbridge Central 003 (synthetic)"}
     assert _problems(item) == []
 
-    item["value"]["homesWithinPercent"] = _ARABIC_INDIC_FIFTEEN
+    item["value"]["score"] = _ARABIC_INDIC_FIFTEEN
 
-    assert mentions(_problems(item), "homesWithinPercent")
+    assert mentions(_problems(item), "score")
 
 
 def test_validate_instance_sample_priorities_non_ascii_digit_limit_is_rejected() -> None:

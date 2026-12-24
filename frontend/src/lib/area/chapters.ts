@@ -25,7 +25,6 @@ const CHAPTERS: { key: ChapterKey; title: string; short: string; topics: readonl
             "schools",
             "family-view",
             "places-of-worship",
-            "green-space",
             "transport-connectivity",
         ],
     },

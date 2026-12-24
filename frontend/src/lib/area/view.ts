@@ -2,7 +2,7 @@ import { councilRentLine } from "./council-rent";
 import type { IconName } from "@/components/art/Icon";
 import { CHECK_THIS_IN_TOPIC, ROUTE_ONLY_WORDS, SOURCE_FAILED } from "./route-only-words";
 import { FIXED_LINKS } from "./fixed-links";
-import { greenSpaceHeadline, headlineFor, type Headline } from "./headline";
+import { headlineFor, type Headline } from "./headline";
 import { compareMetres, levelLine, NOT_KNOWN, plainName } from "./format";
 import { sourceStamp, type SourceStamp } from "./sources";
 import {
@@ -142,7 +142,6 @@ export type ResultView = {
 // optional and their absence means no count and no bars (rule 7).
 type AreaFigures = {
     heldPlaces?: Found["result"]["heldPlaces"];
-    greenSpaceBar?: Found["result"]["greenSpaceBar"];
 };
 
 const PLACE_TOPICS: readonly string[] = ["transport-stop", "amenity", "school"];
@@ -291,7 +290,7 @@ function outcomeOf(topic: RegistryTopic, result: Found["result"]): TopicRowView[
     return result.topics.find((entry) => entry.key === topic.key)?.outcome ?? "not-known";
 }
 
-/** A row's headline: green space quotes the answer's green-space bar (DA-48); every other topic quotes its records (headline.ts). */
+/** A row's headline: each topic quotes its records (headline.ts). The green-space bar (DA-48) left with green space (DA-58). */
 function headlineOf(
     topic: RegistryTopic,
     own: AreaRecord[],
@@ -299,7 +298,6 @@ function headlineOf(
     registry: TopicRegistry,
     figures: AreaFigures,
 ): Headline | null {
-    if (topic.key === "green-space") return greenSpaceHeadline(figures.greenSpaceBar);
     return headlineFor(topic, own, distances, registry);
 }
 

@@ -1090,33 +1090,6 @@
                   "bars"
                 ],
                 "description": "The places the answer holds and their distance bars (DA-48), worked out by the area package; the page draws them and never works one out. count: the recorded or stale transport-stop, amenity and school records (the Places ledger's records), with or without a distance. farthestMetres: the largest held distance, null when no held place has one. bars: one per held place with a distance, in record id order, its distance x 100 / farthestMetres as a whole percent (halves away from zero; 0 for every place when farthestMetres is 0). A place without a distance has no bar, never a bar of 0 (AGENTS.md rule 7)."
-              },
-              "greenSpaceBar": {
-                "oneOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "properties": {
-                      "recordId": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "percent": {
-                        "type": "integer",
-                        "maximum": 100.0,
-                        "minimum": 0.0
-                      }
-                    },
-                    "additionalProperties": false,
-                    "type": "object",
-                    "required": [
-                      "recordId",
-                      "percent"
-                    ]
-                  }
-                ],
-                "description": "The green-space bar (DA-48): the green-space record's published share of homes (homesWithinPercent) as a whole percent, halves away from zero, worked out by the area package. Null when no share is held (a gap, or a record without a share); never 0 for a missing figure (AGENTS.md rule 7)."
               }
             },
             "additionalProperties": false,
@@ -1130,7 +1103,6 @@
               "priorities",
               "nearbyPlaces",
               "heldPlaces",
-              "greenSpaceBar",
               "searchDistances",
               "councilRent",
               "crossesBorder"
@@ -1933,52 +1905,6 @@
                   "if": {
                     "properties": {
                       "topic": {
-                        "const": "green-space"
-                      }
-                    },
-                    "required": [
-                      "topic"
-                    ]
-                  },
-                  "then": {
-                    "properties": {
-                      "value": {
-                        "properties": {
-                          "standardName": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "publishedFigure": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "The figure as published, with its own wording and unit."
-                          },
-                          "edition": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "homesWithinPercent": {
-                            "type": "string",
-                            "pattern": "^(100(\\.0+)?|[0-9]{1,2}(\\.[0-9]+)?)$",
-                            "description": "The published share of homes within the standard's distance of an accessible green space, 0 to 100, as a decimal string exactly as published: the figure publishedFigure quotes, recorded once as a number so the area package can draw the green-space bar (DA-48). Left out when the source gives no share; then no bar is drawn (rule 7)."
-                          }
-                        },
-                        "additionalProperties": false,
-                        "type": "object",
-                        "required": [
-                          "standardName",
-                          "publishedFigure",
-                          "edition"
-                        ],
-                        "description": "The published access figure for the Accessible Greenspace Standard, recorded as an input exactly as published. Never a 'meets the standard' result worked out by us (register DA-16)."
-                      }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "topic": {
                         "const": "council-tax"
                       }
                     },
@@ -2348,7 +2274,6 @@
                     "planning",
                     "deprivation-rank",
                     "transport-connectivity",
-                    "green-space",
                     "council-tax",
                     "affordability",
                     "flood-risk-postcode",
@@ -2792,7 +2717,6 @@
               "indices-of-deprivation",
               "mhclg-council-tax",
               "naptan",
-              "natural-england",
               "ofcom",
               "ofsted",
               "ons-affordability",
@@ -2821,8 +2745,7 @@
               "council-tax-by-band",
               "housing-affordability",
               "deprivation",
-              "transport-connectivity",
-              "green-space"
+              "transport-connectivity"
             ],
             "title": "Topic"
           },

@@ -17,7 +17,6 @@
     "affordability": "ons-affordability",
     "council-rent": "ons-private-rents",
     "deprivation-rank": "indices-of-deprivation",
-    "transport-connectivity": "dft-transport-connectivity",
-    "green-space": "natural-england"
+    "transport-connectivity": "dft-transport-connectivity"
   }
 }

@@ -29,10 +29,6 @@ export interface Postcode {
   priorities: Priority[];
   nearbyPlaces: NearbyPlaces;
   heldPlaces: HeldPlaces;
-  /**
-   * The green-space bar (DA-48): the green-space record's published share of homes (homesWithinPercent) as a whole percent, halves away from zero, worked out by the area package. Null when no share is held (a gap, or a record without a share); never 0 for a missing figure (AGENTS.md rule 7).
-   */
-  greenSpaceBar: null | Bar;
 }
 export interface SearchDistance {
   recordId: string;

@@ -143,7 +143,7 @@ describe("About the data page", () => {
     it("page_rendered_hasNoPlaceholderNoStatusWordAndNoVerdictWord", () => {
         const { container } = render(<AboutTheData />);
         expect(container.querySelector("[data-placeholder-box]")).toBeNull();
-        // A record's own "What it can’t tell you" sentence may name a word to deny it (green space: "not … open, safe, clean"), so those
+        // A record's own "What it can’t tell you" sentence may name a word to deny it (green space's "not … open, safe, clean" until DA-58), so those
         // paragraphs carry data-never-statement, as How it works' never-statements do, and are left out of the check (ABOUT-06).
         const clone = container.cloneNode(true) as HTMLElement;
         for (const quoted of clone.querySelectorAll("[data-never-statement]")) quoted.remove();

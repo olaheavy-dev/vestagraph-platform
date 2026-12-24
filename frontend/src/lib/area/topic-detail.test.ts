@@ -389,7 +389,7 @@ describe("topicDetail: Sold nearby and Planning nearby", () => {
     });
 });
 
-describe("topicDetail: Broadband, Radon, Connectivity, Green space", () => {
+describe("topicDetail: Broadband, Radon, Connectivity", () => {
     it("quotes broadband as the share of premises, with its limit and no speed", () => {
         const record = fact(nb1("broadband"), "NB1-4XY-AREA-BROADBAND-COVERAGE-1");
         expect(record.rows).toEqual([
@@ -460,31 +460,6 @@ describe("topicDetail: Broadband, Radon, Connectivity, Green space", () => {
             label: "Not known right now",
             status: "source-failed",
         });
-    });
-
-    it("quotes the green space figure and edition for the neighbourhood and says the standard is voluntary (TOPIC-48)", () => {
-        const detail = nb1("green-space");
-        const record = fact(detail, "NB1-4XY-AREA-GREEN-SPACE-1");
-        expect(record.level).toBe("Neighbourhood: Northbridge Central 003");
-        expect(record.rows).toEqual([
-            { label: "Standard", value: "Accessible Greenspace Standard" },
-            {
-                label: "Published figure",
-                value: "94% of homes in the area within 300 metres of an accessible green space, as published",
-            },
-            { label: "Edition", value: "2024" },
-        ]);
-        expect(detail.notes).toEqual([
-            "The Accessible Greenspace Standard is a voluntary standard, not a judgement.",
-            "The figure is for the neighbourhood around this postcode, not this street or home.",
-        ]);
-        expect(everyText(detail)).not.toMatch(/\bgood\b|\bpoor\b|\bpass\b|\bfail\b|score/i);
-    });
-
-    it("reads the record's own gap line for green space not covered (NB7 1RR)", () => {
-        expect(nb7("green-space").gaps[0]?.reassurance).toBe(
-            "Accessible Greenspace Standard not covered for this area (synthetic)",
-        );
     });
 });
 

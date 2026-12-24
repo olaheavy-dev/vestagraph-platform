@@ -27,7 +27,6 @@ const ICONS: { [topic: string]: SourceIcon } = {
     "council-rent": "source-affordability",
     "deprivation-rank": "source-deprivation",
     "transport-connectivity": "source-connectivity",
-    "green-space": "source-green-space",
 };
 
 /** The stamp for a record's source: its own label, and an icon for its topic. */
