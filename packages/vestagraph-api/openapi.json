@@ -2513,6 +2513,11 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "staleNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Place records only (DA-54, #668): the one short line saying the record's source is past its allowed age, with the source's name and the date of its data. Present only when the source is late; the page shows it once for the topic. Draft words for the founder's wording review (B8-01)."
+                },
                 "value": true,
                 "sourceId": {
                   "type": "string",

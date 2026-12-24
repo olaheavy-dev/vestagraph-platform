@@ -50,6 +50,10 @@ export interface Entry {
    * Amenity only (7C, DA-51): the distance method of a park measured to its outline's nearest edge (0 inside or on the edge). A park mapped as a single point keeps distanceMethod. Approved by the founder on 21 Dec 2026 (FE-128, B7-04).
    */
   edgeDistanceMethod?: string;
+  /**
+   * Place topics only (DA-54, #668): the one short line shown when the topic's source is past its allowed age. {source} is the source's name and {date} the date of its data (the record's source date), both put in by the read path. DRAFT words for the founder's wording review (B8-01).
+   */
+  staleNote?: string;
   walkingMethod?: Words;
   /**
    * Crime only. DA-42 (#552): a draft for the founder's copy review, not approved wording.

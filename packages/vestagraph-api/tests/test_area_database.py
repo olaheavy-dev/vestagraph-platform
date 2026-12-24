@@ -14,14 +14,20 @@ import json
 import socket
 import time
 from collections.abc import AsyncIterator, Iterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
 import jsonschema
 import pytest
-from area_read_topics_support import REGISTER_FILE, load_batch_2
+from area_read_topics_support import (
+    REGISTER_FILE,
+    load_batch_2,
+    load_places,
+    school_row,
+    stop_row,
+)
 from asgi_lifespan import LifespanManager
 from fastapi import FastAPI
 from pydantic import SecretStr
@@ -115,6 +121,40 @@ async def test_found_answer_validates_against_openapi(
     openapi = json.loads((PACKAGE / "openapi.json").read_text(encoding="utf-8"))
     found = openapi["components"]["schemas"]["Found"]
     assert {"place", "sources"} <= set(found["required"])
+    jsonschema.Draft202012Validator(
+        {"$ref": "#/components/schemas/Found", "components": openapi["components"]}
+    ).validate(body)
+
+
+async def test_place_exactly_at_the_postcode_point_is_0_m_and_passes_the_contract(
+    loaded: Any, tmp_path: Path, reader_url: str
+) -> None:
+    """#670: a stop and a school exactly on the postcode's grid point are 0 m away (the straight
+    line between two equal points is 0; the exact distance is rounded to whole metres, 0 included).
+    The contract refused 0 for these topics before; the whole answer now validates against the
+    committed `Found` schema, with each place's `distanceMetres` 0."""
+    load_batch_2(loaded, tmp_path)
+    load_places(
+        loaded, tmp_path, "naptan-stops", [stop_row("490000001A", 0, 0)], date(2026, 12, 14)
+    )
+    load_places(loaded, tmp_path, "dfe-schools", [school_row("900001", 0, 0)])
+    app = _app(reader_url, _state_file(loaded, tmp_path))
+    async with LifespanManager(app) as manager:
+        transport = httpx.ASGITransport(app=manager.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as http:
+            response = await _post(http)
+    assert response.status_code == 200
+    body = response.json()
+    places = [r for r in body["records"] if r["topic"] in ("transport-stop", "school")]
+    # The route reads the real clock and the editions are loaded at a fixed date (9 Dec 2026), so
+    # the 3-day schools source may read late (`stale`, DA-54) by the time this runs: statuses
+    # depend on the real clock. This test is the contract check; the area-read test
+    # `test_found_places_at_the_postcode_point_are_recorded_at_0_m` pins `recorded` with the
+    # clock fixed. Either way each place holds its value and its 0 m.
+    assert [r["status"] in ("recorded", "stale") for r in places] == [True, True]
+    assert [r["value"]["distanceMetres"] for r in places] == [0, 0]
+    assert body["result"]["heldPlaces"]["count"] == 2
+    openapi = json.loads((PACKAGE / "openapi.json").read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(
         {"$ref": "#/components/schemas/Found", "components": openapi["components"]}
     ).validate(body)
