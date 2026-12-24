@@ -199,8 +199,9 @@ def test_wait_for_live_commit_retries_after_an_error() -> None:
     assert release_gate.wait_for_live_commit(fetch, 60, 0) == OLD
 
 
-def test_refusal_push_already_live_stops() -> None:
-    reason = release_gate.refusal(NEW, NEW, manual=False, ancestor=lambda *_: True)
+@pytest.mark.parametrize("manual", [True, False])
+def test_refusal_already_live_stops(manual: bool) -> None:
+    reason = release_gate.refusal(NEW, NEW, manual=manual, ancestor=lambda *_: True)
     assert reason is not None
     assert "already live" in reason
 
@@ -257,8 +258,12 @@ def test_main_order_older_commit(
 @pytest.mark.parametrize("name", ["images.yml", "images-web.yml"])
 def test_only_a_push_is_released_without_approval_and_undone(name: str) -> None:
     text = (WORKFLOWS / name).read_text(encoding="utf-8")
-    environment = "${{ github.event_name == 'push' && 'production-auto' || 'production' }}"
-    assert f"environment: {environment}" in text
+    approve = text[text.index("\n  approve:\n") : text.index("\n  release:\n")]
+    release = text[text.index("\n  release:\n") :]
+    assert "environment: production\n" in approve
+    assert "concurrency:" not in approve
+    assert "environment: production-auto\n" in release
+    assert "github.ref == 'refs/heads/main' && needs.approve.result == 'success'" in release
     undo = text[text.index("- name: Put the previous image back") :].split("env:", 1)[0]
     assert "(failure() || cancelled()) && github.event_name == 'push'" in undo
     assert "steps.push.outcome != 'skipped'" in undo
@@ -268,9 +273,10 @@ def test_only_a_push_is_released_without_approval_and_undone(name: str) -> None:
 def test_release_steps_are_in_the_safe_order(name: str) -> None:
     text = (WORKFLOWS / name).read_text(encoding="utf-8")
     release = text[text.index("\n  release:\n") :]
-    assert "needs: [build, ci-passed]" in release
+    assert "needs: [build, ci-passed, approve]" in release
     assert "needs.ci-passed.result == 'success'" in release
     steps = [
+        "- name: Stop if releases are paused",
         "- name: Never replace the live commit with an older one",
         "- name: Build the image from the commit",
         "- name: Check the new image",

@@ -25,7 +25,7 @@ The API image starts with `AREA_CHECK_OPEN` unset, so `POST /api/area-check` ans
 | Checked after the push | `/healthz` reports the commit | `/health/live` reports the commit |
 | Launch guard (OP-06) | no (the API serves no pages) | yes, with the smoke check, before the push |
 
-Only the release job writes each package: after CI has passed on `main` for the commit, it builds the image from that commit, checks it and pushes `sha-<commit>` and `production` with a token held by that environment. Each workflow runs only when its own files change, so a web change never queues an API release, and the reverse; they share only `deploy/compose.yml`, `tools/release_check.py` and `tools/release_gate.py`, which start both. A documentation-only merge queues nothing.
+Only the release job writes each package: after CI has passed on `main` for the commit (or, for a release by hand, after the founder's approval), it builds the image from that commit, checks it and pushes `sha-<commit>` and `production` with a token held by the environment `production-auto`. Each workflow runs only when its own files change, so a web change never queues an API release, and the reverse; they share only `deploy/compose.yml`, `tools/release_check.py` and `tools/release_gate.py`, which start both. A documentation-only merge queues nothing.
 
 - **API paths:** the API, area and engine packages, the fixture data and schemas, the root `pyproject.toml`, `uv.lock`, `deploy/api.Dockerfile`, `deploy/compose.yml`, `.dockerignore`, `tools/release_check.py`, `tools/release_gate.py` and `images.yml`.
 - **Web paths:** `frontend/` (except `e2e/`, `*.test.ts(x)` and the Vitest set-up), `deploy/web.Dockerfile`, `deploy/compose.yml`, `tools/release_check.py`, `tools/release_gate.py`, the launch guard (`tools/launch_guard.py`, `tools/launch_placeholders.json`), `tools/web_smoke_check.py` and `images-web.yml`.
@@ -43,7 +43,9 @@ What to know:
 - An undo puts back the image only, not any data.
 - The check cannot tell a broken release from a page it cannot reach. If Cloudflare blocks the runner for 10 minutes, a good release is undone; re-run it.
 - A change can stay unreleased until the next change to the same image, or a release by hand: when CI failed on its commit and the fix touched no image file, or when two quick pushes were queued in the wrong order (GitHub does not promise the order).
-- **A release started by hand** uses the environment `production` and waits for the founder's approval. It may go back to an older commit, and it is never undone by itself.
+- **A release started by hand** waits for the founder's approval in the environment `production`, outside the queue. It may go back to an older commit. It checks neither CI nor the order, and it is never undone by itself.
+
+**For a rollback, pause first:** a change that is already queued would go live right after it and bring the bad change back. (1) Set the repository variable `RELEASES_PAUSED` to `true` (Settings, Secrets and variables, Actions, Variables). (2) Run the workflow by hand with the good commit; the founder approves it. (3) Revert or fix the bad change on `main`. (4) Set the variable to `false`, then re-run the release of the newest commit if it stopped while paused.
 
 **Rollback:** run that image's workflow by hand with an earlier `main` commit; it rebuilds that commit. It works for API commits from #93 on and web commits from #86's deploy on: older commits have no Dockerfile, so the build fails safely and pushes nothing.
 

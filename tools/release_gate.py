@@ -156,12 +156,12 @@ def refusal(
     commit: str, live: str | None, *, manual: bool, ancestor: Callable[[str, str], bool]
 ) -> str | None:
     """Why this release must stop, or None if it may go on."""
+    if live == commit:
+        return f"{commit} is already live."
     if manual:
         return None
     if live is None:
         return "The live commit cannot be read, so the order cannot be checked."
-    if live == commit:
-        return f"{commit} is already live."
     if not ancestor(live, commit):
         return f"The live commit {live} is not part of {commit}: this release is older."
     return None
@@ -232,14 +232,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     stop = refusal(args.commit, live, manual=args.manual, ancestor=is_ancestor)
     if stop:
         _say(
-            f"{stop} Nothing was released. To release it anyway, run this workflow by hand "
-            "with the commit; the founder approves that run.",
+            f"{stop} Nothing was released. A release by hand may go back to an older "
+            "commit; the founder approves that run.",
             error=True,
         )
         return 1
     _say(f"Live now: {live or 'unknown'}. Releasing {args.commit}.")
-    if live == args.commit:
-        _say("It is live already, so the last step cannot show that the server took the new build.")
     _output("live_commit", live or "")
     return 0
 

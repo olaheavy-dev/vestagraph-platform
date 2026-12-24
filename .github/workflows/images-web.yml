@@ -1,4 +1,6 @@
 name: Images (web)
+# A manual run shows the commit it would release, so the founder sees what they approve.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Release {0} by hand (web image)', inputs.commit) || '' }}
 
 # Builds the web app's image (`deploy/web.Dockerfile`, #86) and, after CI has passed on main for the
 # commit (#706), builds it again from that commit, runs the launch guard (OP-06)
@@ -36,7 +38,7 @@ on:
         required: true
         type: string
 
-# One package, written only by the release job with the production environment's own token.
+# One package, written only by the release job with the production-auto environment's own token.
 # No job here has `packages: write`.
 permissions: {}
 
@@ -123,17 +125,31 @@ jobs:
           echo "A manual release must run from the main branch. Nothing was released." >&2
           exit 1
 
+  approve:
+    name: founder approves a manual release
+    # Its own job, outside the release queue, so a run that waits here holds up no other release.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The founder is this environment's required reviewer.
+    environment: production
+    permissions: {}
+    steps:
+      - name: Say what was approved
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: echo "Approved for release, without a check of CI or of the order - $COMMIT"
+
   release:
     name: release
-    needs: [build, ci-passed]
-    # On a push this waits for build and for CI. On a manual run both are skipped, so release runs alone (main only).
-    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
+    needs: [build, ci-passed, approve]
+    # On a push this waits for build and for CI. On a manual run both are skipped, and it waits for approve (main only).
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.approve.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Each environment holds the release token and allows only main (#706). A push uses production-auto, which has no
-    # reviewer: ci-passed and the steps below are its gate. A manual run uses production, which the founder approves;
-    # so do re-runs of runs from before #706, which lack these steps.
-    environment: ${{ github.event_name == 'push' && 'production-auto' || 'production' }}
+    # production-auto holds the release token and allows only main (#706). It has no reviewer: for a push, ci-passed and
+    # the steps below are the gate; for a manual run, the approve job is.
+    environment: production-auto
     # A newer web release waits in the queue and replaces an older waiting one (which shows as cancelled).
     # Its own group, so a web release never replaces a waiting API release or the reverse.
     concurrency:
@@ -145,6 +161,17 @@ jobs:
     env:
       COMMIT: ${{ inputs.commit || github.sha }}
     steps:
+      # For a rollback: set the repository variable RELEASES_PAUSED to true first (deploy/README.md).
+      - name: Stop if releases are paused
+        if: ${{ github.event_name == 'push' }}
+        env:
+          PAUSED: ${{ vars.RELEASES_PAUSED }}
+        run: |
+          if [ "$PAUSED" = "true" ]; then
+            echo "::error::Releases are paused (repository variable RELEASES_PAUSED). Nothing was released."
+            exit 1
+          fi
+
       - name: Check the commit is a full SHA
         run: |
           if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
@@ -183,7 +210,7 @@ jobs:
           RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
         run: |
           if [ -z "$RELEASE_TOKEN" ]; then
-            echo "The production environment has no secret GHCR_RELEASE_TOKEN. Nothing was released." >&2
+            echo "The production-auto environment has no secret GHCR_RELEASE_TOKEN. Nothing was released." >&2
             exit 1
           fi
 
