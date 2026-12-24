@@ -33,7 +33,7 @@ Overwritten at the end of every session (decision 0050). Last updated: **24 Dec 
 
 | PR | What | State | Who merges |
 |---|---|---|---|
-| None | No pull requests are open (24 Dec 2026, end of batch 8). No release is waiting. |  |  |
+| #711 | Agents ask before they change GitHub environments (WW-35 note), opened by another session | Open | Founder (agent permission rules) |
 
 **Merged 23 and 24 Dec 2026 (batch 8, the noticed-issue tidy-up; [plan](../superpowers/plans/2026-12-23-batch-8-noticed-tidy-up.md)):** #700 (8B, FE-130, #661, #682 test), #701 (8A, DA-54, FE-131, #668, #670), #703 (the founder's 24 Dec decisions: PD-24, DA-55, DA-56, BE-58, BE-59), #705 (MSOA names cleared, DA-57; a founder merge). Canvas versions 474, 476 and 479 (#675 counts, the stale boards). Closed: #552 (DA-55), #661, #668, #670, #675, #677. New `noticed` issues: #702 (stops and schools none-found labels say "recorded"), #704 (specs still describe green space).
 
