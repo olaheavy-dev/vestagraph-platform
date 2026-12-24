@@ -1,15 +1,15 @@
 name: Images (web)
+# A manual run shows the commit it would release, so the founder sees what they approve.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Release {0} by hand (web image)', inputs.commit) || '' }}
 
-# Builds the web app's image (`deploy/web.Dockerfile`, #86) and, after the founder approves the
-# `production` environment, builds it again from the approved commit, runs the launch guard (OP-06)
+# Builds the web app's image (`deploy/web.Dockerfile`, #86) and, after CI has passed on main for the
+# commit (#706), builds it again from that commit, runs the launch guard (OP-06)
 # and the smoke check against it, and writes it as the live image (`vestagraph-web-live`) that the
 # server's Watchtower pulls. The API has its own release, images.yml; each runs only on its own paths.
 #   pull_request:      build and smoke-check only (nothing is pushed), when a web or release path changes
-#   push to main:      build, then release (waits for approval), when a web or release path changes
+#   push to main:      build, then release (waits for CI on that commit), when a web or release path changes
 #   workflow_dispatch: release only, from main, for a re-release or a rollback: it rebuilds the earlier commit
-# Design: docs/superpowers/specs/2026-12-04-web-deploy-design.md. Until the server has the web
-# service and Caddy's split, a release that passes the guard times out at its last step, once
-# (deploy/README.md, "Release first, split after").
+# Design: docs/superpowers/specs/2026-12-04-web-deploy-design.md; the gate: deploy/README.md.
 on:
   pull_request:
     paths: &image-paths
@@ -23,6 +23,7 @@ on:
       - "deploy/web.Dockerfile"
       - "deploy/compose.yml"
       - "tools/release_check.py"
+      - "tools/release_gate.py"
       - "tools/launch_guard.py"
       - "tools/launch_placeholders.json"
       - "tools/web_smoke_check.py"
@@ -37,9 +38,16 @@ on:
         required: true
         type: string
 
-# One package, written only by the approved release with the production environment's own token.
+# One package, written only by the release job with the production-auto environment's own token.
 # No job here has `packages: write`.
 permissions: {}
+
+# One push run at a time: a newer push replaces the one that waits, never the one that runs. GitHub does not promise
+# the order of two quick pushes; the order check below then keeps the older one from replacing a newer live commit.
+# Pull requests and manual runs have a group of their own; the release job's group below still covers manual runs.
+concurrency:
+  group: images-web-${{ github.event_name == 'push' && 'main' || github.run_id }}
+  cancel-in-progress: false
 
 env:
   LIVE_IMAGE: ghcr.io/olaheavy-dev/vestagraph-web-live
@@ -82,6 +90,28 @@ jobs:
           fi
           exit "$status"
 
+  ci-passed:
+    name: CI passed on main
+    # A manual run skips this: it releases a commit that is already on main, usually to go back.
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wait until CI has passed for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: python3 tools/release_gate.py ci --repo "$REPO" --commit "$COMMIT"
+
   wrong-branch:
     name: manual run must use main
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
@@ -95,15 +125,64 @@ jobs:
           echo "A manual release must run from the main branch. Nothing was released." >&2
           exit 1
 
+  not-paused:
+    name: releases are not paused
+    # Its own job, before the release queue: a paused release that joined the queue would cancel a rollback waiting there.
+    # For a rollback, set the repository variable RELEASES_PAUSED to true first (deploy/README.md).
+    needs: ci-passed
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    # GitHub keeps this result when only a later job is re-run, so release checks that it is from the same attempt.
+    outputs:
+      attempt: ${{ steps.attempt.outputs.attempt }}
+    steps:
+      - name: Stop if releases are paused
+        env:
+          PAUSED: ${{ vars.RELEASES_PAUSED }}
+        run: |
+          if [ "$PAUSED" = "true" ]; then
+            echo "::error::Releases are paused (repository variable RELEASES_PAUSED). Nothing was released."
+            exit 1
+          fi
+
+      - name: Note the attempt
+        id: attempt
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+  approve:
+    name: founder approves a manual release
+    # Its own job, outside the release queue, so a run that waits here holds up no other release.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The founder is this environment's required reviewer.
+    environment: production
+    permissions: {}
+    # GitHub keeps this result when only a later job is re-run, so release checks that it is from the same attempt.
+    outputs:
+      attempt: ${{ steps.attempt.outputs.attempt }}
+    steps:
+      - name: Say what was approved
+        env:
+          COMMIT: ${{ inputs.commit }}
+        run: echo "Approved for release, without a check of CI or of the order - $COMMIT"
+
+      - name: Note the attempt
+        id: attempt
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
   release:
     name: release
-    needs: build
-    # On a push this waits for build. On a manual run build is skipped, so release runs alone (main only).
-    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
+    needs: [build, ci-passed, not-paused, approve]
+    # On a push this waits for build, CI and the pause check. On a manual run those are skipped, and it waits for approve (main only).
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success' && needs.not-paused.result == 'success' && needs.not-paused.outputs.attempt == format('{0}', github.run_attempt)) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.approve.result == 'success' && needs.approve.outputs.attempt == format('{0}', github.run_attempt))) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # The founder approves this environment before the job starts.
-    environment: production
+    timeout-minutes: 45
+    # production-auto holds the release token and allows only main (#706). It has no reviewer: for a push, ci-passed and
+    # the steps below are the gate; for a manual run, the approve job is.
+    environment: production-auto
     # A newer web release waits in the queue and replaces an older waiting one (which shows as cancelled).
     # Its own group, so a web release never replaces a waiting API release or the reverse.
     concurrency:
@@ -131,7 +210,7 @@ jobs:
       # Keep the main branch's own copies of the tools and the guard's list: the commit being released
       # may be an old one, and a rollback to a commit with draft text must also stop.
       - name: Keep this run's release check, launch guard and smoke check
-        run: cp tools/release_check.py tools/launch_guard.py tools/launch_placeholders.json tools/web_smoke_check.py "$RUNNER_TEMP/"
+        run: cp tools/release_check.py tools/release_gate.py tools/launch_guard.py tools/launch_placeholders.json tools/web_smoke_check.py "$RUNNER_TEMP/"
 
       - name: Check the commit is on main
         run: |
@@ -142,17 +221,23 @@ jobs:
           fi
           git checkout --detach "$COMMIT"
 
+      - name: Never replace the live commit with an older one
+        id: order
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
+        run: python3 "$RUNNER_TEMP/release_gate.py" order --url https://vestagraph.com/health/live --commit "$COMMIT" ${MANUAL:+--manual}
+
       - name: Check the release token is set
         env:
           RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
         run: |
           if [ -z "$RELEASE_TOKEN" ]; then
-            echo "The production environment has no secret GHCR_RELEASE_TOKEN. Nothing was released." >&2
+            echo "The production-auto environment has no secret GHCR_RELEASE_TOKEN. Nothing was released." >&2
             exit 1
           fi
 
       # A commit from before #86's deploy has no deploy/web.Dockerfile: the build fails and nothing is pushed.
-      - name: Build the image from the approved commit
+      - name: Build the image from the commit
         run: docker build -f deploy/web.Dockerfile --build-arg "GIT_COMMIT=${COMMIT}" -t "${LIVE_IMAGE}:sha-${COMMIT}" -t "${LIVE_IMAGE}:production" frontend
 
       # Launch guard (OP-06; design docs/superpowers/specs/2026-11-26-launch-guard-design.md) and the
@@ -185,6 +270,14 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: echo "$RELEASE_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
 
+      # A manual run is not undone (see below), so it needs no image to go back to.
+      - name: Note the image that is live now
+        id: previous
+        if: ${{ github.event_name == 'push' }}
+        env:
+          LIVE_COMMIT: ${{ steps.order.outputs.live_commit }}
+        run: python3 "$RUNNER_TEMP/release_gate.py" previous --image "$LIVE_IMAGE" --live-commit "$LIVE_COMMIT"
+
       - name: Push the live image
         id: push
         run: |
@@ -206,9 +299,36 @@ jobs:
             exit 1
           fi
 
+      # The server looks for a new image every 5 minutes; past releases were live after 162 to 263 seconds (24 Dec 2026).
+      - name: Wait for the live health page to report the commit
+        run: python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/health/live --commit "$COMMIT" --timeout 600
+
+      # Runs only when a step failed (or the run was cancelled) after the push began; the run still ends as failed.
+      # Never on a manual run: there the image that was live is usually the bad one the founder is leaving.
+      - name: Put the previous image back
+        if: ${{ (failure() || cancelled()) && github.event_name == 'push' && steps.push.outcome != 'skipped' && steps.previous.outputs.digest != '' }}
+        env:
+          PREVIOUS_DIGEST: ${{ steps.previous.outputs.digest }}
+          PREVIOUS_COMMIT: ${{ steps.order.outputs.live_commit }}
+        run: |
+          python3 "$RUNNER_TEMP/release_gate.py" undo --image "$LIVE_IMAGE" --digest "$PREVIOUS_DIGEST"
+          python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/health/live --commit "$PREVIOUS_COMMIT" --timeout 600
+
       - name: Log out of GHCR
         if: ${{ always() }}
         run: docker logout ghcr.io
 
-      - name: Wait for the live health page to report the commit
-        run: python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/health/live --commit "$COMMIT"
+  partial-rerun:
+    name: repeat a release with Re-run all jobs
+    # Re-running one job would skip the founder's approval and the pause check. release does not run then; this job makes
+    # that visible. It needs release so that GitHub runs it again whenever release is re-run.
+    needs: [not-paused, approve, release]
+    if: ${{ !cancelled() && ((needs.not-paused.result == 'success' && needs.not-paused.outputs.attempt != format('{0}', github.run_attempt)) || (needs.approve.result == 'success' && needs.approve.outputs.attempt != format('{0}', github.run_attempt))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail so the run does not look successful
+        run: |
+          echo "::error::Nothing was released. Use Re-run all jobs, so that the approval and the pause are checked again."
+          exit 1

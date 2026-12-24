@@ -73,10 +73,7 @@ def test_main_not_live_returns_one_with_rollback_message(
     monkeypatch.setattr(release_check, "wait_for_commit", lambda *a, **k: False)
     code = release_check.main(["--url", URL, "--commit", COMMIT, "--timeout", "5"])
     assert code == 1
-    assert capsys.readouterr().err.strip() == (
-        f"{URL} did not report {COMMIT} within 5 s; "
-        "to roll back, run this image's Images workflow by hand with an earlier commit"
-    )
+    assert capsys.readouterr().err.strip() == (f"{URL} did not report {COMMIT} within 5 s")
 
 
 def test_main_live_returns_zero_with_message(
