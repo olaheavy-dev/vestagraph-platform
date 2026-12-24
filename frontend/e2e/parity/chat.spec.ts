@@ -53,10 +53,13 @@ test("on arrival the unavailable line shows in place of the consent card, takes 
     await expect(card).toBeVisible();
     await expect(card.getByRole("heading", { level: 2 })).toBeFocused();
     // A heading focused by script shows no ring, in light or dark (visual review P3-1); the region is not also an alert (P3-3).
-    const ring = await card
-        .getByRole("heading", { level: 2 })
-        .evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).boxShadow]);
-    expect(ring).toEqual(["none", "none"]);
+    const ring = await card.getByRole("heading", { level: 2 }).evaluate((el) => {
+        const s = getComputedStyle(el);
+        // A transparent 2 px outline stays for forced-colours mode (FE-130), so nothing is painted.
+        const painted = s.outlineStyle !== "none" && s.outlineColor !== "rgba(0, 0, 0, 0)";
+        return [painted, s.boxShadow];
+    });
+    expect(ring).toEqual([false, "none"]);
     await expect(page.locator("[data-chat-pause]")).not.toHaveAttribute("role", "alert");
     await expect(card).toContainText("The area check still works.");
     await expect(card.getByText("In development")).toBeVisible();

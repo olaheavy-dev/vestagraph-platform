@@ -105,7 +105,7 @@ export default defineConfig({
         {
             name: "plain",
             testDir: "./e2e",
-            testMatch: ["headers.spec.ts", "theme.spec.ts"],
+            testMatch: ["headers.spec.ts", "theme.spec.ts", "focus-and-reflow.spec.ts"],
             use: { ...devices["Desktop Chrome"] },
         },
     ],
