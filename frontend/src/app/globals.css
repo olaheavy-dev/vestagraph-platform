@@ -68,17 +68,11 @@
 
     /* FE-130 (#661): text that only script focuses (`tabIndex={-1}`: headings, status lines, the main landmark) is not a control,
        so it shows no ring and no dark halo in either theme, as the "Checking <postcode>…" line has since #653. Buttons, links,
-       inputs and the like keep the ring above. The energy certificate's answer line (`data-epc-focus`, ENERGY-50) keeps its own ring. */
-    [tabindex="-1"]:focus-visible:not(
-            a,
-            button,
-            input,
-            select,
-            textarea,
-            summary,
-            [data-epc-focus]
-        ) {
-        outline: none;
+       inputs and the like keep the ring above. The outline stays 2 px but transparent, so forced-colours mode still draws an
+       indicator. The energy certificate's moved-focus line (`data-epc-focus`, ENERGY-50) keeps its ring through its own
+       unlayered rule in energy-certificate.css, which wins over this layered one. */
+    [tabindex="-1"]:focus-visible:not(a, button, input, select, textarea, summary) {
+        outline: 2px solid transparent;
         box-shadow: none;
     }
 

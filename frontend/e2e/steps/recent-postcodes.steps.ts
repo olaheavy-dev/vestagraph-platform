@@ -697,7 +697,9 @@ When("the visitor works through the setting and the list by keyboard", async ({ 
     const ring = await page.locator(":focus").evaluate((el) => {
         const style = getComputedStyle(el);
         return (
-            (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) ||
+            (style.outlineStyle !== "none" &&
+                parseFloat(style.outlineWidth) > 0 &&
+                style.outlineColor !== "rgba(0, 0, 0, 0)") ||
             style.boxShadow !== "none"
         );
     });

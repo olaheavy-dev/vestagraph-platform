@@ -182,14 +182,6 @@
         line-height: 1.6;
     }
 
-    /* A heading that script focuses (the card's title on arrival, a pause line) is not a control, so it shows no ring in either
-       theme; light already had none, dark drew its halo (visual review P3-1). */
-    .chat-app h2[tabindex="-1"]:focus,
-    .chat-app h2[tabindex="-1"]:focus-visible {
-        outline: none;
-        box-shadow: none;
-    }
-
     .chat-card-title {
         font-family: var(--font-family-display);
         font-size: 1.5rem;

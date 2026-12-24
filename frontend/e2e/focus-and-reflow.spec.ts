@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // FE-130 (#661): text that only script focuses shows no focus box (no outline, no halo) in either theme; a control keeps its ring.
-// #682: the site header reflows at 320 px with the root text at 200% (WCAG 2.2 1.4.10).
+// #682: the site header reflows at 320 px with the root text at 200% (WCAG 2.2 1.4.10 Reflow and 1.4.4 Resize Text).
 
 const focusLook = (page: Page, selector: string) =>
     page.evaluate((sel) => {
@@ -13,7 +13,7 @@ const focusLook = (page: Page, selector: string) =>
             focused: document.activeElement === el,
             focusVisible: el.matches(":focus-visible"),
             outlineStyle: style.outlineStyle,
-            outlineWidth: style.outlineWidth,
+            outlineColor: style.outlineColor,
             boxShadow: style.boxShadow,
         };
     }, selector);
@@ -34,9 +34,11 @@ for (const colorScheme of ["light", "dark"] as const) {
                 const look = await focusLook(page, selector);
                 expect(look.focused, selector).toBe(true);
                 expect(look.focusVisible, selector).toBe(true);
-                expect(look.outlineStyle === "none" || look.outlineWidth === "0px", selector).toBe(
-                    true,
-                );
+                // A transparent outline stays for forced-colours mode, so nothing is painted.
+                expect(
+                    look.outlineStyle === "none" || look.outlineColor === "rgba(0, 0, 0, 0)",
+                    selector,
+                ).toBe(true);
                 expect(look.boxShadow, selector).toBe("none");
             }
         });
@@ -48,7 +50,7 @@ for (const colorScheme of ["light", "dark"] as const) {
             const look = await focusLook(page, "a.brand-link");
             expect(look.focusVisible).toBe(true);
             expect(look.outlineStyle).toBe("solid");
-            expect(look.outlineWidth).toBe("2px");
+            expect(look.outlineColor).not.toBe("rgba(0, 0, 0, 0)");
             if (colorScheme === "dark") expect(look.boxShadow).not.toBe("none");
         });
     });
