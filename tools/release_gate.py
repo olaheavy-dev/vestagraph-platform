@@ -156,10 +156,11 @@ def refusal(
     commit: str, live: str | None, *, manual: bool, ancestor: Callable[[str, str], bool]
 ) -> str | None:
     """Why this release must stop, or None if it may go on."""
+    if manual:
+        # Also when `commit` is live: after an undo that failed, that is the way back.
+        return None
     if live == commit:
         return f"{commit} is already live."
-    if manual:
-        return None
     if live is None:
         return "The live commit cannot be read, so the order cannot be checked."
     if not ancestor(live, commit):
@@ -209,7 +210,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             _say("Fix or revert the change on main, or the next release brings it back.")
             return 0
         _say("::error::This release failed AND the previous image could not be put back.")
-        _say("Run this workflow by hand with an earlier commit; the founder approves that run.")
+        _say("Run this workflow by hand with the commit that was live before this release.")
+        _say("The founder approves that run.")
         return 1
 
     if args.command == "ci":

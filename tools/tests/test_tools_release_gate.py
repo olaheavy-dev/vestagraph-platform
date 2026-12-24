@@ -108,8 +108,8 @@ def test_refusal_push_live_unknown_stops() -> None:
     assert release_gate.refusal(NEW, None, manual=False, ancestor=lambda *_: True) is not None
 
 
-@pytest.mark.parametrize("live", [NEW, None])
-def test_refusal_manual_run_may_go_back(live: str | None) -> None:
+@pytest.mark.parametrize("live", [NEW, OLD, None])
+def test_refusal_manual_run_may_go_back_or_repeat_the_live_commit(live: str | None) -> None:
     assert release_gate.refusal(OLD, live, manual=True, ancestor=lambda *_: False) is None
 
 
@@ -199,9 +199,8 @@ def test_wait_for_live_commit_retries_after_an_error() -> None:
     assert release_gate.wait_for_live_commit(fetch, 60, 0) == OLD
 
 
-@pytest.mark.parametrize("manual", [True, False])
-def test_refusal_already_live_stops(manual: bool) -> None:
-    reason = release_gate.refusal(NEW, NEW, manual=manual, ancestor=lambda *_: True)
+def test_refusal_push_already_live_stops() -> None:
+    reason = release_gate.refusal(NEW, NEW, manual=False, ancestor=lambda *_: True)
     assert reason is not None
     assert "already live" in reason
 
