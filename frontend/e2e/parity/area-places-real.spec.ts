@@ -194,6 +194,31 @@ test.describe("the Places panel on a real postcode (6D)", () => {
         finish();
     });
 
+    test("a late stops source shows its one stale line under the list and in the topic's detail (DA-54)", async ({
+        page,
+    }) => {
+        const { answer } = realAnswer();
+        // DRAFT words for the founder's wording review (B8-01): the page quotes the line the answer's records carry.
+        const line = "This list may be out of date. NaPTAN data is from 1 December 2026.";
+        for (const record of answer.records as unknown as Loose[]) {
+            if (record.topic === "transport-stop") record.staleNote = line;
+        }
+        const { finish, places } = await open(page, answer);
+        // Once under the list, however many stops carry it, and still 11 stop rows with the count the answer gives.
+        await expect(places.locator("[data-places-stale]")).toHaveCount(1);
+        await expect(places.locator("[data-places-stale]")).toHaveText(line);
+        await expect(places.locator('li[data-place^="REAL-STOP-"]')).toHaveCount(11);
+        const row = page.locator("#topic-getting-around").getByRole("button").first();
+        await row.focus();
+        await page.keyboard.press("Enter");
+        const detail = page.locator('[data-topic-detail="getting-around"]');
+        await expect(detail).toContainText(line);
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        ).toBe(true);
+        finish();
+    });
+
     test("no licence line without one in the answer (the sample)", async ({ page }) => {
         const answer = foundAnswerFor(NON_SAMPLE_POSTCODE);
         const { finish, places } = await open(page, answer);

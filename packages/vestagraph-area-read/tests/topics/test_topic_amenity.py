@@ -256,7 +256,26 @@ def test_amenity_late_source_shows_stale_and_counts(loaded: Conn, tmp_path: Path
     )
     shops = [r for r in _amenity(answer) if r.get("value", {}).get("distanceMetres") == 120]
     assert [r["status"] for r in shops] == ["stale"]
+    assert shops[0]["staleNote"].startswith("This list may be out of date. ")
+    assert shops[0]["staleNote"].endswith(".")
     assert answer.result["heldPlaces"]["count"] == 1
+
+
+def test_amenity_late_source_no_place_in_range_reads_found_with_stale_line(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """DA-54: a late source with a shop 6,000 m away (past the search limit) still reads "No
+    <subtype> found in this source" for each subtype, with the stale line, and is answered, not
+    not-known."""
+    load_osm(loaded, tmp_path, [osm_row("node/1", "shop", 6000, 0)])
+    late = NOW - timedelta(days=121)
+    answer = _store(
+        loaded, states=lambda: live_states(loaded, openstreetmap_england__confirmed=late)
+    )
+    gaps = _amenity(answer)
+    assert {r["status"] for r in gaps} == {"no-record-in-source"}
+    assert all(r["label"].startswith("No ") for r in gaps)
+    assert all(r["staleNote"].startswith("This list may be out of date.") for r in gaps)
 
 
 def test_amenity_ties_stable_by_osm_ref(loaded: Conn, tmp_path: Path) -> None:

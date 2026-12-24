@@ -31,7 +31,9 @@ What a record is made of (design, "What a real record is made of"):
   without its licence line. A place source that is late keeps its places as `stale`, with their
   distances, bars and place in the places-held count (DA-54, #668; before that, 6C left a late
   source's category out). A source not loaded or not live is still `source-failed`, and the page
-  hides the count (rule 7).
+  hides the count (rule 7). Every record of a late place source also carries `staleNote`: the
+  wording's one short line with the source's name and the date of its data (DA-54), including
+  the "No ... found in this source" gap of a late source that holds no place in range.
 - `id`: `POSTCODE-AREA-TOPIC-N`, numbered from 1 within each topic, topics in the record schema's
   order: the same postcode and editions always give the same ids.
 
@@ -188,6 +190,24 @@ def _place_value(entry: Entry, words: Mapping[str, Any]) -> dict[str, Any]:
     return value
 
 
+def _long_date(iso: str) -> str:
+    on = date.fromisoformat(iso)
+    return f"{on.day} {_MONTHS[on.month - 1]} {on.year}"
+
+
+_MONTHS = (
+    "January February March April May June July August September October November December"
+).split()
+
+
+def _stale_note(words: Mapping[str, Any], source: Mapping[str, Any]) -> str:
+    """DA-54: the topic's one stale line, with the source's name and the date of its data."""
+    template: str = words["staleNote"]
+    return template.replace("{source}", source["label"]).replace(
+        "{date}", _long_date(source["date"])
+    )
+
+
 def _gap_label(gap: Mapping[str, str], subtype: str | None, names: Mapping[str, str]) -> str:
     """A gap's label: the wording's `subtypeLabel` with the subtype's name where the wording has
     one and the subtype is named ("No park found in this source"), else its plain `label`."""
@@ -264,6 +284,11 @@ def build_records(
         )
         source = _source(register[read.source_id], edition, checked_on, read.topic)
         note = None
+        stale_note = (
+            _stale_note(words, source)
+            if read.topic in PLACE_TOPICS and read.source_id in late_sources and status in _FOUND
+            else None
+        )
         crime_found = read.topic == crime.RECORD_TOPIC and status in _FOUND
         if crime_found and crime.shows_note(read.rows):
             note = words["unlocatedNote"]
@@ -309,6 +334,8 @@ def build_records(
                 record["subtype"] = read.subtype
             if note is not None:
                 record["note"] = note
+            if stale_note is not None:
+                record["staleNote"] = stale_note
             if "value" in content:
                 record["value"] = content["value"]
             record["sourceId"] = read.source_id

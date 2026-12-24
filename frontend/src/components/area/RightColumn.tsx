@@ -26,6 +26,7 @@ export function RightColumn({
     postcode,
     places,
     attribution = [],
+    stale = [],
     detail,
     after,
 }: {
@@ -33,6 +34,8 @@ export function RightColumn({
     places: PlaceView[];
     /** The places' licence lines, quoted from the answer (DA-49); none for the sample. */
     attribution?: string[];
+    /** The stale line of each place topic whose source is past its allowed age, quoted from the answer (DA-54); none otherwise. */
+    stale?: string[];
     detail?: ReactNode;
     after?: ReactNode;
 }) {
@@ -94,6 +97,11 @@ export function RightColumn({
                         </li>
                     ))}
                 </ul>
+                {stale.map((line) => (
+                    <p key={line} data-places-stale="" className="text-secondary m-0 text-xs">
+                        {line}
+                    </p>
+                ))}
                 {attribution.map((line) => (
                     <p key={line} data-places-attribution="" className="text-secondary m-0 text-xs">
                         {attributionParts(line).map((part, index) =>

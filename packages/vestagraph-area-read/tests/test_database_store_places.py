@@ -141,6 +141,13 @@ def test_found_places_late_source_shows_stale_and_counts(loaded: Conn, tmp_path:
     assert school["status"] == "stale"
     assert school["value"]["distanceMetres"] == 450
     assert [r["status"] for r in _topic(answer, "transport-stop")] == ["recorded", "recorded"]
+    # The school's source is late: its record carries the one stale line (DA-54), with the
+    # source's name and the date of its data. The live stops carry none.
+    assert school["staleNote"] == (
+        "This list may be out of date. "
+        f"{school['source']['label']} data is from {_long(school['source']['date'])}."
+    )
+    assert all("staleNote" not in r for r in _topic(answer, "transport-stop"))
     assert answer.result["heldPlaces"] == {
         "count": 3,
         "farthestMetres": 1000,
@@ -150,6 +157,34 @@ def test_found_places_late_source_shows_stale_and_counts(loaded: Conn, tmp_path:
             {"recordId": "NB1-4XY-AREA-TRANSPORT-STOP-2", "percent": 100},
         ],
     }
+
+
+def test_found_places_late_source_no_place_in_range_answered_with_stale_line(
+    loaded: Conn, tmp_path: Path
+) -> None:
+    """DA-54: a late stops source with no stop within 5,000 m (6,000 m east) reads
+    `no-record-in-source` ("No stops recorded in this source"), not `source-failed`, with the
+    same stale line, dated by the edition (14 Dec 2026: "14 December 2026"). It counts as
+    answered: the schools (live, 450 m) give a held count of 1, and no place record failed."""
+    load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000009Z", 6000, 0)], NAPTAN_DATE)
+    load_places(loaded, tmp_path, "dfe-schools", [school_row("900001", 0, -450)])
+    late = NOW - timedelta(days=60)
+    answer = _check(loaded, states=lambda: live_states(loaded, naptan_stops__confirmed=late))
+    (stops,) = _topic(answer, "transport-stop")
+    assert stops["status"] == "no-record-in-source"
+    assert "value" not in stops
+    assert stops["label"] == "No stops recorded in this source"
+    assert stops["source"]["date"] == "2026-12-14"
+    assert stops["staleNote"] == (
+        f"This list may be out of date. {stops['source']['label']} data is from 14 December 2026."
+    )
+    assert answer.result["heldPlaces"]["count"] == 1
+
+
+def _long(iso: str) -> str:
+    year, month, day = (int(part) for part in iso.split("-"))
+    names = "January February March April May June July August September October November December"
+    return f"{day} {names.split()[month - 1]} {year}"
 
 
 def test_found_places_missing_source_still_hidden_never_zero(loaded: Conn, tmp_path: Path) -> None:

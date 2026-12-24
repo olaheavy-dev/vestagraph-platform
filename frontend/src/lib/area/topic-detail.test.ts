@@ -916,3 +916,38 @@ describe("topicDetail: the places' own limits and the park method (7D)", () => {
         expect(fact(nb1("everyday-places"), "NB1-4XY-AREA-AMENITY-2").lines).toHaveLength(1);
     });
 });
+
+describe("topicDetail: a late place source's stale line (DA-54)", () => {
+    // DRAFT words for the founder's wording review (B8-01). The page quotes the record's `staleNote`; it types no words of its own.
+    const LINE = "This list may be out of date. NaPTAN data is from 14 December 2026.";
+
+    it("adds the line to the notes once, for a held stop and for a late source with none in range", () => {
+        const answer = structuredClone(found("NB1 4XY"));
+        for (const record of answer.records) {
+            if (record.topic === "transport-stop") {
+                (record as unknown as { staleNote: string }).staleNote = LINE;
+            }
+        }
+        expect(
+            detailOf(answer, "getting-around").notes.filter((note) => note === LINE),
+        ).toHaveLength(1);
+
+        // A late source that holds no place in range: the topic's only record is the "none found" gap, and the line still shows.
+        const gapOnly = structuredClone(found("NB1 4XY"));
+        gapOnly.records = gapOnly.records.filter((record) => record.topic !== "transport-stop");
+        const gap = {
+            ...answer.records.find((record) => record.topic === "transport-stop"),
+            id: "NB1-4XY-AREA-TRANSPORT-STOP-1",
+            status: "no-record-in-source",
+            label: "No stops recorded in this source",
+            staleNote: LINE,
+        } as unknown as Found["records"][number];
+        delete (gap as unknown as { value?: unknown }).value;
+        gapOnly.records.push(gap);
+        expect(detailOf(gapOnly, "getting-around").notes).toContain(LINE);
+    });
+
+    it("adds no line when the source is not late", () => {
+        expect(everyText(nb1("getting-around"))).not.toContain("may be out of date");
+    });
+});

@@ -228,6 +228,7 @@ def test_build_records_late_place_source_stale_unless_unattributed(
         )
     assert record["status"] == expected
     assert ("value" in record) == attributed
+    assert ("staleNote" in record) == attributed
     assert_valid_record(record)
 
 

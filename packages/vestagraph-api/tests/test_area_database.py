@@ -146,7 +146,9 @@ async def test_place_exactly_at_the_postcode_point_is_0_m_and_passes_the_contrac
     assert response.status_code == 200
     body = response.json()
     places = [r for r in body["records"] if r["topic"] in ("transport-stop", "school")]
-    # Both hold a value (a source this test's state file reads as late shows `stale`, DA-54).
+    # The editions are loaded at a fixed date (9 Dec 2026) and the app reads the real clock, so
+    # the 3-day schools source may read late (`stale`, DA-54) by the time the test runs: either
+    # way each place holds its value and its 0 m.
     assert [r["status"] in ("recorded", "stale") for r in places] == [True, True]
     assert [r["value"]["distanceMetres"] for r in places] == [0, 0]
     assert body["result"]["heldPlaces"]["count"] == 2

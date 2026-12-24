@@ -129,6 +129,11 @@ export type ResultView = {
      * sample, whose records carry none: the page never types a licence line itself.
      */
     placesAttribution: string[];
+    /**
+     * The one stale line of each place topic whose source is past its allowed age (DA-54, #668), quoted from the records' `staleNote`,
+     * each once. Empty when no place source is late (and for the sample).
+     */
+    placesStale: string[];
     /** The places' own distance methods that are not the straight line the page says (`PlaceView.method`), each once (DA-51, 7D). */
     otherDistanceMethods: string[];
 };
@@ -524,6 +529,15 @@ export function attributionParts(line: string): TextPart[] {
     return parts;
 }
 
+/** The stale lines of the place records (a held place or a late source's "none found" gap), each once (DA-54). */
+export function staleNotesOf(records: AreaRecord[]): string[] {
+    const lines = records
+        .filter((record) => PLACE_TOPICS.includes(record.topic))
+        .map((record) => record.staleNote)
+        .filter((line): line is string => typeof line === "string" && line.trim() !== "");
+    return [...new Set(lines)];
+}
+
 function placesAttributionOf(records: AreaRecord[]): string[] {
     const lines = records
         .filter((record) => isFact(record) && PLACE_TOPICS.includes(record.topic))
@@ -677,6 +691,7 @@ export function resultView(
         crossesBorder: result.crossesBorder,
         placesHeld: placesHeldOf(answer.records, figures),
         placesAttribution: placesAttributionOf(records),
+        placesStale: staleNotesOf(records),
         otherDistanceMethods: [
             ...new Set(places.flatMap((place) => (place.method === null ? [] : [place.method]))),
         ],

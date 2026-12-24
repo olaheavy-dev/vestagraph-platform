@@ -64,6 +64,10 @@ export type PostcodeAreaItem = {
   doesNotEstablish: string;
   link?: Link;
   note?: string;
+  /**
+   * Place records only (DA-54, #668): the one short line saying the record's source is past its allowed age, with the source's name and the date of its data. Present only when the source is late; the page shows it once for the topic. Draft words for the founder's wording review (B8-01).
+   */
+  staleNote?: string;
   value?: unknown;
   /**
    * The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7).
@@ -132,6 +136,10 @@ export type PostcodeAreaItem = {
   doesNotEstablish: string;
   link?: Link;
   note?: string;
+  /**
+   * Place records only (DA-54, #668): the one short line saying the record's source is past its allowed age, with the source's name and the date of its data. Present only when the source is late; the page shows it once for the topic. Draft words for the founder's wording review (B8-01).
+   */
+  staleNote?: string;
   value?: unknown;
   /**
    * The source's id in the source register (reference/source-register.json), for example police-uk-crime. Optional until real records carry it (batch 3, R7).

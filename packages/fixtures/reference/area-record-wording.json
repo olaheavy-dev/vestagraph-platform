@@ -20,6 +20,7 @@
         "ferry-terminal": "Ferry terminal",
         "bus-station": "Bus or coach station"
       },
+      "staleNote": "This list may be out of date. {source} data is from {date}.",
       "gapLabels": {
         "no-record-in-source": {
           "label": "No stops recorded in this source",
@@ -75,6 +76,7 @@
         "44": "special academy",
         "30": "Welsh establishment"
       },
+      "staleNote": "This list may be out of date. {source} data is from {date}.",
       "gapLabels": {
         "no-record-in-source": {
           "label": "No schools recorded in this source",
@@ -154,6 +156,7 @@
       "doesNotEstablishBySubtype": {
         "place-of-worship": "A place in a volunteer-mapped source does not establish service times, which community it serves, or that the list of places is complete."
       },
+      "staleNote": "This list may be out of date. {source} data is from {date}.",
       "gapLabels": {
         "no-record-in-source": {
           "label": "None found in this source",

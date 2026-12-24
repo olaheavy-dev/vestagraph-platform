@@ -875,6 +875,16 @@ describe("resultView: real places with their own kind words (6D)", () => {
         expect(view.placesHeld).toBe(answer.result.heldPlaces.count);
     });
 
+    it("gathers the one stale line of a late place source from its records, once (DA-54)", () => {
+        const answer = copy();
+        const line = "This list may be out of date. NaPTAN data is from 14 December 2026.";
+        for (const id of [BUS, "NB1-4XY-AREA-TRANSPORT-STOP-2"]) {
+            (setTransport(answer, id, {}) as unknown as { staleNote: string }).staleNote = line;
+        }
+        expect(viewOf(answer).placesStale).toEqual([line]);
+        expect(nb1().placesStale).toEqual([]);
+    });
+
     it("leaves out the line of a place that is not a fact (a gap shows no line)", () => {
         const answer = copy();
         const record = setTransport(answer, BUS, {});
