@@ -88,12 +88,12 @@ BLOCKED_BY_DA50 = {"defra-air-quality"}
 # could be shown to be OGL alone (read 15 Dec 2026).
 CONDITIONAL_0070 = {"natural-england-green-space"}
 STILL_TO_DECIDE: set[str] = set()
-# City Explorer and energy certificate sources found in the repository's research
-# (docs/references/data-sources.md and docs/reviews/2026-11-16-city-explorer-sources.md);
-# 0070 did not ask about them; DA-50 (14 Dec 2026) answered "Read, clear if confirmed" for the
-# MSOA names, but the Open Parliament Licence page (403 to the agent sandbox) is still to be
-# checked by the founder, so it stays open with no decision.
-OPEN_EXTRAS = {"commons-library-msoa-names"}
+# Cleared by the founder on 24 Dec 2026 under register line DA-57 (prompt window: "Clear it
+# (Recommended)"), after the founder read the Open Parliament Licence v3.0 page and pasted it in
+# chat (its Cloudflare bot check refuses the agent sandbox; DA-56).
+CLEARED_BY_DA57 = {"commons-library-msoa-names"}
+# Sources with no decision yet that 0070 did not ask about (none since DA-57).
+OPEN_EXTRAS: set[str] = set()
 
 # Update rate and allowed age (DA-40; founder, 8 Dec 2026: "Tighter, by real update rate"). Each
 # cadence is the publisher's rate as the repository's research records it (named beside each
@@ -202,7 +202,7 @@ def _cleared_id() -> str:
 
 
 def _open_id() -> str:
-    return "commons-library-msoa-names"
+    return "natural-england-green-space"
 
 
 # --- The schema ----------------------------------------------------------------------------
@@ -401,6 +401,7 @@ def test_source_register_sources_expected_set_matches() -> None:
         | CLEARED_BY_DA45
         | CLEARED_ON_CONDITION_MET
         | CLEARED_BY_DA50
+        | CLEARED_BY_DA57
         | BLOCKED_BY_DA50
         | CONDITIONAL_0070
         | STILL_TO_DECIDE
@@ -419,6 +420,7 @@ def test_source_register_status_follows_decisions_0061_and_0070() -> None:
         | CLEARED_BY_DA45
         | CLEARED_ON_CONDITION_MET
         | CLEARED_BY_DA50
+        | CLEARED_BY_DA57
     )
     assert {i for i, r in records.items() if r["status"] == "blocked"} == BLOCKED_BY_DA50
 
@@ -703,3 +705,26 @@ def test_register_places_sources_carry_the_default_attribution_and_table_schemas
     assert schools["nation"]["constraints"]["enum"] == ["england", "wales"]
     quoted = records["dfe-schools"]["licenceEvidence"]["quotedLicenceLine"]
     assert "scrape or harvest the GIAS website" in quoted
+
+
+def test_source_register_msoa_names_cleared_by_da57_with_the_licence_attribution() -> None:
+    # Expected values are the licence's own words, as the founder pasted them on 24 Dec 2026
+    # (https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/).
+    record = _records()["commons-library-msoa-names"]
+    assert record["status"] == "cleared"
+    decision = record["statusDecision"]
+    assert (decision["decision"], decision["register"], decision["date"]) == (
+        "DA-57",
+        "DA-57",
+        "2026-12-24",
+    )
+    assert decision["founderWords"] == '"Clear it (Recommended)"'
+    assert record["attribution"] == (
+        "Contains Parliamentary information licensed under the Open Parliament Licence v3.0."
+    )
+    evidence = record["licenceEvidence"]
+    assert evidence["publisherUrl"] == (
+        "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/"
+    )
+    assert evidence["dateRead"] == "2026-12-24"
+    assert record["attribution"] in evidence["quotedLicenceLine"]
