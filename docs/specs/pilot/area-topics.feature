@@ -38,7 +38,7 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
       the energy certificate of a home row, which opens its own page and shows no result -> TOPIC-41
       the map layers each topic draws -> TOPIC-40
     Report a problem on each fact in a topic's detail, and never on a summary line -> TOPIC-42 (the behaviour is `report-a-problem.feature`, REPORT-01 to REPORT-30)
-    the pilot extras (buses per route, school demand, green space, flood by postcode, council tax by band and connectivity; audit P2-1, 19 Nov 2026) -> TOPIC-43 to TOPIC-54
+    the pilot extras (buses per route, school demand, green space, flood by postcode, council tax by band and connectivity; audit P2-1, 19 Nov 2026) -> TOPIC-43 to TOPIC-54 (green space, TOPIC-47 and TOPIC-48, withdrawn 24 Dec 2026, DA-58)
 
   @ui
   Scenario: TOPIC-01 every topic opens in the same order
@@ -394,14 +394,16 @@ Feature: Topic sheet and panel (one topic of an area result, opened from its row
     And a school whose admissions are not covered reads "Admissions figures not covered" with the school's name, never zero applications (record "NB7-1RR-AREA-SCHOOL-DEMAND-1")
 
   # Green space (DA-16 point 2, amended 19 Nov 2026): the voluntary Accessible Greenspace Standard, shown for the neighbourhood around the postcode (the record's level), as DA-17 words rankings and DA-14 requires. Founder, 19 Nov 2026, prompt window: "For the neighbourhood (Recommended)", over "Keep 'from the postcode'".
+  # Withdrawn 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24), so TOPIC-47 and TOPIC-48 are kept unedited for their IDs (docs/specs/README.md rule 2).
   # fixture: packages/fixtures/data/postcode-area.json (NB1 4XY recorded; NB7 1RR not covered)
+  @withdrawn
   Scenario: TOPIC-47 the green space figure is recorded for the normal postcode and not covered for the sparse one
     Then postcode record "NB1-4XY-AREA-GREEN-SPACE-1" has status "recorded"
     And area result "NB1 4XY" has topic "green-space" with outcome "found"
     And postcode record "NB7-1RR-AREA-GREEN-SPACE-1" has status "not-covered"
     And area result "NB7 1RR" has topic "green-space" with outcome "not-covered"
 
-  @ui
+  @ui @withdrawn
   Scenario: TOPIC-48 green space is the published voluntary standard, for the neighbourhood around the postcode
     Given the result for "NB1 4XY" is open
     When the visitor opens "Green space"

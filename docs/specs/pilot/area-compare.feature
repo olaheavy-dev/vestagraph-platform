@@ -229,14 +229,16 @@ Feature: Compare two postcodes (two area results side by side, topic by topic)
     Then that side reads "Not known right now" with "We don't hold a current copy of this source" (AREA-07), no "Try again", and its official link where one exists
     And the "NB1 4XY" side shows its own flood line, and every other row on both sides still shows
 
+  # Withdrawn 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24): these two scenarios used it as the sample's one not-covered topic, and no sample topic is not covered now. The rule stays in this feature's description (Rule 7); a new scenario needs a new not-covered example.
   # fixture: packages/fixtures/data/postcode-area.json (NB7-1RR-AREA-GREEN-SPACE-1 not-covered)
+  @withdrawn
   Scenario: COMPARE-26 a topic outside the covered area on one side is left out of that side's coverage
     Then postcode record "NB7-1RR-AREA-GREEN-SPACE-1" has status "not-covered"
     And area result "NB7 1RR" has topic "green-space" with outcome "not-covered"
     And area result "NB7 1RR" leaves topic "green-space" out of the coverage total
     And area result "NB1 4XY" has topic "green-space" with outcome "found"
 
-  @ui
+  @ui @withdrawn
   Scenario: COMPARE-27 a topic not yet covered on one side reads "Not yet covered" there and is not counted
     Given the visitor has compared "NB1 4XY" and "NB7 1RR"
     When the visitor reads the "Green space" row
