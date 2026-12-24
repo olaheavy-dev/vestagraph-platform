@@ -178,7 +178,7 @@ Founder: "Automatic, own workflow (Recommended)" (20 Nov 2026).
 
 ### Task 10: Infrastructure (the private infrastructure repository)
 Written as a phase plan in that repository, under its own rules; nothing from it comes back here.
-- [ ] The R2 bucket (EU) and a token limited to it; the GitHub fine-grained token (this repository, Actions read and write, with an expiry and a reminder to the founder before it expires); both in SOPS. Note the token's limits: it can also dispatch `images.yml`, but a release still waits for the founder's approval in the `production` environment (0060), and it can cancel runs and delete artifacts.
+- [ ] The R2 bucket (EU) and a token limited to it; the GitHub fine-grained token (this repository, Actions read and write, with an expiry and a reminder to the founder before it expires); both in SOPS. Note the token's limits: it can also dispatch `images.yml`, but a release still waits for the founder's approval in the `production` environment (0060; *24 Dec 2026, #706: only a release started by hand waits now; re-running a release that a push started needs no approval; it still refuses a commit older than the live one*), and it can cancel runs and delete artifacts.
 - [ ] The Dagster container on the WireGuard interface only; checked from outside the VPN, directly and through Cloudflare, that it cannot be reached (launch blocker 6).
 - [ ] The uptime workflow (`.github/workflows/uptime.yml`) checks `/healthz/data` and alerts on `late` or `failing`; a deliberately late source has raised an alert (launch blocker 3).
 

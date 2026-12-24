@@ -113,7 +113,9 @@ def test_refusal_manual_run_may_go_back_or_repeat_the_live_commit(live: str | No
     assert release_gate.refusal(OLD, live, manual=True, ancestor=lambda *_: False) is None
 
 
-def test_is_ancestor_real_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_is_ancestor_real_history_follows_commit_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
         monkeypatch.delenv(name, raising=False)
 
@@ -233,7 +235,7 @@ def test_put_back_after_failures_restores_the_digest() -> None:
     assert registry.tags["img:production"] == DIGEST_A
 
 
-def test_undo_that_fails_says_so(
+def test_main_undo_registry_refuses_returns_one(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     registry = FakeRegistry({"img:production": DIGEST_B}, read_only=True)
@@ -244,7 +246,7 @@ def test_undo_that_fails_says_so(
 
 
 @pytest.mark.parametrize(("extra", "code"), [([], 1), (["--manual"], 0)])
-def test_main_order_older_commit(
+def test_main_order_older_commit_push_stops_manual_goes_on(
     extra: list[str], code: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
@@ -255,7 +257,7 @@ def test_main_order_older_commit(
 
 
 @pytest.mark.parametrize("name", ["images.yml", "images-web.yml"])
-def test_only_a_push_is_released_without_approval_and_undone(name: str) -> None:
+def test_workflow_release_only_push_skips_approval_and_is_undone(name: str) -> None:
     text = (WORKFLOWS / name).read_text(encoding="utf-8")
     approve = text[text.index("\n  approve:\n") : text.index("\n  release:\n")]
     release = text[text.index("\n  release:\n") :]
@@ -269,13 +271,18 @@ def test_only_a_push_is_released_without_approval_and_undone(name: str) -> None:
 
 
 @pytest.mark.parametrize("name", ["images.yml", "images-web.yml"])
-def test_release_steps_are_in_the_safe_order(name: str) -> None:
+def test_workflow_release_steps_are_in_the_safe_order(name: str) -> None:
     text = (WORKFLOWS / name).read_text(encoding="utf-8")
     release = text[text.index("\n  release:\n") :]
-    assert "needs: [build, ci-passed, approve]" in release
+    assert "needs: [build, ci-passed, not-paused, approve]" in release
     assert "needs.ci-passed.result == 'success'" in release
+    assert "needs.not-paused.result == 'success'" in release
+    # The pause must be checked before the job joins the queue, or it cancels a waiting rollback.
+    assert "RELEASES_PAUSED" not in release
+    paused = text[text.index("\n  not-paused:\n") : text.index("\n  approve:\n")]
+    assert "PAUSED: ${{ vars.RELEASES_PAUSED }}" in paused
+    assert "concurrency:" not in paused
     steps = [
-        "- name: Stop if releases are paused",
         "- name: Never replace the live commit with an older one",
         "- name: Build the image from the commit",
         "- name: Check the new image",
@@ -290,12 +297,12 @@ def test_release_steps_are_in_the_safe_order(name: str) -> None:
     assert places == sorted(places)
 
 
-def test_ci_never_cancels_a_run_on_main() -> None:
+def test_ci_workflow_push_on_main_has_own_group() -> None:
     text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     assert "github.event_name == 'push' && github.sha || github.ref" in text
 
 
-def test_api_run_flags_match_compose() -> None:
+def test_images_workflow_api_run_flags_match_compose() -> None:
     compose = (ROOT / "deploy" / "compose.yml").read_text(encoding="utf-8")
     api = compose[compose.index("\n  api:\n") : compose.index("\n  web:\n")]
     images = (WORKFLOWS / "images.yml").read_text(encoding="utf-8")

@@ -125,6 +125,25 @@ jobs:
           echo "A manual release must run from the main branch. Nothing was released." >&2
           exit 1
 
+  not-paused:
+    name: releases are not paused
+    # Its own job, before the release queue: a paused release that joined the queue would cancel a rollback waiting there.
+    # For a rollback, set the repository variable RELEASES_PAUSED to true first (deploy/README.md).
+    needs: ci-passed
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Stop if releases are paused
+        env:
+          PAUSED: ${{ vars.RELEASES_PAUSED }}
+        run: |
+          if [ "$PAUSED" = "true" ]; then
+            echo "::error::Releases are paused (repository variable RELEASES_PAUSED). Nothing was released."
+            exit 1
+          fi
+
   approve:
     name: founder approves a manual release
     # Its own job, outside the release queue, so a run that waits here holds up no other release.
@@ -142,9 +161,9 @@ jobs:
 
   release:
     name: release
-    needs: [build, ci-passed, approve]
-    # On a push this waits for build and for CI. On a manual run both are skipped, and it waits for approve (main only).
-    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.approve.result == 'success')) }}
+    needs: [build, ci-passed, not-paused, approve]
+    # On a push this waits for build, CI and the pause check. On a manual run those are skipped, and it waits for approve (main only).
+    if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success' && needs.not-paused.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.approve.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # production-auto holds the release token and allows only main (#706). It has no reviewer: for a push, ci-passed and
@@ -161,17 +180,6 @@ jobs:
     env:
       COMMIT: ${{ inputs.commit || github.sha }}
     steps:
-      # For a rollback: set the repository variable RELEASES_PAUSED to true first (deploy/README.md).
-      - name: Stop if releases are paused
-        if: ${{ github.event_name == 'push' }}
-        env:
-          PAUSED: ${{ vars.RELEASES_PAUSED }}
-        run: |
-          if [ "$PAUSED" = "true" ]; then
-            echo "::error::Releases are paused (repository variable RELEASES_PAUSED). Nothing was released."
-            exit 1
-          fi
-
       - name: Check the commit is a full SHA
         run: |
           if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
