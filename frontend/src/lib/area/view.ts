@@ -290,17 +290,6 @@ function outcomeOf(topic: RegistryTopic, result: Found["result"]): TopicRowView[
     return result.topics.find((entry) => entry.key === topic.key)?.outcome ?? "not-known";
 }
 
-/** A row's headline: each topic quotes its records (headline.ts). The green-space bar (DA-48) left with green space (DA-58). */
-function headlineOf(
-    topic: RegistryTopic,
-    own: AreaRecord[],
-    distances: Distances,
-    registry: TopicRegistry,
-    figures: AreaFigures,
-): Headline | null {
-    return headlineFor(topic, own, distances, registry);
-}
-
 function rowFor(
     topic: RegistryTopic,
     registry: TopicRegistry,
@@ -363,7 +352,8 @@ function rowFor(
         links: summary.links,
         stamps: stampsOf(own),
         note,
-        headline: outcome === "found" ? headlineOf(topic, own, distances, registry, result) : null,
+        // Each topic quotes its records (headline.ts); the green-space bar (DA-48) left with green space (DA-58).
+        headline: outcome === "found" ? headlineFor(topic, own, distances, registry) : null,
     };
 }
 
