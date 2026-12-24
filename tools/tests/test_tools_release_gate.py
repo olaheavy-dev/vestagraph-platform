@@ -1,6 +1,10 @@
 """Tests for tools/release_gate.py and the release workflows' safety steps (#706). No network."""
 
+import io
 import subprocess
+import time
+import urllib.error
+from email.message import Message
 from pathlib import Path
 from typing import Any
 
@@ -145,6 +149,119 @@ def test_main_ci_exit_code(conclusion: str, code: int, monkeypatch: pytest.Monke
     data = {"workflow_runs": [_run(conclusion=conclusion)]}
     monkeypatch.setattr(release_gate, "fetch_json", lambda *_: data)
     assert release_gate.main(["ci", "--repo", "o/r", "--commit", NEW]) == code
+
+
+DIGEST_A = "sha256:" + "1" * 64
+DIGEST_B = "sha256:" + "2" * 64
+
+
+class FakeRegistry:
+    """Stands in for `docker buildx imagetools`; the first `failures` calls fail."""
+
+    def __init__(self, tags: dict[str, str], failures: int = 0, *, read_only: bool = False) -> None:
+        self.tags = tags
+        self.failures = failures
+        self.read_only = read_only
+
+    def __call__(self, *args: str) -> str | None:
+        if self.failures:
+            self.failures -= 1
+            return None
+        if args[0] == "inspect":
+            return self.tags.get(args[-1])
+        assert args[:3] == ("create", "--prefer-index=false", "-t")
+        if self.read_only:
+            return None
+        self.tags[args[3]] = args[4].split("@")[1]
+        return ""
+
+
+@pytest.mark.parametrize("code", [401, 403, 404])
+def test_wait_for_ci_permanent_error_stops_at_once(code: int) -> None:
+    error = urllib.error.HTTPError("https://x.invalid", code, "no", Message(), io.BytesIO())
+
+    def fetch() -> Any:
+        raise error
+
+    with error:
+        assert str(code) in str(release_gate.wait_for_ci(fetch, NEW, 60, 60))
+
+
+def test_wait_for_live_commit_retries_after_an_error() -> None:
+    answers: list[Any] = [OSError("reset"), {"commit": OLD}]
+
+    def fetch() -> Any:
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    assert release_gate.wait_for_live_commit(fetch, 60, 0) == OLD
+
+
+def test_refusal_push_already_live_stops() -> None:
+    reason = release_gate.refusal(NEW, NEW, manual=False, ancestor=lambda *_: True)
+    assert reason is not None
+    assert "already live" in reason
+
+
+def test_previous_uses_the_live_commit_not_the_production_tag(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registry = FakeRegistry({f"img:sha-{OLD}": DIGEST_A, "img:production": DIGEST_B})
+    output = tmp_path / "output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setattr(release_gate, "docker_imagetools", registry)
+    assert release_gate.main(["previous", "--image", "img", "--live-commit", OLD]) == 0
+    assert output.read_text(encoding="utf-8") == f"digest={DIGEST_A}\n"
+
+
+def test_previous_unreadable_image_stops_the_release(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(release_gate, "docker_imagetools", FakeRegistry({}))
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    assert release_gate.main(["previous", "--image", "img", "--live-commit", OLD]) == 1
+
+
+def test_read_digest_one_failed_read_is_tried_again() -> None:
+    registry = FakeRegistry({"img:x": DIGEST_A}, failures=2)
+    assert release_gate.read_digest("img:x", registry, 0) == DIGEST_A
+
+
+def test_put_back_after_failures_restores_the_digest() -> None:
+    registry = FakeRegistry({"img:production": DIGEST_B}, failures=2)
+    assert release_gate.put_back("img", DIGEST_A, registry, 0)
+    assert registry.tags["img:production"] == DIGEST_A
+
+
+def test_undo_that_fails_says_so(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registry = FakeRegistry({"img:production": DIGEST_B}, read_only=True)
+    monkeypatch.setattr(release_gate, "docker_imagetools", registry)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    assert release_gate.main(["undo", "--image", "img", "--digest", DIGEST_A]) == 1
+    assert "could not be put back" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("extra", "code"), [([], 1), (["--manual"], 0)])
+def test_main_order_older_commit(
+    extra: list[str], code: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    monkeypatch.setattr(release_gate, "fetch_json", lambda *_: {"commit": NEW})
+    monkeypatch.setattr(release_gate, "is_ancestor", lambda *_: False)
+    args = ["order", "--url", "https://example.invalid", "--commit", OLD, *extra]
+    assert release_gate.main(args) == code
+
+
+@pytest.mark.parametrize("name", ["images.yml", "images-web.yml"])
+def test_only_a_push_is_released_without_approval_and_undone(name: str) -> None:
+    text = (WORKFLOWS / name).read_text(encoding="utf-8")
+    environment = "${{ github.event_name == 'push' && 'production-auto' || 'production' }}"
+    assert f"environment: {environment}" in text
+    undo = text[text.index("- name: Put the previous image back") :].split("env:", 1)[0]
+    assert "(failure() || cancelled()) && github.event_name == 'push'" in undo
+    assert "steps.push.outcome != 'skipped'" in undo
 
 
 @pytest.mark.parametrize("name", ["images.yml", "images-web.yml"])

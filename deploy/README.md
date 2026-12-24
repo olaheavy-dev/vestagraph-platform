@@ -30,14 +30,20 @@ Only the release job writes each package: after CI has passed on `main` for the 
 - **API paths:** the API, area and engine packages, the fixture data and schemas, the root `pyproject.toml`, `uv.lock`, `deploy/api.Dockerfile`, `deploy/compose.yml`, `.dockerignore`, `tools/release_check.py`, `tools/release_gate.py` and `images.yml`.
 - **Web paths:** `frontend/` (except `e2e/`, `*.test.ts(x)` and the Vitest set-up), `deploy/web.Dockerfile`, `deploy/compose.yml`, `tools/release_check.py`, `tools/release_gate.py`, the launch guard (`tools/launch_guard.py`, `tools/launch_placeholders.json`), `tools/web_smoke_check.py` and `images-web.yml`.
 
-**The gate (#706).** Releases are automatic (decision 0060, note of 24 Dec 2026). `tools/release_gate.py` and the release job replace the founder's approval:
+**The gate (#706).** A release after a merge is automatic (decision 0060, note of 24 Dec 2026). It uses the environment `production-auto`, and `tools/release_gate.py` and the release job replace the founder's approval:
 
-1. The release waits until CI has passed on `main` for that exact commit. If CI failed there, nothing is released; after a re-run of CI passes, re-run the release too.
-2. A push never replaces the live commit with an older one. If the live page cannot be read, a push release stops: release by hand.
-3. The new image is started on the runner and checked before it is pushed.
-4. If the live page does not report the new commit within 10 minutes, `:production` goes back to the image that was live before, and the run fails (GitHub tells the person who triggered it). The server follows within about 5 minutes, so a broken release can be live for about 15 minutes.
+1. The release waits until CI has passed on `main` for that exact commit. If CI failed there, nothing is released.
+2. It never replaces the live commit with an older one, and stops if the live page cannot be read for 90 seconds.
+3. The new image is started on the runner and checked. Before the push, the image of the commit that is live is noted; if it cannot be read, the release stops.
+4. If the live page does not report the new commit within 10 minutes, `:production` goes back to the noted image and the run fails (GitHub tells the person who triggered it). The server follows within about 5 minutes, so a broken release can be live for about 15 minutes.
 
-After an undo or a rollback, fix or revert the change on `main`: the next release contains everything on `main`, the bad change too. An undo puts back the image only, not any data. Until the founder removes the required reviewer from the `production` environment, each release also waits for that approval.
+What to know:
+
+- **After an undo or a rollback, fix or revert the change on `main`.** The next release contains everything on `main`, the bad change too.
+- An undo puts back the image only, not any data.
+- The check cannot tell a broken release from a page it cannot reach. If Cloudflare blocks the runner for 10 minutes, a good release is undone; re-run it.
+- A change can stay unreleased until the next change to the same image, or a release by hand: when CI failed on its commit and the fix touched no image file, or when two quick pushes were queued in the wrong order (GitHub does not promise the order).
+- **A release started by hand** uses the environment `production` and waits for the founder's approval. It may go back to an older commit, and it is never undone by itself.
 
 **Rollback:** run that image's workflow by hand with an earlier `main` commit; it rebuilds that commit. It works for API commits from #93 on and web commits from #86's deploy on: older commits have no Dockerfile, so the build fails safely and pushes nothing.
 
@@ -47,7 +53,7 @@ After an undo or a rollback, fix or revert the change on `main`: the next releas
 
 ## Release first, split after
 
-No `vestagraph-web-live:production` image exists until a web release passes the guard, so the server's Caddy keeps its current upstream until then (a split with no web image would answer 502 on every page). The first web release that passes pushes the image and then times out at its last step, the wait for `/health/live`: expected once, as the API's first release did on 29 Nov 2026. The founder's Mac session then adds the `web` service and Caddy's split in the infrastructure repository, checks that Cloudflare does not cache `/health/live`, and checks that `/health/live` reports the commit. After that, the founder locks the new package down in GitHub (public, no repository under Actions access).
+*History: done on 20 Dec 2026; the web app is live (infra#222).* No `vestagraph-web-live:production` image exists until a web release passes the guard, so the server's Caddy keeps its current upstream until then (a split with no web image would answer 502 on every page). The first web release that passes pushes the image and then times out at its last step, the wait for `/health/live`: expected once, as the API's first release did on 29 Nov 2026. The founder's Mac session then adds the `web` service and Caddy's split in the infrastructure repository, checks that Cloudflare does not cache `/health/live`, and checks that `/health/live` reports the commit. After that, the founder locks the new package down in GitHub (public, no repository under Actions access).
 
 ## Where the server copy lives
 

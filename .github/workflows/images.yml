@@ -9,8 +9,8 @@ name: Images
 #   push to main:      build, then release (waits for CI on that commit), when an image or release path changes
 #   workflow_dispatch: release only, from main, for a re-release or a rollback: it rebuilds the earlier commit
 # Runs only when something that goes into the image or the release changes (founder, 22 Nov 2026:
-# "run release only when the app or deploy/ changes"), so a documentation-only merge no longer queues a
-# release for approval. A re-release or rollback is still the manual run below.
+# "run release only when the app or deploy/ changes"), so a documentation-only merge releases
+# nothing. A re-release or rollback is still the manual run below.
 on:
   pull_request:
     paths: &image-paths
@@ -42,7 +42,8 @@ on:
 # other branch can move it (plan, founder's choices of 22 Nov 2026). No job here has `packages: write`.
 permissions: {}
 
-# One push run at a time, in push order: a newer push replaces the one that waits, never the one that runs.
+# One push run at a time: a newer push replaces the one that waits, never the one that runs. GitHub does not promise
+# the order of two quick pushes; the order check below then keeps the older one from replacing a newer live commit.
 # Pull requests and manual runs have a group of their own; the release job's group below still covers manual runs.
 concurrency:
   group: images-api-${{ github.event_name == 'push' && 'main' || github.run_id }}
@@ -133,8 +134,10 @@ jobs:
     if: ${{ !cancelled() && ((github.event_name == 'push' && needs.build.result == 'success' && needs.ci-passed.result == 'success') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Only main may use this environment, which holds the release token. The gate is in the steps and in ci-passed (#706).
-    environment: production
+    # Each environment holds the release token and allows only main (#706). A push uses production-auto, which has no
+    # reviewer: ci-passed and the steps below are its gate. A manual run uses production, which the founder approves;
+    # so do re-runs of runs from before #706, which lack these steps.
+    environment: ${{ github.event_name == 'push' && 'production-auto' || 'production' }}
     # A newer release waits in the queue and replaces an older waiting one (which shows as cancelled).
     concurrency:
       group: release-production
@@ -211,13 +214,13 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: echo "$RELEASE_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
 
-      # The first release of an image has nothing to go back to: the digest is then empty.
+      # A manual run is not undone (see below), so it needs no image to go back to.
       - name: Note the image that is live now
         id: previous
-        run: |
-          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${LIVE_IMAGE}:production" || true)
-          echo "live before this release: ${digest:-none}"
-          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+        if: ${{ github.event_name == 'push' }}
+        env:
+          LIVE_COMMIT: ${{ steps.order.outputs.live_commit }}
+        run: python3 "$RUNNER_TEMP/release_gate.py" previous --image "$LIVE_IMAGE" --live-commit "$LIVE_COMMIT"
 
       - name: Push the live image
         id: push
@@ -244,23 +247,16 @@ jobs:
       - name: Wait for the live health page to report the commit
         run: python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/healthz --commit "$COMMIT" --timeout 600
 
-      # Runs only when a step failed (or the run was cancelled) after the push began. The run still ends as failed.
+      # Runs only when a step failed (or the run was cancelled) after the push began; the run still ends as failed.
+      # Never on a manual run: there the image that was live is usually the bad one the founder is leaving.
       - name: Put the previous image back
-        if: ${{ (failure() || cancelled()) && steps.push.outcome != 'skipped' && steps.previous.outputs.digest != '' }}
+        if: ${{ (failure() || cancelled()) && github.event_name == 'push' && steps.push.outcome != 'skipped' && steps.previous.outputs.digest != '' }}
         env:
           PREVIOUS_DIGEST: ${{ steps.previous.outputs.digest }}
           PREVIOUS_COMMIT: ${{ steps.order.outputs.live_commit }}
         run: |
-          docker buildx imagetools create --prefer-index=false -t "${LIVE_IMAGE}:production" "${LIVE_IMAGE}@${PREVIOUS_DIGEST}"
-          now=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${LIVE_IMAGE}:production")
-          if [ "$now" != "$PREVIOUS_DIGEST" ]; then
-            echo "::error::The previous image could not be put back. Run this workflow by hand with an earlier commit."
-            exit 1
-          fi
-          echo "::error::The release of $COMMIT failed. The previous image is back in the registry; fix or revert the change on main, or the next release brings it back."
-          if [ -n "$PREVIOUS_COMMIT" ]; then
-            python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/healthz --commit "$PREVIOUS_COMMIT" --timeout 600
-          fi
+          python3 "$RUNNER_TEMP/release_gate.py" undo --image "$LIVE_IMAGE" --digest "$PREVIOUS_DIGEST"
+          python3 "$RUNNER_TEMP/release_check.py" --url https://vestagraph.com/healthz --commit "$PREVIOUS_COMMIT" --timeout 600
 
       - name: Log out of GHCR
         if: ${{ always() }}
