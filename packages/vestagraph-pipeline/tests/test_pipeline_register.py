@@ -41,8 +41,9 @@ def test_load_register_real_file_cleared_and_open_statuses() -> None:
     records = load_register(REGISTER)
     require_cleared(records["police-uk-crime"])
     require_cleared(records["epc-register"])  # cleared 14 Dec 2026 (DA-50), limited to the lookup
+    require_cleared(records["commons-library-msoa-names"])  # cleared 24 Dec 2026 (DA-57)
     with pytest.raises(SourceNotCleared):
-        require_cleared(records["commons-library-msoa-names"])
+        require_cleared(records["natural-england-green-space"])  # open: no OGL-only layer
     with pytest.raises(SourceNotCleared, match="blocked"):
         require_cleared(records["defra-air-quality"])  # dropped for the MVP (DA-50)
 
