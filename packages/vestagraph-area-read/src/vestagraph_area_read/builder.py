@@ -195,9 +195,20 @@ def _long_date(iso: str) -> str:
     return f"{on.day} {_MONTHS[on.month - 1]} {on.year}"
 
 
-_MONTHS = (
-    "January February March April May June July August September October November December"
-).split()
+_MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
 
 
 def _stale_note(words: Mapping[str, Any], source: Mapping[str, Any]) -> str:
