@@ -96,7 +96,7 @@ export function ShareButton({
                 type="button"
                 onClick={() => void share()}
                 data-share-tone={tone}
-                className={`btn-quiet min-w-32 flex-none border-[1.5px] border-(--color-accent-primary) px-4 text-base font-semibold ${tone === "forest" ? "atlas-share" : state === "copied" ? "bg-(--color-status-success-bg)" : ""}`}
+                className={`btn-quiet min-w-[min(8rem,40vw)] flex-none border-[1.5px] border-(--color-accent-primary) px-4 text-base font-semibold ${tone === "forest" ? "atlas-share" : state === "copied" ? "bg-(--color-status-success-bg)" : ""}`}
             >
                 <Icon name={state === "copied" ? "check" : "upload"} size={18} />
                 {state === "copied" ? "Link copied" : "Share"}

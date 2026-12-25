@@ -56,9 +56,10 @@ function subscribeNothing() {
     return () => {};
 }
 
-// A postcode keeps to one line (it would otherwise wrap as "NB2 / 2AA").
+// A postcode keeps to one line (it would otherwise wrap as "NB2 / 2AA"): one inline box, which may still wrap inside when it is wider
+// than the line, at 320 px with large text (#682).
 function Postcode({ children }: { children: string }) {
-    return <span className="whitespace-nowrap">{children}</span>;
+    return <span className="inline-block max-w-full">{children}</span>;
 }
 
 function TryAgain({ onClick }: { onClick: () => void }) {
@@ -297,9 +298,9 @@ function renderState(
                         <p
                             tabIndex={-1}
                             data-state-heading=""
-                            className="type-lead whitespace-nowrap shadow-none outline-none"
+                            className="type-lead shadow-none outline-none"
                         >
-                            Checking {state.postcode}…
+                            Checking <Postcode>{state.postcode}</Postcode>…
                         </p>
                         {/* Silent: the page's one status line (statusLine, "Checking <postcode>…") is the one polite announcement. */}
                         <div className="flex self-start">

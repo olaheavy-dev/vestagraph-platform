@@ -228,42 +228,52 @@ function RunningCosts({ certificate }: { certificate: ShownCertificate }) {
                 <Gap />
             ) : (
                 <>
-                    <table className="epc-ledger">
-                        <thead>
-                            <tr>
-                                <th scope="col">Item</th>
-                                <th scope="col">
-                                    Current{" "}
-                                    <span role="img" aria-label="then">
-                                        →
-                                    </span>{" "}
-                                    Potential
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {COST_ROWS.map(([key, label]) => (
-                                <tr key={key}>
-                                    <th scope="row">{label}</th>
-                                    <td>
-                                        <span className="epc-money">
-                                            {pounds(costs[key].currentPence)}
-                                            <span
-                                                className="epc-arrow-small"
-                                                role="img"
-                                                aria-label="then"
-                                            >
-                                                {" "}
-                                                →{" "}
-                                            </span>
-                                            {pounds(costs[key].potentialPence)}
-                                        </span>
-                                        <span className="epc-per-year">a year</span>
-                                    </td>
+                    {/* The table scrolls inside its own box when it is wider than the screen (320 px with large text, #682). The box
+                        is focusable and named so a keyboard user can scroll it (WCAG 2.2 2.1.1). Its own name, not the section's
+                        heading, so the page has no two regions with the same name. */}
+                    <div
+                        className="epc-ledger-scroll"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="Running costs table"
+                    >
+                        <table className="epc-ledger">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Item</th>
+                                    <th scope="col">
+                                        Current{" "}
+                                        <span role="img" aria-label="then">
+                                            →
+                                        </span>{" "}
+                                        Potential
+                                    </th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {COST_ROWS.map(([key, label]) => (
+                                    <tr key={key}>
+                                        <th scope="row">{label}</th>
+                                        <td>
+                                            <span className="epc-money">
+                                                {pounds(costs[key].currentPence)}
+                                                <span
+                                                    className="epc-arrow-small"
+                                                    role="img"
+                                                    aria-label="then"
+                                                >
+                                                    {" "}
+                                                    →{" "}
+                                                </span>
+                                                {pounds(costs[key].potentialPence)}
+                                            </span>
+                                            <span className="epc-per-year">a year</span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                     <p className="epc-small">
                         These are the certificate’s own modelled estimates based on standard
                         occupancy, not your household’s actual bills. No total is added.

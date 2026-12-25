@@ -24,7 +24,7 @@ export function HowWeGotThis({ view }: { view: ResultView }) {
             </h2>
             <p className="type-body m-0">
                 Distances are straight-line from the centre of{" "}
-                <span className="whitespace-nowrap">{view.postcode}</span>.
+                <span className="inline-block max-w-full">{view.postcode}</span>.
                 {/* A place measured another way says so (a park to its nearest edge, DA-51), in its record's own words (7D). */}
                 {view.otherDistanceMethods.length === 0
                     ? null

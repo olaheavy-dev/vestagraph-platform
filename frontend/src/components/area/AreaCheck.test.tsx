@@ -363,11 +363,13 @@ describe("AreaCheck focus, status line and layout", () => {
         expect(await screen.findByText("England")).toBeInTheDocument();
     });
 
-    it("keeps the postcode on one line", async () => {
+    // #682 (WCAG 2.2 1.4.10 Reflow): the postcode may wrap at its space when the screen cannot hold it (320 px with large
+    // text). It stays on one line at normal sizes: focus-and-reflow.spec.ts checks that in the browser at 390 px.
+    it("lets the postcode heading wrap when the screen cannot hold it", async () => {
         setHash("#sample");
         render(<AreaCheck registry={registry} samples={samples} />);
         const heading = await screen.findByRole("heading", { name: "NB1 4XY" });
-        expect(heading.className).toContain("whitespace-nowrap");
+        expect(heading.className).not.toContain("whitespace-nowrap");
     });
 
     it("checks again when the same postcode is submitted again", async () => {

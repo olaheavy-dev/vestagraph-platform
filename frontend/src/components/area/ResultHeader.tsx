@@ -25,7 +25,7 @@ function CoverageBar({ found, notKnown }: { found: number; notKnown: number }) {
         ...Array.from({ length: notKnown }, () => "not-known" as const),
     ];
     return (
-        <div aria-hidden="true" data-coverage-bar="" className="flex gap-1">
+        <div aria-hidden="true" data-coverage-bar="" className="flex flex-wrap gap-1">
             {segments.map((kind, index) => (
                 <span
                     key={index}
@@ -84,7 +84,7 @@ export function ResultHeader({
                 <h1
                     tabIndex={-1}
                     data-state-heading=""
-                    className="type-page-title self-start whitespace-nowrap outline-none"
+                    className="type-page-title self-start outline-none"
                 >
                     <span data-hearth="" className="atlas-hearth">
                         {postcode}

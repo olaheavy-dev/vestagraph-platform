@@ -58,10 +58,10 @@ export function SourceWall() {
                     className="land-ledger m-0 grid list-none grid-cols-1 gap-x-10 border-t border-(--color-hairline) p-0 md:grid-cols-2 xl:grid-cols-3"
                 >
                     {SOURCES.map(({ name, covers, icon }) => (
-                        <li key={name} className="flex items-start gap-3 py-3">
+                        <li key={name} className="flex flex-wrap items-start gap-3 py-3">
                             <IconTile icon={icon} iconSize={18} />
-                            <span className="flex min-w-0 flex-col">
-                                <span className="font-medium break-words">{name}</span>
+                            <span className="flex min-w-0 flex-1 basis-32 flex-col">
+                                <span className="font-medium wrap-anywhere">{name}</span>
                                 <span className="text-sm text-(--color-text-secondary)">
                                     {covers}
                                 </span>

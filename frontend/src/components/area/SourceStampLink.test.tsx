@@ -31,7 +31,9 @@ describe("SourceStampLink (FE-107, FE-127)", () => {
         render(<SourceStampLink stamp={naptan} />);
         const stamp = document.querySelector("[data-stamp]") as HTMLElement;
         const together = stamp.firstElementChild as HTMLElement;
-        expect(together.className).toContain("whitespace-nowrap");
+        // One inline box (#682): the icon and the word wrap together, and the word may still break inside it on a narrow line.
+        expect(together.className).toContain("inline-block");
+        expect(together.className).toContain("max-w-full");
         expect(together.querySelector("svg")).not.toBeNull();
         expect(together.textContent).toBe("Synthetic");
     });

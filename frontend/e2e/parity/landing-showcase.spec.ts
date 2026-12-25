@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import postcodeArea from "../../src/lib/generated/postcode-area.json";
 import { radioBox } from "../support/radio";
+import { splitWords } from "../support/split-words";
 
 // Board parity for the landing's showcase sections (Task 6, review IDs L-15 to L-17, L-19 to L-22, the dark part of L-27, and
 // Review Focus 5): How to read a result, Use in ChatGPT or Claude, and Coming next. Rewritten for the last two on 12 Dec 2026 for the
@@ -310,51 +311,6 @@ test("Larger text at this width: no sideways scroll, and the callouts do not ove
     }
 });
 
-// No word is split across two lines (review F3): each word's Range is measured, and a word whose line boxes sit at different
-// heights has been broken in the middle. A break after a hyphen is a real break point, so words end at a hyphen.
-async function splitWords(page: Page): Promise<string[]> {
-    return page.evaluate(
-        ({ headings }) => {
-            const split: string[] = [];
-            for (const name of headings) {
-                const heading = [...document.querySelectorAll("h2")].find(
-                    (h) => h.textContent === name,
-                );
-                const section = heading?.closest("section");
-                if (!section) throw new Error(`no section for ${name}`);
-                const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
-                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                    const parent = node.parentElement;
-                    if (!parent?.checkVisibility()) continue;
-                    const text = node.textContent ?? "";
-                    for (const m of text.matchAll(/[^\s-]+-?/g)) {
-                        const range = document.createRange();
-                        range.setStart(node, m.index);
-                        range.setEnd(node, m.index + m[0].length);
-                        const tops = new Set(
-                            [...range.getClientRects()]
-                                .filter((r) => r.width > 0)
-                                .map((r) => Math.round(r.top)),
-                        );
-                        // Rects of one line can differ by a pixel or two (glyph boxes); a real split is a whole line apart.
-                        const sorted = [...tops].sort((a, b) => a - b);
-                        if (sorted.length > 1 && sorted[sorted.length - 1]! - sorted[0]! > 8)
-                            split.push(`${name}: "${m[0]}"`);
-                    }
-                }
-            }
-            return split;
-        },
-        {
-            headings: [
-                "Every fact comes with its context",
-                "Use Vestagraph in ChatGPT or Claude",
-                "Found a home you like?",
-            ],
-        },
-    );
-}
-
 for (const size of ["Large", "Larger"] as const) {
     for (const viewport of [320, 390, 1024, 1280]) {
         test(`F3: no word splits across lines at ${viewport} px with ${size} text`, async ({
@@ -364,7 +320,15 @@ for (const size of ["Large", "Larger"] as const) {
             await page.goto("/");
             await chooseSize(page, size);
             await showcase(page).scrollIntoViewIfNeeded();
-            expect(await splitWords(page)).toEqual([]);
+            expect(
+                await splitWords(page, {
+                    headings: [
+                        "Every fact comes with its context",
+                        "Use Vestagraph in ChatGPT or Claude",
+                        "Found a home you like?",
+                    ],
+                }),
+            ).toEqual([]);
         });
     }
 }

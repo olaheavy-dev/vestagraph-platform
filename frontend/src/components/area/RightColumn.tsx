@@ -51,7 +51,7 @@ export function RightColumn({
                 className="atlas-linen flex flex-col gap-2 rounded-(--border-radius-xl) border border-(--atlas-linen-edge) p-4 md:p-5"
             >
                 <h2 id="places-heading" className="type-subsection">
-                    Places near <span className="whitespace-nowrap">{postcode}</span>
+                    Places near <span className="inline-block max-w-full">{postcode}</span>
                 </h2>
                 <p className="text-secondary m-0 text-sm">
                     {otherMethod
@@ -67,10 +67,10 @@ export function RightColumn({
                         <li
                             key={place.recordId}
                             data-place={place.recordId}
-                            className="flex items-start gap-3 border-t border-(--atlas-linen-edge) py-2.5"
+                            className="flex flex-wrap items-start gap-3 border-t border-(--atlas-linen-edge) py-2.5"
                         >
                             <PinBadge icon={place.icon} />
-                            <div className="flex min-w-0 flex-1 flex-col">
+                            <div className="flex min-w-0 flex-1 basis-32 flex-col">
                                 <span className="text-sm font-medium">{place.name}</span>
                                 <span className="text-secondary text-xs">
                                     {place.kind} — {place.walking}
@@ -91,7 +91,7 @@ export function RightColumn({
                                 )}
                                 <SourceStampLink stamp={place.stamp} />
                             </div>
-                            <span className="flex-none pt-0.5 text-sm font-semibold whitespace-nowrap tabular-nums">
+                            <span className="ml-auto pt-0.5 text-right text-sm font-semibold tabular-nums">
                                 {place.display}
                             </span>
                         </li>

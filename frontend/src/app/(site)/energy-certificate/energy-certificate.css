@@ -213,7 +213,9 @@
 
 .epc-search {
     min-height: 3rem;
-    min-width: 6.5rem;
+    /* min() so the button can shrink with the bar at 320 px with large text (#682). */
+    min-width: min(6.5rem, 100%);
+    max-width: 100%;
     padding-inline: 1.5rem;
     border-radius: var(--border-radius-md);
     background-color: var(--color-land-mint);
@@ -484,6 +486,8 @@
 /* Top grid: rating and running costs. */
 .epc-top {
     display: grid;
+    /* minmax(0, 1fr), not the implicit auto column: the cards may then be narrower than their widest word at large text (#682). */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
 }
 
@@ -498,7 +502,8 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    padding: 1.25rem;
+    /* min() so the sides shrink at 320 px with large text (#682); 8% is more than 1.25rem at normal sizes. */
+    padding: 1.25rem min(1.25rem, 8%);
     border: 1px solid var(--epc-card-edge);
     border-radius: var(--border-radius-xl);
     background-color: var(--epc-card);
@@ -515,7 +520,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem 2rem;
-    padding: 1rem 1.25rem;
+    padding: 1rem min(1.25rem, 8%);
     border: 1px solid var(--epc-linen-edge);
     border-radius: var(--border-radius-lg);
     background-color: var(--epc-linen);
@@ -535,6 +540,7 @@
 
 .epc-headline-value {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.625rem;
 }
@@ -595,12 +601,25 @@
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
+    /* At 320 px with large text the ladder can be wider than the card: it scrolls inside its own box, never the page (#682). */
+    overflow-x: auto;
+}
+
+/* Words in the ladder stay whole ("Band", "Potential"): break-word, not the page's "anywhere", so a column is never narrower than its
+   longest word (#682). */
+.epc-scale,
+.epc-scale * {
+    overflow-wrap: break-word;
 }
 
 .epc-scale-head,
 .epc-scale-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem;
+    /* The marker columns are 4.5rem when there is room and narrow to their marker at 320 px with large text (#682). */
+    grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 4.5rem) minmax(
+            min-content,
+            4.5rem
+        );
     align-items: center;
     gap: 0.5rem;
 }
@@ -628,7 +647,7 @@
 
 .epc-marker {
     display: inline-flex;
-    min-width: 3rem;
+    min-width: min(3rem, 100%);
     min-height: 1.625rem;
     align-items: center;
     justify-content: center;
@@ -646,6 +665,11 @@
 .epc-marker-potential {
     border: 1.5px solid var(--color-text-primary);
     color: var(--color-text-primary);
+}
+
+/* Running costs: a ledger with no total row. Its box scrolls sideways only when the table is wider than the screen (#682). */
+.epc-ledger-scroll {
+    overflow-x: auto;
 }
 
 /* Running costs: a ledger with no total row. */
@@ -684,7 +708,7 @@
     font-family: var(--font-family-mono);
     font-weight: var(--font-weight-medium);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    /* No nowrap (#682): a sum wraps at a space at large text; the figure itself stays whole (globals.css). */
 }
 
 .epc-arrow-small {
@@ -711,7 +735,18 @@
 
 .epc-parts {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
+    container-type: inline-size;
+}
+
+/* At 320 px with 200% text or more a whole figure such as "£12,000" needs nearly the full card (#682): the sides shrink to 8 px. The
+   query is in em, so it follows the text size. The list is about 7.5em wide at 320 px with 200% text, but about 12em at 320 px and
+   15em at 390 px with the site's Larger size alone, where the figures fit: 10em fires only in the first case. */
+@container (max-width: 10em) {
+    .epc-parts .epc-part {
+        padding-inline: 8px;
+    }
 }
 
 @media (min-width: 768px) {
@@ -786,6 +821,23 @@
 
 .epc-improvement .epc-figure {
     grid-column: 2;
+}
+
+/* At 320 px with 200% text or more the figure column is narrower than a whole figure such as "£10,000" (#682): the figures then take
+   the full width under the name, and the sides shrink to 8 px. The query is in em, so it follows the text size; 10em fires at 320 px
+   with 200% text (the list is about 7.5em wide) but not with the site's Larger size alone (about 12em at 320 px, 15em at 390 px). */
+.epc-improvements {
+    container-type: inline-size;
+}
+
+@container (max-width: 10em) {
+    .epc-improvements .epc-improvement {
+        padding-inline: 8px;
+    }
+
+    .epc-improvement .epc-figure {
+        grid-column: 1 / -1;
+    }
 }
 
 @media (min-width: 768px) {

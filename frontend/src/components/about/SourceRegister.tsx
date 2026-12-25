@@ -98,14 +98,14 @@ function Topic({ row }: { row: TopicRow }) {
             className="about-topic group rounded-2xl open:md:col-span-2"
         >
             <summary className="flex min-h-14 cursor-pointer list-none items-start justify-between gap-3 rounded-2xl p-4 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
-                <div className="flex min-w-0 items-start gap-3">
+                <div className="flex min-w-0 flex-wrap items-start gap-3">
                     <span
                         aria-hidden="true"
                         className="inline-flex size-9 flex-none items-center justify-center rounded-[10px] bg-(--color-bg-tint-sage) text-(--color-accent-primary)"
                     >
                         <Icon name={iconOf(row.key)} size={18} />
                     </span>
-                    <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex min-w-0 flex-1 basis-32 flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <h3 className="text-base font-semibold text-(--color-text-primary)">
                                 {row.name}
@@ -142,7 +142,7 @@ function Topic({ row }: { row: TopicRow }) {
                     <path d="M6 9l6 6 6-6" />
                 </svg>
             </summary>
-            <div className="grid items-start gap-5 px-4 pt-1 pb-5 md:grid-cols-2">
+            <div className="grid items-start gap-5 px-[min(1rem,8%)] pt-1 pb-5 md:grid-cols-2">
                 <div className="flex flex-col gap-5">
                     <div className="about-sources-well flex flex-col gap-2 rounded-xl p-4">
                         <h4 className="text-sm font-semibold text-(--color-text-primary)">
@@ -164,7 +164,7 @@ function Topic({ row }: { row: TopicRow }) {
                         </ArrowLink>
                     ))}
                 </div>
-                <div data-caveat-panel="" className="about-caveat rounded-xl p-4">
+                <div data-caveat-panel="" className="about-caveat rounded-xl p-4 px-[min(1rem,8%)]">
                     <Quoted title="What it can’t tell you" items={row.doesNotEstablish} denies />
                 </div>
             </div>
