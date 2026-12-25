@@ -62,7 +62,7 @@ def test_amenity_nearest_per_subtype_kept(loaded: Conn, tmp_path: Path) -> None:
     difference): the nearest 10 are kept (100 to 1,000 m), the 11th and 12th left out (FE-19).
     One supermarket 300 east and 400 north: d^2 = 90,000 + 160,000 = 250,000, d = 500 m. One
     pharmacy 250 south: 250 m. Each subtype is its own category with its own 10, so the shops do
-    not crowd out the supermarket; the other seven subtypes read none recorded in this source.
+    not crowd out the supermarket; the other seven subtypes read none found in this source.
     Records follow pilot-topics.json's subtype order and are numbered from 1 across the topic."""
     shops = [osm_row(f"node/{100 + i}", "shop", 100 * i, 0) for i in range(1, 13)]
     load_osm(

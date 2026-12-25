@@ -41,14 +41,12 @@ export const ICON_NAMES = [
     "source-planning",
     "source-deprivation",
     "source-connectivity",
-    "source-green-space",
     "source-affordability",
     "shield",
     "shield-check",
     "house",
     "map-folded",
     "panel",
-    "sprout",
     "archive",
     "eye",
     "plug",
@@ -317,13 +315,6 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
             <path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" />
         </>
     ),
-    "source-green-space": () => (
-        <>
-            <path d="M12 21v-6.5" />
-            <path d="M12 3c-3.8 0-6.5 2.8-6.5 6.2 0 3.2 2.6 5.3 6.5 5.3s6.5-2.1 6.5-5.3C18.5 5.8 15.8 3 12 3z" />
-            <path d="M12 14.5l-2.6-2.6M12 12.4l2.4-2.4M8.5 21h7" />
-        </>
-    ),
     "source-affordability": () => (
         <>
             <circle cx="7" cy="7" r="2.5" />
@@ -360,14 +351,6 @@ export const GLYPHS: Record<IconName, (props: { tinted: boolean }) => ReactNode>
         <>
             <rect x="4" y="4.5" width="16" height="15" rx="2.5" />
             <path d="M4 9.5h16M9.5 9.5v10" />
-        </>
-    ),
-    sprout: () => (
-        <>
-            <path d="M12 18.3V10.5" />
-            <path d="M12 14.5c-3 0-5.4-1.8-6-5 3.2 0 5.5 1.8 6 5z" />
-            <path d="M12 10.5c.4-3.6 2.8-6 6.5-6-.2 3.8-2.7 6-6.5 6z" />
-            <path d="M7.5 20.5c1.2-1.5 2.7-2.2 4.5-2.2s3.3.7 4.5 2.2z" />
         </>
     ),
     archive: () => (

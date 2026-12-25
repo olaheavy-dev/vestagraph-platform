@@ -227,7 +227,7 @@ def test_found_places_missing_source_still_hidden_never_zero(loaded: Conn, tmp_p
 
 def test_found_places_none_within_limit_none_recorded(loaded: Conn, tmp_path: Path) -> None:
     """Stops and schools loaded, none within 5,000 m (6,000 m east): each category says none
-    recorded in this source, with the search distance the answer quotes beside it (TOPIC-09)."""
+    found in this source, with the search distance the answer quotes beside it (TOPIC-09)."""
     load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000009Z", 6000, 0)], NAPTAN_DATE)
     load_places(loaded, tmp_path, "dfe-schools", [school_row("900009", 6000, 0)])
     answer = _check(loaded)
