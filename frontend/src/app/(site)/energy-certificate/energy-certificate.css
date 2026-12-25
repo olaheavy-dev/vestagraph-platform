@@ -605,11 +605,21 @@
     overflow-x: auto;
 }
 
+/* Words in the ladder stay whole ("Band", "Potential"): break-word, not the page's "anywhere", so a column is never narrower than its
+   longest word (#682). */
+.epc-scale,
+.epc-scale * {
+    overflow-wrap: break-word;
+}
+
 .epc-scale-head,
 .epc-scale-row {
     display: grid;
     /* The marker columns are 4.5rem when there is room and narrow to their marker at 320 px with large text (#682). */
-    grid-template-columns: minmax(0, 1fr) minmax(min-content, 4.5rem) minmax(min-content, 4.5rem);
+    grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 4.5rem) minmax(
+            min-content,
+            4.5rem
+        );
     align-items: center;
     gap: 0.5rem;
 }
@@ -730,9 +740,10 @@
     container-type: inline-size;
 }
 
-/* At 320 px with large text a whole figure such as "£12,000" needs nearly the full card (#682): the sides shrink to 8 px. The query is
-   in em, so it follows the text size; at normal sizes the list is far wider than 16em. */
-@container (max-width: 16em) {
+/* At 320 px with 200% text or more a whole figure such as "£12,000" needs nearly the full card (#682): the sides shrink to 8 px. The
+   query is in em, so it follows the text size. The list is about 7.5em wide at 320 px with 200% text, but about 12em at 320 px and
+   15em at 390 px with the site's Larger size alone, where the figures fit: 10em fires only in the first case. */
+@container (max-width: 10em) {
     .epc-parts .epc-part {
         padding-inline: 8px;
     }
@@ -812,13 +823,14 @@
     grid-column: 2;
 }
 
-/* At 320 px with large text the figure column is narrower than a whole figure such as "£10,000" (#682): the figures then take the
-   full width under the name, and the sides shrink to 8 px. The query is in em, so it follows the text size; at normal sizes the list is far wider than 16em. */
+/* At 320 px with 200% text or more the figure column is narrower than a whole figure such as "£10,000" (#682): the figures then take
+   the full width under the name, and the sides shrink to 8 px. The query is in em, so it follows the text size; 10em fires at 320 px
+   with 200% text (the list is about 7.5em wide) but not with the site's Larger size alone (about 12em at 320 px, 15em at 390 px). */
 .epc-improvements {
     container-type: inline-size;
 }
 
-@container (max-width: 16em) {
+@container (max-width: 10em) {
     .epc-improvements .epc-improvement {
         padding-inline: 8px;
     }

@@ -228,8 +228,15 @@ function RunningCosts({ certificate }: { certificate: ShownCertificate }) {
                 <Gap />
             ) : (
                 <>
-                    {/* The table scrolls inside its own box when it is wider than the screen (320 px with large text, #682). */}
-                    <div className="epc-ledger-scroll">
+                    {/* The table scrolls inside its own box when it is wider than the screen (320 px with large text, #682). The box
+                        is focusable and named so a keyboard user can scroll it (WCAG 2.2 2.1.1). Its own name, not the section's
+                        heading, so the page has no two regions with the same name. */}
+                    <div
+                        className="epc-ledger-scroll"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="Running costs table"
+                    >
                         <table className="epc-ledger">
                             <thead>
                                 <tr>

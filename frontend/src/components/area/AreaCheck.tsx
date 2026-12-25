@@ -300,7 +300,7 @@ function renderState(
                             data-state-heading=""
                             className="type-lead shadow-none outline-none"
                         >
-                            Checking {state.postcode}…
+                            Checking <Postcode>{state.postcode}</Postcode>…
                         </p>
                         {/* Silent: the page's one status line (statusLine, "Checking <postcode>…") is the one polite announcement. */}
                         <div className="flex self-start">
