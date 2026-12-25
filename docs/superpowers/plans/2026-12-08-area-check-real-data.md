@@ -217,6 +217,8 @@ New `Found` fields are optional in this task and filled on the sample path as th
 **Tests:** `test_council_tax_tidy_reads_tax_year`, `test_council_tax_tidy_year_unreadable_fails`, `test_topic_council_tax_record_has_tax_year`.
 
 ### R10: Neon, first load, timing and memory (batch 3; founder tasks, then agent)
+
+*25 Dec 2026 (DA-59): the agent runs the migrations and each load with the pipeline's runner: `uv run python -m vestagraph_pipeline migrate` (creates the `area` schema if missing, so no manual `CREATE SCHEMA`), `load --list` (the first-load order) and `load <source-id>`. Raw files go to R2 from the start (`R2_BUCKET`, `R2_ENDPOINT`, the `AWS_*` keys; #730, infra#235), not to a sandbox folder.*
 - [ ] **Founder:** create the Neon project (London, Launch plan, 0070), keeping the 5-minute scale-to-zero (question 2); set the reader role's password in Neon and SOPS.
 - [ ] **Founder, before the first migration:** confirm on Neon that the migrating role has CREATEROLE (migration 0002 creates `vestagraph_area_reader`), or create that role by hand (`CREATE ROLE vestagraph_area_reader LOGIN`, then `ALTER ROLE vestagraph_area_reader SET default_transaction_read_only = on`); then set its password.
 - [ ] **Agent:** check psycopg's automatic prepared statements against Neon's pooled endpoint (PgBouncer in transaction mode can break them): if a check fails with "prepared statement does not exist", set `prepare_threshold=None` on the API's connections (the engine's `connect_args`) and re-measure.
