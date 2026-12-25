@@ -96,7 +96,6 @@ describe("the batch 5 icons (FE-121 (1))", () => {
         "house",
         "map-folded",
         "panel",
-        "sprout",
         "archive",
         "eye",
         "plug",

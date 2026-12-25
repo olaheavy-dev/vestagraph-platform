@@ -80,7 +80,7 @@ def test_nearest_places_rounds_to_limit_but_beyond_left_out() -> None:
 
 def test_nearest_places_none_within_limit_empty() -> None:
     """6,000 east: d = 6,000 m > 5,000 m. Nothing within the limit gives no places (the caller
-    says none recorded in this source, never zero)."""
+    says none found in this source, never zero)."""
     assert nearest_places(CENTRE, [("FAR", _at(6000, 0))], FIVE_KM) == ()
     assert nearest_places(CENTRE, [], FIVE_KM) == ()
 

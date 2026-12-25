@@ -188,7 +188,7 @@ def test_found_sources_list_provenance(loaded: Conn, tmp_path: Path) -> None:
     assert set(by_id) == {
         "bgs-ukhsa-radon", "bods-timetables", "dfe-school-applications", "dfe-schools",
         "dft-connectivity", "ea-flood-risk-postcode", "hmlr-price-paid",
-        "indices-of-deprivation-2025", "mhclg-council-tax", "natural-england-green-space",
+        "indices-of-deprivation-2025", "mhclg-council-tax",
         "naptan-stops", "ofcom-connected-nations", "ofsted-inspections", "ons-affordability",
         "ons-private-rents", "openstreetmap-england", "planning-data", "police-uk-crime",
     }  # fmt: skip
@@ -342,28 +342,6 @@ def test_found_error_while_building_the_answer_is_a_lookup_failure_without_the_p
     assert all(r.exc_info is None for r in caplog.records if "area_check_failed" in r.getMessage())
     assert "NB1" not in rendered
     assert "4XY" not in rendered
-
-
-def test_found_neighbourhood_gap_names_the_lsoa_the_deprivation_record_names(
-    loaded: Conn, tmp_path: Path
-) -> None:
-    """A topic with no module and a neighbourhood level (green space) carries the same
-    published neighbourhood name as the deprivation record, not the LSOA code (review M7)."""
-    load_batch_2(loaded, tmp_path)
-    answer = _check(_store(loaded))
-    assert _record(answer, "green-space")["level"] == {
-        "kind": "neighbourhood",
-        "areaName": "Northbridge Central 003",
-    }
-
-
-def test_found_neighbourhood_gap_without_a_published_name_uses_the_code_only_as_a_last_resort(
-    loaded: Conn,
-) -> None:
-    """The record schema needs a name for a neighbourhood level and the deprivation source is not
-    live: the LSOA's own code stands in (the same fallback deprivation rank uses), never nothing."""
-    answer = _check(_store(loaded))
-    assert _record(answer, "green-space")["level"]["areaName"] == "E01999021"
 
 
 def test_missing_view_first_topic_others_shown(loaded: Conn, tmp_path: Path) -> None:

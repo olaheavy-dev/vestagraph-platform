@@ -25,7 +25,6 @@ describe("chaptersOf", () => {
                     "schools",
                     "family-view",
                     "places-of-worship",
-                    "green-space",
                     "transport-connectivity",
                 ],
             ],

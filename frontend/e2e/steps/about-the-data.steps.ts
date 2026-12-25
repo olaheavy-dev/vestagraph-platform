@@ -386,7 +386,6 @@ const CHAPTER_KEYS: { [chapter: string]: string[] } = {
         "schools",
         "family-view",
         "transport-connectivity",
-        "green-space",
     ],
     "Safety & flood": ["planning-nearby", "flood", "crime", "radon"],
     "Homes & costs": ["sold-nearby", "broadband", "council-tax-by-band", "housing-affordability"],

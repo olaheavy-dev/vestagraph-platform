@@ -1983,9 +1983,7 @@
         "condition": "Cleared on condition (decision 0070): the agent finds the licence stated on the publisher's own page or file. This record stays open until the agent records the publisher's address, the date read and the quoted licence line in licenceEvidence; it then becomes cleared with a statusDecision citing 0070 and that evidence, and the founder is told in the batch summary. If no licence is stated, the source stays off and comes back to the founder."
       },
       "licenceEvidence": null,
-      "recordTopics": [
-        "green-space"
-      ],
+      "recordTopics": [],
       "featureSwitch": "source:natural-england-green-space",
       "cadence": "unknown",
       "allowedAge": "P400D",
@@ -1993,7 +1991,7 @@
       "emptyIsValid": false,
       "rowChangeLimit": 0.2,
       "tableSchema": null,
-      "notes": "Until DA-50: 'OGL, except some layers with other terms', seen in a search snippet only; the two pages were not read (decision 0070), so no read date was recorded until 15 Dec 2026; the snippet was seen on 14 Nov 2026. User guide: https://designatedsites.naturalengland.org.uk/GreenInfrastructure/downloads/Accessible%20Greenspace%20Standard%20User%20Guide.pdf. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40). Read 15 Dec 2026 (DA-50, founder: \"Read, clear OGL layers only (Recommended)\"): the copyright page says the database and its spatial data downloads are OGL, with other terms for named third-party inputs (CC BY-NC-SA 4.0 for Noise-Map.com, CC BY 4.0 WorldPop, NASA and CEDA terms, Defra/UK-AIR terms). The Data Downloads page lists 17 green infrastructure modules and states no licence per layer. The Source Data page lists the inputs: the Accessible Greenspace buffers (Module 2) are built from the map 1.1 greenspace layer, whose inputs include OS MasterMap Greenspace ('This is not open data and was used to create derived products'), Sport England pitch data under its own licence, National Trust data under the National Trust OpenData Licence, and Wildlife Trust reserves under Creative Commons 4.0. So no layer could be shown to be OGL alone; the record stays open and no layer is cleared."
+      "notes": "Until DA-50: 'OGL, except some layers with other terms', seen in a search snippet only; the two pages were not read (decision 0070), so no read date was recorded until 15 Dec 2026; the snippet was seen on 14 Nov 2026. User guide: https://designatedsites.naturalengland.org.uk/GreenInfrastructure/downloads/Accessible%20Greenspace%20Standard%20User%20Guide.pdf. Cadence unknown: the research records no update rate, so the update rate to read from the publisher's page at its adapter ticket; the allowed age is a conservative P400D until then (DA-40). Read 15 Dec 2026 (DA-50, founder: \"Read, clear OGL layers only (Recommended)\"): the copyright page says the database and its spatial data downloads are OGL, with other terms for named third-party inputs (CC BY-NC-SA 4.0 for Noise-Map.com, CC BY 4.0 WorldPop, NASA and CEDA terms, Defra/UK-AIR terms). The Data Downloads page lists 17 green infrastructure modules and states no licence per layer. The Source Data page lists the inputs: the Accessible Greenspace buffers (Module 2) are built from the map 1.1 greenspace layer, whose inputs include OS MasterMap Greenspace ('This is not open data and was used to create derived products'), Sport England pitch data under its own licence, National Trust data under the National Trust OpenData Licence, and Wildlife Trust reserves under Creative Commons 4.0. So no layer could be shown to be OGL alone; the record stays open and no layer is cleared. 24 Dec 2026 (DA-58, #704): green space removed from the product (PD-24); recordTopics emptied, the record stays open."
     },
     {
       "id": "ea-surface-water",

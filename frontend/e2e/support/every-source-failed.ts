@@ -24,9 +24,8 @@ export function everySourceFailed(answer: Found, postcode: string): Found {
                 notKnown: topics.length,
                 coverageFound: 0,
             },
-            // A failed record is not held (DA-48), so the area package gives no place, no bar and no green-space share.
+            // A failed record is not held (DA-48), so the area package gives no place and no bar.
             heldPlaces: { count: 0, farthestMetres: null, bars: [] },
-            greenSpaceBar: null,
         },
         records: answer.records.map((record) => {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the value is dropped: a failed lookup holds none

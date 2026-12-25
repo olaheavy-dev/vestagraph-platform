@@ -2,11 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { SourceWall, SOURCES } from "./SourceWall";
 
 describe("SourceWall", () => {
-    it("is a compact ledger: 13 rows, no card shell, and no link in any row (LAND-08, #581)", () => {
+    it("is a compact ledger: 12 rows, no card shell, and no link in any row (LAND-08, #581)", () => {
         const { container } = render(<SourceWall />);
         const items = screen.getAllByRole("listitem");
-        expect(items).toHaveLength(13);
-        expect(SOURCES).toHaveLength(13);
+        expect(items).toHaveLength(12);
+        expect(SOURCES).toHaveLength(12);
         for (const item of items) {
             // The one link to About the data is the section's, so no row repeats it in the tab order.
             expect(within(item).queryByRole("link")).toBeNull();
@@ -24,7 +24,7 @@ describe("SourceWall", () => {
         expect(list.className).toContain("xl:grid-cols-3");
     });
 
-    it("lists the 13 sources of the information architecture in the board's order", () => {
+    it("lists the 12 sources of the information architecture in the board's order", () => {
         expect(SOURCES.map((s) => s.name)).toEqual([
             "Environment Agency",
             "police.uk",
@@ -37,7 +37,6 @@ describe("SourceWall", () => {
             "Planning Data",
             "MHCLG",
             "Department for Transport",
-            "Natural England",
             "Office for National Statistics",
         ]);
     });
@@ -55,7 +54,6 @@ describe("SourceWall", () => {
             "Planning applications",
             "Official deprivation measures (English Indices of Deprivation 2025)",
             "Transport connectivity",
-            "Access to green space",
             "Housing affordability by council",
         ]);
     });
@@ -102,7 +100,6 @@ describe("SourceWall", () => {
             "panel",
             "source-deprivation",
             "source-connectivity",
-            "sprout",
             "source-affordability",
         ]);
     });

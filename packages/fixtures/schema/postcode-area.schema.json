@@ -172,7 +172,6 @@
             "planning",
             "deprivation-rank",
             "transport-connectivity",
-            "green-space",
             "council-tax",
             "affordability",
             "flood-risk-postcode",
@@ -420,23 +419,6 @@
           "if": {
             "properties": {
               "topic": {
-                "const": "green-space"
-              }
-            },
-            "required": ["topic"]
-          },
-          "then": {
-            "properties": {
-              "value": {
-                "$ref": "#/$defs/greenSpaceValue"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "topic": {
                 "const": "council-tax"
               }
             },
@@ -662,32 +644,6 @@
       },
       "dependentRequired": {
         "rank": ["ofAreas"]
-      }
-    },
-    "greenSpaceValue": {
-      "type": "object",
-      "description": "The published access figure for the Accessible Greenspace Standard, recorded as an input exactly as published. Never a 'meets the standard' result worked out by us (register DA-16).",
-      "required": ["standardName", "publishedFigure", "edition"],
-      "additionalProperties": false,
-      "properties": {
-        "standardName": {
-          "type": "string",
-          "minLength": 1
-        },
-        "publishedFigure": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The figure as published, with its own wording and unit."
-        },
-        "edition": {
-          "type": "string",
-          "minLength": 1
-        },
-        "homesWithinPercent": {
-          "type": "string",
-          "pattern": "^(100(\\.0+)?|[0-9]{1,2}(\\.[0-9]+)?)$",
-          "description": "The published share of homes within the standard's distance of an accessible green space, 0 to 100, as a decimal string exactly as published: the figure publishedFigure quotes, recorded once as a number so the area package can draw the green-space bar (DA-48). Left out when the source gives no share; then no bar is drawn (rule 7)."
-        }
       }
     },
     "councilTaxValue": {

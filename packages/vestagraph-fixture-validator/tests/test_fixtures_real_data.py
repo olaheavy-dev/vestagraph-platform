@@ -257,7 +257,8 @@ def test_numbers_in_every_fixture_file_are_whole_numbers() -> None:
     for path in sorted((fixtures_directory() / "test-cases").glob("*.json")):
         documents[path.name] = read_file(path)
 
-    assert len(documents) == 24
+    # 7 named files and 16 test-case files (area-green-space-bar.json left with DA-58).
+    assert len(documents) == 23
     for name, document in documents.items():
         assert list(_fractional_numbers(document)) == [], (
             f"{name} must contain no fractional numbers"

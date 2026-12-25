@@ -59,7 +59,6 @@ _NEW_TOPIC_LEVEL_KINDS = {
     "flood-risk-postcode": "postcode",
     "deprivation-rank": "neighbourhood",
     "transport-connectivity": "neighbourhood",
-    "green-space": "neighbourhood",
     "council-tax": "local-authority",
     "affordability": "local-authority",
     "radon": "grid-square",

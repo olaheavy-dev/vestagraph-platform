@@ -161,10 +161,10 @@ def test_postcode_result_held_places_in_answer_shape() -> None:
     assert _answer("NB1 4XY")["heldPlaces"]["count"] == 14
 
 
-def test_postcode_result_green_space_bar_in_answer_shape() -> None:
-    """NB1 4XY holds the published 94%; NB7 1RR's green-space record is a gap, so null (rule 7)."""
-    assert _answer("NB1 4XY")["greenSpaceBar"] == {
-        "recordId": "NB1-4XY-AREA-GREEN-SPACE-1",
-        "percent": 94,
-    }
-    assert _answer("NB7 1RR")["greenSpaceBar"] is None
+def test_postcode_result_no_green_space_in_answer() -> None:
+    """Green space is out of the product (DA-58): the answer has no green-space bar and no
+    green-space topic, so a missing figure can never be shown as 0 or a clean result (rule 7)."""
+    for postcode in ("NB1 4XY", "NB7 1RR"):
+        answer = _answer(postcode)
+        assert "greenSpaceBar" not in answer
+        assert "green-space" not in [topic["key"] for topic in answer["topics"]]

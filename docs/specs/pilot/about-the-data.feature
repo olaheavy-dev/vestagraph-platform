@@ -61,7 +61,8 @@ Feature: About the data (batch 1: the sample data's sources)
   Scenario: ABOUT-06 the page uses no status word and no verdict word
     Given the user has opened "About the data"
     Then the page shows none of "Cached", "Fallback", "Old", "Unavailable" or "Live"
-    And it shows none of "verified", "safe" or "approved", except inside a record's own "What it can't tell you" sentence that denies the word (the green space record says it does not establish that a space is "open, safe, clean or pleasant")
+    And it shows none of "verified", "safe" or "approved", except inside a record's own "What it can't tell you" sentence that denies the word
+    # 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24): its record, which said a space is not established as "open, safe, clean or pleasant", was this scenario's example of a denying sentence.
 
   @ui
   Scenario: ABOUT-07 sources that no live feature uses are not listed
@@ -87,6 +88,7 @@ Feature: About the data (batch 1: the sample data's sources)
   Scenario: ABOUT-10 the chapter tabs filter the register by keyboard
     # Added 13 Dec 2026 (#590). Chapters as the approved design groups them: Daily life 7, Safety & flood 5, Homes & costs 4, Wider context 1.
     # 17 Dec 2026 (DA-52, #648): air quality left the product, so Safety & flood holds 4.
+    # 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24), so Daily life holds 6.
     Given the user has opened "About the data"
     When the user chooses the "Safety & flood" tab with the keyboard
     Then the tab says it is selected and the register lists only the topics of that chapter, in the data's order

@@ -17,6 +17,26 @@ const nb7 = () =>
         sample: true,
         placeName: "Northbridge Fells (synthetic)",
     });
+// No sample topic is not covered since green space left (DA-58), so these copy NB7 1RR's answer and make radon not covered: its one
+// record becomes a not-covered gap and the answer's outcome for the topic says so (the count leaves it out, so Not known is 2 of 13).
+function radonNotCovered(answer: Found): Found {
+    const copy = structuredClone(answer);
+    copy.result.topics = copy.result.topics.map((topic) =>
+        topic.key === "radon" ? { ...topic, outcome: "not-covered" } : topic,
+    );
+    copy.result.glance = { ...copy.result.glance, notKnown: 2, coverageTotal: 13 };
+    copy.records = copy.records.map((record) =>
+        record.id === "NB7-1RR-AREA-RADON-1"
+            ? {
+                  ...record,
+                  status: "not-covered",
+                  label: "Radon not covered for this area (synthetic test)",
+              }
+            : record,
+    ) as Found["records"];
+    return copy;
+}
+
 const row = (view: ReturnType<typeof nb1>, key: string) => {
     const found = view.topics.find((topic) => topic.key === key);
     if (!found) throw new Error(`no row ${key}`);
@@ -28,13 +48,13 @@ const row = (view: ReturnType<typeof nb1>, key: string) => {
 
 describe("resultView: At a glance", () => {
     it("quotes the counts from the answer (NB1 4XY and NB7 1RR)", () => {
-        // Hand-worked in packages/fixtures/test-cases/area-glance.json (15 counted topics once air quality left, DA-52):
-        // NB1 4XY 15 found of 15; NB7 1RR 11 found, 3 not known, 11 of 14, 11 gap records give 10 questions.
+        // Hand-worked in packages/fixtures/test-cases/area-glance.json (14 counted topics once air quality and green space left, DA-52, DA-58):
+        // NB1 4XY 14 found of 14; NB7 1RR 11 found, 3 not known, 11 of 14, 10 gap records give 9 questions.
         expect(nb1().glance).toMatchObject({
-            found: 15,
+            found: 14,
             notKnown: 0,
-            coverageFound: 15,
-            coverageTotal: 15,
+            coverageFound: 14,
+            coverageTotal: 14,
         });
         expect(nb1().glance.questions).toHaveLength(1);
         expect(nb7().glance).toMatchObject({
@@ -43,7 +63,7 @@ describe("resultView: At a glance", () => {
             coverageFound: 11,
             coverageTotal: 14,
         });
-        expect(nb7().glance.questions).toHaveLength(10);
+        expect(nb7().glance.questions).toHaveLength(9);
     });
 
     it("gives each question the topic of its record", () => {
@@ -122,7 +142,6 @@ describe("resultView: topics", () => {
             "housing-affordability",
             "deprivation",
             "transport-connectivity",
-            "green-space",
         ]);
         expect(row(nb1(), "family-view").outcome).toBe("uncounted");
         expect(row(nb1(), "getting-around").outcome).toBe("found");
@@ -181,9 +200,6 @@ describe("resultView: topics", () => {
         ]);
         expect(lines("transport-connectivity")).toEqual([
             "61.07 on a scale of 0 to 100 on the published connectivity measure (2025)",
-        ]);
-        expect(lines("green-space")).toEqual([
-            "“94% of homes in the area within 300 metres of an accessible green space, as published” (2024)",
         ]);
     });
 
@@ -312,10 +328,11 @@ describe("resultView: gaps (AREA-47, rule 7)", () => {
     });
 
     it("says a not-covered record is not covered, quoting its label", () => {
-        const green = nb7().gaps.find((gap) => gap.recordId === "NB7-1RR-AREA-GREEN-SPACE-1");
-        expect(green).toMatchObject({ status: "not-covered", label: "Not covered for this area" });
-        expect(green?.reassurance).toBe(
-            "Accessible Greenspace Standard not covered for this area (synthetic)",
+        // Was the green-space record until DA-58 removed green space (24 Dec 2026); school demand is the sample's other not-covered record.
+        const demand = nb7().gaps.find((gap) => gap.recordId === "NB7-1RR-AREA-SCHOOL-DEMAND-1");
+        expect(demand).toMatchObject({ status: "not-covered", label: "Not covered for this area" });
+        expect(demand?.reassurance).toBe(
+            "Admissions figures not covered for Fellside Primary School (synthetic)",
         );
     });
 
@@ -329,7 +346,6 @@ describe("resultView: gaps (AREA-47, rule 7)", () => {
         const radon = row(nb7(), "radon");
         expect(radon.outcome).toBe("not-known");
         expect(radon.lines).toEqual(["Not known right now"]);
-        expect(row(nb7(), "green-space").lines).toEqual(["Not covered for this area"]);
         expect(row(nb7(), "transport-connectivity").lines).toEqual(["Not known right now"]);
         expect(row(nb7(), "broadband").lines).toEqual(["No record in this source"]);
     });
@@ -449,7 +465,6 @@ describe("resultView: a real answer that differs from the sample (Review Focus 2
         ["NB1-4XY-AREA-AFFORDABILITY-1", "ratio", "housing-affordability"],
         ["NB1-4XY-AREA-DEPRIVATION-RANK-1", "decile", "deprivation"],
         ["NB1-4XY-AREA-TRANSPORT-CONNECTIVITY-1", "score", "transport-connectivity"],
-        ["NB1-4XY-AREA-GREEN-SPACE-1", "publishedFigure", "green-space"],
         ["NB1-4XY-AREA-PLANNING-1", "applicationStatus", "planning-nearby"],
     ])("%s without %s still renders and says Not known there", (id, field, key) => {
         const line = lineOf(without(id, field), key);
@@ -682,7 +697,7 @@ describe("resultView: the area figures from the answer (DA-48)", () => {
     const copy = (postcode: string) => structuredClone(found(postcode));
     const viewOf = (answer: Found) =>
         resultView(answer, registry, { sample: true, placeName: null });
-    type Optional = { heldPlaces?: unknown; greenSpaceBar?: unknown };
+    type Optional = { heldPlaces?: unknown };
 
     it("quotes the places-held count from the answer (NB1 4XY and NB7 1RR)", () => {
         expect(nb1().placesHeld).toBe(found("NB1 4XY").result.heldPlaces.count);
@@ -749,33 +764,9 @@ describe("resultView: the area figures from the answer (DA-48)", () => {
         expect(viewOf(answer).places.every((place) => place.bar === null)).toBe(true);
     });
 
-    it("draws the green-space headline and bar from the answer's green-space bar (NB1 4XY)", () => {
-        const percent = found("NB1 4XY").result.greenSpaceBar?.percent;
-        if (percent === undefined) throw new Error("no green-space bar");
-        expect(row(nb1(), "green-space").headline).toEqual({
-            value: `${percent}%`,
-            caption: "coverage",
-            decile: null,
-            percent: String(percent),
-        });
-    });
-
-    it("has no green-space headline when the bar is null or absent (NB7 1RR is not covered; an older answer)", () => {
-        expect(row(nb7(), "green-space").headline).toBeNull();
-        const answer = copy("NB1 4XY");
-        answer.result.greenSpaceBar = null;
-        expect(row(viewOf(answer), "green-space").headline).toBeNull();
-        delete (answer.result as Optional).greenSpaceBar;
-        expect(row(viewOf(answer), "green-space").headline).toBeNull();
-    });
-
-    it("keeps a real 0% green-space share as a bar of 0", () => {
-        const answer = copy("NB1 4XY");
-        answer.result.greenSpaceBar = { recordId: "NB1-4XY-AREA-GREEN-SPACE-1", percent: 0 };
-        expect(row(viewOf(answer), "green-space").headline).toMatchObject({
-            value: "0%",
-            percent: "0",
-        });
+    it("has no green-space row or bar: green space left the product (DA-58)", () => {
+        expect(nb1().topics.map((topic) => topic.key)).not.toContain("green-space");
+        expect("greenSpaceBar" in found("NB1 4XY").result).toBe(false);
     });
 });
 
@@ -1239,5 +1230,26 @@ describe("resultView: a place's own method follows measuredTo, not the words (7D
         expect(view.otherDistanceMethods).toEqual([
             "straight-line from the postcode centre to the park's edge",
         ]);
+    });
+});
+
+describe("resultView: a not-covered topic (FE-38)", () => {
+    const view = () =>
+        resultView(radonNotCovered(found("NB7 1RR")), registry, {
+            sample: true,
+            placeName: "Northbridge Fells (synthetic)",
+        });
+
+    it("reads Not covered for this area in its row, never a clean or empty line (rule 7)", () => {
+        const radon = row(view(), "radon");
+        expect(radon.outcome).toBe("not-covered");
+        expect(radon.lines).toEqual(["Not covered for this area"]);
+    });
+
+    it("is left out of the Not known topics", () => {
+        const notKnown = view()
+            .topics.filter((topic) => topic.outcome === "not-known")
+            .map((topic) => topic.key);
+        expect(notKnown).toEqual(["flood", "transport-connectivity"]);
     });
 });

@@ -17,5 +17,4 @@ export const TOPIC_ICONS: { [topicKey: string]: IconName } = {
     "housing-affordability": "source-affordability",
     deprivation: "source-deprivation",
     "transport-connectivity": "source-connectivity",
-    "green-space": "park",
 };

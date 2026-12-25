@@ -163,7 +163,7 @@ def test_found_places_late_source_no_place_in_range_answered_with_stale_line(
     loaded: Conn, tmp_path: Path
 ) -> None:
     """DA-54: a late stops source with no stop within 5,000 m (6,000 m east) reads
-    `no-record-in-source` ("No stops recorded in this source"), not `source-failed`, with the
+    `no-record-in-source` ("No stops found in this source"), not `source-failed`, with the
     same stale line, dated by the edition (14 Dec 2026: "14 December 2026"). It counts as
     answered: the schools (live, 450 m) give a held count of 1, and no place record failed."""
     load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000009Z", 6000, 0)], NAPTAN_DATE)
@@ -173,7 +173,7 @@ def test_found_places_late_source_no_place_in_range_answered_with_stale_line(
     (stops,) = _topic(answer, "transport-stop")
     assert stops["status"] == "no-record-in-source"
     assert "value" not in stops
-    assert stops["label"] == "No stops recorded in this source"
+    assert stops["label"] == "No stops found in this source"
     assert stops["source"]["date"] == "2026-12-14"
     assert stops["staleNote"] == (
         f"This list may be out of date. {stops['source']['label']} data is from 14 December 2026."
@@ -227,7 +227,7 @@ def test_found_places_missing_source_still_hidden_never_zero(loaded: Conn, tmp_p
 
 def test_found_places_none_within_limit_none_recorded(loaded: Conn, tmp_path: Path) -> None:
     """Stops and schools loaded, none within 5,000 m (6,000 m east): each category says none
-    recorded in this source, with the search distance the answer quotes beside it (TOPIC-09)."""
+    found in this source, with the search distance the answer quotes beside it (TOPIC-09)."""
     load_places(loaded, tmp_path, "naptan-stops", [stop_row("490000009Z", 6000, 0)], NAPTAN_DATE)
     load_places(loaded, tmp_path, "dfe-schools", [school_row("900009", 6000, 0)])
     answer = _check(loaded)
@@ -235,8 +235,8 @@ def test_found_places_none_within_limit_none_recorded(loaded: Conn, tmp_path: Pa
         r["topic"]: r["label"] for r in answer.records if r["topic"] in ("transport-stop", "school")
     }
     assert labels == {
-        "transport-stop": "No stops recorded in this source",
-        "school": "No schools recorded in this source",
+        "transport-stop": "No stops found in this source",
+        "school": "No schools found in this source",
     }
     searched = {d["recordId"]: d for d in answer.result["searchDistances"]}
     assert searched["NB1-4XY-AREA-TRANSPORT-STOP-1"]["metres"] == 5000

@@ -5,7 +5,8 @@ import { SectionHeader } from "@/components/layout/SectionHeader";
 
 // The sources ledger (LAND-08; board L-7 to L-10, founder's answer W4-1, 30 Nov 2026; v2 design review, 12 Dec 2026): one row per source in the information
 // architecture's landing section 3, with the source's name, what it covers and a line icon, no logo (a logo could read as
-// endorsement) and no "can't tell you" line (FE-34). Words, not figures. The final list follows DA-05.
+// endorsement) and no "can't tell you" line (FE-34). Words, not figures. The final list follows DA-05. Natural England left with green space
+// (DA-58, 24 Dec 2026).
 export const SOURCES: readonly { name: string; covers: string; icon: IconName }[] = [
     { name: "Environment Agency", covers: "Flood risk by postcode", icon: "source-flood" },
     { name: "police.uk", covers: "Recorded crime", icon: "shield" },
@@ -30,7 +31,6 @@ export const SOURCES: readonly { name: string; covers: string; icon: IconName }[
         covers: "Transport connectivity",
         icon: "source-connectivity",
     },
-    { name: "Natural England", covers: "Access to green space", icon: "sprout" },
     {
         name: "Office for National Statistics",
         covers: "Housing affordability by council",

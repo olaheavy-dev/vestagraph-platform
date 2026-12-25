@@ -33,7 +33,6 @@ export type Source =
   | "indices-of-deprivation"
   | "mhclg-council-tax"
   | "naptan"
-  | "natural-england"
   | "ofcom"
   | "ofsted"
   | "ons-affordability"
@@ -75,8 +74,7 @@ export type TopicKey =
   | "council-tax-by-band"
   | "housing-affordability"
   | "deprivation"
-  | "transport-connectivity"
-  | "green-space";
+  | "transport-connectivity";
 export type CouncilFigureCount = {
   date: Date;
   source: Source;

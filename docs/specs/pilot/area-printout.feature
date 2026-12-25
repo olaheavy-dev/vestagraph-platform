@@ -74,7 +74,7 @@ Feature: Area summary printout (the designed report, "Print or save as PDF")
     And area result "NB7 1RR" has topic "radon" with outcome "not-known"
     And area result "NB7 1RR" has topic "flood" with outcome "not-known"
     And area result "NB7 1RR" has topic "transport-connectivity" with outcome "not-known"
-    And area result "NB7 1RR" has topic "green-space" with outcome "not-covered"
+    # 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24), so its not-covered step left PRINT-04; no sample topic is not covered now.
     And area result "NB1 4XY" leaves topic "noise" out of the coverage total
 
   @ui

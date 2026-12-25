@@ -9,9 +9,9 @@ function noClipboard() {
     });
 }
 
-// The counts are NB1 4XY's and NB7 1RR's in packages/fixtures/generated/area-result.json (glance): 15 found, 0 not known, 15 counted;
+// The counts are NB1 4XY's and NB7 1RR's in packages/fixtures/generated/area-result.json (glance): 14 found, 0 not known, 14 counted;
 // 11 found, 3 not known, 14 counted.
-const NB1 = { coverageFound: 15, coverageTotal: 15, notKnown: 0 };
+const NB1 = { coverageFound: 14, coverageTotal: 14, notKnown: 0 };
 const NB7 = { coverageFound: 11, coverageTotal: 14, notKnown: 3 };
 
 describe("ResultHeader (the v3 Forest Atlas header)", () => {
@@ -103,7 +103,7 @@ describe("ResultHeader (the v3 Forest Atlas header)", () => {
                 glance={NB1}
             />,
         );
-        expect(container.querySelectorAll('[data-segment="found"]')).toHaveLength(15);
+        expect(container.querySelectorAll('[data-segment="found"]')).toHaveLength(14);
         expect(container.querySelectorAll('[data-segment="not-known"]')).toHaveLength(0);
     });
 

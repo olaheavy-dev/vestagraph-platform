@@ -30,7 +30,7 @@ const dataFrom = (page: Page) =>
         has: page.getByRole("heading", { name: "Official and open sources, named on every fact" }),
     });
 
-test("L-9: the source ledger sits in 3 columns from 1280, 1 at 390, with no card corners and 13 rows", async ({
+test("L-9: the source ledger sits in 3 columns from 1280, 1 at 390, with no card corners and 12 rows", async ({
     page,
 }) => {
     await page.goto("/");
@@ -48,8 +48,8 @@ test("L-9: the source ledger sits in 3 columns from 1280, 1 at 390, with no card
     expect(look.radius).toBe("0px");
     expect(look.shadow).toBe("none");
     expect(look.back).toBe("rgba(0, 0, 0, 0)");
-    // 13 rows, none hidden or cut off, and one link in the section.
-    await expect(dataFrom(page).getByRole("listitem")).toHaveCount(13);
+    // 12 rows (Natural England left with green space, DA-58), none hidden or cut off, and one link in the section.
+    await expect(dataFrom(page).getByRole("listitem")).toHaveCount(12);
     await expect(dataFrom(page).getByRole("link")).toHaveCount(1);
 });
 

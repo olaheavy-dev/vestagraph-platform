@@ -40,7 +40,6 @@ const CHAPTERS: [string, string, string[]][] = [
             "schools",
             "family-view",
             "places-of-worship",
-            "green-space",
             "transport-connectivity",
         ],
     ],
