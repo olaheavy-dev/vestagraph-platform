@@ -106,7 +106,7 @@ export default function AboutTheData() {
                         </div>
                         <Link
                             href="/area"
-                            className="btn-primary w-full whitespace-nowrap md:w-auto"
+                            className="btn-primary w-full md:w-auto md:whitespace-nowrap"
                         >
                             Check an area <span aria-hidden="true">→</span>
                         </Link>

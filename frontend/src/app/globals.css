@@ -76,6 +76,13 @@
         box-shadow: none;
     }
 
+    /* #682 (WCAG 2.2 1.4.10 Reflow and 1.4.4 Resize Text): at 320 px with the text at 200% or more, a long word, a pill or a button
+       label can be wider than the screen. Text in the page content may break anywhere rather than push the page sideways. This
+       also lets flex and grid items shrink below their longest word. It changes nothing while the text fits. */
+    main :where(h1, h2, h3, h4, p, li, a, span, label, button, dd, dt, code) {
+        overflow-wrap: anywhere;
+    }
+
     /* Headings follow the weight and colour tokens (570 and #F5F6F7 in dark). A Tailwind `font-semibold` would override
        the weight, so pages leave it off. */
     h1,

@@ -213,7 +213,9 @@
 
 .epc-search {
     min-height: 3rem;
-    min-width: 6.5rem;
+    /* min() so the button can shrink with the bar at 320 px with large text (#682). */
+    min-width: min(6.5rem, 100%);
+    max-width: 100%;
     padding-inline: 1.5rem;
     border-radius: var(--border-radius-md);
     background-color: var(--color-land-mint);

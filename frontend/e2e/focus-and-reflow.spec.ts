@@ -97,3 +97,63 @@ test.describe("header reflow", () => {
         });
     }
 });
+
+// #682: no page scrolls sideways at 320 px with 200% text, or with the site's Larger size on top (WCAG 2.2 1.4.10 Reflow and 1.4.4 Resize Text).
+test.describe("page content reflow", () => {
+    test.use({ viewport: { width: 320, height: 800 } });
+
+    for (const size of ["200%", "275%"]) {
+        for (const path of [
+            "/",
+            "/how-it-works",
+            "/privacy",
+            "/about-the-data",
+            "/use-in-chatgpt-or-claude",
+            "/energy-certificate",
+            "/area",
+            "/chat",
+        ]) {
+            test(`${path} does not scroll sideways at 320 px with ${size} text`, async ({
+                page,
+            }) => {
+                await page.goto(path);
+                await page.waitForLoadState("networkidle");
+                await page.addStyleTag({ content: `html { font-size: ${size} !important; }` });
+                if (size === "275%")
+                    await page.evaluate(() =>
+                        document.documentElement.setAttribute("data-text-size", "larger"),
+                    );
+                const result = await page.evaluate(() => {
+                    const viewport = window.innerWidth;
+                    // Elements that reach past the screen and are not inside a box that scrolls on its own.
+                    const offenders = [...document.body.querySelectorAll("*")]
+                        .filter((e) => {
+                            if (e.getBoundingClientRect().right <= viewport + 0.5) return false;
+                            for (
+                                let p = e.parentElement;
+                                p && p !== document.body;
+                                p = p.parentElement
+                            ) {
+                                const o = getComputedStyle(p).overflowX;
+                                if (o === "auto" || o === "scroll") return false;
+                            }
+                            return true;
+                        })
+                        .slice(0, 8)
+                        .map(
+                            (e) =>
+                                `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 40)} right=${Math.round(e.getBoundingClientRect().right)} "${(e.textContent ?? "").trim().slice(0, 24)}"`,
+                        );
+                    return {
+                        viewport,
+                        scrollWidth: document.documentElement.scrollWidth,
+                        offenders,
+                    };
+                });
+                expect(result.scrollWidth, result.offenders.join("; ")).toBeLessThanOrEqual(
+                    result.viewport,
+                );
+            });
+        }
+    }
+});
