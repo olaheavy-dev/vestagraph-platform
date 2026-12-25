@@ -74,8 +74,8 @@ test.describe("the area result (v3)", () => {
         await expect(
             page.locator("[data-coverage-plaque]").getByRole("button", { name: "Share" }),
         ).toHaveCount(1);
-        // The bar has one segment per counted topic the answer reports (15 found for NB1 4XY), and it is a picture only.
-        await expect(page.locator('[data-coverage-bar] [data-segment="found"]')).toHaveCount(15);
+        // The bar has one segment per counted topic the answer reports (14 found for NB1 4XY since green space left, DA-58), and it is a picture only.
+        await expect(page.locator('[data-coverage-bar] [data-segment="found"]')).toHaveCount(14);
         await expect(page.locator("[data-coverage-bar]")).toHaveAttribute("aria-hidden", "true");
     });
 
