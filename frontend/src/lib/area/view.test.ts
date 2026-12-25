@@ -17,6 +17,26 @@ const nb7 = () =>
         sample: true,
         placeName: "Northbridge Fells (synthetic)",
     });
+// No sample topic is not covered since green space left (DA-58), so these copy NB7 1RR's answer and make radon not covered: its one
+// record becomes a not-covered gap and the answer's outcome for the topic says so (the count leaves it out, so Not known is 2 of 13).
+function radonNotCovered(answer: Found): Found {
+    const copy = structuredClone(answer);
+    copy.result.topics = copy.result.topics.map((topic) =>
+        topic.key === "radon" ? { ...topic, outcome: "not-covered" } : topic,
+    );
+    copy.result.glance = { ...copy.result.glance, notKnown: 2, coverageTotal: 13 };
+    copy.records = copy.records.map((record) =>
+        record.id === "NB7-1RR-AREA-RADON-1"
+            ? {
+                  ...record,
+                  status: "not-covered",
+                  label: "Radon not covered for this area (synthetic test)",
+              }
+            : record,
+    ) as Found["records"];
+    return copy;
+}
+
 const row = (view: ReturnType<typeof nb1>, key: string) => {
     const found = view.topics.find((topic) => topic.key === key);
     if (!found) throw new Error(`no row ${key}`);
@@ -1210,5 +1230,26 @@ describe("resultView: a place's own method follows measuredTo, not the words (7D
         expect(view.otherDistanceMethods).toEqual([
             "straight-line from the postcode centre to the park's edge",
         ]);
+    });
+});
+
+describe("resultView: a not-covered topic (FE-38)", () => {
+    const view = () =>
+        resultView(radonNotCovered(found("NB7 1RR")), registry, {
+            sample: true,
+            placeName: "Northbridge Fells (synthetic)",
+        });
+
+    it("reads Not covered for this area in its row, never a clean or empty line (rule 7)", () => {
+        const radon = row(view(), "radon");
+        expect(radon.outcome).toBe("not-covered");
+        expect(radon.lines).toEqual(["Not covered for this area"]);
+    });
+
+    it("is left out of the Not known topics", () => {
+        const notKnown = view()
+            .topics.filter((topic) => topic.outcome === "not-known")
+            .map((topic) => topic.key);
+        expect(notKnown).toEqual(["flood", "transport-connectivity"]);
     });
 });
