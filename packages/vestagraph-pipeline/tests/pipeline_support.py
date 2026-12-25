@@ -19,8 +19,8 @@ from psycopg import sql
 from sqlalchemy.engine import make_url
 
 # Pinned to an exact tag and its digest. The tag was pushed on 26 Oct 2026 (older than 7 days;
-# PostGIS 3.6 on PostgreSQL 18, the same major version as the Neon project, #715). The CI service container in .github/workflows/ci.yml uses the
-# same reference.
+# PostGIS 3.6 on PostgreSQL 18, the same major version as the Neon project, #715). The CI
+# service container in .github/workflows/ci.yml uses the same reference.
 POSTGIS_IMAGE = (
     "postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4"
 )

@@ -42,8 +42,8 @@ _INT_RANGE = {"integer": 2**31, "bigint": 2**63}
 # A bigint has at most 19 digits; a longer string (after leading zeros) cannot fit, and converting
 # a very long one with `int()` would raise Python's own ValueError (limit of 4,300 digits).
 _MAX_INT_DIGITS = 19
-# PostgreSQL 18 numeric (unchanged from 17): up to 131072 digits before and 16383 after the decimal point, so
-# `1e200000` fails with "value overflows numeric format"
+# PostgreSQL 18 numeric (unchanged from 17): up to 131072 digits before and 16383 after the
+# decimal point, so `1e200000` fails with "value overflows numeric format"
 # (https://www.postgresql.org/docs/18/datatype-numeric.html#DATATYPE-NUMERIC-DECIMAL).
 _NUMERIC_EXPONENT = range(-16383, 131072)
 # double precision: IEEE 754 binary64, about 1E-307 to 1E+308 (same page, floating-point section).
