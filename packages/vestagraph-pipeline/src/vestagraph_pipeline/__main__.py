@@ -16,6 +16,7 @@ error text is never shown, because it could hold the connection string.
 """
 
 import argparse
+import logging
 import os
 import sys
 from collections.abc import Mapping, Sequence
@@ -69,6 +70,11 @@ def main(
         help="keep raw files in this folder (tests and a server without R2 only; R10 uses R2)",
     )
     args = parser.parse_args(argv)
+
+    # urllib3 and botocore can log a warning that names the R2 host (a retry, a failed
+    # connection). Keep their messages out of the output: only errors, never warnings.
+    for name in ("urllib3", "botocore"):
+        logging.getLogger(name).setLevel(logging.ERROR)
 
     if args.command == "migrate":
         return migrate_command()

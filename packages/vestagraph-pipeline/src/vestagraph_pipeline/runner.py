@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
-from sqlalchemy import text
+from botocore.exceptions import ClientError
 from sqlalchemy.engine import make_url
 
 from vestagraph_pipeline.db import engine_from_url
@@ -109,6 +109,45 @@ def _psycopg_url(url: str) -> str:
     return make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
 
 
+def _describe_error(error: BaseException) -> str:
+    """The error's class and, where it is safe, its code. Never the message: it could hold a URL.
+
+    A SQLAlchemy error wraps the driver's (`orig`). A psycopg error adds its SQLSTATE, and a
+    botocore `ClientError` adds the service's error code (such as `AccessDenied`).
+    """
+    inner = getattr(error, "orig", None) or error
+    text_ = type(inner).__name__
+    sqlstate = getattr(inner, "sqlstate", None)
+    if isinstance(inner, psycopg.Error) and sqlstate:
+        text_ += f" sqlstate={sqlstate}"
+    if isinstance(inner, ClientError):
+        code = inner.response.get("Error", {}).get("Code")
+        if isinstance(code, str):
+            text_ += f" code={code}"
+    return text_
+
+
+def _failure_detail(conn: psycopg.Connection[Any], source: str) -> str:
+    """` failure=<code>` (and failed check names) from the stored state. Stored codes hold no URL
+    or value (`run.py`: fixed codes, a SQLSTATE, a hash, or an adapter's value-free reason)."""
+    row = conn.execute(
+        "SELECT last_failure FROM area.source_state WHERE source = %s", (source,)
+    ).fetchone()
+    if row is None or row[0] is None:
+        return ""
+    detail = f" failure={row[0]}"
+    if row[0] == "checks-failed":
+        checks = conn.execute(
+            "SELECT checks FROM area.editions WHERE source = %s AND status = 'failed' "
+            "ORDER BY edition DESC LIMIT 1",
+            (source,),
+        ).fetchone()
+        if checks is not None and isinstance(checks[0], list):
+            names = [c["name"] for c in checks[0] if not c.get("passed", True) and "name" in c]
+            detail += " failed_checks=" + ",".join(names)
+    return detail
+
+
 def migrate_command() -> int:
     url = os.environ.get("DATABASE_URL_DIRECT")
     if not url:
@@ -118,14 +157,12 @@ def migrate_command() -> int:
         engine = engine_from_url(url)
         try:
             # Alembic's version table lives in schema `area` (BE-52), and the migrations do not
-            # create the schema. Creating it needs no special right on a database the role owns.
-            with engine.begin() as connection:
-                connection.execute(text("CREATE SCHEMA IF NOT EXISTS area"))
-            upgrade(engine)
+            # create the schema, so `upgrade` creates it first, inside the migration lock.
+            upgrade(engine, create_schema=True)
         finally:
             engine.dispose()
     except Exception as error:  # never show the text: it could hold the connection string
-        _say(sys.stderr, f"migrations failed ({type(error).__name__})")
+        _say(sys.stderr, f"migrations failed ({_describe_error(error)})")
         return EXIT_FAILED
     _say(sys.stdout, "migrations applied")
     return 0
@@ -191,18 +228,24 @@ def load_command(
         with psycopg.connect(plain, autocommit=True) as conn:
             outcome = run_source(conn, store, record, adapter, now or datetime.now(UTC))
             detail = ""
-            if outcome in ("live", "unchanged"):
-                row = conn.execute(
-                    "SELECT edition, row_count FROM area.editions "
-                    "WHERE source = %s AND status = 'live'",
-                    (source,),
-                ).fetchone()
-                if row is not None:
-                    detail = f" edition={row[0]}" + (
-                        f" rows={row[1]}" if row[1] is not None else ""
-                    )
+            # A failed read here must never turn a finished run into a failed one.
+            try:
+                if outcome in ("live", "unchanged"):
+                    row = conn.execute(
+                        "SELECT edition, row_count FROM area.editions "
+                        "WHERE source = %s AND status = 'live'",
+                        (source,),
+                    ).fetchone()
+                    if row is not None:
+                        detail = f" edition={row[0]}"
+                        if row[1] is not None:
+                            detail += f" rows={row[1]}"
+                else:
+                    detail = _failure_detail(conn, source)
+            except Exception:
+                detail = ""
     except Exception as error:  # never show the text: it could hold the connection string
-        _say(sys.stderr, f"load failed ({type(error).__name__})")
+        _say(sys.stderr, f"load failed ({_describe_error(error)})")
         return EXIT_FAILED
     _say(sys.stdout, f"source={source} status={outcome}{detail}")
     return 0 if outcome in ("live", "unchanged") else EXIT_FAILED

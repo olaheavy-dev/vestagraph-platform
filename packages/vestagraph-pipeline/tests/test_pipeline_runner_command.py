@@ -1,4 +1,8 @@
-"""The `migrate` and `load` commands (R10 runner, DA-59): the first load from the command line."""
+"""The `migrate` and `load` commands (R10 runner, DA-59): the first load from the command line.
+
+The tests run as a superuser. The owner-not-superuser path on Neon (the CREATEROLE right for
+migration 0002, the postgis extension) is checked by hand at R10.
+"""
 
 from dataclasses import replace
 from pathlib import Path
@@ -6,11 +10,17 @@ from typing import Any
 
 import psycopg
 import pytest
+from botocore.exceptions import ClientError
 from edition_support import SOURCE, record
 from sqlalchemy.engine import make_url
 from vestagraph_pipeline.__main__ import main
 from vestagraph_pipeline.run import Adapter, FetchError, TidyResult
-from vestagraph_pipeline.runner import FIRST_LOAD_ORDER, MissingSettingError, default_adapters
+from vestagraph_pipeline.runner import (
+    FIRST_LOAD_ORDER,
+    MissingSettingError,
+    _describe_error,
+    default_adapters,
+)
 
 Conn = psycopg.Connection[Any]
 REGISTER = {SOURCE: record()}
@@ -185,7 +195,7 @@ def test_main_load_failed_run_exits_1(
     )
     shown = capsys.readouterr()
     assert code == 1
-    assert "status=failed" in shown.out
+    assert "status=failed failure=fetch-error" in shown.out
     assert "secret.example" not in shown.out + shown.err
 
 
@@ -223,3 +233,103 @@ def test_main_output_never_contains_the_database_url(
     shown = capsys.readouterr()
     assert "hunter2" not in shown.out + shown.err
     assert "127.0.0.1" not in shown.out + shown.err
+
+
+def test_main_load_checks_failed_prints_failed_check_names_only(
+    psycopg_url: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    class Empty(_Fake):
+        def fetch(self, dest: Path) -> None:
+            dest.write_bytes(b"")
+
+    monkeypatch.setenv("DATABASE_URL_DIRECT", psycopg_url)
+    code = main(
+        ["load", SOURCE, "--raw-dir", str(tmp_path)],
+        register=REGISTER,
+        adapters=_adapters(Empty()),
+    )
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "status=failed failure=checks-failed failed_checks=" in out
+    assert "rows" not in out.split("failed_checks=")[1]  # names only, no details
+
+
+def test_main_load_rejected_content_exits_1(
+    psycopg_url: str,
+    conn: Conn,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import hashlib
+
+    monkeypatch.setenv("DATABASE_URL_DIRECT", psycopg_url)
+    sha = hashlib.sha256(b"alpha\nbeta\n").hexdigest()
+    conn.execute(
+        "INSERT INTO area.editions (source, edition, fetched_at, raw_sha256, checks, status) "
+        "VALUES (%s, 1, now(), %s, '[]'::jsonb, 'rejected')",
+        (SOURCE, sha),
+    )
+    code = main(
+        ["load", SOURCE, "--raw-dir", str(tmp_path)],
+        register=REGISTER,
+        adapters=_adapters(_Fake()),
+    )
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "status=rejected-content failure=rejected-content:" in out
+
+
+@pytest.mark.parametrize("missing", ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"])
+def test_main_load_missing_aws_key_exits_2(
+    missing: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL_DIRECT", DUMMY_URL)
+    monkeypatch.setenv("R2_BUCKET", "bucket")
+    monkeypatch.setenv("R2_ENDPOINT", "https://example.invalid")
+    for name in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        if name != missing:
+            monkeypatch.setenv(name, "x")
+    assert main(["load", SOURCE], register=REGISTER, adapters=_adapters(_Fake())) == 2
+    assert f"{missing} is not set" in capsys.readouterr().err
+
+
+def test_main_load_non_https_r2_endpoint_exits_2(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL_DIRECT", DUMMY_URL)
+    monkeypatch.setenv("R2_BUCKET", "bucket")
+    monkeypatch.setenv("R2_ENDPOINT", "http://secret-host.example")
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "x")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "x")
+    assert main(["load", SOURCE], register=REGISTER, adapters=_adapters(_Fake())) == 2
+    shown = capsys.readouterr()
+    assert "secret-host" not in shown.out + shown.err
+
+
+def test_main_load_database_unreachable_prints_class_name_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL_DIRECT", DUMMY_URL)
+    main(
+        ["load", SOURCE, "--raw-dir", str(tmp_path)], register=REGISTER, adapters=_adapters(_Fake())
+    )
+    assert "load failed (OperationalError)" in capsys.readouterr().err
+
+
+def test_describe_error_names_sqlstate_and_client_error_code_only() -> None:
+    sql_error = psycopg.errors.UndefinedTable("relation x leaked-value does not exist")
+    assert _describe_error(sql_error) == "UndefinedTable sqlstate=42P01"
+
+    class WrapperError(Exception):
+        orig = sql_error
+
+    assert (
+        _describe_error(WrapperError("postgresql://user:pw@host/db"))
+        == "UndefinedTable sqlstate=42P01"
+    )
+    client = ClientError({"Error": {"Code": "AccessDenied", "Message": "https://host/key"}}, "Put")
+    assert _describe_error(client) == "ClientError code=AccessDenied"

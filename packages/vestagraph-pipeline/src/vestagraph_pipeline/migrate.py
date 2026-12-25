@@ -30,9 +30,13 @@ def _lock(connection: Connection) -> None:
     )
 
 
-def upgrade(engine: Engine, revision: str = "head") -> None:
+def upgrade(engine: Engine, revision: str = "head", *, create_schema: bool = False) -> None:
+    """Run the migrations. `create_schema` makes schema `area` first (the runner's `migrate`),
+    inside the same lock, so two runs cannot race to create it."""
     with engine.begin() as connection:
         _lock(connection)
+        if create_schema:
+            connection.execute(text("CREATE SCHEMA IF NOT EXISTS area"))
         command.upgrade(_config(connection), revision)
 
 
