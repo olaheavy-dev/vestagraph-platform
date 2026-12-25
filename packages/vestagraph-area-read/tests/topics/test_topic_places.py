@@ -110,7 +110,7 @@ def test_transport_stop_none_within_limit_none_recorded_in_source(
 ) -> None:
     """One stop 6,000 m east (beyond 5,000 m) and one 3,000 east, 4,001 north: d^2 =
     9,000,000 + 16,008,001 = 25,008,001 > 25,000,000, just beyond. Neither is within the limit,
-    so the topic says none recorded in this source (never "none nearby", never a zero)."""
+    so the topic says none found in this source (never "none nearby", never a zero)."""
     load_places(
         loaded,
         tmp_path,
@@ -120,7 +120,7 @@ def test_transport_stop_none_within_limit_none_recorded_in_source(
     )
     (record,) = check_topic(loaded, transport_stop, place(), register=ATTRIBUTED)[0]
     assert record["status"] == "no-record-in-source"
-    assert record["label"] == "No stops recorded in this source"
+    assert record["label"] == "No stops found in this source"
     assert "nearby" not in record["label"]
     assert "value" not in record
     assert "sourceRecordId" not in record

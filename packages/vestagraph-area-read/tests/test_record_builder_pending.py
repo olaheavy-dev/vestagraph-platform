@@ -74,21 +74,39 @@ def test_amenity_failed_read_one_record_per_subtype_numbered_from_one() -> None:
         assert_valid_record(record)
 
 
+# Since DA-58 (24 Dec 2026) no pending topic has a neighbourhood level (green space was the last),
+# so these two give planning a neighbourhood level in a copy of the wording: the builder's rule
+# for the next such topic stays proved.
+_NEIGHBOURHOOD_WORDING = {
+    **WORDING,
+    "planning": {**WORDING["planning"], "level": {"kind": "neighbourhood"}},
+}
+
+
 def test_pending_topic_rows_neighbourhood_level_carries_the_lsoa_code() -> None:
-    rows = [r for r in pending_topic_rows(REGISTRY) if r.topic == "green-space"]
-    (record,) = build_records(place(), rows, REGISTER, {}, WORDING, checked_on=FETCHED_ON)
+    rows = [r for r in pending_topic_rows(REGISTRY) if r.topic == "planning"]
+    (record,) = build_records(
+        place(), rows, REGISTER, {}, _NEIGHBOURHOOD_WORDING, checked_on=FETCHED_ON
+    )
     assert record["level"] == {"kind": "neighbourhood", "areaName": "E01999021"}
 
 
 def test_pending_topic_rows_neighbourhood_level_prefers_the_published_name() -> None:
-    rows = [r for r in pending_topic_rows(REGISTRY) if r.topic == "green-space"]
+    rows = [r for r in pending_topic_rows(REGISTRY) if r.topic == "planning"]
     (record,) = build_records(
         place(),
         rows,
         REGISTER,
         {},
-        WORDING,
+        _NEIGHBOURHOOD_WORDING,
         checked_on=FETCHED_ON,
         neighbourhood_name="Northbridge Central 003",
     )
     assert record["level"] == {"kind": "neighbourhood", "areaName": "Northbridge Central 003"}
+
+
+def test_pending_topics_have_no_green_space() -> None:
+    """Green space is out of the product (DA-58): no real postcode gets a green-space record."""
+    assert "green-space" not in PENDING_SOURCES
+    assert "green-space" not in RECORD_TOPIC_ORDER
+    assert "green-space" not in {r.topic for r in pending_topic_rows(REGISTRY)}

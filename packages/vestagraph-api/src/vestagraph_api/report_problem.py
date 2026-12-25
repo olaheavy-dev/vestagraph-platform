@@ -83,7 +83,6 @@ SourceKey = Literal[
     "indices-of-deprivation",
     "mhclg-council-tax",
     "naptan",
-    "natural-england",
     "ofcom",
     "ofsted",
     "ons-affordability",
@@ -109,7 +108,6 @@ TopicKey = Literal[
     "housing-affordability",
     "deprivation",
     "transport-connectivity",
-    "green-space",
 ]
 
 

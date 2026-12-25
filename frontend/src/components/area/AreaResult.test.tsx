@@ -25,7 +25,6 @@ const CHAPTER_ORDER = [
     "schools",
     "family-view",
     "places-of-worship",
-    "green-space",
     "transport-connectivity",
     "flood",
     "crime",
@@ -38,6 +37,26 @@ const CHAPTER_ORDER = [
     "deprivation",
 ];
 const nameOf = (key: string) => registry.topics.find((topic) => topic.key === key)?.name;
+
+// No sample topic is not covered since green space left (DA-58), so these copy NB7 1RR's answer and make radon not covered: its one
+// record becomes a not-covered gap and the answer's outcome for the topic says so (the count leaves it out, so Not known is 2 of 13).
+function radonNotCovered(answer: Found): Found {
+    const copy = structuredClone(answer);
+    copy.result.topics = copy.result.topics.map((topic) =>
+        topic.key === "radon" ? { ...topic, outcome: "not-covered" } : topic,
+    );
+    copy.result.glance = { ...copy.result.glance, notKnown: 2, coverageTotal: 13 };
+    copy.records = copy.records.map((record) =>
+        record.id === "NB7-1RR-AREA-RADON-1"
+            ? {
+                  ...record,
+                  status: "not-covered",
+                  label: "Radon not covered for this area (synthetic test)",
+              }
+            : record,
+    ) as Found["records"];
+    return copy;
+}
 
 function draw(answer: Found, options: { phone?: boolean; sample?: boolean } = {}) {
     // useIsPhone reads (min-width: 48rem): a stub that never matches is a phone, none at all is a desktop.
@@ -98,7 +117,7 @@ describe("AreaResult: At a glance", () => {
             within(glance).getByRole("button", { name: /Not known: 3 topics/ }),
         ).toBeInTheDocument();
         expect(
-            within(glance).getByRole("button", { name: /Questions to ask: 10/ }),
+            within(glance).getByRole("button", { name: /Questions to ask: 9/ }),
         ).toBeInTheDocument();
         expect(glance).toHaveTextContent(
             "11 of 14 topics returned facts. Topics we don't cover yet are listed at the end, with official links.",
@@ -379,13 +398,8 @@ describe("AreaResult: rows, stamps and links", () => {
         ) as HTMLElement;
         expect(bar.style.width).toBe("86%");
         expect(headline("flood")).toBeNull();
-        // Green space draws the answer's green-space bar (DA-48), its width the answer's percent.
-        const green = foundAnswer("NB1 4XY").result.greenSpaceBar;
-        expect(
-            (headline("green-space")?.querySelector("[data-coverage-line] span") as HTMLElement)
-                .style.width,
-        ).toBe(`${green?.percent}%`);
-        expect(headline("green-space")).toHaveTextContent(`${green?.percent}%coverage`);
+        // Green space and its bar (DA-48) left the product (DA-58): no row, no headline.
+        expect(document.getElementById("topic-green-space")).toBeNull();
     });
 
     it("draws the area figures from the answer: the places-held count and one distance bar per place with a bar (DA-48)", () => {
@@ -402,11 +416,9 @@ describe("AreaResult: rows, stamps and links", () => {
     it("hides the count and draws no bars for an answer without the area figures (an older answer, rule 7)", () => {
         const answer = structuredClone(foundAnswer("NB1 4XY"));
         delete (answer.result as { heldPlaces?: unknown }).heldPlaces;
-        delete (answer.result as { greenSpaceBar?: unknown }).greenSpaceBar;
         draw(answer);
         expect(document.querySelector("[data-places-held]")).toBeNull();
         expect(document.querySelector("[data-distance-bar]")).toBeNull();
-        expect(document.querySelector("#topic-green-space [data-headline]")).toBeNull();
     });
 
     it("shows every stamp as the sample's own label with an icon: no link, no arrow, no real dataset name alone (FE-107)", () => {
@@ -779,7 +791,7 @@ describe("AreaResult: wording and layout details", () => {
     it("draws an icon tile for each topic row and for each place, and the gap as a pill", () => {
         draw(foundAnswer("NB1 4XY"));
         expect(document.querySelectorAll("#topics li[id^='topic-'] [data-tile] svg").length).toBe(
-            16,
+            15,
         );
         const places = screen.getByRole("complementary", { name: "Places near NB1 4XY" });
         // Each place carries its category pin (v3 review, "Category-pinned").
@@ -801,14 +813,28 @@ describe("AreaResult: wording and layout details", () => {
         fireEvent.click(within(list).getByRole("link", { name: "Schools" }));
         expect(window.location.hash).toBe("#postcode=NB7%201RR");
         expect(document.activeElement?.textContent).toBe("Schools");
-        fireEvent.click(screen.getByRole("button", { name: /Questions to ask: 10/ }));
+        fireEvent.click(screen.getByRole("button", { name: /Questions to ask: 9/ }));
         const questions = screen.getByRole("region", { name: "Questions to ask" });
         fireEvent.click(within(questions).getAllByRole("link")[0] as HTMLElement);
         expect(window.location.hash).toBe("#postcode=NB7%201RR");
         window.history.replaceState(null, "", "/");
     });
 
-    it("lists as many Not known topics as the count says (not-covered topics stay in their rows)", () => {
+    it("shows a not-covered topic in its own row and leaves it out of the Not known list", () => {
+        draw(radonNotCovered(foundAnswer("NB7 1RR")));
+        expect(document.getElementById("topic-radon")).toHaveTextContent(
+            "Not covered for this area",
+        );
+        fireEvent.click(screen.getByRole("button", { name: /Not known: 2 topics/ }));
+        const list = screen.getByRole("region", { name: "Topics not known" });
+        expect(
+            within(list)
+                .getAllByRole("link")
+                .map((link) => link.textContent),
+        ).toEqual(["Flood", "Transport connectivity"]);
+    });
+
+    it("lists as many Not known topics as the count says", () => {
         draw(foundAnswer("NB7 1RR"));
         expect(screen.getByRole("button", { name: /Not known: 3 topics/ })).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: /Not known: 3 topics/ }));
@@ -818,9 +844,8 @@ describe("AreaResult: wording and layout details", () => {
                 .getAllByRole("link")
                 .map((link) => link.textContent),
         ).toEqual(["Flood", "Radon", "Transport connectivity"]);
-        expect(document.getElementById("topic-green-space")).toHaveTextContent(
-            "Not covered for this area",
-        );
+        // Green space was the sample's one not-covered row until DA-58 removed it (24 Dec 2026).
+        expect(document.getElementById("topic-green-space")).toBeNull();
     });
 });
 

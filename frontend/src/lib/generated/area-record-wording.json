@@ -23,7 +23,7 @@
       "staleNote": "This list may be out of date. {source} data is from {date}.",
       "gapLabels": {
         "no-record-in-source": {
-          "label": "No stops recorded in this source",
+          "label": "No stops found in this source",
           "doesNotEstablish": "No matching record in this source does not mean there is no stop nearby."
         },
         "source-failed": {
@@ -79,7 +79,7 @@
       "staleNote": "This list may be out of date. {source} data is from {date}.",
       "gapLabels": {
         "no-record-in-source": {
-          "label": "No schools recorded in this source",
+          "label": "No schools found in this source",
           "doesNotEstablish": "No matching record in this source does not mean there is no school nearby."
         },
         "source-failed": {
@@ -225,23 +225,6 @@
         "source-failed": {
           "label": "Transport connectivity lookup failed; not known right now",
           "doesNotEstablish": "A failed lookup does not mean connectivity is poor or good."
-        }
-      }
-    },
-    "green-space": {
-      "coverage": "England",
-      "doesNotEstablish": "A published figure for an area. It does not establish that a particular green space is open, safe, clean or pleasant to use.",
-      "level": {
-        "kind": "neighbourhood"
-      },
-      "gapLabels": {
-        "not-covered": {
-          "label": "Accessible Greenspace Standard not covered for this area",
-          "doesNotEstablish": "This source does not cover the area. It does not establish whether green space is nearby."
-        },
-        "source-failed": {
-          "label": "Green space lookup failed; not known right now",
-          "doesNotEstablish": "A failed lookup does not mean there is no green space nearby."
         }
       }
     },

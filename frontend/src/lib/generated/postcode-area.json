@@ -990,31 +990,6 @@
       }
     },
     {
-      "id": "NB1-4XY-AREA-GREEN-SPACE-1",
-      "postcode": "NB1 4XY",
-      "topic": "green-space",
-      "status": "recorded",
-      "label": "Accessible Greenspace Standard figure, Northbridge Central (synthetic)",
-      "value": {
-        "standardName": "Accessible Greenspace Standard (synthetic example)",
-        "publishedFigure": "94% of homes in the area within 300 metres of an accessible green space, as published (synthetic)",
-        "edition": "2024 (synthetic)",
-        "homesWithinPercent": "94"
-      },
-      "level": {
-        "kind": "neighbourhood",
-        "areaName": "Northbridge Central 003 (synthetic)"
-      },
-      "coverage": "England",
-      "doesNotEstablish": "A published figure for an area. It does not establish that a particular green space is open, safe, clean or pleasant to use.",
-      "source": {
-        "origin": "official-dataset",
-        "label": "Synthetic sample, shaped like the Natural England Accessible Greenspace Standard data",
-        "date": "2026-10-23",
-        "synthetic": true
-      }
-    },
-    {
       "id": "NB1-4XY-AREA-RADON-1",
       "postcode": "NB1 4XY",
       "topic": "radon",
@@ -1428,25 +1403,6 @@
       "source": {
         "origin": "official-dataset",
         "label": "Synthetic sample, shaped like a published transport connectivity measure",
-        "date": "2026-10-23",
-        "synthetic": true
-      }
-    },
-    {
-      "id": "NB7-1RR-AREA-GREEN-SPACE-1",
-      "postcode": "NB7 1RR",
-      "topic": "green-space",
-      "status": "not-covered",
-      "label": "Accessible Greenspace Standard not covered for this area (synthetic)",
-      "level": {
-        "kind": "neighbourhood",
-        "areaName": "Northbridge Fells 001 (synthetic)"
-      },
-      "coverage": "England",
-      "doesNotEstablish": "This source does not cover the area. It does not establish whether green space is nearby.",
-      "source": {
-        "origin": "official-dataset",
-        "label": "Synthetic sample, shaped like the Natural England Accessible Greenspace Standard data",
         "date": "2026-10-23",
         "synthetic": true
       }

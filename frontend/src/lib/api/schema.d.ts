@@ -243,11 +243,6 @@ export interface components {
             percent: number;
           }[];
         };
-        /** @description The green-space bar (DA-48): the green-space record's published share of homes (homesWithinPercent) as a whole percent, halves away from zero, worked out by the area package. Null when no share is held (a gap, or a record without a share); never 0 for a missing figure (AGENTS.md rule 7). */
-        greenSpaceBar: null | {
-          recordId: string;
-          percent: number;
-        };
       };
       /** Records */
       records: ({
@@ -266,7 +261,6 @@ export interface components {
           | "planning"
           | "deprivation-rank"
           | "transport-connectivity"
-          | "green-space"
           | "council-tax"
           | "affordability"
           | "flood-risk-postcode"
@@ -388,7 +382,6 @@ export interface components {
         unknown &
         unknown &
         unknown &
-        unknown &
         unknown))[];
     };
     /**
@@ -457,7 +450,6 @@ export interface components {
         | "indices-of-deprivation"
         | "mhclg-council-tax"
         | "naptan"
-        | "natural-england"
         | "ofcom"
         | "ofsted"
         | "ons-affordability"
@@ -485,8 +477,7 @@ export interface components {
         | "council-tax-by-band"
         | "housing-affordability"
         | "deprivation"
-        | "transport-connectivity"
-        | "green-space";
+        | "transport-connectivity";
       /** Recordid */
       recordId: string | null;
       /** Council */

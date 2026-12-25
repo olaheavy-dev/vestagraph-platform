@@ -163,10 +163,9 @@ describe("checkPostcode", () => {
         });
     });
 
-    describe("the area figures the page draws (DA-48): places held, distance bars and the green-space bar", () => {
+    describe("the area figures the page draws (DA-48): places held and distance bars", () => {
         type Result = Record<string, unknown> & {
             heldPlaces: { count: unknown; farthestMetres: unknown; bars: unknown[] };
-            greenSpaceBar: unknown;
         };
         const withResult = async (change: (result: Result) => void) => {
             const { sampleAnswer } = await import("./sample-answers");
@@ -190,11 +189,6 @@ describe("checkPostcode", () => {
                 "no places held (an older answer)",
                 (r: Result) => delete (r as Partial<Result>).heldPlaces,
             ],
-            [
-                "no green-space bar (an older answer)",
-                (r: Result) => delete (r as Partial<Result>).greenSpaceBar,
-            ],
-            ["a null green-space bar (no share held)", (r: Result) => (r.greenSpaceBar = null)],
             [
                 "no held distance (farthest null, no bars)",
                 (r: Result) => {
@@ -252,19 +246,6 @@ describe("checkPostcode", () => {
                 (r: Result) => (r.heldPlaces.bars = [{ recordId: "A", percent: "9" }]),
             ],
             ["a bar with no record id", (r: Result) => (r.heldPlaces.bars = [{ percent: 9 }])],
-            [
-                "a green-space bar over 100",
-                (r: Result) => (r.greenSpaceBar = { recordId: "G", percent: 120 }),
-            ],
-            [
-                "a green-space bar that is not whole",
-                (r: Result) => (r.greenSpaceBar = { recordId: "G", percent: 94.5 }),
-            ],
-            [
-                "a green-space bar with no record id",
-                (r: Result) => (r.greenSpaceBar = { percent: 94 }),
-            ],
-            ["a green-space bar that is a number", (r: Result) => (r.greenSpaceBar = 94)],
         ])("reads %s as could not load", async (_name, change) => {
             expect(await withResult(change)).toEqual({ kind: "couldNotLoad" });
         });

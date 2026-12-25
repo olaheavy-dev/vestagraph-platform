@@ -90,7 +90,7 @@ Feature: Report a problem with this fact (a reason, counted per fact per day, ne
   # fixture: packages/fixtures/generated/area-result.json (NB7 1RR)
   Scenario: REPORT-10 the sparse sample has gaps a visitor could report
     Then area result "NB7 1RR" has topic "flood" with outcome "not-known"
-    And area result "NB7 1RR" has topic "green-space" with outcome "not-covered"
+    # 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24), so its not-covered step left REPORT-10.
     And postcode record "NB7-1RR-AREA-SOLD-PRICE-1" has status "no-record-in-source"
 
   @ui
@@ -189,7 +189,7 @@ Feature: Report a problem with this fact (a reason, counted per fact per day, ne
     # The count also names the kind of record (`recordKind`: school, gp-practice, hospital, pharmacy, public-place, or stop), and the schema ties each topic to its kinds; childcare is never a kind.
     Then the problem report counts hold a fact count for topic "getting-around" with record "SYNTHETIC-STOP-001" and reason "out-of-date"
 
-  # fixture: packages/fixtures/data/problem-report-counts.json (sold prices and planning point to one address or site). Every topic off REPORT-21's list (places of worship, crime, broadband, radon, council tax, affordability, deprivation, transport connectivity, green space) and a gap with no record have the same shape (design section 4), which the schema allows and the sample does not hold a separate count for; the step cannot tell them apart.
+  # fixture: packages/fixtures/data/problem-report-counts.json (sold prices and planning point to one address or site). Every topic off REPORT-21's list (places of worship, crime, broadband, radon, council tax, affordability, deprivation, transport connectivity) and a gap with no record have the same shape (design section 4), which the schema allows and the sample does not hold a separate count for; the step cannot tell them apart.
   Scenario: REPORT-22 a fact that points to one address, or is not on the record ID list, is counted by topic and council with no record ID
     Then the problem report counts hold an area count for topic "sold-nearby" with reason "wrong" and no record ID
     And the problem report counts hold an area count for topic "planning-nearby" with reason "missing-something" and no record ID

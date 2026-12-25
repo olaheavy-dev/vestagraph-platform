@@ -330,14 +330,6 @@ function connectivity(facts: AreaRecord[]): string[] {
     return [`${NOT_KNOWN} on the published connectivity measure (${edition})`];
 }
 
-function greenSpace(facts: AreaRecord[]): string[] {
-    const record = facts.find((entry) => entry.topic === "green-space");
-    if (!record) return [];
-    const values = valuesOf(record);
-    const figure = text(values.publishedFigure);
-    return [`${figure ? `“${figure}”` : NOT_KNOWN} (${text(values.edition) ?? NOT_KNOWN})`];
-}
-
 /** The fixed words of the flood row (AREA-14, AREA-21): whatever we hold, we keep no copy of warnings (decision 0061). */
 export const FLOOD_WARNINGS_LINE = "Flood warnings change hour by hour, so we don't keep a copy.";
 
@@ -400,8 +392,6 @@ export function summarise(
             return done(deprivation(facts));
         case "transport-connectivity":
             return done(connectivity(facts));
-        case "green-space":
-            return done(greenSpace(facts));
         default:
             // A topic this build has no line for: the row says "No record in this source" or "Not known right now" (view.ts).
             return done([]);

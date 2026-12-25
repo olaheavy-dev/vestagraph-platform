@@ -21,9 +21,9 @@ describe("SourceRegister", () => {
             "true",
         );
         // The approved design's counts were 7, 5, 4 and 1 for the sample data's 17 topics; air quality left Safety & flood
-        // (DA-52, #648), so 16 topics: 7, 4, 4 and 1.
-        expect(CHAPTERS.map((chapter) => inChapter(chapter).length)).toEqual([7, 4, 4, 1]);
-        expect(rows).toHaveLength(16);
+        // (DA-52, #648), so 16 topics: 7, 4, 4 and 1; green space left Daily life (DA-58, 24 Dec 2026), so 15: 6, 4, 4 and 1.
+        expect(CHAPTERS.map((chapter) => inChapter(chapter).length)).toEqual([6, 4, 4, 1]);
+        expect(rows).toHaveLength(15);
     });
 
     it("register_chapterTabChosen_showsOnlyThatChaptersTopicsInTheDataOrder", () => {

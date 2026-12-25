@@ -44,10 +44,8 @@ describe("the topic headline (NB1 4XY)", () => {
         expect(h.deprivation).toMatchObject({ decile: 3, percent: null });
         expect(h["transport-connectivity"]).toMatchObject({ decile: null, percent: null });
         expect(h.broadband).toMatchObject({ decile: null, percent: "86" });
-        // Green space draws the answer's green-space bar (DA-48), the area package's whole percent of the published share ("94" in
-        // postcode-area.json's homesWithinPercent), quoted from the answer, not worked out here.
-        const bar = (sampleAnswer("NB1 4XY") as Found).result.greenSpaceBar;
-        expect(h["green-space"]).toMatchObject({ decile: null, percent: String(bar?.percent) });
+        // Green space and its bar (DA-48) left the product (DA-58, 24 Dec 2026).
+        expect(h["green-space"]).toBeUndefined();
     });
 
     it("has no headline for a topic with no single figure (flood, crime, the Family view)", () => {
@@ -68,7 +66,6 @@ describe("the topic headline (NB7 1RR, gaps)", () => {
             "sold-nearby",
             "housing-affordability",
             "transport-connectivity",
-            "green-space",
         ])
             expect(h[key], key).toBeNull();
         for (const entry of Object.values(h))

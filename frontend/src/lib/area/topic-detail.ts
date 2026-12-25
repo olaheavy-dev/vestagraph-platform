@@ -126,10 +126,6 @@ const categoryName = (category: string): string =>
 
 /** Fixed sentences beside a topic's facts, shown only where the topic has a fact (agent's call, copy-review items 17 and 18). */
 const NOTES: { [topicKey: string]: string[] } = {
-    "green-space": [
-        "The Accessible Greenspace Standard is a voluntary standard, not a judgement.",
-        "The figure is for the neighbourhood around this postcode, not this street or home.",
-    ],
     "council-tax-by-band": [
         "The charges may include parish charges, so a home's bill can be higher or lower.",
     ],
@@ -478,20 +474,6 @@ export function topicDetail(
                         rows: [
                             { label: "Measure", value: orNotKnown(text(values.measure)) },
                             position,
-                            { label: "Edition", value: orNotKnown(text(values.edition)) },
-                        ],
-                    });
-                });
-            case "green-space":
-                return group.map((record) => {
-                    const values = valuesOf(record);
-                    return base(record, {
-                        rows: [
-                            { label: "Standard", value: orNotKnown(text(values.standardName)) },
-                            {
-                                label: "Published figure",
-                                value: orNotKnown(text(values.publishedFigure)),
-                            },
                             { label: "Edition", value: orNotKnown(text(values.edition)) },
                         ],
                     });

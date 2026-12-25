@@ -53,8 +53,7 @@
         "council-tax-by-band",
         "housing-affordability",
         "deprivation",
-        "transport-connectivity",
-        "green-space"
+        "transport-connectivity"
       ],
       "description": "A key of a counted topic in data/pilot-topics.json (a test checks that this list equals those keys, so they cannot drift). The server accepts only the topic it served on that page."
     },
@@ -282,7 +281,6 @@
         "indices-of-deprivation",
         "mhclg-council-tax",
         "naptan",
-        "natural-england",
         "ofcom",
         "ofsted",
         "ons-affordability",

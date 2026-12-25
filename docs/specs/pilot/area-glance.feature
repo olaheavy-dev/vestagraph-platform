@@ -44,7 +44,6 @@ Feature: At a glance (the first thing on an area result)
     Then area result "NB1 4XY" has topic "housing-affordability" with outcome "found"
     Then area result "NB1 4XY" has topic "deprivation" with outcome "found"
     Then area result "NB1 4XY" has topic "transport-connectivity" with outcome "found"
-    Then area result "NB1 4XY" has topic "green-space" with outcome "found"
 
   # fixture: packages/fixtures/generated/area-result.json (NB1 4XY)
   Scenario: GLANCE-02 the normal sample postcode asks a question for each gap
@@ -63,6 +62,7 @@ Feature: At a glance (the first thing on an area result)
     And area result "NB7 1RR" asks the gap question for record "NB7-1RR-AREA-RADON-1"
 
   # fixture: packages/fixtures/generated/area-result.json (NB1 4XY, NB7 1RR)
+  # 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24), so its two steps left GLANCE-05. No sample topic is not covered now; the rule that a not-covered topic is left out of the total is proved by the worked case "synthetic-all-not-covered" in packages/fixtures/test-cases/area-glance.json.
   Scenario: GLANCE-05 topics we only link to, the family view and a not-covered topic are left out of the coverage total
     Then area result "NB1 4XY" leaves topic "council-tax-band-home" out of the coverage total
     Then area result "NB1 4XY" leaves topic "mobile-by-network" out of the coverage total
@@ -74,8 +74,6 @@ Feature: At a glance (the first thing on an area result)
     Then area result "NB7 1RR" leaves topic "noise" out of the coverage total
     Then area result "NB7 1RR" leaves topic "ground-and-mining" out of the coverage total
     Then area result "NB7 1RR" leaves topic "family-view" out of the coverage total
-    And area result "NB7 1RR" has topic "green-space" with outcome "not-covered"
-    And area result "NB7 1RR" leaves topic "green-space" out of the coverage total
 
   # Changed 16 Nov 2026 (design pass): this is the phone layout. On desktop At a glance sits under the place header as a row of facts with a counts line (AREA-37 to AREA-43), and the printout prints it on page 1 (PRINT-02). The counts are the same quoted values; none is typed here.
   @ui

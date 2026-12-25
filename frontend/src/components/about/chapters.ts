@@ -14,7 +14,6 @@ const CHAPTER_OF: Readonly<Record<string, Chapter>> = {
     schools: "Daily life",
     "family-view": "Daily life",
     "transport-connectivity": "Daily life",
-    "green-space": "Daily life",
     "planning-nearby": "Safety & flood",
     flood: "Safety & flood",
     crime: "Safety & flood",
@@ -42,7 +41,6 @@ const ICON_OF: Readonly<Record<string, IconName>> = {
     "housing-affordability": "source-affordability",
     deprivation: "source-deprivation",
     "transport-connectivity": "source-connectivity",
-    "green-space": "source-green-space",
 };
 
 export const chapterOf = (key: string): Chapter => CHAPTER_OF[key] ?? "Wider context";

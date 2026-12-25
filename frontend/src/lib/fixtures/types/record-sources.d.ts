@@ -25,7 +25,6 @@ export interface RecordSources {
       | "indices-of-deprivation"
       | "mhclg-council-tax"
       | "naptan"
-      | "natural-england"
       | "ofcom"
       | "ofsted"
       | "ons-affordability"

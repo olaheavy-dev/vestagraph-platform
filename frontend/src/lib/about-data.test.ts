@@ -64,7 +64,8 @@ describe("aboutTheData", () => {
     });
 
     it("lets a verdict word into a limit sentence only where the sentence denies it", () => {
-        // ABOUT-06: crime's "Not a safety rating …" has no whole word "safe"; green space's "…open, safe, clean…" is a denial ("does not establish").
+        // ABOUT-06: crime's "Not a safety rating …" has no whole word "safe"; a sentence that names one must deny it (green space's "…open, safe,
+        // clean…" was the example until DA-58 removed green space, 24 Dec 2026).
         for (const entry of rows())
             for (const sentence of entry.doesNotEstablish)
                 if (/\b(safe|verified|approved)\b/i.test(sentence))
@@ -137,7 +138,6 @@ describe("aboutTheData", () => {
             "housing-affordability",
             "deprivation",
             "transport-connectivity",
-            "green-space",
         ]);
     });
 });

@@ -74,8 +74,8 @@ test.describe("the area result (v3)", () => {
         await expect(
             page.locator("[data-coverage-plaque]").getByRole("button", { name: "Share" }),
         ).toHaveCount(1);
-        // The bar has one segment per counted topic the answer reports (15 found for NB1 4XY), and it is a picture only.
-        await expect(page.locator('[data-coverage-bar] [data-segment="found"]')).toHaveCount(15);
+        // The bar has one segment per counted topic the answer reports (14 found for NB1 4XY since green space left, DA-58), and it is a picture only.
+        await expect(page.locator('[data-coverage-bar] [data-segment="found"]')).toHaveCount(14);
         await expect(page.locator("[data-coverage-bar]")).toHaveAttribute("aria-hidden", "true");
     });
 
@@ -355,18 +355,18 @@ const ROW_SOURCES: { [key: string]: string[] } = {
     ],
     deprivation: [`${S}the English Indices of Deprivation 2025`],
     "transport-connectivity": [`${S}a published transport connectivity measure`],
-    "green-space": [`${S}the Natural England Accessible Greenspace Standard data`],
 };
 // Getting around 2, Everyday places 1, Places of worship 1, Schools 3, Family view 3, seven one-source rows (Planning, Flood, Recorded
-// crime, Sold nearby, Broadband, Radon, Council tax) 7, Housing affordability 2, Deprivation 1, Transport connectivity 1, Green space 1:
-// 2 + 1 + 1 + 3 + 3 + 7 + 2 + 1 + 1 + 1 = 22 (the brief's inventory, less air quality's one).
-const TOPIC_ROW_STAMPS = 22;
+// crime, Sold nearby, Broadband, Radon, Council tax) 7, Housing affordability 2, Deprivation 1, Transport connectivity 1:
+// 2 + 1 + 1 + 3 + 3 + 7 + 2 + 1 + 1 = 21 (the brief's inventory, less air quality's one and, since DA-58 on 24 Dec 2026, green space's one).
+const TOPIC_ROW_STAMPS = 21;
 // The page's `[data-stamp]` count before this change, measured on 17 Dec 2026 on feat/osm-places-page at 60ffe8c (the parent of #636's
 // branch), NB1 4XY, no panel open, light at 1440 and 390 px (both 62): At a glance 4, Places near NB1 4XY 14, topic rows 22 (12 in view
 // and 10 in four "Show sources" folds), How we got this 22 (one fold). Nothing may be dropped (rule 1, FE-122).
 // EXPECTED_STAMPS_NB1_4XY is the sample page's full stamp count (At a glance, Places, topic rows and How we got this) after the change.
-// It must equal that count measured before #636 (62 on 17 Dec 2026), so no source is dropped.
-const EXPECTED_STAMPS_NB1_4XY = 62;
+// It must equal that count measured before #636 (62 on 17 Dec 2026), so no source is dropped, less green space's two (its topic row stamp
+// and its How we got this stamp), which left with green space (DA-58, 24 Dec 2026): 62 - 2 = 60.
+const EXPECTED_STAMPS_NB1_4XY = 60;
 // The page height before this change at 1440 px, measured in the same run (document scroll height, light): 6,207 px. The approved
 // render is 4,088 px; the rest of the gap is a follow-up (founder, 16 Dec 2026: "Accept, measure, follow up (Recommended)").
 const HEIGHT_BEFORE_1440 = 6207;
@@ -640,25 +640,6 @@ for (const postcode of ["NB1 4XY", "NB7 1RR"]) {
                 expect(ratio(rgb(fill), linen)).toBeGreaterThanOrEqual(3);
                 expect(ratio(rgb(fill), trackOnLinen)).toBeGreaterThanOrEqual(3);
             }
-        });
-
-        test("the green-space bar is the answer's percent, and there is none without one", async ({
-            page,
-        }) => {
-            const headline = page.locator("#topic-green-space [data-headline]");
-            const bar = answer.greenSpaceBar;
-            if (bar === null) {
-                await expect(headline).toHaveCount(0);
-                return;
-            }
-            await expect(headline).toContainText(`${bar.percent}%`);
-            const { track, fill } = await headline
-                .locator("[data-coverage-line]")
-                .evaluate((el) => ({
-                    track: el.getBoundingClientRect().width,
-                    fill: el.querySelector("span")!.getBoundingClientRect().width,
-                }));
-            expect(Math.abs(fill - (track * bar.percent) / 100)).toBeLessThanOrEqual(1);
         });
     });
 }

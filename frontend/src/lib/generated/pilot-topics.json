@@ -283,22 +283,6 @@
       "reviewStatus": "reviewed"
     },
     {
-      "key": "green-space",
-      "name": "Green space",
-      "kind": "official-rank",
-      "counted": true,
-      "recordTopics": [
-        "green-space"
-      ],
-      "gapQuestionTemplate": "Which green spaces can the public use near the home, and what are they like?",
-      "checkInPerson": [
-        "Walk to the nearest green space and see how it is kept.",
-        "Check the entrances, paths and opening times.",
-        "Visit at a weekend to see how busy it is."
-      ],
-      "reviewStatus": "reviewed"
-    },
-    {
       "key": "council-tax-band-home",
       "name": "Council tax band of a home",
       "kind": "route-only",

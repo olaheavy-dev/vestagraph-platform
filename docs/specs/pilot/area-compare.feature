@@ -115,7 +115,8 @@ Feature: Compare two postcodes (two area results side by side, topic by topic)
     When the results arrive
     Then each topic of `area-result.json` <postcode> / topics is one row, in that file's order (the registry order of `pilot-topics.json`), and while loading each row shows a skeleton and no row shows as empty (AREA-06)
     And the order never changes with the postcodes, the priorities or the figures
-    And the "Check this" rows, the route-only topics and the energy certificate row are not on compare: each is a link or a check about one home, not a fact about a postcode, and only the topics the registry marks `counted: false` in `pilot-topics.json` are left out; a topic that is not covered for one postcode (the Green space of "NB7 1RR") stays a row and reads "Not yet covered" on that side (COMPARE-26, COMPARE-27) (agent's call, open to the founder)
+    And the "Check this" rows, the route-only topics and the energy certificate row are not on compare: each is a link or a check about one home, not a fact about a postcode, and only the topics the registry marks `counted: false` in `pilot-topics.json` are left out; a topic that is not covered for one postcode stays a row and reads "Not yet covered" on that side (agent's call, open to the founder)
+    # 25 Dec 2026 (DA-58, #704): green space, the sample's one not-covered topic, was removed from the product, so this rule has no sample example now; compare needs a new not-covered example when it is planned.
 
   # fixture: packages/fixtures/generated/area-result.json (NB1 4XY, NB7 1RR)
   Scenario: COMPARE-12 the two samples have a result for each counted topic, with the same topic keys
@@ -229,14 +230,16 @@ Feature: Compare two postcodes (two area results side by side, topic by topic)
     Then that side reads "Not known right now" with "We don't hold a current copy of this source" (AREA-07), no "Try again", and its official link where one exists
     And the "NB1 4XY" side shows its own flood line, and every other row on both sides still shows
 
+  # Withdrawn 24 Dec 2026 (DA-58, #704): green space was removed from the product everywhere (PD-24): these two scenarios used it as the sample's one not-covered topic, and no sample topic is not covered now. The rule stays in this feature's description (Rule 7); a new scenario needs a new not-covered example.
   # fixture: packages/fixtures/data/postcode-area.json (NB7-1RR-AREA-GREEN-SPACE-1 not-covered)
+  @withdrawn
   Scenario: COMPARE-26 a topic outside the covered area on one side is left out of that side's coverage
     Then postcode record "NB7-1RR-AREA-GREEN-SPACE-1" has status "not-covered"
     And area result "NB7 1RR" has topic "green-space" with outcome "not-covered"
     And area result "NB7 1RR" leaves topic "green-space" out of the coverage total
     And area result "NB1 4XY" has topic "green-space" with outcome "found"
 
-  @ui
+  @ui @withdrawn
   Scenario: COMPARE-27 a topic not yet covered on one side reads "Not yet covered" there and is not counted
     Given the visitor has compared "NB1 4XY" and "NB7 1RR"
     When the visitor reads the "Green space" row

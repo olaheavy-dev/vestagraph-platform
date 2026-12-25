@@ -43,7 +43,7 @@ Then(
         });
         await expect(section.getByText("DATA FROM", { exact: true })).toHaveCount(0);
         const cards = section.getByRole("listitem");
-        // Exactly the 13 sources of the information architecture, in order, with the founder's words on what each covers
+        // Exactly the 12 sources of the information architecture (Natural England left with green space, DA-58), in order, with the founder's words on what each covers
         // (W4-1; written out here, not read from the page's own list).
         const expected: readonly [string, string][] = [
             ["Environment Agency", "Flood risk by postcode"],
@@ -57,10 +57,9 @@ Then(
             ["Planning Data", "Planning applications"],
             ["MHCLG", "Official deprivation measures (English Indices of Deprivation 2025)"],
             ["Department for Transport", "Transport connectivity"],
-            ["Natural England", "Access to green space"],
             ["Office for National Statistics", "Housing affordability by council"],
         ];
-        await expect(cards).toHaveCount(13);
+        await expect(cards).toHaveCount(12);
         for (const [index, [name, covers]] of expected.entries()) {
             const card = cards.nth(index);
             await expect(card).toContainText(name);

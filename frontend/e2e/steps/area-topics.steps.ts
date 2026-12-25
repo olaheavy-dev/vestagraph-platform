@@ -731,57 +731,7 @@ Then(
     },
 );
 
-// ---- TOPIC-48: green space ----
-
-Then(
-    /^the fact quotes the published figure and edition from record "NB1-4XY-AREA-GREEN-SPACE-1" as published, with the area it covers named by quoting the record's level `areaName` \(for example "Northbridge Central 003 \(synthetic\)" for record "NB1-4XY-AREA-GREEN-SPACE-1"\)$/,
-    async ({ page }) => {
-        const green = values("NB1-4XY-AREA-GREEN-SPACE-1");
-        const fact = factOf(page, "NB1-4XY-AREA-GREEN-SPACE-1");
-        await expect(fact).toContainText(untagged(green.publishedFigure));
-        await expect(fact).toContainText(untagged(green.edition));
-        await expect(fact).toContainText(
-            `Neighbourhood: ${untagged(record("NB1-4XY-AREA-GREEN-SPACE-1").level.areaName)}`,
-        );
-    },
-);
-Then(
-    /^it says the Accessible Greenspace Standard is a voluntary standard, not a judgement$/,
-    async ({ page }) => {
-        await expect(detail(page)).toContainText(
-            "The Accessible Greenspace Standard is a voluntary standard, not a judgement.",
-        );
-    },
-);
-Then(
-    /^it says the figure is for the neighbourhood around this postcode, not this street or home, in the fact's own words \(DA-17\), and never that it is measured from the postcode or the home \(DA-14: a figure is never relabelled to a level its source does not publish\)$/,
-    async ({ page }) => {
-        await expect(detail(page)).toContainText(
-            "The figure is for the neighbourhood around this postcode, not this street or home.",
-        );
-        expect(await detail(page).innerText()).not.toMatch(
-            /measured from|from the postcode|from the home|from your home/i,
-        );
-    },
-);
-Then(
-    /^no "good", "poor", "pass" or "fail" label and no score of ours is shown \(decision 0054\)$/,
-    async ({ page }) => {
-        expect(await detail(page).innerText()).not.toMatch(/\b(good|poor|pass|fail|score)\b/i);
-    },
-);
-Then(
-    /^an area the source does not cover reads the record's own gap line, "Accessible Greenspace Standard not covered for this area" \(record "NB7-1RR-AREA-GREEN-SPACE-1"; wording proposed, FE-73 pattern\), never zero green space \(rule 7\)$/,
-    async ({ page }) => {
-        await open(page, NB7);
-        await openTopic(page, "Green space");
-        await expect(detail(page)).toContainText(record("NB7-1RR-AREA-GREEN-SPACE-1").label);
-        await expect(detail(page)).toContainText(
-            "Accessible Greenspace Standard not covered for this area",
-        );
-        expect(await detail(page).innerText()).not.toMatch(/\b0\b/);
-    },
-);
+// ---- TOPIC-48: green space (withdrawn 24 Dec 2026 with green space, DA-58; its steps removed) ----
 
 // ---- TOPIC-52: council tax ----
 
