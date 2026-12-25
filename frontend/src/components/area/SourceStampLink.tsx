@@ -7,7 +7,7 @@ import type { SourceStamp } from "@/lib/area/sources";
  *
  * It is text, not a control (FE-107), so it has no 44 px minimum height (FE-127; founder, 16 Dec 2026: "Remove everywhere
  * (Recommended)"): 12 px at 500 on a 16 px line, wrapping between words like a sentence. The 14 px icon and the label's first word stay
- * together, so an icon never ends a line alone, and one very long word may break inside it so nothing scrolls sideways. The label is
+ * together (one inline box), so an icon never ends a line alone, and one very long word may break inside it so nothing scrolls sideways. The label is
  * quoted whole (FE-107), so the stamp's text is the record's label word for word.
  */
 export function SourceStampLink({ stamp }: { stamp: SourceStamp }) {
@@ -16,7 +16,9 @@ export function SourceStampLink({ stamp }: { stamp: SourceStamp }) {
     const rest = space === -1 ? "" : stamp.name.slice(space);
     return (
         <span data-stamp="" className="text-secondary text-xs font-medium [overflow-wrap:anywhere]">
-            <span className="whitespace-nowrap">
+            {/* One inline box, so the icon and the first word move to a new line together; max-w-full lets that word still
+                break inside the box when it is wider than the line, at 320 px with large text (#682). */}
+            <span className="inline-block max-w-full">
                 <span className="mr-1 inline-block align-[-3px]">
                     <Icon name={stamp.icon} size={14} />
                 </span>

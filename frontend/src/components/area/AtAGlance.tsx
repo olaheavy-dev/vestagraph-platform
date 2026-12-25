@@ -150,7 +150,7 @@ export function AtAGlance({ view, open, onOpen }: Props) {
             </div>
             <div className="atlas-rail flex flex-col">
                 {phone ? (
-                    <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-px overflow-hidden rounded-(--border-radius-md) border border-(--color-divider) bg-(--color-divider)">
+                    <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(8.75rem,100%),1fr))] gap-px overflow-hidden rounded-(--border-radius-md) border border-(--color-divider) bg-(--color-divider)">
                         <Count
                             kind="found"
                             label="Found"

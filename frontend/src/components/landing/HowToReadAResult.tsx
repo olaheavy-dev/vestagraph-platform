@@ -144,14 +144,18 @@ export function HowToReadAResult() {
                                                 <span className="text-(--color-text-secondary)">
                                                     {QUALITY_LABEL}
                                                 </span>
-                                                <span className="font-medium">{NOT_KNOWN}</span>
+                                                <span className="font-medium wrap-break-word">
+                                                    {NOT_KNOWN}
+                                                </span>
                                             </>
                                         ) : (
                                             <>
                                                 <span className="text-(--color-text-secondary)">
                                                     {school.quality.label}
                                                 </span>
-                                                <span className="font-medium">
+                                                {/* break-word, not the page's "anywhere" (globals.css, #682): the value keeps its
+                                                    words whole and the label wraps first (review F3). */}
+                                                <span className="font-medium wrap-break-word">
                                                     {school.quality.value}
                                                 </span>
                                             </>

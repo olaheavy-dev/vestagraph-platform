@@ -85,11 +85,11 @@ function ServerAddress({ address }: { address: string | null }) {
 function StepCard({ step, index }: { step: Step; index: number }) {
     return (
         <li className="howto-card" style={{ ["--howto-stagger" as string]: `${index * 30}ms` }}>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
                 <span aria-hidden="true" className="howto-badge" data-step-badge="">
                     {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="howto-card-title m-0">{step.title}</h3>
+                <h3 className="howto-card-title m-0 flex-1 basis-32">{step.title}</h3>
             </div>
             <p aria-hidden="true" className="howto-cue m-0" data-step-cue="">
                 {step.cue}

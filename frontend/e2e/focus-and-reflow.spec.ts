@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // FE-130 (#661): text that only script focuses shows no focus box (no outline, no halo) in either theme; a control keeps its ring.
-// #682: the site header reflows at 320 px with the root text at 200% (WCAG 2.2 1.4.10 Reflow and 1.4.4 Resize Text).
+// #682: the site header and the page content reflow at 320 px with the root text at 200% and with the Larger size on top (WCAG 2.2 1.4.10 Reflow and 1.4.4 Resize Text).
 
 const focusLook = (page: Page, selector: string) =>
     page.evaluate((sel) => {
@@ -99,32 +99,61 @@ test.describe("header reflow", () => {
 });
 
 // #682: no page scrolls sideways at 320 px with 200% text, or with the site's Larger size on top (WCAG 2.2 1.4.10 Reflow and 1.4.4 Resize Text).
+// Result states are reached the way the parity tests reach them. The chat cannot reply in the browser tests (its server is not built,
+// so a visitor sees "Chat unavailable right now"); the opened conversation is covered by Vitest only.
+const REFLOW_PAGES: { name: string; open: (page: Page) => Promise<void> }[] = [
+    ...[
+        "/",
+        "/how-it-works",
+        "/privacy",
+        "/about-the-data",
+        "/use-in-chatgpt-or-claude",
+        "/energy-certificate",
+        "/area",
+        "/chat",
+    ].map((path) => ({
+        name: path,
+        open: async (page: Page) => {
+            await page.goto(path);
+            await page.waitForLoadState("networkidle");
+        },
+    })),
+    {
+        name: "area result for NB1 4XY",
+        open: async (page) => {
+            await page.goto("/area#sample");
+            await expect(page.getByRole("heading", { level: 1, name: "NB1 4XY" })).toBeVisible();
+            await page.waitForLoadState("networkidle");
+        },
+    },
+    {
+        name: "energy certificate result",
+        open: async (page) => {
+            await page.goto("/energy-certificate");
+            await page.waitForLoadState("networkidle");
+            await page.getByLabel("Certificate number").fill("0000-0000-0000-0000-0001");
+            await page.getByRole("button", { name: "Search" }).click();
+            await expect(page.locator("[data-epc-result='shown']")).toBeVisible();
+        },
+    },
+];
+
 test.describe("page content reflow", () => {
     test.use({ viewport: { width: 320, height: 800 } });
 
     for (const size of ["200%", "275%"]) {
-        for (const path of [
-            "/",
-            "/how-it-works",
-            "/privacy",
-            "/about-the-data",
-            "/use-in-chatgpt-or-claude",
-            "/energy-certificate",
-            "/area",
-            "/chat",
-        ]) {
-            test(`${path} does not scroll sideways at 320 px with ${size} text`, async ({
+        for (const { name, open } of REFLOW_PAGES) {
+            test(`${name} does not scroll sideways at 320 px with ${size} text`, async ({
                 page,
             }) => {
-                await page.goto(path);
-                await page.waitForLoadState("networkidle");
+                await open(page);
                 await page.addStyleTag({ content: `html { font-size: ${size} !important; }` });
                 if (size === "275%")
                     await page.evaluate(() =>
                         document.documentElement.setAttribute("data-text-size", "larger"),
                     );
                 const result = await page.evaluate(() => {
-                    const viewport = window.innerWidth;
+                    const viewport = document.documentElement.clientWidth;
                     // Elements that reach past the screen and are not inside a box that scrolls on its own.
                     const offenders = [...document.body.querySelectorAll("*")]
                         .filter((e) => {
@@ -144,16 +173,54 @@ test.describe("page content reflow", () => {
                             (e) =>
                                 `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 40)} right=${Math.round(e.getBoundingClientRect().right)} "${(e.textContent ?? "").trim().slice(0, 24)}"`,
                         );
+                    // Text wider than its own box (clipped or spilling), for block elements that hold text directly.
+                    const clipped = [...document.querySelectorAll("main *")]
+                        .filter(
+                            (e) =>
+                                e instanceof HTMLElement &&
+                                [...e.childNodes].some(
+                                    (n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== "",
+                                ) &&
+                                e.clientWidth > 1 &&
+                                !e.closest(".sr-only") &&
+                                e.scrollWidth > e.clientWidth + 1 &&
+                                getComputedStyle(e).display !== "inline",
+                        )
+                        .slice(0, 8)
+                        .map(
+                            (e) =>
+                                `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 40)} scroll=${e.scrollWidth} client=${e.clientWidth} "${(e.textContent ?? "").trim().slice(0, 24)}"`,
+                        );
                     return {
                         viewport,
                         scrollWidth: document.documentElement.scrollWidth,
                         offenders,
+                        clipped,
                     };
                 });
                 expect(result.scrollWidth, result.offenders.join("; ")).toBeLessThanOrEqual(
                     result.viewport,
                 );
+                expect(result.clipped, "text wider than its own box").toEqual([]);
             });
         }
     }
+});
+
+// #682: the result's postcode may wrap at its space only when the screen cannot hold it; at 390 px with default text it stays on one line.
+test.describe("postcode heading at normal size", () => {
+    test.use({ viewport: { width: 390, height: 900 } });
+
+    test("the area result's postcode stays on one line at 390 px with default text", async ({
+        page,
+    }) => {
+        await page.goto("/area#sample");
+        const heading = page.getByRole("heading", { level: 1, name: "NB1 4XY" });
+        await expect(heading).toBeVisible();
+        const lines = await heading.evaluate((el) => {
+            const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+            return el.getBoundingClientRect().height / lineHeight;
+        });
+        expect(lines).toBeLessThan(1.5);
+    });
 });

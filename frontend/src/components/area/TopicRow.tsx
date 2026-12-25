@@ -20,7 +20,7 @@ function Metric({ headline }: { headline: Headline }) {
         <div
             aria-hidden="true"
             data-headline=""
-            className="ml-auto flex w-24 flex-none flex-col items-end gap-1 pt-2.5 text-right md:w-32"
+            className="ml-auto flex w-[min(6rem,40%)] flex-none flex-col items-end gap-1 pt-2.5 text-right md:w-32"
         >
             <span className="font-display text-lg leading-tight font-semibold tabular-nums">
                 {headline.value}
@@ -91,7 +91,7 @@ export function TopicRow({
                 >
                     <Icon name={TOPIC_ICONS[row.key] ?? "document"} size={18} />
                 </span>
-                <div className="flex min-w-[8rem] flex-1 flex-col gap-1">
+                <div className="flex min-w-[min(8rem,100%)] flex-1 flex-col gap-1">
                     <h3 className="m-0 text-base font-medium">
                         <span tabIndex={-1} data-jump-heading="" className="outline-none">
                             {onOpen ? (
@@ -124,7 +124,7 @@ export function TopicRow({
                 ) : null}
             </div>
             {hasBody(row) ? (
-                <div data-row-body="" className="flex flex-col gap-1 pl-12">
+                <div data-row-body="" className="flex flex-col gap-1 pl-[min(3rem,25%)]">
                     <LevelLine
                         level={row.level}
                         stamps={row.stamps}
