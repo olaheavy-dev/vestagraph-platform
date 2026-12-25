@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "The pilot API: a FastAPI app (health, problem details, body limit, security headers, JSON logs without request data), from the founder's house-template-fastapi v0.11.1 web layer."
 requires-python = ">=3.14"
 dependencies = [
-    "altcha>=2.5.0,<2.6",
+    "altcha>=2.6.0,<2.7",
     "fastapi[standard-no-fastapi-cloud-cli]>=0.168.0,<0.169",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10,<3",
