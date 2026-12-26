@@ -64,7 +64,8 @@ def _from_inputs(inputs: dict[str, Any]) -> tuple[Priority, list[AreaRecord]]:
 
 
 def _case(case_id: str) -> dict[str, Any]:
-    return next(c for c in CASES if c["id"] == case_id)
+    found: dict[str, Any] = next(c for c in CASES if c["id"] == case_id)
+    return found
 
 
 def _result(case_id: str) -> PriorityResult:
