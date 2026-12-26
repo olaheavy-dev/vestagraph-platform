@@ -28,7 +28,8 @@ services:
     # as a file, never set in the environment (#507, infra #185). Report a problem stays closed until the
     # founder sets REPORT_PROBLEM_OPEN. The read-only database role's pooled connection string
     # (vestagraph_area_reader, #733) is mounted at /run/secrets/area_reader_database_url the same way;
-    # the API reads it only once the area answers are switched to the database, which this file does not do.
+    # the API loads it at start but uses it only once the area answers are switched to the database,
+    # which this file does not do.
     secrets:
       - altcha_hmac_secret
       - area_reader_database_url
