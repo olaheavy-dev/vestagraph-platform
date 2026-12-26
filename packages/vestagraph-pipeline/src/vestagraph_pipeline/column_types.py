@@ -4,7 +4,7 @@ An adapter declares a database type for its numeric columns, and a value that do
 the whole load fail (`load-error:22P02`, or `22003` for an integer out of range) with no column
 or row named. This module answers the same question in Python, before any load, so a contract
 test can name the source, row and column. It follows PostgreSQL's input rules for the types in
-`editions.COLUMN_TYPES` (https://www.postgresql.org/docs/17/datatype-numeric.html), with these
+`editions.COLUMN_TYPES` (https://www.postgresql.org/docs/18/datatype-numeric.html), with these
 deliberate differences. Almost all are on the safe side (this module refuses what PostgreSQL would
 accept). One is not: the exponent bound ignores the digits before the `e`, so a value at the very
 edge of PostgreSQL's range (for example `10e131071` as numeric or `2e308` as double precision) is
@@ -42,9 +42,9 @@ _INT_RANGE = {"integer": 2**31, "bigint": 2**63}
 # A bigint has at most 19 digits; a longer string (after leading zeros) cannot fit, and converting
 # a very long one with `int()` would raise Python's own ValueError (limit of 4,300 digits).
 _MAX_INT_DIGITS = 19
-# PostgreSQL 17 numeric: up to 131072 digits before and 16383 after the decimal point, so
-# `1e200000` fails with "value overflows numeric format"
-# (https://www.postgresql.org/docs/17/datatype-numeric.html#DATATYPE-NUMERIC-DECIMAL).
+# PostgreSQL 18 numeric (unchanged from 17): up to 131072 digits before and 16383 after the
+# decimal point, so `1e200000` fails with "value overflows numeric format"
+# (https://www.postgresql.org/docs/18/datatype-numeric.html#DATATYPE-NUMERIC-DECIMAL).
 _NUMERIC_EXPONENT = range(-16383, 131072)
 # double precision: IEEE 754 binary64, about 1E-307 to 1E+308 (same page, floating-point section).
 _DOUBLE_EXPONENT = range(-307, 309)

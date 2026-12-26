@@ -81,7 +81,7 @@ def test_check_value_long_run_of_leading_zeros_still_fits() -> None:
 @pytest.mark.parametrize(
     ("kind", "text", "expected"),
     [
-        # PostgreSQL 17 numeric: 131072 digits before, 16383 after the decimal point.
+        # PostgreSQL 18 numeric: 131072 digits before, 16383 after the decimal point.
         ("numeric", "1e131071", True),
         ("numeric", "1e131072", False),
         ("numeric", "1e200000", False),
