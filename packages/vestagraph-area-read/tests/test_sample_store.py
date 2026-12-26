@@ -15,7 +15,8 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 
 def _generated(postcode: str) -> dict[str, Any]:
     document = json.loads((FIXTURES / "generated" / "area-result.json").read_text("utf-8"))
-    return next(p for p in document["postcodes"] if p["postcode"] == postcode)
+    found: dict[str, Any] = next(p for p in document["postcodes"] if p["postcode"] == postcode)
+    return found
 
 
 def _file_records(postcode: str) -> list[dict[str, Any]]:

@@ -154,7 +154,8 @@ def _case(case_id: str) -> dict[str, object]:
     document = json.loads(
         (fixtures_directory() / "evaluation" / "ai-03-set.json").read_text(encoding="utf-8")
     )
-    return next(c for c in document["cases"] if c["id"] == case_id)
+    found: dict[str, object] = next(c for c in document["cases"] if c["id"] == case_id)
+    return found
 
 
 @pytest.mark.parametrize(
