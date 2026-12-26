@@ -35,3 +35,34 @@ def test_compose_api_mounts_the_altcha_hmac_secret_as_a_file() -> None:
         r"^secrets:\n  altcha_hmac_secret:\n    file: <SECRETS_DIR>/altcha_hmac_secret$", text, re.M
     )
     assert "ALTCHA_HMAC_SECRET" not in text
+
+
+def test_compose_api_mounts_the_reader_secret_as_a_file() -> None:
+    # #733, infra#236: the read-only role's pooled connection string reaches the API only as the
+    # secret file /run/secrets/area_reader_database_url, never the environment or the repository.
+    text = COMPOSE.read_text(encoding="utf-8")
+    api = text.split("\n  api:\n", 1)[1].split("\n  web:\n", 1)[0]
+    assert re.search(
+        r"^    secrets:\n      - altcha_hmac_secret\n      - area_reader_database_url$", api, re.M
+    )
+    mount_pattern = (
+        r"^  area_reader_database_url:\n    file: <SECRETS_DIR>/area_reader_database_url$"
+    )
+    assert re.search(mount_pattern, text, re.M)
+    assert "AREA_READER_DATABASE_URL" not in text
+
+
+def test_compose_api_reads_the_state_file_from_a_read_only_folder() -> None:
+    # infra#236: the state file sits in a folder bound read-only into the API; the host folder is
+    # never created by Compose, and the area check is not opened or switched to the database here.
+    text = COMPOSE.read_text(encoding="utf-8")
+    api = text.split("\n  api:\n", 1)[1].split("\n  web:\n", 1)[0]
+    assert _setting("DATA_STATE_FILE") == "/var/lib/vestagraph/source-state.json"
+    assert re.search(
+        r"^      - type: bind\n        source: <STATE_DIR>\n        target: /var/lib/vestagraph\n"
+        r"        read_only: true\n        bind:\n          create_host_path: false$",
+        api,
+        re.M,
+    )
+    assert not re.search(r"^\s+AREA_DATA_SOURCE:", text, re.M)
+    assert not re.search(r"^\s+AREA_CHECK_OPEN:", text, re.M)
