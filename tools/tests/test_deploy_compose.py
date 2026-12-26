@@ -45,7 +45,9 @@ def test_compose_api_mounts_the_reader_secret_as_a_file() -> None:
     assert re.search(
         r"^    secrets:\n      - altcha_hmac_secret\n      - area_reader_database_url$", api, re.M
     )
-    mount_pattern = r"^  area_reader_database_url:\n    file: <SECRETS_DIR>/area_reader_database_url$"
+    mount_pattern = (
+        r"^  area_reader_database_url:\n    file: <SECRETS_DIR>/area_reader_database_url$"
+    )
     assert re.search(mount_pattern, text, re.M)
     assert "AREA_READER_DATABASE_URL" not in text
 
